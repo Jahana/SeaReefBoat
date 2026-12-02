@@ -386,6 +386,14 @@ namespace XI.Zone
         // the last batch on its way, at shutdown
         public void WaitForPersist() => persistWrite_.Wait();
 
+        // shutdown (Ctrl+C / XI.Host stop): a sweep now rather than at the next interval, so the positions and effects
+        // changed in the last seconds are in the batch; WaitForPersist then waits for its write
+        public void FlushPersist()
+        {
+            persistSweepMs_ = 0;
+            TickPersistSweep();
+        }
+
         // PersistBatch::add: the char's pending parts, then nothing pending
         private void AddToBatch(PersistBatch batch, CharData c, bool logout)
         {
@@ -438,18 +446,21 @@ namespace XI.Zone
             }
         }
 
-        // effects::SaveEffectRows: the DELETE, then the INSERTs, in one transaction. Two processes writing two
-        // chars' rows at once can deadlock on the gap locks of their DELETEs (REPEATABLE READ: the chars' rows share
-        // an index gap), which rolls the loser back; the C++ logs it (db::transaction's ShowCritical) and the rows
-        // are lost until the char's effects change again. Here it is run again on a deadlock (TransactionRetry, as
-        // the quest rows are: the rows are built before the transaction, so a second run writes the same ones), and
-        // a write that still failed is logged
+        // effects::SaveEffectRows: the DELETE, then the INSERTs, in one transaction. Under REPEATABLE READ two
+        // processes writing two chars' rows at once can deadlock on the gap locks of their DELETEs (the chars' rows
+        // share an index gap), which rolls the loser back; the C++ logs it (db::transaction's ShowCritical) and the
+        // rows are lost until the char's effects change again. Here it runs at READ COMMITTED (far fewer gap locks)
+        // and again on a deadlock (TransactionRetry, as the quest rows are: the rows are built before the
+        // transaction, so a second run writes the same ones), and a write that still failed is logged. READ
+        // COMMITTED would let two writers of the same char interleave (char_effects has no unique key, so rows could
+        // double); that cannot happen: one host holds a char, and persistLock_ serializes its writes
         private void WriteEffects(uint charId, List<PersistedEffect> rows)
         {
             if (!db_.TransactionRetrying(() => WriteEffectRows(charId, rows),
                     (attempt, error) => log_($"persist: char {charId} retried its char_effects write " +
-                                             $"(attempt {attempt}) after a lock conflict (MySQL {error})")))
-                log_($"persist: char {charId}: writing its char_effects rows failed (rolled back)");
+                                             $"(attempt {attempt}) after a lock conflict (MySQL {error})"),
+                    out string failure))
+                log_($"persist: char {charId}: writing its char_effects rows failed (rolled back: {failure})");
         }
 
         // each statement must go through: a failed one (Execute logs it and returns null) throws, so the transaction

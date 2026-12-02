@@ -28612,6 +28612,7 @@ namespace XI.QuestContent
             public const string Allaipre = "Allaipre";
             public const string AlliedArmoredBelfry = "Allied_Armored_Belfry";
             public const string AlliedBelfry = "Allied_Belfry";
+            public const string AlliedEnsign = "Allied_Ensign";
             public const string AlliedMantelet = "Allied_Mantelet";
             public const string AlphaGnoleAnders = "Alpha_Gnole_Anders";
             public const string Alphonimile = "Alphonimile";

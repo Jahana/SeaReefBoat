@@ -1,0 +1,22 @@
+# Glimmer of Portent (SoA 3-6-5, mission.soa.glimmer_of_portent): a level 99 Warrior in Western Adoulin (the rival
+# lines, Glimmer of Portent current), the mission's Timer 8001 (tomorrow). Levil plays 152 (no Levil.lua, no default
+# action). The Timer 8000 (a GM: today): Levil plays 154 (256, 0, 255), finished on 0: nothing; 154 again, finished on
+# 1: the mission completed (Into the Fire current, the Timer cleared). Levil then plays Into the Fire's 161
+# (src/XI.QuestContent/Missions/Soa/IntoTheFire.cs).
+lists WesternAdoulin/Levil/onTrigger WesternAdoulin/onEventFinish/154
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa GlimmerOfPortent current
+charvar Mission[12][70]Timer 8001
+login
+trigger Levil                           # the Timer tomorrow: 152
+finish
+charvar Mission[12][70]Timer 8000       # a GM: today
+trigger Levil                           # 154 (256, 0, 255)
+finish option=0                         # nothing
+trigger Levil                           # 154
+finish option=1                         # completed: Into the Fire current
+trigger Levil                           # Into the Fire's 161
+finish

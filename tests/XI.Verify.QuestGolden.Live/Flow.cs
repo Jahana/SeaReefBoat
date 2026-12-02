@@ -38,6 +38,10 @@ using XI.QuestContent;
 //                                         Cop it sets no flag (the C++ keeps none: hasCompletedMission compares the
 //                                         current mission), so mission Cop <m> completed only clears the current
 //                                         one (0); a completed CoP mission is a later one current
+//   assault <CONST> <current|completed>  (quest rework C5 P1, ruling D9) CONST an xi.assault.mission constant (LEUJAOAM_CLEANSING),
+//                                         its id read at the run (an unknown one fails it). Before login the chars.assault
+//                                         blob as the engine's addAssault (current) or completeAssault (completed: the
+//                                         current cleared, the flag set) writes it; after it, that Lua call on the char
 //   rank <n> [points=<n>]                 the rank (and rank points) of the nation of the char line, which must give nation=
 //   title <Title> | setting <NAME> <n|decimal|true|false> xi.settings.main[NAME] (the name must exist: checked at the run);
 //                                         a decimal (quest rework P5: GIL_RATE 1.5; digits, one point, a sign, no exponent) is
@@ -162,6 +166,9 @@ using XI.QuestContent;
 //   spawn <Mob>|#<id>                     a GM's SpawnMob; the mob must be up after it
 //   unity <UnityLeader>                   char_profile.unity_leader as a setup line; a GM's player:setUnityLeader after
 //                                         the login, read back through getUnityLeader
+//   allegiance <n>                        (quest rework C5 K1) chars.campaign_allegiance as a setup line (0 none, 1 San
+//                                         d'Oria, 2 Bastok, 3 Windurst); a GM's player:setCampaignAllegiance after the
+//                                         login (!cnation's call), read back through getCampaignAllegiance
 //
 // Carry-harness-2 (the user's rulings of 2026-11-04):
 //   <step> expect-error "<text>"          a suffix that ends a step (not a header or setup line): the step raises a
@@ -327,11 +334,29 @@ internal sealed class Flow
             // five of a battlefield's label kinds (BattlefieldScript.CoverageLabels): a group callback, an exit NPC,
             // an essential group, requiredItems:worn (quest rework C3 Q4: the worn check is the zone's entry
             // hook's, and a C# content whose zone's first content is Lua never runs it: the Lua framework's
-            // onEntryTrade checks its proxy) and a deferred callback (C3 C3c: callback:<name>, BattlefieldCallback's
-            // label, for a closure no statement reaches: century_of_hardship's dead-Bugbby reaction); hook:<Name>,
-            // requiredKeyItems, requiredItems:wear, loot and section: labels are refused
+            // onEntryTrade checks its proxy; C3 B2: the replay fails the waiver where an entry NPC's trade is a C#
+            // battlefield's, Program.WornWaiverFailures) and a deferred callback (C3 C3c: callback:<name>,
+            // BattlefieldCallback's label, for a closure no statement reaches: century_of_hardship's dead-Bugbby
+            // reaction); hook:<Name>, requiredKeyItems, requiredItems:wear, loot and section: labels are refused
             @"|^(group:[1-9][0-9]*:[A-Za-z]+|exit:[A-Za-z0-9_]+|essentialMobs:[1-9][0-9]*|requiredItems:worn" +
-            @"|callback:[A-Za-z][A-Za-z0-9_]*)$");
+            @"|callback:[A-Za-z][A-Za-z0-9_]*)$" +
+            // quest rework C5 P1: an instance script's hook (InstanceScript.CoverageLabels: instance:<Lua field>), a
+            // whole hook no statement reaches (an empty one only a GM reaches; D8's assault event hooks)
+            @"|^instance:[a-z][A-Za-z]*$");
+    // a C# Lua global port's labels (quest rework C5 K1, LuaGlobalPort.CoverageLabels), in a port's flows only (the
+    // K1 review's N5): a function's (its Lua name's last part, camel case: sigilOnTrigger) and an update's or a
+    // finish's arm (finish:item:too_few); a trigger's arm is the RoE form above (trigger:no_medal); the campaign-ops
+    // port (quest rework C5 CO5-CO7, XI.QuestContent.Campaign.CampaignOpsPort) names its arms by the two NPC roles it
+    // merges, ops: (the offer NPC) and qm: (the Quartermaster), same one-or-two-segment shape (qm:order:full,
+    // ops:trigger:wrong_nation); and (quest rework C5 O1: XI.QuestContent.Assaults.AssaultLabels) an arm named by its
+    // Lua function, fn:<function>:<arm>[:<arm> ...]
+    private static readonly System.Text.RegularExpressions.Regex PortLabel =
+        new(@"^[a-z]+([A-Z][a-z0-9]*)+$|^(update|finish|ops|qm):[a-z][A-Za-z0-9_]*(:[A-Za-z0-9_]+)?$" +
+            @"|^fn:[A-Za-z][A-Za-z0-9_]*(:[A-Za-z][A-Za-z0-9_]*)+$");
+
+    // whether the label is a waiver's: a handler's, or in a port's flow (port) a port's label too
+    private static bool IsWaiverLabel(string label, bool port) =>
+        HandlerLabel.IsMatch(label) || port && PortLabel.IsMatch(label);
     // uncovered: <label> -- <reason>: the label up to the first " --" that a space or the line's end follows
     private static readonly System.Text.RegularExpressions.Regex WaiverLine =
         new(@"^\s*uncovered:\s*(?<label>.*?)(\s--(\s+(?<reason>.*?))?)?\s*$");
@@ -375,7 +400,7 @@ internal sealed class Flow
     // the chars a flow may have: a full party
     public const int MaxChars = 6;
 
-    private static readonly string[] SetupVerbs = { "fame", "item", "keyitem", "charvar", "quest", "mission", "rank", "title", "setting", "skill", "levelcap", "merits", "storage", "spell", "unity" };
+    private static readonly string[] SetupVerbs = { "fame", "item", "keyitem", "charvar", "quest", "mission", "rank", "title", "setting", "skill", "levelcap", "merits", "storage", "spell", "unity", "assault", "allegiance", "opclears" };
     private static readonly string[] HeaderVerbs = { "char", "hide", "lists", "uncovered:", "module", "warning:" };
     private static readonly string[] StepVerbs =
     {
@@ -556,12 +581,14 @@ internal sealed class Flow
                     string label = m.Groups["label"].Value, reason = m.Groups["reason"].Value;
                     if (label.Length == 0) throw Err("uncovered: takes <n>/<entity>/<trigger> -- <reason>");
                     var lm = HandlerLabel.Match(label);
+                    bool portFlow = Program.GlobalPortOf(KeyOf(name)) != null;
+                    bool labelOk = IsWaiverLabel(label, portFlow);
                     // "2/Michea/onTrade --reason" (or "onTrade-- reason"): a label, then -- with no space on one side
-                    if (!lm.Success && MisspacedWaiver.Match(label) is { Success: true } mw &&
-                        HandlerLabel.IsMatch(mw.Groups["label"].Value))
+                    if (!labelOk && MisspacedWaiver.Match(label) is { Success: true } mw &&
+                        IsWaiverLabel(mw.Groups["label"].Value, portFlow))
                         throw Err("uncovered: a space each side of -- before the reason: " +
                                   $"{mw.Groups["label"].Value} -- {mw.Groups["reason"].Value}");
-                    if (!lm.Success) throw Err($"a handler label is <n>/<entity>/<trigger>: {label}");
+                    if (!labelOk) throw Err($"a handler label is <n>/<entity>/<trigger>: {label}");
                     if (lm.Groups["zone"].Success) ResolveZone(lm.Groups["zone"].Value, Err);
                     if (reason.Length == 0) throw Err("uncovered needs a reason");
                     f.Waivers.Add(new Waiver(file, n + 1, label, reason));
@@ -743,6 +770,15 @@ internal sealed class Flow
                     st.Status = w[3];
                     break;
                 }
+                case "assault":
+                    // quest rework C5 P1 (ruling D9): an xi.assault.mission constant, resolved at the run (no generated
+                    // constants: Program.AssaultId)
+                    Args(2, 2);
+                    if (!IdsKey.IsMatch(w[1])) throw Err($"an assault is an xi.assault.mission constant: {w[1]}");
+                    st.Name = w[1];
+                    if (w[2] is not ("current" or "completed")) throw Err($"an assault status is current or completed: {w[2]}");
+                    st.Status = w[2];
+                    break;
                 case "rank":
                     Args(1, 2);
                     if (!f.Chars[actor].HasNation) throw Err("rank needs nation= on the char line");
@@ -751,6 +787,16 @@ internal sealed class Flow
                     if (st.Amount is < 0 or > 255) throw Err($"rank {st.Amount} is out of range");
                     st.Value = w.Length > 2 ? KeyInt(w[2], "points", Err) : -1;
                     if (w.Length > 2 && st.Value is < 0 or > 65535) throw Err($"rank points {st.Value} are out of range");
+                    break;
+                case "opclears":
+                    // quest rework C5 CO6: seed a char's all-time clears of a (decoded, playable) op in char_campaign_ops,
+                    // so the x16 unlock of the next tier reads a released gate. opclears <opKey> <count>.
+                    Args(2, 2);
+                    if (XI.QuestContent.Campaign.CampaignOpTable.ByKey(w[1]) is not { Id: > 0 })
+                        throw Err($"opclears takes a decoded (playable) op key: {w[1]}");
+                    st.Name = w[1];
+                    st.Amount = Int(w[2], Err);
+                    if (st.Amount is < 0 or > 65535) throw Err($"opclears count is 0 to 65535: {w[2]}");
                     break;
                 case "title":
                     Args(1, 1);
@@ -1030,6 +1076,14 @@ internal sealed class Flow
                     Args(1, 1);
                     st.Value = ResolveInt(typeof(UnityLeader), "unity leader", w[1], Err);
                     break;
+                case "allegiance":
+                    // allegiance <n>: chars.campaign_allegiance before the login, player:setCampaignAllegiance after it
+                    Args(1, 1);
+                    if (!int.TryParse(w[1], NumberStyles.None, CultureInfo.InvariantCulture, out int nation) ||
+                        nation > 3)
+                        throw Err($"allegiance takes 0 to 3, not {w[1]}");
+                    st.Value = nation;
+                    break;
                 case "record":
                     Args(1, 9);
                     st.Status = w[1];
@@ -1210,6 +1264,10 @@ internal sealed class Flow
 
     // an IDs.lua key: all capitals, digits and _ (SARCOPHAGUS_OFFSET)
     private static readonly System.Text.RegularExpressions.Regex IdsKey = new(@"^[A-Z][A-Z0-9_]*$");
+    // an NPC's IDs.lua key (trigger / trade): an IDs key, or one that starts with _ (quest rework C5 A1: ID.npc._JUL, a
+    // hatch of Mamool Ja Training Grounds, whose NPC name _jul an instance flow cannot name: its parse zone is the
+    // entry's)
+    private static readonly System.Text.RegularExpressions.Regex NpcIdsKey = new(@"^_?[A-Z][A-Z0-9_]*$");
 
     // trigger / trade's NPC: <Npc>, <Npc>+<n>, <KEY>, <KEY>+<n> (n from 1). A word that is an NPC's name is that NPC (a
     // name may hold a '+'); else the part before its last '+' is the name or key, the rest the offset
@@ -1227,7 +1285,7 @@ internal sealed class Flow
                 name = word.Substring(0, plus);
             }
         }
-        if (!IsNpc(zone, name, npcs) && IdsKey.IsMatch(name)) st.NpcKey = true;
+        if (!IsNpc(zone, name, npcs) && NpcIdsKey.IsMatch(name)) st.NpcKey = true;
         st.Name = st.NpcKey ? name : ResolveNpc(zone, name, npcs, err);
     }
 

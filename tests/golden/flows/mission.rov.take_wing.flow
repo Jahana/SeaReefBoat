@@ -1,0 +1,20 @@
+# Take Wing (RoV 2-11, mission.rov.take_wing; id 66: only a `current` line): Aht Urhgan Whitegate's trigger area 5 (the
+# Teahouse). A level 75 Warrior of Bastok in Whitegate with it current, ToAU Royal Puppeteer (11), a fresh char's CoP
+# (101), after the zone-in lock. Into area 5: the progress event 168 with option 0 hasCompletedPath 0 and text table 0;
+# finished: completed (Prime Number current). Out (a weather packet with the walk) and in again: no event.
+lists AhtUrhganWhitegate/onTriggerAreaEnter/5 AhtUrhganWhitegate/onEventFinish/168
+char zone=AhtUrhganWhitegate pos=80,-6,-140 job=WAR lvl=75 nation=1
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Soa Abomination current
+mission Toau RoyalPuppeteer current
+mission Rov TakeWing current
+login
+tick 1000                                # past the zone-in lock
+tick 1000
+tick 1000
+walk 80,-6,-130                          # 168, [0] 0
+finish                                   # completed
+walk 80,-6,-140                          # out
+walk 80,-6,-130                          # no event
+finish-if-event

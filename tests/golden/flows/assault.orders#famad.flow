@@ -1,0 +1,17 @@
+# Famad (area 2's mission giver, eventOffset 275). Rank 0: event 281 (275 + 6), its finish does nothing. With the PSC
+# badge, an ID tag and 3000 Lebros points (a GM's addCurrency): the menu 275 (rank 1, the tag, 3000 points); an update
+# with item 1 sends 0, 0, 3000, 0, 2; option 337 (mission 21, Excavation Duty) gives the area's orders
+# (KEYITEM_OBTAINED), sets current assault 21, takes the tag and adds the area's map (no message). The menu again (no
+# tag, current 21); item 1 bought: the Insomnia Earring (ITEM_OBTAINED), its 3000 points taken.
+char zone=AhtUrhganWhitegate pos=120,0,-40 job=WAR lvl=75
+login
+trigger Famad
+finish
+keyitem PscWildcatBadge
+keyitem ImperialArmyIdTag
+currency lebros_assault_point 3000
+trigger Famad
+update 275 option=16386
+finish option=337
+trigger Famad
+finish option=16386

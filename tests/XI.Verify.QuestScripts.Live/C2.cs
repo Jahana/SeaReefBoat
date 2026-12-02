@@ -80,8 +80,18 @@ internal static partial class Program
         RunC3Prep();
         // quest rework C3 PR1: testimony_single_use on a C# battlefield (C3Testimony.cs)
         RunC3Testimony();
+        // quest rework C3 B1: the PR1 seam's guards (C3Testimony.cs)
+        RunC3B1Seam();
+        // quest rework C3 B2: a module override of another battlefield method is a loader error (C3B2Overrides.cs)
+        RunC3B2Overrides();
         // quest rework C3 PR2: a C# battlefield's deferred callbacks (C3Callbacks.cs)
         RunC3PR2Live();
+        // quest rework C3 Finale F2: battlefield.lua holds no class; the frozen copy (C3FinaleF2.cs)
+        RunC3FinaleF2();
+        // quest rework C5 P1: C# instance scripts in the engine's cache (C5Instances.cs)
+        RunC5Instances();
+        // quest rework C5 I2: rowless instance ports, the Nyzul module claim (C5I2.cs)
+        RunC5I2Live();
         zone.TestQuestScripts.Clear();
         NewWorld();
     }

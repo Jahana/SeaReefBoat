@@ -1,0 +1,60 @@
+# Chamber of Oracles' Roar! A Cat Burglar Bares Her Fangs (battlefield 200, AMK 10's fight) with two helpers in the
+# leader's party, none with the talisman: main has AMK 10 current at status 0 and the Navaratna Talisman; eve has AMK
+# 10 completed and Relief! A Triumphant Return (AMK 11) current; bob has AMK 10 current at status 1 (a GM). Each takes
+# the menu and enters area 1 (eve by the completed mission, bob by status 1 or more as a non-registrant;
+# onlyInitiator: neither needs the talisman). Nanaa Mihgo killed: WON: 32001 to all three (eve's and bob's with the
+# skip flag 1); each finish: no title, no experience, no mission change. The rival lines (ASA, RoV, SoA, ACP) keep the
+# other logs' first missions quiet.
+char zone=ChamberOfOracles pos=-218.6,-1.9,23.0 job=WAR lvl=75
+char eve zone=ChamberOfOracles pos=-218.6,-1.9,23.0 job=WAR lvl=75
+char bob zone=ChamberOfOracles pos=-218.6,-1.9,23.0 job=WAR lvl=75
+mission Asa BurgeoningDread current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Amk RoarACatBurglarBaresHerFangs current
+keyitem NavaratnaTalisman
+eve: mission Asa BurgeoningDread current
+eve: mission Rov ARhapsodyForTheAges current
+eve: mission Soa Abomination current
+eve: mission Acp ACrystallineProphecyFin current
+eve: mission Amk RoarACatBurglarBaresHerFangs completed
+eve: mission Amk ReliefATriumphantReturn current
+bob: mission Asa BurgeoningDread current
+bob: mission Rov ARhapsodyForTheAges current
+bob: mission Soa Abomination current
+bob: mission Acp ACrystallineProphecyFin current
+bob: mission Amk RoarACatBurglarBaresHerFangs current
+login
+eve: login
+bob: login
+bob: missionstatus Amk 1
+invite eve
+eve: accept
+invite bob
+bob: accept
+trigger SC_Entrance                     # the 32000 menu
+update 32000 option=129                 # index 8, area 1
+finish
+eve: trigger SC_Entrance                     # the 32000 menu
+eve: update 32000 option=129                 # index 8, area 1
+eve: finish
+bob: trigger SC_Entrance                     # the 32000 menu
+bob: update 32000 option=129                 # index 8, area 1
+bob: finish
+tick 2000                               # the first tick
+effect 49                               # a GM: Perfect Dodge
+effect 50                               # a GM: Invincible
+effect 522                              # a GM: Elemental Sforzo
+kill NANAA_MIHGO                        # allDeath: WON
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+eve: finish-if-event
+bob: finish-if-event
+tick 11000
+tick 10000

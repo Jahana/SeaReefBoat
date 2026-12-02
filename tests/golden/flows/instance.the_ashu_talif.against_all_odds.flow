@@ -1,0 +1,41 @@
+# Against All Odds (the Corsair's quest), the instance run (The Ashu Talif, instance 6001,
+# scripts/zones/The_Ashu_Talif/instances/against_all_odds.lua): a level 50 Corsair in Arrapago Reef by the Cutter
+# (Navigating the Unfriendly Seas completed, Against All Odds accepted at Prog 1, the Life Float; GMs). The Cutter's own
+# script (xi.instance.onTrigger: row 6000's registryRequirements, The Black Coffin's, refuses; row 6001's, this
+# instance's, holds: the float, the quest accepted, Prog 1) plays 221 (54, -9, 0, 99, 6); its updates request the
+# instance; in the tick the run is made (onInstanceCreatedCallback: xi.instance's; onInstanceCreated: Gowam and Yazquhl
+# spawned). 221's finish on option 4 (xi.instance.onEventFinish) sends the char into The Ashu Talif (the zone's
+# onInstanceZoneIn: the entry position, the temporary item 5349). The registration: the Life Float fades
+# (FADES_INTO_NOTHINGNESS) and is taken, TIME_TO_COMPLETE 30. GM effects keep the char alive (test setup). Gowam killed
+# with no killer: his death text, progress 1; Yazquhl killed the same way: his text, progress 2: the instance's
+# onInstanceProgressUpdate completes the run, onInstanceComplete sets Prog 2 (and Wait 0: no row) and plays 102. 102's
+# finish (the zone's) sends the char to Arrapago Reef; the login's zone-in (from The Ashu Talif at Prog 2) plays the
+# quest's 238 (left open), finished: the quest completed (the Corsair's Tricorne).
+lists ArrapagoReef/onZoneIn/1 ArrapagoReef/onEventFinish/238
+char zone=ArrapagoReef pos=-463.026,-2,-394.478 job=COR lvl=50
+quest AhtUrhgan.NavigatingTheUnfriendlySeas completed
+quest AhtUrhgan.AgainstAllOdds accepted
+charvar Quest[6][26]Prog 1
+keyitem LifeFloat
+login
+trigger Cutter
+update 221 option=0
+tick 1000
+update 221 option=0
+tick 1000
+tick 1000
+finish option=4
+tick 400
+login
+tick 3000
+effect 49
+effect 50
+effect 522
+kill #17022977 nokiller
+tick 5000
+kill #17022978 nokiller
+tick 5000
+finish
+tick 400
+login open
+finish

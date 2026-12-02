@@ -1,0 +1,34 @@
+# Arciela's Missive (SoA 5-1-1, mission.soa.arcielas_missive): a level 99 Warrior in Western Adoulin (the rival lines,
+# Arciela's Missive current), holding the Hastily Scribbled Note, not yet seen. Levil plays 183 (256, 0, 3, 0, 67108863,
+# 2811819, 4095, 4; no Levil.lua, no default action). A GM warp to Eastern Adoulin: Ploh Trishbahk (Option 0) plays 1554
+# (257, 2621, 2964, 0, -806879873, -2013266313, 3, 0), whose finish sets the Option var to 1; Ploh Trishbahk (Option 1):
+# the mission answers nothing, so Eastern Adoulin's default 563 (DefaultActions; Ploh Trishbahk has no npc Lua). A GM
+# warp to Western Adoulin by the Sunrise Beacon: the note unseen, the mission answers nothing, so Western Adoulin's
+# default NOTHING_OUT_OF_ORDINARY (DefaultActions). The note seen (a GM's seekeyitem): the Sunrise Beacon plays 179
+# (256, 3930, 5, 5, 65306623, 1589031, 4095, 131116), whose finish completes the mission (Heroes Unite current, the
+# Option var cleared) and takes the note (KEYITEM_LOST). The Sunrise Beacon then answers NOTHING_OUT_OF_ORDINARY again:
+# Heroes Unite has no handler there.
+lists WesternAdoulin/Levil/onTrigger WesternAdoulin/Sunrise_Beacon/onTrigger WesternAdoulin/onEventFinish/179
+lists EasternAdoulin/Ploh_Trishbahk/onTrigger EasternAdoulin/onEventFinish/1554
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa ArcielasMissive current
+keyitem HastilyScribbledNote
+login
+trigger Levil                           # 183
+finish
+warp 100,-40.15,-50 EasternAdoulin
+trigger Ploh_Trishbahk                  # Option 0: 1554
+finish                                  # Option 1
+trigger Ploh_Trishbahk                  # Option 1: the default 563
+finish-if-event
+warp 116.7,32,177.9 WesternAdoulin
+trigger Sunrise_Beacon                  # the note unseen: NOTHING_OUT_OF_ORDINARY
+finish-if-event
+seekeyitem HastilyScribbledNote
+trigger Sunrise_Beacon                  # 179
+finish                                  # completed, the note taken
+trigger Sunrise_Beacon                  # Heroes Unite has none: NOTHING_OUT_OF_ORDINARY
+finish-if-event

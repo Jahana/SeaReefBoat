@@ -1,0 +1,27 @@
+# Early Bird Catches the Wyrm (battlefield.early_bird_catches_the_wyrm): the exit and the clearance kept. A level 75
+# Warrior with a Themis Orb: traded, the menu; 177 (area 1): registered, entered: A_CRACK_HAS_FORMED (the orb's wear),
+# ENTERING_THE_BATTLEFIELD_FOR (index 11), MEMBERS_OF_YOUR_ALLIANCE (18: the content's maxPlayers),
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (30), no level restriction. Finished: in the arena. Burning_Circle (arena 1's) in the
+# battlefield: 32003; finished with 4: leaveBattlefield(1) (EXIT: no event). A GM warp back by BC_Entrance: the zone-in
+# gives the clearance back (effect 254: the char registered, the battlefield not in progress). The orb traded with the
+# clearance: WAIT_LONGER (a basic message). BC_Entrance's trigger with the clearance: checkRequirements as no registrant
+# (no trade needed then): the menu (enterExisting 1); 177 (area 1): registered, entered: A_CRACK_HAS_FORMED (the orb's
+# wear, again), ENTERING_THE_BATTLEFIELD_FOR (index 11), MEMBERS_OF_YOUR_ALLIANCE (18: the content's maxPlayers),
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (30), no level restriction. Finished: in the arena. Burning_Circle: inside again: 32003;
+# finished with 0: not 4: still inside.
+lists BalgasDais/BC_Entrance/onTrigger BalgasDais/BC_Entrance/onTrade BalgasDais/Burning_Circle/onTrigger BalgasDais/onEventFinish/32003
+char zone=BalgasDais pos=300.4,-124.1,341.3 job=WAR lvl=75
+item ThemisOrb
+login
+trade BC_Entrance ThemisOrb x1
+update 32000 option=177
+finish
+trigger Burning_Circle
+finish option=4
+warp 300.4,-124.1,341.3 BalgasDais
+trade BC_Entrance ThemisOrb x1
+trigger BC_Entrance
+update 32000 option=177
+finish
+trigger Burning_Circle
+finish option=0

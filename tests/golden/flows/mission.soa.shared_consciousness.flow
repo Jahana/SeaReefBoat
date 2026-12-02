@@ -1,0 +1,23 @@
+# Shared Consciousness (SoA 3-3-4, mission.soa.shared_consciousness): a level 99 Warrior in Western Adoulin (the rival
+# lines, Shared Consciousness current). Levil plays 141. A GM warp to Eastern Adoulin: the Boarding House door plays
+# 1513, whose finish completes the mission: 1000 exp (0x02D), 1000 bayld (BAYLD_OBTAINED), the title Sunshine Cadet,
+# Clear Skies current and its Timer var 8001 (tomorrow). The door again (Clear Skies current): NOTHING_OUT_OF_ORDINARY
+# (Eastern Adoulin's DefaultActions). A GM warp to Western Adoulin: Levil plays 141 (Clear Skies', the Timer
+# tomorrow).
+lists WesternAdoulin/Levil/onTrigger EasternAdoulin/Door_Boarding_House/onTrigger EasternAdoulin/onEventFinish/1513
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa SharedConsciousness current
+login
+trigger Levil                           # 141
+finish
+warp -41,-0.15,-38 EasternAdoulin
+trigger Door_Boarding_House             # 1513
+finish                                  # completed: 1000 exp, 1000 bayld, Sunshine Cadet, Clear Skies' Timer 8001
+trigger Door_Boarding_House             # Clear Skies current: NOTHING_OUT_OF_ORDINARY (DefaultActions)
+finish-if-event
+warp -85,3.35,12.6 WesternAdoulin
+trigger Levil                           # Clear Skies, the Timer tomorrow: 141
+finish

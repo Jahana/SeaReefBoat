@@ -1,20 +1,21 @@
-# Trust: Ingrid against SoA A Curse from the Past (missions/soa/3_1_2_A_Curse_from_the_Past.lua, Rigobertine): the
-# Windurst Trust Permit, The Merciless One completed, A Curse from the Past current. Without the Eternal Flame: 1521
-# (progress) against 5062; with it (a GM): 1522 (once per zone) against 5062. Two talks each.
+# Trust: Ingrid against SoA A Curse from the Past (src/XI.QuestContent/Missions/Soa/ACurseFromThePast.cs, Rigobertine):
+# the Windurst Trust Permit, The Merciless One completed, A Curse from the Past current. Without the Eternal Flame:
+# talk 1 plays 1521, whose finish gives the Eternal Flame and sets status 1; talk 2 plays 1522 (once per zone).
+# The GM keyitem line then changes nothing (the flame is held); talks 3 to 5 play 5062.
 lists EasternAdoulin/Rigobertine/onTrigger EasternAdoulin/onEventFinish/5062
 char zone=EasternAdoulin pos=68,-40.15,12.2 job=WAR lvl=99
 keyitem WindurstTrustPermit
 mission Soa TheMercilessOne completed
 mission Soa ACurseFromThePast current
 login
-trigger Rigobertine                     # 1521 and 5062
+trigger Rigobertine                     # 1521
 finish-if-event
-trigger Rigobertine                     # the second talk
+trigger Rigobertine                     # 1522
 finish-if-event
-keyitem EternalFlame                    # a GM
-trigger Rigobertine                     # 1522 and 5062
+keyitem EternalFlame                    # a GM; already held
+trigger Rigobertine                     # 5062
 finish-if-event
-trigger Rigobertine                     # the second talk
+trigger Rigobertine                     # 5062
 finish-if-event
-trigger Rigobertine                     # the third talk
+trigger Rigobertine                     # 5062
 finish-if-event

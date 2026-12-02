@@ -1,0 +1,40 @@
+# Shattering Stars (BRD) (battlefield.shattering_stars_brd#exit, Qu'Bia Arena): a level 66 Bard at level cap 70,
+# Shattering Stars accepted with Quest[3][132]tradedTestimony 1 (GMs), one Bard's Testimony. Entered (area 1, 113) by
+# the testimony: TESTIMONY_WEARS (3 shown, 2 left). Burning_Circle: 32003; option 0 stays; Burning_Circle again, option
+# 4: out. 10 s; a warp back to BC_Entrance; in again: TESTIMONY_WEARS (2 shown, 1 left: wear 2); Burning_Circle, option
+# 4: out. 10 s, back, in again: TESTIMONY_WEARS (1 shown, 0 left: wear 3); Burning_Circle, option 4: out. 10 s, back;
+# the fourth trade: TESTIMONY_IS_TORN 7295 with the item (worn 3 of 3, xi.battlefield.itemUses), no menu. The zone's
+# entry hooks are its first content's, Battlefield[527], Awful Autopsy, (every trace's `order
+# 206/BC_Entrance/onTrade=Battlefield[527]`; Lua at the record, C# since B5): the framework's onEntryTrade makes the
+# worn check on this content (on C# since B5: this content's requiredItems:worn).
+lists QubiaArena/BC_Entrance/onTrade QubiaArena/onEventUpdate/32000 QubiaArena/onEventFinish/32000 QubiaArena/Burning_Circle/onTrigger QubiaArena/onEventFinish/32003
+char zone=QubiaArena pos=-212.2,-24.6,20.1 job=BRD lvl=66
+levelcap 70
+quest Jeuno.ShatteringStars accepted
+charvar Quest[3][132]tradedTestimony 1
+item BardsTestimony
+login
+trade BC_Entrance BardsTestimony x1
+update 32000 option=113
+finish
+trigger Burning_Circle
+finish option=0
+trigger Burning_Circle
+finish option=4
+tick 10000
+warp -212.2,-24.6,20.1 QubiaArena
+trade BC_Entrance BardsTestimony x1
+update 32000 option=113
+finish
+trigger Burning_Circle
+finish option=4
+tick 10000
+warp -212.2,-24.6,20.1 QubiaArena
+trade BC_Entrance BardsTestimony x1
+update 32000 option=113
+finish
+trigger Burning_Circle
+finish option=4
+tick 10000
+warp -212.2,-24.6,20.1 QubiaArena
+trade BC_Entrance BardsTestimony x1

@@ -1,0 +1,32 @@
+# The Purgation (SoA 3-1-3, mission.soa.the_purgation): a level 99 Warrior in Western Adoulin with the Eternal Flame,
+# the Vial of Untainted Holy Water, the Piece of a Stone Wall and the Weather Vane Wings (the rival lines, The
+# Purgation current). Levil plays 138. A GM warp to Eastern Adoulin, outside trigger area 1: Erminold plays 1526 (no
+# npc Lua, no default action). Back outside area 1; 3 s for the ZoningIn timer. Walking into area 1 (around Ploh
+# Trishbahk) plays 1510, whose finish completes the mission (The Key current), sets The Key's Timer var to 8001
+# (tomorrow: the harness's day is 8000) and takes the four key items (no message). Out and in again: nothing. Erminold
+# (The Key current): nothing (an event release).
+lists EasternAdoulin/Erminold/onTrigger EasternAdoulin/onTriggerAreaEnter/1 EasternAdoulin/onEventFinish/1510 WesternAdoulin/Levil/onTrigger
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa ThePurgation current
+keyitem EternalFlame
+keyitem VialOfUntaintedHolyWater
+keyitem PieceOfAStoneWall
+keyitem WeatherVaneWings
+login
+trigger Levil                           # 138
+finish
+warp 100,-40.15,-50 EasternAdoulin
+trigger Erminold                        # 1526
+finish
+walk 100,-40.15,-50
+tick 3000
+walk 100,-40.15,-62                     # into area 1: 1510
+finish                                  # completed: The Key's Timer 8001, the four key items gone
+walk 100,-40.15,-50
+walk 100,-40.15,-62                     # in again: nothing
+finish-if-event
+trigger Erminold                        # The Key current: nothing
+finish-if-event

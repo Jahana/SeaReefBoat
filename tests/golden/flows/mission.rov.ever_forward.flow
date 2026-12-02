@@ -1,0 +1,27 @@
+# Ever Forward (RoV 2-7, mission.rov.ever_forward): Aht Urhgan Whitegate's Imperial Whitegate. A level 75 Warrior of
+# Bastok in Whitegate with it current, ToAU Imperial Schemes (10). Twice: UNABLE_TO_PROGRESS_ROV (Message priority, over
+# the gate's DefaultActions GATE_IS_FIRMLY_CLOSED; no fallback turn: the gate has no script). ToAU Royal Puppeteer (11)
+# current (a GM): the progress event 166 with text table 0; finished: completed (the Cipher: Nashmeira II,
+# ITEM_OBTAINED; Reunited current), then player:completeMission of Aphmau's Light (not current: a warning, nothing
+# changes) and player:addMission of Reunited (over Reunited: a warning). Reunited has no gate handler:
+# GATE_IS_FIRMLY_CLOSED.
+lists AhtUrhganWhitegate/Imperial_Whitegate/onTrigger AhtUrhganWhitegate/onEventFinish/166
+warning: lua: completeMission: 62 on log 13 is not the current mission -- Ever Forward's 166 finish: player:completeMission of Aphmau's Light, not current (Reunited is) (EverForward.cs:72; ZoneHost.Progress.cs, as C++ ShowWarning)
+warning: lua: addMission: overwriting current mission 64 of log 13 with 64 -- Ever Forward's 166 finish: player:addMission of Reunited over Reunited, the current mission mission:complete left (EverForward.cs:73; ZoneHost.Progress.cs, as C++ ShowWarning)
+warning: lua: addMission: overwriting current mission 10 of log 4 with 11 -- a GM's addMission of ToAU Royal Puppeteer over Imperial Schemes (ZoneHost.Progress.cs, as C++ ShowWarning)
+char zone=AhtUrhganWhitegate pos=40,-6,-30 job=WAR lvl=75 nation=1
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Soa Abomination current
+mission Toau ImperialSchemes current
+mission Rov EverForward current
+login
+trigger Imperial_Whitegate               # UNABLE_TO_PROGRESS_ROV
+finish-if-event
+trigger Imperial_Whitegate               # UNABLE_TO_PROGRESS_ROV
+finish-if-event
+mission Toau RoyalPuppeteer current      # a GM
+trigger Imperial_Whitegate               # 166
+finish                                   # completed (Reunited current), the two warnings
+trigger Imperial_Whitegate               # GATE_IS_FIRMLY_CLOSED
+finish-if-event

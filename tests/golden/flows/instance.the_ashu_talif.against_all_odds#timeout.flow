@@ -1,0 +1,41 @@
+# Against All Odds, the instance run failed by time (The Ashu Talif, instance 6001, 30 minutes): a level 50 Corsair at
+# Prog 1 with the float, as the base flow. The Cutter's own script (xi.instance.onTrigger: row 6000's
+# registryRequirements, The Black Coffin's, refuses; row 6001's, this instance's, holds: the float, the quest accepted,
+# Prog 1) plays 221 (54, -9, 0, 99, 6); its updates request the instance; in the tick the run is made
+# (onInstanceCreatedCallback: xi.instance's; onInstanceCreated: Gowam and Yazquhl spawned). 221's finish on option 4
+# (xi.instance.onEventFinish) sends the char into The Ashu Talif (the zone's onInstanceZoneIn: the entry position, the
+# temporary item 5349). The registration: the Life Float fades (FADES_INTO_NOTHINGNESS) and is taken, TIME_TO_COMPLETE
+# 30. GM effects keep the char alive (test setup). Then the clock moved on with no kill: xi.instance.updateInstanceTime
+# (the instance's onInstanceTimeUpdate) shows TIME_REMAINING_MINUTES 10 and 5, then TIME_REMAINING_SECONDS 60, 30 and
+# 10; past the limit the run fails and the instance's onInstanceFailure plays MISSION_FAILED (10, 10) and 102. 102's
+# finish sends the char to Arrapago Reef; the login's zone-in plays nothing (Prog 1).
+lists ArrapagoReef/onZoneIn/1
+char zone=ArrapagoReef pos=-463.026,-2,-394.478 job=COR lvl=50
+quest AhtUrhgan.NavigatingTheUnfriendlySeas completed
+quest AhtUrhgan.AgainstAllOdds accepted
+charvar Quest[6][26]Prog 1
+keyitem LifeFloat
+login
+trigger Cutter
+update 221 option=0
+tick 1000
+update 221 option=0
+tick 1000
+tick 1000
+finish option=4
+tick 400
+login
+tick 3000
+effect 49
+effect 50
+effect 522
+tick 1200000
+tick 300000
+tick 240000
+tick 25000
+tick 20000
+tick 10000
+tick 2000
+finish
+tick 400
+login

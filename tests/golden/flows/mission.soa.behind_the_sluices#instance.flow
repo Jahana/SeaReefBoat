@@ -1,0 +1,38 @@
+# Behind the Sluices, the instance run (Rala Waterways [U],
+# scripts/zones/Rala_Waterways_U/instances/behind_the_sluices.lua): a level 99 Warrior in Rala Waterways (the rival
+# lines, Behind the Sluices current) with the Waterway Facility Crank, status 2 (a GM: 361's option 1). The Antiquated
+# Sluice Gate's own script (xi.instance.onTrigger) plays 5511 (258, 8); its updates request the instance
+# (createInstance) and its finish on option 8 sends the char into Rala Waterways [U] (a setPos: the next login is the
+# zone-in, placed at the entry position). The registration takes the crank (KEYITEM_LOST). The four enemies killed (The
+# Keeper, Mistdagger, the two Briars, by id): the fourth kill's step plays the instance's onInstanceComplete: 1000 and
+# status 3; a second 1000 is refused while the first is open (the kill's expect-error). 1000's finish (Rala Waterways
+# [U]'s Zone.lua, option 0) sends the char back to Rala Waterways (a setPos): the login's zone-in plays the mission's
+# 353 (status 3, left open), whose finish completes the mission (The Leafkin Monarch current).
+lists RalaWaterways/onZoneIn/1 RalaWaterways/onEventFinish/353
+char zone=RalaWaterways pos=-530,-7,61 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa BehindTheSluices current
+keyitem WaterwayFacilityCrank
+login
+missionstatus Soa 2                     # a GM: 361's option 1
+trigger Antiquated_Sluice_Gate          # its script: 5511 (258, 8)
+update 5511 option=0                    # the instance requested
+tick 1000                               # the instance created
+update 5511 option=0
+tick 1000
+tick 1000
+finish option=8                         # into Rala Waterways [U] (a setPos)
+tick 400
+login                                   # the zone-in, at the entry position
+tick 3000                               # the registration: the crank lost
+walk -110,-6.3,-350                     # by the enemies
+kill #17838147                          # The Keeper
+kill #17838148                          # Mistdagger
+kill #17838149                          # The Briars
+kill #17838150 expect-error "tried to start event 1000 while already in it"
+finish                                  # 1000 option 0: to Rala Waterways (a setPos)
+tick 400
+login open                              # status 3: 353
+finish                                  # completed

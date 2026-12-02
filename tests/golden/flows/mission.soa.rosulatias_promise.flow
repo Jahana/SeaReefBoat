@@ -1,0 +1,24 @@
+# Rosulatia's Promise (SoA 4-3-7, mission.soa.rosulatias_promise): a level 99 Warrior in Western Adoulin (the rival
+# lines, Rosulatia's Promise current) with the World Tree Sapling. Levil plays 166 (no Levil.lua, no default action). A
+# GM warp to Leafallia: the Heroic Footprints play 3 (0, 2957690, 1756, 0, 58029558, 583232, 4095, 131184), left open;
+# its update on 0 sends nothing, on 1 the 05C [3,0,1756,0,58029558,583232,4905,131184]; its finish completes the mission
+# (The Lightsland current) and takes the World Tree Sapling (LOST_KEYITEM). The Heroic Footprints then play The
+# Lightsland's 5.
+lists WesternAdoulin/Levil/onTrigger Leafallia/Heroic_Footprints/onTrigger Leafallia/onEventUpdate/3
+lists Leafallia/onEventFinish/3
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa RosulatiasPromise current
+keyitem WorldTreeSapling
+login
+trigger Levil                           # 166
+finish
+warp -17.9,-0.4,17.5 Leafallia
+trigger Heroic_Footprints               # 3
+update 3 option=0                       # nothing
+update 3 option=1                       # 05C [3,0,1756,0,58029558,583232,4905,131184]
+finish                                  # completed: the sapling taken, The Lightsland current
+trigger Heroic_Footprints               # The Lightsland's 5
+finish

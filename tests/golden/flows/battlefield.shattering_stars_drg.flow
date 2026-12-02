@@ -1,0 +1,29 @@
+# Shattering Stars (DRG) (battlefield.shattering_stars_drg, Chamber of Oracles): a level 66 Dragoon at level cap 70,
+# Shattering Stars accepted with Quest[3][132]tradedTestimony 1 (GMs), one Dragoon's Testimony. The testimony traded to
+# SC_Entrance: the 32000 menu (0,0,0,16: index 4). Updates: 0 ignored; 64 (area 0) and 68 (area 4): REQS_NOT_MET (5);
+# 65 (area 1): registered, entered: TESTIMONY_WEARS 7296 (the item, 3 shown, 2 left: its wear 0 -> 1),
+# ENTERING_THE_BATTLEFIELD_FOR 7609 (index 4), MEMBERS_OF_YOUR_PARTY (1), TIME_LIMIT_FOR_THIS_BATTLE_IS (10); the
+# testimony kept. Finished: in the arena. MAAT+6 brought to 1 HP (unkillable): in the kill step his mob script's
+# YOU_DECIDED_TO_SHOW_UP, THAT_LL_HURT_IN_THE_MORNING and YOUVE_COME_A_LONG_WAY, and 32001 (1,600,0,2,168,4: area 1, 2
+# s inside, index 4). Finished: the battlefield's onEventFinishWin (nothing shown), then the quest's 32001
+# (jeuno.shattering_stars, C#; battlefieldWin 196): a Scroll of Instant Warp (ITEM_OBTAINED), Prog 14 (the job),
+# maatsCap 8192, the title Maat Masher (454). 11 s, then 10 s: the effects 143 and 254 (the battlefield's) removed.
+uncovered: group:1:allDeath -- Maat is unkillable (Maat_drg.lua:32, setUnkillable(true) in onMobSpawn): the kill step leaves him at 1 HP in every win of this key's flows, and his mob script wins the fight with battlefield:win() (Maat_drg.lua:107, onMobFight below 20%); the allDeath is pinned by the c3 B1 groups check
+lists ChamberOfOracles/SC_Entrance/onTrade ChamberOfOracles/onEventUpdate/32000 ChamberOfOracles/onEventFinish/32000 ChamberOfOracles/onEventFinish/32001
+char zone=ChamberOfOracles pos=-218.6,-1.9,23.0 job=DRG lvl=66
+levelcap 70
+quest Jeuno.ShatteringStars accepted
+charvar Quest[3][132]tradedTestimony 1
+item DragoonsTestimony
+login
+trade SC_Entrance DragoonsTestimony x1
+update 32000 option=0
+update 32000 option=64
+update 32000 option=68
+update 32000 option=65
+finish
+kill MAAT+6
+finish
+finish-if-event
+tick 11000
+tick 10000

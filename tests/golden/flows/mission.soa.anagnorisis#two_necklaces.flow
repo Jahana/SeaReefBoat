@@ -1,0 +1,19 @@
+# Anagnorisis (SoA 4-5-1, mission.soa.anagnorisis#two_necklaces): a level 99 Warrior in Eastern Adoulin (the rival
+# lines, Anagnorisis current), holding Ygnas's Resolve and Arciela's Grace. A walk beside Ploh Trishbahk. Arciela's
+# Grace traded: the mission's findRewardItem answers Ygnas's Resolve (the first of the table the char holds), so the
+# trade does not match and nothing answers (no packet). Ygnas's Resolve traded: 1544 (28377, 23, 2964, 975, 4063, 1999,
+# 1999, 4), whose finish completes the mission (Just the Thing current) and takes the Resolve.
+lists EasternAdoulin/Ploh_Trishbahk/onTrigger EasternAdoulin/Ploh_Trishbahk/onTrade EasternAdoulin/onEventFinish/1544
+char zone=EasternAdoulin pos=100,-40.15,-50 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Anagnorisis current
+item YgnassResolve
+item ArcielasGrace
+login
+walk 102,-40.15,-63.8                  # beside Ploh Trishbahk
+trade Ploh_Trishbahk ArcielasGrace x1   # the first found is Ygnas's Resolve: nothing
+finish-if-event
+trade Ploh_Trishbahk YgnassResolve x1   # 1544
+finish                                  # completed, the Resolve taken

@@ -1,0 +1,25 @@
+# AMK 13 current, progress 2, the Trivia Challenge Kupon: question 5 at Option One; three updates on option 11 roll a
+# wrong-answer text each (8167, 8166, 8167); option 1 sends the answers; the finish on option 0 resets the puzzle;
+# Option Two then rolls new questions, 200 (1, question 2); its finish on option 1 moves to question 2, and Option Two
+# again (the previous stooge) gives no event: its DefaultActions text (6422). The rival lines (ASA, RoV, SoA, ACP) keep
+# the other logs' first missions quiet.
+char zone=Xarcabard pos=124,-23.6,-118 job=WAR lvl=75
+mission Asa BurgeoningDread current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Amk AChallengeYouCouldBeAWinner current
+charvar Mission[10][12]progress 2
+keyitem TriviaChallengeKupon
+login
+trigger Option_One                      # 200, question 1
+update 200 option=11                    # incorrect
+update 200 option=11                    # incorrect
+update 200 option=11                    # incorrect
+update 200 option=1
+finish option=0                         # lost: reset
+trigger Option_Two                      # 200, question 1 again
+update 200 option=2
+finish option=1                         # question 2
+trigger Option_Two                      # the same stooge: nothing
+finish-if-event

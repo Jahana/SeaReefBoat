@@ -8,32 +8,48 @@ using QC = XI.QuestContent;
 // the battlefield kind. Cactuar Suave (Chamber of Oracles) and Rank 2 Mission 2 (Waughroon Shrine) are C#: each is
 // its zone's xi.battlefield.contents entry and in contentsByZone once, a proxy content table with the fields the
 // engine reads. Cactuar Suave's file sorts first in its zone, so it takes the zone's events and SC_Entrance's hooks,
-// which the Lua Cat Burglar Bares Fangs (the next one) would take without it; Rank 2 comes after the Lua 3,2,1... and
-// takes only Burning_Circle's exit hook. A test-only C# Eye of the Storm (never in XI.QuestContent), whose Lua file
-// stays, takes the Lua content's place at its index, or the slot of its LegacyPath with the file hidden;
-// CSHARP_QUESTS_OFF leaves the Lua file in charge, and with no file logs that it stays in C#; a broken one with no
-// file logs the no-fallback line.
+// which a later Lua content (the fixture) would take without it; Balga's Dais' Rank 2 Mission comes after the Lua
+// fixture there and takes only Burning_Circle's exit hook. A test-only C# copy of the Chamber of Oracles fixture
+// (never in XI.QuestContent), whose Lua file is listed, takes the Lua content's place at its index, or the slot of its
+// LegacyPath with the file hidden; CSHARP_QUESTS_OFF leaves the Lua file in charge, and with no file logs that it
+// stays in C#; a broken one with no file logs the no-fallback line.
+//
+// The Lua contents are test-only fixtures (quest rework C3 B0, PR3), since part 2 deletes every Lua battlefield file:
+// Fixtures/C3_Battlefield_Coo.lua (DRAGON_SCALES, listed as Chamber_of_Oracles/qsl_fixture, after cactuar_suave) and
+// Fixtures/C3_Battlefield_Balga.lua (V_FORMATION, listed as Balgas_Dais/QSL_Fixture, the zone's first). Until B0 the
+// checks ran on Eye of the Storm, Cat Burglar Bares Fangs and Waughroon Shrine's 3,2,1...
 internal static partial class Program
 {
-    private const string EyeKey = "battlefield.eye_of_the_storm";
-    private const string EyeLuaFile = "scripts/battlefields/Chamber_of_Oracles/eye_of_the_storm";
-    private const string EyeContainer = "Battlefield[198]";
+    // the Chamber of Oracles fixture: its key, constant, require name, file and container
+    private const string BfFixtureKey = QC.BattlefieldKey.DragonScales;
+    private const string BfFixtureConst = "DRAGON_SCALES";
+    private const string BfFixtureLuaFile = "scripts/battlefields/Chamber_of_Oracles/qsl_fixture";
+    private const string BfFixtureSourceFile = "tests/XI.Verify.QuestScripts.Live/Fixtures/C3_Battlefield_Coo.lua";
+    private const string BfFixtureContainer = "Battlefield[201]";
+    private const int BfFixtureId = QC.Battlefield.DragonScales;
+    // the Balga's Dais fixture
+    private const string BalgaFixtureKey = QC.BattlefieldKey.VFormation;
+    private const string BalgaFixtureConst = "V_FORMATION";
+    private const string BalgaFixtureLuaFile = "scripts/battlefields/Balgas_Dais/QSL_Fixture";
+    private const string BalgaFixtureSourceFile = "tests/XI.Verify.QuestScripts.Live/Fixtures/C3_Battlefield_Balga.lua";
+    private const string BalgaFixtureContainer = "Battlefield[114]";
+    private const int BalgaFixtureId = QC.Battlefield.VFormation;
     private const string NoSuchKey = "battlefield.no_such_battlefield";
 
-    // Eye of the Storm's fields (the essential mobs and the loot left out); exitNpc: its exit NPC
+    // the Chamber of Oracles fixture's fields; exitNpc: its exit NPC
     private sealed class SampleBattlefield : BattlefieldScript
     {
         private readonly string legacyPath_;
 
         public SampleBattlefield(string legacyPath = null, string exitNpc = "Shimmering_Circle",
-                                 string constName = "EYE_OF_THE_STORM")
+                                 string constName = BfFixtureConst)
             : base(constName)
         {
             legacyPath_ = legacyPath;
             Data = new BattlefieldData
             {
-                ZoneId = QC.Zone.ChamberOfOracles, BattlefieldId = QC.Battlefield.EyeOfTheStorm, MaxPlayers = 6,
-                TimeLimit = 1800, Index = 6, EntryNpcs = new[] { "SC_Entrance" }, ExitNpcs = new[] { exitNpc },
+                ZoneId = QC.Zone.ChamberOfOracles, BattlefieldId = BfFixtureId, MaxPlayers = 6,
+                TimeLimit = 1800, Index = 9, EntryNpcs = new[] { "SC_Entrance" }, ExitNpcs = new[] { exitNpc },
                 RequiredItems = new BattlefieldRequiredItems
                 {
                     Items = new[] { QC.Item.LachesisOrb },
@@ -90,37 +106,45 @@ internal static partial class Program
             Lua($"local c = xi.battlefield.contents[{cactuar}] report(#c.requiredItems .. ' ' .. " +
                 "tostring(c.requiredItems[1]) .. ' ' .. tostring(c.requiredItems.wearMessage ~= nil) .. ' ' .. " +
                 "tostring(c.requiredItems.wornMessage ~= nil) .. ' ' .. tostring(c.tradeItems[1]) .. ' ' .. #c.loot)"));
-        Check("c2 battlefield: Cactuar Suave takes Chamber of Oracles' events and SC_Entrance's hooks, the next Lua " +
-              "one (Cat Burglar) none; both keep their exit hooks",
-            $"csharp:{cKey}|csharp:{cKey}|csharp:{cKey}|true||||nil|csharp:{cKey}|" +
-            "scripts/battlefields/Chamber_of_Oracles/cat_burglar_bares_fangs",
+        Check("c2 battlefield: Cactuar Suave takes Chamber of Oracles' events and SC_Entrance's hooks, the later Lua " +
+              "one (the fixture) none; both keep their exit hooks",
+            $"csharp:{cKey}|csharp:{cKey}|csharp:{cKey}|true||||nil|csharp:{cKey}|{BfFixtureLuaFile}",
             $"{Hooks(coo, "SC_Entrance", "onTrigger", cactuar)}|{Hooks(coo, "SC_Entrance", "onTrade", cactuar)}|" +
             $"{Hooks(coo, "onEventUpdate", "32000", cactuar)}|" +
             Lua($"report(tostring(xi.battlefield.contents[{cactuar}].hasListeners))") + "|" +
-            $"{Hooks(coo, "SC_Entrance", "onTrigger", 200)}|{Hooks(coo, "onEventUpdate", "32000", 200)}|" +
-            $"{Hooks(coo, "onEventFinish", "32001", 200)}|" +
-            Lua("report(tostring(xi.battlefield.contents[200].hasListeners))") + "|" +
+            $"{Hooks(coo, "SC_Entrance", "onTrigger", BfFixtureId)}|" +
+            $"{Hooks(coo, "onEventUpdate", "32000", BfFixtureId)}|" +
+            $"{Hooks(coo, "onEventFinish", "32001", BfFixtureId)}|" +
+            Lua($"report(tostring(xi.battlefield.contents[{BfFixtureId}].hasListeners))") + "|" +
             $"{Hooks(coo, "Shimmering_Circle", "onTrigger", cactuar)}|" +
-            Hooks(coo, "Shimmering_Circle", "onTrigger", 200));
-        Check("c2 battlefield: Rank 2 after the Lua 3,2,1...: Burning_Circle's exit hook only, BC_Entrance and the " +
-              "events stay 3,2,1...'s",
-            $"csharp:{rKey}|||nil|scripts/battlefields/Waughroon_Shrine/3_2_1|" +
-            "scripts/battlefields/Waughroon_Shrine/3_2_1",
-            $"{Hooks(ws, "Burning_Circle", "onTrigger", rank2)}|{Hooks(ws, "BC_Entrance", "onTrigger", rank2)}|" +
-            $"{Hooks(ws, "onEventUpdate", "32000", rank2)}|" +
-            Lua($"report(tostring(xi.battlefield.contents[{rank2}].hasListeners))") + "|" +
-            $"{Hooks(ws, "BC_Entrance", "onTrigger", 69)}|{Hooks(ws, "onEventUpdate", "32000", 69)}");
+            Hooks(coo, "Shimmering_Circle", "onTrigger", BfFixtureId));
+        // Balga's Dais: the Lua fixture is the zone's first content, the C# Rank 2 Mission a later one
+        ushort bd = QC.Zone.BalgasDais;
+        int bdRank2 = QC.Battlefield.Rank2Mission;
+        string bdKey = QC.BattlefieldKey.Rank2Mission;
+        Check("c2 battlefield: Balga's Dais' Rank 2 after the Lua fixture: Burning_Circle's exit hook only, " +
+              "BC_Entrance and the events stay the fixture's",
+            $"csharp:{bdKey}|||nil|{BalgaFixtureLuaFile}|{BalgaFixtureLuaFile}|{BalgaFixtureLuaFile}|true",
+            $"{Hooks(bd, "Burning_Circle", "onTrigger", bdRank2)}|{Hooks(bd, "BC_Entrance", "onTrigger", bdRank2)}|" +
+            $"{Hooks(bd, "onEventUpdate", "32000", bdRank2)}|" +
+            Lua($"report(tostring(xi.battlefield.contents[{bdRank2}].hasListeners))") + "|" +
+            $"{Hooks(bd, "BC_Entrance", "onTrigger", BalgaFixtureId)}|" +
+            $"{Hooks(bd, "onEventUpdate", "32000", BalgaFixtureId)}|" +
+            $"{Hooks(bd, "onEventFinish", "32001", BalgaFixtureId)}|" +
+            Lua($"report(tostring(xi.battlefield.contents[{BalgaFixtureId}].hasListeners))"));
 
         // each battlefield's exit hook is its own: the Lua ones' sections keep Battlefield.onExitTrigger (a C# hook
         // written into another content's section too would play the same, so the lookup's owners cannot tell)
-        Check("c2 battlefield: the Lua 3,2,1... and Cat Burglar keep Battlefield.onExitTrigger; the C# ones' are " +
-              "not it",
-            "true true false false",
+        Check("c2 battlefield: the Lua fixtures keep Battlefield.onExitTrigger; the C# ones' (Balga's Dais' and " +
+              "Waughroon Shrine's Rank 2, Cactuar Suave) are not it",
+            "true true false false false",
             Lua("local function exit(id, zone, npc) " +
                 "return tostring(xi.battlefield.contents[id].sections[1][zone][npc]" +
                 ".onTrigger == Battlefield.onExitTrigger) end " +
-                $"report(exit(69, {ws}, 'Burning_Circle') .. ' ' .. exit(200, {coo}, 'Shimmering_Circle') .. ' ' .. " +
-                $"exit({rank2}, {ws}, 'Burning_Circle') .. ' ' .. exit({cactuar}, {coo}, 'Shimmering_Circle'))"));
+                $"report(exit({BalgaFixtureId}, {bd}, 'Burning_Circle') .. ' ' .. " +
+                $"exit({BfFixtureId}, {coo}, 'Shimmering_Circle') .. ' ' .. " +
+                $"exit({bdRank2}, {bd}, 'Burning_Circle') .. ' ' .. exit({rank2}, {ws}, 'Burning_Circle') .. ' ' .. " +
+                $"exit({cactuar}, {coo}, 'Shimmering_Circle'))"));
 
         // Task 9: the BattlefieldMission and BattlefieldQuest proxies carry their class's fields
         int stc = QC.Battlefield.SaveTheChildren, tbe = QC.Battlefield.TrialByEarth;
@@ -146,58 +170,66 @@ internal static partial class Program
                 "tostring(c.isQuest) .. ' ' .. tostring(c.canLoseExp) .. ' ' .. tostring(c.isMission) .. ' ' .. " +
                 "tostring(c.requiredKeyItems[1]))"));
 
-        // a reload: the zones' lists and hooks are the same
+        // a reload: the zones' lists and hooks are the same (Cactuar Suave keeps SC_Entrance and the events, the later
+        // Lua fixture gets neither; its exit hook shows its container is there)
         Lua("InteractionGlobal.reload(true)");
         Check("c2 battlefield: after a reload the zones' contents and hooks are the same",
-            $"{coos}|{wss}|csharp:{cKey}|",
+            $"{coos}|{wss}|csharp:{cKey}|csharp:{cKey}|||{BfFixtureLuaFile}",
             $"{ZoneContents(coo)}|{ZoneContents(ws)}|{Hooks(coo, "SC_Entrance", "onTrigger", cactuar)}|" +
-            Hooks(coo, "SC_Entrance", "onTrigger", 200));
+            $"{Hooks(coo, "onEventUpdate", "32000", cactuar)}|" +
+            $"{Hooks(coo, "SC_Entrance", "onTrigger", BfFixtureId)}|" +
+            $"{Hooks(coo, "onEventUpdate", "32000", BfFixtureId)}|" +
+            Hooks(coo, "Shimmering_Circle", "onTrigger", BfFixtureId));
 
-        // the test Eye of the Storm with its Lua file there: at the Lua content's index, the list otherwise the same
-        Check("c2 battlefield: Eye of the Storm's Lua file is there", "True",
-            File.Exists(Path.Combine(root, EyeLuaFile + ".lua")).ToString());
+        // the test copy of the fixture with its Lua file listed: at the Lua content's index, the list otherwise the
+        // same
+        Check("c2 battlefield: the Chamber of Oracles fixture's Lua file is there, its container the file's",
+            $"True {BfFixtureLuaFile}",
+            $"{File.Exists(Path.Combine(root, BfFixtureSourceFile))} {ContainerFile(BfFixtureContainer)}");
         var luaOrder = zone.ContainerOrder(lua);
-        int luaAt = luaOrder.IndexOf(EyeContainer);
+        int luaAt = luaOrder.IndexOf(BfFixtureContainer);
         int mark = log.Count;
         zone.TestQuestScripts.Add(new SampleBattlefield());
         Lua("InteractionGlobal.reload(true)");
         var order = zone.ContainerOrder(lua);
-        Check("c2 battlefield: registered, the container at Battlefield[198]'s index is the C# one",
-            $"True {luaAt} csharp:{EyeKey}",
-            $"{luaAt >= 0} {order.IndexOf(EyeContainer)} {ContainerFile(EyeContainer)}");
+        Check($"c2 battlefield: registered, the container at {BfFixtureContainer}'s index is the C# one",
+            $"True {luaAt} csharp:{BfFixtureKey}",
+            $"{luaAt >= 0} {order.IndexOf(BfFixtureContainer)} {ContainerFile(BfFixtureContainer)}");
         Check("  the list is otherwise the same", string.Join("\n", luaOrder), string.Join("\n", order));
-        Check("  contents[198] is it, in contentsByZone once; the zone's other hooks unchanged",
-            $"csharp:{EyeKey} 1 csharp:{cKey}|csharp:{EyeKey}",
-            Lua($"report(tostring(xi.battlefield.contents[198].filename))") + " " +
-            ZoneContents(coo).Split(',').Count(x => x == "198") + " " +
-            $"{Hooks(coo, "SC_Entrance", "onTrigger", cactuar)}|{Hooks(coo, "Shimmering_Circle", "onTrigger", 198)}");
+        Check($"  contents[{BfFixtureId}] is it, in contentsByZone once; the zone's other hooks unchanged",
+            $"csharp:{BfFixtureKey} 1 csharp:{cKey}|csharp:{BfFixtureKey}",
+            Lua($"report(tostring(xi.battlefield.contents[{BfFixtureId}].filename))") + " " +
+            ZoneContents(coo).Split(',').Count(x => x == $"{BfFixtureId}") + " " +
+            $"{Hooks(coo, "SC_Entrance", "onTrigger", cactuar)}|" +
+            Hooks(coo, "Shimmering_Circle", "onTrigger", BfFixtureId));
         Check("  no quests: line", "",
             string.Join(" | ", log.Skip(mark).Where(l => l.StartsWith("quests: ") && !IsRegistered(l))));
 
         // the Lua file hidden: the C# one takes the file's slot by its LegacyPath
-        NewWorld(new[] { EyeLuaFile }, false);
-        zone.TestQuestScripts.Add(new SampleBattlefield(EyeLuaFile));
+        NewWorld(new[] { BfFixtureLuaFile }, false);
+        zone.TestQuestScripts.Add(new SampleBattlefield(BfFixtureLuaFile));
         Lua("InteractionGlobal.reload(true)");
         order = zone.ContainerOrder(lua);
         Check("c2 battlefield: the Lua file hidden: inserted at its LegacyPath's slot, the list as with the file",
-            $"{luaAt} csharp:{EyeKey} True", $"{order.IndexOf(EyeContainer)} {ContainerFile(EyeContainer)} " +
+            $"{luaAt} csharp:{BfFixtureKey} True",
+            $"{order.IndexOf(BfFixtureContainer)} {ContainerFile(BfFixtureContainer)} " +
             $"{order.SequenceEqual(luaOrder)}");
 
         // a broken one with no Lua file: the no-fallback line, the key in QuestLoadFailures, no container
-        NewWorld(new[] { EyeLuaFile }, false);
-        zone.TestQuestScripts.Add(new SampleBattlefield(EyeLuaFile, "No_Such_Circle"));
+        NewWorld(new[] { BfFixtureLuaFile }, false);
+        zone.TestQuestScripts.Add(new SampleBattlefield(BfFixtureLuaFile, "No_Such_Circle"));
         mark = log.Count;
         Lua("InteractionGlobal.reload(true)");
         Check("c2 battlefield: a broken one with no Lua file: the no-fallback line",
-            $"quests: C# battlefield {EyeKey} failed to load and has no Lua fallback: " +
+            $"quests: C# battlefield {BfFixtureKey} failed to load and has no Lua fallback: " +
             $"no NPC No_Such_Circle in zone {coo}",
             string.Join(" | ", log.Skip(mark).Where(l => l.Contains("no Lua fallback"))));
-        Check("  QuestLoadFailures has the key, no container has its id", $"{EyeKey} False",
-            $"{string.Join(",", zone.QuestLoadFailures)} {zone.ContainerOrder(lua).Contains(EyeContainer)}");
+        Check("  QuestLoadFailures has the key, no container has its id", $"{BfFixtureKey} False",
+            $"{string.Join(",", zone.QuestLoadFailures)} {zone.ContainerOrder(lua).Contains(BfFixtureContainer)}");
 
         // an unknown constant with no Lua file at its LegacyPath: the no-fallback line, the key counted
-        NewWorld(new[] { EyeLuaFile }, false);
-        zone.TestQuestScripts.Add(new SampleBattlefield(EyeLuaFile, constName: "NO_SUCH_BATTLEFIELD"));
+        NewWorld(new[] { BfFixtureLuaFile }, false);
+        zone.TestQuestScripts.Add(new SampleBattlefield(BfFixtureLuaFile, constName: "NO_SUCH_BATTLEFIELD"));
         mark = log.Count;
         Lua("InteractionGlobal.reload(true)");
         Check("c2 battlefield: an unknown constant with no Lua file: the no-fallback line, the key in " +
@@ -208,7 +240,7 @@ internal static partial class Program
             string.Join(",", zone.QuestLoadFailures));
         // with the Lua file at its LegacyPath there: not registered, nothing counted
         NewWorld();
-        zone.TestQuestScripts.Add(new SampleBattlefield(EyeLuaFile, constName: "NO_SUCH_BATTLEFIELD"));
+        zone.TestQuestScripts.Add(new SampleBattlefield(BfFixtureLuaFile, constName: "NO_SUCH_BATTLEFIELD"));
         mark = log.Count;
         Lua("InteractionGlobal.reload(true)");
         Check("c2 battlefield: an unknown constant with the Lua file there: not registered, nothing counted",
@@ -217,19 +249,19 @@ internal static partial class Program
             string.Join(",", zone.QuestLoadFailures));
 
         // two classes with the key and no Lua file: the first registered, the second's no-fallback line
-        NewWorld(new[] { EyeLuaFile }, false);
-        zone.TestQuestScripts.Add(new SampleBattlefield(EyeLuaFile));
-        zone.TestQuestScripts.Add(new SampleBattlefield(EyeLuaFile));
+        NewWorld(new[] { BfFixtureLuaFile }, false);
+        zone.TestQuestScripts.Add(new SampleBattlefield(BfFixtureLuaFile));
+        zone.TestQuestScripts.Add(new SampleBattlefield(BfFixtureLuaFile));
         mark = log.Count;
         Lua("InteractionGlobal.reload(true)");
-        string duplicateLine = $"quests: C# battlefield {EyeKey} failed to load and has no Lua fallback: " +
+        string duplicateLine = $"quests: C# battlefield {BfFixtureKey} failed to load and has no Lua fallback: " +
                                "another C# container (";
         Check("c2 battlefield: a second class with the key and no Lua file: the no-fallback line, the key counted, " +
               "the first in C#",
-            $"1 True|{EyeKey}|csharp:{EyeKey}",
+            $"1 True|{BfFixtureKey}|csharp:{BfFixtureKey}",
             $"{log.Skip(mark).Count(l => l.Contains("no Lua fallback"))} " +
             $"{log.Skip(mark).Any(l => l.StartsWith(duplicateLine, StringComparison.Ordinal))}|" +
-            $"{string.Join(",", zone.QuestLoadFailures)}|{ContainerFile(EyeContainer)}");
+            $"{string.Join(",", zone.QuestLoadFailures)}|{ContainerFile(BfFixtureContainer)}");
 
         // the shared crate callback with no C# callback pending: logged, the crate stays shut (false)
         NewWorld();
@@ -243,23 +275,24 @@ internal static partial class Program
             string.Join(" | ", log.Skip(mark).Where(l => l.Contains("crate callback"))) + $"|{opened}");
 
         // CSHARP_QUESTS_OFF with the Lua file there: the file stays in charge
-        NewWorld(EyeKey);
+        NewWorld(BfFixtureKey);
         zone.TestQuestScripts.Add(new SampleBattlefield());
         mark = log.Count;
         Lua("InteractionGlobal.reload(true)");
         Check("c2 battlefield: CSHARP_QUESTS_OFF with the Lua file: the Lua content stays, nothing logged",
-            $"{EyeLuaFile} {EyeLuaFile} ", $"{ContainerFile(EyeContainer)} " +
-            Lua("report(tostring(xi.battlefield.contents[198].filename))") + " " +
-            string.Join(" | ", log.Skip(mark).Where(l => l.Contains(EyeKey))));
+            $"{BfFixtureLuaFile} {BfFixtureLuaFile} ", $"{ContainerFile(BfFixtureContainer)} " +
+            Lua($"report(tostring(xi.battlefield.contents[{BfFixtureId}].filename))") + " " +
+            string.Join(" | ", log.Skip(mark).Where(l => l.Contains(BfFixtureKey))));
 
         // CSHARP_QUESTS_OFF with no Lua file: logged, it stays in C#
-        NewWorld(new[] { EyeLuaFile }, false, EyeKey);
-        zone.TestQuestScripts.Add(new SampleBattlefield(EyeLuaFile));
+        NewWorld(new[] { BfFixtureLuaFile }, false, BfFixtureKey);
+        zone.TestQuestScripts.Add(new SampleBattlefield(BfFixtureLuaFile));
         mark = log.Count;
         Lua("InteractionGlobal.reload(true)");
         Check("c2 battlefield: CSHARP_QUESTS_OFF with no Lua file: logged, it stays in C#",
-            $"quests: {EyeKey} in CSHARP_QUESTS_OFF has no Lua file; it stays in C#/csharp:{EyeKey}",
-            string.Join(" | ", log.Skip(mark).Where(l => l.Contains(EyeKey))) + "/" + ContainerFile(EyeContainer));
+            $"quests: {BfFixtureKey} in CSHARP_QUESTS_OFF has no Lua file; it stays in C#/csharp:{BfFixtureKey}",
+            string.Join(" | ", log.Skip(mark).Where(l => l.Contains(BfFixtureKey))) + "/" +
+            ContainerFile(BfFixtureContainer));
 
         // CSHARP_QUESTS_OFF for Cactuar Suave (no Lua file): it stays in C#
         NewWorld(cKey);

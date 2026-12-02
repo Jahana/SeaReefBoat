@@ -78,6 +78,18 @@ internal static partial class Program
         Refused("trigger <Npc>+-<n>", eldieme + "login\ntrigger Brazier+-1\n", "t.flow:3: trigger takes <Npc>, <Npc>+<n>, <KEY> or <KEY>+<n>, n from 1: Brazier+-1");
         Refused("trigger of an unknown name with an offset", eldieme + "login\ntrigger Brazer+1\n", "t.flow:3: unknown npc Brazer");
         Refused("trigger of a name not all capitals is not a key", eldieme + "login\ntrigger Brazier_Offset+1\n", "t.flow:3: unknown npc Brazier_Offset");
+        // quest rework C5 A1: an NPC key may start with _ (ID.npc._JUL); a lower-case one is still a name
+        try
+        {
+            var k = Flow.Parse(eldieme + "login\ntrigger _JUL\ntrigger _JUL+2\n", "k.flow", "k", null);
+            Check("  trigger <_KEY>[+<n>]: a key that starts with _", "trigger _JUL 0 True|trigger _JUL 2 True",
+                  string.Join("|", k.Steps.Skip(1).Select(st => $"{st.Verb} {st.Name} {st.Offset} {st.NpcKey}")));
+        }
+        catch (FormatException e)
+        {
+            Fail("  trigger <_KEY>", e.Message);
+        }
+        Refused("trigger of a lower-case _name is not a key", eldieme + "login\ntrigger _jul\n", "t.flow:3: unknown npc _jul");
         Check("  <Npc>+<n>: the first's id plus n, when an NPC of the same name has it", "103",
               NpcAtOffset("Brazier", 101, 2, id => id is 101 or 103 ? "Brazier" : null).ToString());
         string NpcRefused(uint first, int offset, Func<uint, string> nameOf)

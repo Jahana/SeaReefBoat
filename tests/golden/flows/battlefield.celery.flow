@@ -1,0 +1,67 @@
+# Celery (battlefield.celery, Qu'Bia Arena BCNM60, Moon Orb: a plain Battlefield, index 16, 15 minutes, 3 players, level
+# cap 60, the Moon Orb required with A_CRACK_HAS_FORMED and ORB_IS_CRACKED, 8 loot groups, Burning_Circle the exit). A
+# level 75 Warrior with a Moon Orb and a Chunk of Copper Ore. BC_Entrance's hooks and the zone's events are An Awful
+# Autopsy's [527] (the zone's first content: the trace's order lines). BC_Entrance's trigger: the registrant brings no
+# trade, and no fight of the zone is open to a trigger here: NO_BATTLEFIELD_ENTRY. Trades: the ore alone; the orb with
+# the ore (not exactly the orb): NO_BATTLEFIELD_ENTRY. The orb alone: the 32000 menu (options 67840: index 16, and index
+# 11, Brothers D'Aurphe, and index 8, Demolition Squad, which want the same orb). Updates 256 (area 0) and 260 (area 4,
+# past the zone's 3): REQS_NOT_MET ([5]); 257 (area 1): registered, entered: A_CRACK_HAS_FORMED (the orb's wear),
+# ENTERING_THE_BATTLEFIELD_FOR (index 16), MEMBERS_OF_YOUR_PARTY (3: the content's maxPlayers),
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (15); the orb kept (it wears: no tradeComplete). Finished: in the arena. The first tick:
+# the effects 143 (level restriction) and 254 (the battlefield). Perfect Dodge, Invincible and Elemental Sforzo (GM
+# effects 49, 50, 522), given in the arena, keep the char alive (test setup). The char claims Annihilated Anthony
+# (17621182), one of the essential group, and waits through four ticks: Anthony casts first (its onMobSpellChoose, with
+# MAGIC_COOL 20) and only then engages, and on engaging its onMobEngage despawns the other three ghosts
+# (Annihilated_Anthony.lua:27-33). The char then kills Anthony. The group's allDeath (handleAllMonstersDefeated) fires:
+# all four of the group count dead -- Anthony by its HP, and Shredded Samson, Mauled Murdock and Punctured Percy by
+# their despawn state (StatusEffectContainer.IsDead, as the C++ CBattleEntity::isDead counts a mob despawned with its HP
+# intact dead, battle_entity.cpp:130-133), so killing the one engaged ghost defeats the whole group and wins the fight.
+# Arena 1's Armoury Crate (Armoury_Crate+118) is put in the battlefield and shown. The crate
+# opened: handleLootRolls, one roll per group on the seeded RNG (the picks as recorded): 9 items by addTreasure in group
+# order, each lotted to the lone char at once: Libation Abjuration, Oblation Abjuration, Square of Rainbow Cloth, Square
+# of Silk Cloth, Square of Silk Cloth, Square of Silk Cloth, Nursemaids Harp, Knightly Mantle, Chrysoberyl. WON, the
+# cutscene timer 5. At the sixth tick the cleanup: 32001 (1,900,0,48,206,16: the area, the time limit, 0, the seconds
+# inside, the zone, the index); finished: no title, no XP (the file sets neither). The two long ticks: the won arena's
+# cleanup, the level back to 75, then out: the effects removed. Warped back by BC_Entrance, the cracked orb traded
+# again: the framework's onEntryTrade (An Awful Autopsy's hook) checks the zone's contents in order and stops at the
+# first that requires the orb with a worn message; its wear spent: ORB_IS_CRACKED (the same text as Brothers D'Aurphe's,
+# which comes first in the zone's order and answers for this orb: this content's own worn arm is not reached, see its
+# coverage waiver).
+uncovered: requiredItems:worn -- the C# framework's onEntryTrade (BC_Entrance's hook, An Awful Autopsy [527], the zone's first content) checks the zone's contents in contentsByZone order and returns at the first that requires the same items with a worn message: Brothers D'Aurphe [523] comes before this content with the Moon Orb alone, so no trade reaches this content's worn check (the cracked orb's ORB_IS_CRACKED here is Brothers D'Aurphe's arm, the same text). The field is pinned by the c3 B5 data check, this content's arm alone in its zone by the c3 B5 onEntryTrade check, and the shadowing by the c3 B5 pair check
+lists QubiaArena/BC_Entrance/onTrigger QubiaArena/BC_Entrance/onTrade QubiaArena/onEventUpdate/32000 QubiaArena/onEventFinish/32000 QubiaArena/onEventFinish/32001
+char zone=QubiaArena pos=-212.2,-24.6,20.1 job=WAR lvl=75
+item MoonOrb
+item ChunkOfCopperOre
+login
+trigger BC_Entrance
+trade BC_Entrance ChunkOfCopperOre x1
+trade BC_Entrance MoonOrb x1 ChunkOfCopperOre x1
+trade BC_Entrance MoonOrb x1
+update 32000 option=256
+update 32000 option=260
+update 32000 option=257
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+claim #17621182
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+kill #17621182
+tick 2000
+tick 2000
+trigger Armoury_Crate+118
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000
+warp -212.2,-24.6,20.1 QubiaArena
+trade BC_Entrance MoonOrb x1

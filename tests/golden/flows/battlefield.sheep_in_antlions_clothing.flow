@@ -1,0 +1,48 @@
+# Sheep in Antlion's Clothing (battlefield.sheep_in_antlions_clothing, Boneyard Gully, the key item MIASMA_FILTER).
+# The entry NPC's trigger and the zone's battlefield events are Head Wind's [672] (C#), the zone's first content (the
+# trace's order lines). A level 75 Warrior with the Miasma Filter: _081 triggered (the 32000 menu with the content's
+# index bit; the menu holds the fights whose key item the char has); the updates with area 0, with area 4 (past the
+# zone's three) and with area 1 (registered and entered, the key item used up: with no message: requiredKeyItems has
+# none); in the arena, after a walk into its field (the three hunters shown where setupBattlefield put them),
+# Tuchulcha (group 1) killed with no killer (kill nokiller: the antlion_ambush mixin keeps it untargetable, so no
+# swing can claim it): its death runs group 1's allDeath, handleAllMonstersDefeated, which puts the area's armoury
+# crate in (it shows at its trigger, the next step: the harness sends no update between steps); the crate opened:
+# handleLootRolls, one roll per loot group on the seeded RNG (the picks as recorded), each item lotted to the lone
+# char at once; WON, and at the sixth tick the cleanup 32001; then the won arena's cleanup and out. Warped back by a
+# GM, _081 triggered again with no key item. Step by step: trigger _081: event 32000 (0,0,0,14). update 32000
+# option=32: REQS_NOT_MET ([5]). update 32000 option=36: REQS_NOT_MET ([5]). update 32000 option=33:
+# ENTERING_THE_BATTLEFIELD_FOR (2); MEMBERS_OF_YOUR_ALLIANCE (18); TIME_LIMIT_FOR_THIS_BATTLE_IS (15); the update
+# [2,2,0,1800]; the key item taken (chars.keyitems). tick 2000: effects added: LEVEL_RESTRICTION (143), BATTLEFIELD
+# (254). GM effects 49, 50, 522 (Perfect Dodge, Invincible, Elemental Sforzo: test setup). walk -550,0,-470:
+# TUCHULCHA+1 (the Swift Hunter) shown at (-552.00, 2.20, -440.00); TUCHULCHA+2 (the Shrewd Hunter) shown at (-570.00,
+# -3.60, -464.00); TUCHULCHA+3 (the Armored Hunter) shown at (-530.00, 0.30, -478.00). kill TUCHULCHA nokiller: their
+# battle messages only. trigger Armoury_Crate: opened: the items Square of Galateia. tick 2000: event 32001
+# (1,1800,0,16,8,2). finish-if-event: the win's experience: 2500 (a 02D, basic message 8: grantXP). tick 10000:
+# effects removed: LEVEL_RESTRICTION (143), BATTLEFIELD (254). trigger _081: NO_BATTLEFIELD_ENTRY.
+lists BoneyardGully/_081/onTrigger BoneyardGully/onEventUpdate/32000 BoneyardGully/onEventFinish/32000 BoneyardGully/onEventFinish/32001
+char zone=BoneyardGully pos=-617.9,-1.5,505.7 job=WAR lvl=75
+keyitem MiasmaFilter
+login
+trigger _081
+update 32000 option=32
+update 32000 option=36
+update 32000 option=33
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+walk -550,0,-470
+kill TUCHULCHA nokiller
+trigger Armoury_Crate
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000
+warp -617.9,-1.5,505.7 BoneyardGully
+trigger _081

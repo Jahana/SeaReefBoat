@@ -119,6 +119,13 @@ internal static partial class Program
     private const long StartNow = 1_000_000;
     private const int Seed = 7;
 
+    // quest rework C3 B5: test-only Lua container files the next worlds list as if they were under scripts/
+    // (ScriptEngine.ExtraContainerFiles: require name -> file; the startup gate's GateB2 fixture world), null for none
+    private static IReadOnlyDictionary<string, string> extraContainerFiles_;
+    // C3 Finale F2: test-only Lua files the next worlds run after scripts/globals (ScriptEngine.ExtraGlobalFiles; the
+    // GateB2 fixture world's frozen Lua battlefield class), null for none
+    private static IReadOnlyList<string> extraGlobalFiles_;
+
     // a new zone host and script engine: no zone loaded yet, every clock back at its start (the wall clock a constant),
     // the mobs', the scripts', the weather's, the status effects', synthesis', nominations' and the fishing contest's
     // random numbers from the same seed, the hidden require names skipped by the scripts engine (a Lua file standing in
@@ -140,6 +147,8 @@ internal static partial class Program
         // the coverage hook before the containers are built (a fixed reply is a counting closure only while it is set)
         zone.HandlerCalled = handlerCalled_;
         zone.HandlerThrew = l => threw_.Add(l);
+        // mutant-speed-3: the mutants mode's data reach (a reach plan's battlefields used; null otherwise)
+        zone.BattlefieldClosureRan = battlefieldClosureRan_;
         // startup --synthetic: the synthetic quests, registered after the real ones
         if (synthetic_ != null) zone.TestQuestScripts.AddRange(synthetic_);
         // a probe's C# run: its twins (Twins.cs), registered after the real quests
@@ -165,6 +174,8 @@ internal static partial class Program
         worldClock_ = System.Diagnostics.Stopwatch.StartNew();
         scripts = new ScriptEngine(Root, log.Add, log.Add, scriptsDir_);
         if (hidden != null) scripts.HiddenContainerFiles = new HashSet<string>(hidden, StringComparer.Ordinal);
+        if (extraContainerFiles_ != null) scripts.ExtraContainerFiles = extraContainerFiles_;
+        if (extraGlobalFiles_ != null) scripts.ExtraGlobalFiles = extraGlobalFiles_;
         scripts.SeedRandom(Seed);
         scripts.VanaTicksNow = () => vanaTicks;
         scripts.UnixNowMs = () => unixNow * 1000;
@@ -346,6 +357,25 @@ internal static partial class Program
         Sql(db, "UPDATE chars SET missions = ? WHERE charid = ?", BoundValue.Of(data.MissionLog), BoundValue.Of(CharId));
     }
 
+    // quest rework C5 P1: the chars.assault blob after addAssault (current: the id in its first two bytes) or
+    // completeAssault (completed: the current cleared, the id's flag at 2 + id set), as ZoneHost.MiscBindings writes it
+    private static void SetAssaultRow(int id, string status)
+    {
+        var data = new CharData();
+        var old = DbBlob("assault");
+        Array.Copy(old, data.AssaultLog, Math.Min(old.Length, data.AssaultLog.Length));
+        ApplyAssault(data.AssaultLog, id, status == "completed");
+        Sql(db, "UPDATE chars SET assault = ? WHERE charid = ?", BoundValue.Of(data.AssaultLog), BoundValue.Of(CharId));
+    }
+
+    internal static void ApplyAssault(byte[] blob, int id, bool completed)
+    {
+        int current = completed ? 0 : id;
+        blob[0] = (byte)current;
+        blob[1] = (byte)(current >> 8);
+        if (completed) blob[2 + id] = 1;
+    }
+
     // the blob after addMission / completeMission; completeMission writes the flag only when ZoneHost.CompleteMission does
     // (log != CoP (6) && mission < 64: the log holds 64 flag bytes), else the write would hit the next log's bytes
     internal static void ApplyMission(byte[] blob, int log, int mission, bool completed)
@@ -355,6 +385,16 @@ internal static partial class Program
         blob[cur] = (byte)value;
         blob[cur + 1] = (byte)(value >> 8);
         if (completed && log != 6 && mission < 64) blob[cur + 6 + mission] = 1;
+    }
+
+    // quest rework C5 CO6: a char_campaign_ops row (charid, op_id, clears) for the op key, as the live ops host's
+    // AddCharClear writes it (op_id is the op's mission-log-8 id). Seeds the server-wide all-time tally an x16 unlock reads.
+    private static void SetOpClearsRow(string opKey, int clears)
+    {
+        int id = XI.QuestContent.Campaign.CampaignOpTable.ByKey(opKey)?.Id ?? 0;
+        if (id <= 0) return;
+        Sql(db, "INSERT INTO char_campaign_ops (charid, op_id, clears) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE clears = VALUES(clears)",
+            BoundValue.Of(CharId), BoundValue.Of((ushort)id), BoundValue.Of((uint)(clears < 0 ? 0 : clears)));
     }
 
     // setRank / setRankPoints as char_profile's rank column of the char's nation (0 San d'Oria, 1 Bastok, 2 Windurst); points < 0: unchanged
@@ -694,6 +734,17 @@ internal static partial class Program
     // unity <UnityLeader>: char_profile as a setup line; a GM's setUnityLeader, read back, after the login
     private static void SetUnityRow(int leader) =>
         Sql(db, "UPDATE char_profile SET unity_leader = ? WHERE charid = ?", BoundValue.Of((byte)leader), BoundValue.Of(CharId));
+    // allegiance <n> (quest rework C5 K1): chars.campaign_allegiance as a setup line; a GM's setCampaignAllegiance,
+    // read back, after the login
+    private static void SetAllegianceRow(int nation) =>
+        Sql(db, "UPDATE chars SET campaign_allegiance = ? WHERE charid = ?", BoundValue.Of((byte)nation),
+            BoundValue.Of(CharId));
+    private static void AllegianceStep(int nation)
+    {
+        string got = Lua($"player:setCampaignAllegiance({nation}) report(tostring(player:getCampaignAllegiance()))");
+        if (got != nation.ToString(CultureInfo.InvariantCulture))
+            throw new InvalidOperationException($"allegiance {nation}: getCampaignAllegiance reads {got} after it");
+    }
     private static void UnityStep(int leader)
     {
         string got = Lua($"player:setUnityLeader({leader}) report(tostring(player:getUnityLeader()))");
@@ -794,7 +845,11 @@ internal static partial class Program
             BitConverter.GetBytes(z).CopyTo(b, C2sPos.OffY);
         });
     }
-    private static ZoneInfo Here => c.Instance?.Info ?? zone.ZoneInfoOf(c.Zone);
+    // the run's entities inside its instanced zone, else the zone's (quest rework C5 P1: a char a run was set on while it
+    // still stands in the entrance zone, xi.instance.onInstanceCreatedCallback's setInstance before the entry, talks to
+    // that zone's NPCs, as the engine's EffectiveInstance has it)
+    private static ZoneInfo Here => (c.Instance is { } run && run.Zone == c.Zone ? run.Info : null) ??
+                                    zone.ZoneInfoOf(c.Zone);
     private static NpcEntity Npc(uint id) => Here.NpcById[id];
     private static uint NpcId(string name) =>
         Here.Npcs.FirstOrDefault(n => n.Name == name)?.Id ?? throw new InvalidOperationException($"no NPC named {name} in zone {c.Zone}");

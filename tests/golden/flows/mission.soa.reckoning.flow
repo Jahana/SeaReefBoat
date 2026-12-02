@@ -1,0 +1,26 @@
+# Reckoning (SoA 5-4, mission.soa.reckoning): a level 99 Warrior in Ra'Kaznar Inner Court (the rival lines, Reckoning
+# current). The login: no zone-in event; the afterZoneIn (the tick), the Crystallized Psyche lacking and Status 0: the
+# psyche given (KEYITEM_OBTAINED). A rezone, the psyche held: the afterZoneIn gives nothing. A GM warp to Ra'Kaznar
+# Turris at Status 0: no zone-in event. A GM warp back; the psyche taken and the Status var 1 (a GM: what the fight's
+# 32001 would write, which no script starts; the uncovered: line); a rezone: the afterZoneIn (Status 1) gives nothing. A
+# GM warp into Ra'Kaznar Turris: the zone-in plays 3 (left open), whose finish completes the mission (the Awakened
+# Crystallized Psyche, KEYITEM_OBTAINED; Abomination current, the Status var cleared).
+lists RakaznarInnerCourt/afterZoneIn/1 RakaznarTurris/onZoneIn/1 RakaznarTurris/onEventFinish/3
+uncovered: 1/-/onEventFinish:32001 -- no fight is in Ra'Kaznar Turris, so nothing opens 32001 there: 32001 is started only for a char in a battlefield, by scripts/globals/battlefield.lua (:1230, :1484, :1575) and by a C# battlefield's own win (AncientFlamesBeckon.cs:60, JadeSepulcher/MomentOfTruth.cs:72, TheShroudedMaw/WakingDreams.cs:119, none in this zone), no C# battlefield names the zone (scripts/battlefields is gone), sql/bcnm_info.sql has no row for zone 277, no C# content and no module names the zone, and the C++ queues an event only from the Lua binding (CCharEntity::queueEvent, called from lua_base_entity.cpp:1288 alone); no statement starts an event by id. The finish's body (Status 1, the setPos in Ra'Kaznar Turris) is pinned by the fake check c3 S8 reckoning: 32001's finish in tests/XI.Verify.Quests/C3SoaS8.cs
+char zone=RakaznarInnerCourt pos=751.5,120,20 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Reckoning current
+login
+tick 5000                               # afterZoneIn: the Crystallized Psyche given
+rezone
+tick 5000                               # the psyche held: nothing
+warp 120,37.5,20 RakaznarTurris               # Status 0: nothing
+warp 751.5,120,20 RakaznarInnerCourt
+delkeyitem CrystallizedPsyche           # a GM
+charvar Mission[12][121]Status 1        # a GM: what the fight's 32001 writes
+rezone
+tick 5000                               # Status 1: nothing
+warp 120,37.5,20 RakaznarTurris open          # Status 1: 3
+finish                                  # completed: the Awakened Crystallized Psyche, Abomination current

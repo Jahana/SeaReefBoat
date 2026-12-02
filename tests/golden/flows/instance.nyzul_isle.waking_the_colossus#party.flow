@@ -1,0 +1,56 @@
+# Waking the Colossus, the instance run with a party, failed by time (Nyzul Isle, instance 7702, 15 minutes): main and
+# bob, level 75 Warriors by the Runic Seal, both with Waking the Colossus accepted at Prog 3, main with the Lightning
+# Cell, bob without (GMs); main invites bob, bob accepts. The Runic Seal's own script (_20m.lua: xi.instance.onTrigger,
+# the lookup asking rows 7700, 7701 and 7702 in turn) plays 405 (60, ...) for main; its update asks the instance's
+# entryRequirements of bob: no cell, refused: MEMBER_NO_REQS and _20m's 405 update; the cancelled finish ends it. Bob
+# given the cell (a GM): the seal again, bob allowed; the run made: bob released and played 411 (5), the instance's 405
+# update for each. 116's finish sends both to Nyzul Isle (each 51 answered, its finish the instance's onEventFinish).
+# The registrations: TIME_TO_COMPLETE 15, each cell taken, LIGHTNING_CELL_SPARKS for each. GM effects keep both alive
+# (test setup). The clock moved on: TIME_REMAINING_MINUTES 10 and 5, TIME_REMAINING_SECONDS 60, 30 and 10, to both; past
+# the limit the run fails: MISSION_FAILED (10, 10) and 1 for each. Main's 1 and bob's 1 finished: each finish runs the
+# instance's onEventFinish (csid 1), which sets both chars of the run to Alzadaal Undersea Ruins at 180, -0.05, 20; both
+# zone at the next tick, and the logins' zone-ins play nothing.
+char zone=AlzadaalUnderseaRuins pos=125,-2,20 job=WAR lvl=75 nation=1
+char bob zone=AlzadaalUnderseaRuins pos=125,-2,22 job=WAR lvl=75 nation=1
+quest AhtUrhgan.WakingTheColossus accepted
+charvar Quest[6][74]Prog 3
+keyitem LightningCell
+bob: quest AhtUrhgan.WakingTheColossus accepted
+bob: charvar Quest[6][74]Prog 3
+login
+bob: login
+
+invite bob
+bob: accept
+trigger _20m
+update 405 option=0
+finish option=1073741824
+bob: keyitem LightningCell
+trigger _20m
+update 405 option=0
+finish option=1073741824
+tick 1000
+finish option=1
+tick 400
+login
+bob: login
+tick 3000
+effect 49
+effect 50
+effect 522
+bob: effect 49
+bob: effect 50
+bob: effect 522
+tick 300000
+tick 300000
+tick 240000
+tick 25000
+tick 20000
+tick 10000
+tick 2000
+tick 2000
+finish
+bob: finish
+tick 400
+login
+bob: login

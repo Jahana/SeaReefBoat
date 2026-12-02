@@ -1,0 +1,89 @@
+# The Cloister of Frost's Sugar-Coated Directive (ASA 4's fight) with two helpers in main's party, each with the
+# Domina's Azure Seal (every entrant needs it): main has ASA 4 current and Mission[11][3]Shiva 1; eve has ASA 4
+# completed (var 0); bob has ASA 4 current and var 2. Each takes the 32000 menu and enters area 1 (main as the
+# registrant at var 1; eve completed and bob at var 2 or more as helpers). The first tick spawns SHIVA_PRIME_ASA; the
+# GM effects keep the char up. The first kill leaves the prime at 1 HP (unkillable until its fifth Astral Flow,
+# asa/helpers.lua); after the ticks, in which it acts on the char, the second kill: its group's allDeath: WON, 32001
+# (BattlefieldMission's win). 32001 to all three: canSkipCS 0 for main, 1 for eve (completed) and bob (var above 1).
+# Each finish: 400 experience and Battlefield[484]XP. Out: main and bob (ASA 4 current: battlefieldWin set) get the
+# mission's 2 at IP_Entrance, whose finish does nothing; eve (ASA 4 not current: no section, and the fight refuses her
+# as a registrant) gets the zone's DefaultActions PROTOCRYSTAL. The rival lines (RoV, SoA, ACP) keep the other logs'
+# first missions quiet.
+lists CloisterOfFrost/IP_Entrance/onTrigger CloisterOfFrost/onEventUpdate/32000 CloisterOfFrost/onEventFinish/32000 CloisterOfFrost/onEventFinish/32001 CloisterOfFrost/onEventFinish/2
+char zone=CloisterOfFrost pos=558.5,-0.8,600.0 job=WAR lvl=75
+char eve zone=CloisterOfFrost pos=558.5,-0.8,600.0 job=WAR lvl=75
+char bob zone=CloisterOfFrost pos=558.5,-0.8,600.0 job=WAR lvl=75
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Asa SugarCoatedDirective current
+keyitem DominasAzureSeal
+charvar Mission[11][3]Shiva 1
+eve: mission Rov ARhapsodyForTheAges current
+eve: mission Soa Abomination current
+eve: mission Acp ACrystallineProphecyFin current
+eve: mission Asa SugarCoatedDirective completed
+eve: keyitem DominasAzureSeal
+bob: mission Rov ARhapsodyForTheAges current
+bob: mission Soa Abomination current
+bob: mission Acp ACrystallineProphecyFin current
+bob: mission Asa SugarCoatedDirective current
+bob: keyitem DominasAzureSeal
+bob: charvar Mission[11][3]Shiva 2
+login
+eve: login
+bob: login
+invite eve
+eve: accept
+invite bob
+bob: accept
+trigger IP_Entrance                             # the 32000 menu
+update 32000 option=65
+finish
+eve: trigger IP_Entrance
+eve: update 32000 option=65
+eve: finish
+bob: trigger IP_Entrance
+bob: update 32000 option=65
+bob: finish
+tick 2000                               # the first tick: the group spawns
+effect 49                               # a GM: Perfect Dodge
+effect 50                               # a GM: Invincible
+effect 522                              # a GM: Elemental Sforzo
+kill SHIVA_PRIME_ASA                                # unkillable: 1 HP
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+kill SHIVA_PRIME_ASA                                # allDeath: WON
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+eve: finish-if-event
+bob: finish-if-event
+tick 11000
+tick 10000
+trigger IP_Entrance
+finish-if-event
+eve: trigger IP_Entrance
+eve: finish-if-event
+bob: trigger IP_Entrance
+bob: finish-if-event

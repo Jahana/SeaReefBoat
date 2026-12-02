@@ -1,0 +1,47 @@
+# Shattering Stars (SMN) (battlefield.shattering_stars_smn#helper, Balga's Dais): a party at BC_Entrance: main (a level
+# 66 Summoner at level cap 70, Shattering Stars accepted with Quest[3][132]tradedTestimony 1 (GMs), one Summoner's
+# Testimony) enters area 1 (113) by the testimony: TESTIMONY_WEARS (3 shown, 2 left). The members by the trigger, no
+# trade: bob (completed, tradedTestimony 0) and cat (accepted, tradedTestimony 1) each get the 32000 menu (0,0,0,128):
+# entryRequirement holds a member to it too; each update 113: REQS_NOT_MET (5); finished: not entered (one player to a
+# battlefield). dan (accepted, tradedTestimony 0) gets only the release, no menu and no message; his update and
+# finish-if-event find no event.
+lists BalgasDais/BC_Entrance/onTrade BalgasDais/BC_Entrance/onTrigger BalgasDais/onEventUpdate/32000 BalgasDais/onEventFinish/32000 BalgasDais/onEventFinish/32001
+char zone=BalgasDais pos=300.4,-124.1,341.3 job=SMN lvl=66
+char bob zone=BalgasDais pos=300.4,-124.1,341.3 job=SMN lvl=66
+char cat zone=BalgasDais pos=300.4,-124.1,341.3 job=SMN lvl=66
+char dan zone=BalgasDais pos=300.4,-124.1,341.3 job=SMN lvl=66
+levelcap 70
+quest Jeuno.ShatteringStars accepted
+charvar Quest[3][132]tradedTestimony 1
+item SummonersTestimony
+bob: levelcap 70
+bob: quest Jeuno.ShatteringStars completed
+bob: charvar Quest[3][132]tradedTestimony 0
+cat: levelcap 70
+cat: quest Jeuno.ShatteringStars accepted
+cat: charvar Quest[3][132]tradedTestimony 1
+dan: levelcap 70
+dan: quest Jeuno.ShatteringStars accepted
+dan: charvar Quest[3][132]tradedTestimony 0
+login
+bob: login
+invite bob
+bob: accept
+cat: login
+invite cat
+cat: accept
+dan: login
+invite dan
+dan: accept
+trade BC_Entrance SummonersTestimony x1
+update 32000 option=113
+finish
+bob: trigger BC_Entrance
+bob: update 32000 option=113
+bob: finish-if-event
+cat: trigger BC_Entrance
+cat: update 32000 option=113
+cat: finish-if-event
+dan: trigger BC_Entrance
+dan: update 32000 option=113
+dan: finish-if-event

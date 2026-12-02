@@ -1,0 +1,35 @@
+# Somber Dreams (RoV 2-18, mission.rov.somber_dreams; id 86: only `current` lines): Grauberg [S]'s qm_cetus, qm_conflux
+# and Cetus, and the Walk of Echoes' zone-in. A level 99 Warrior of Bastok in Grauberg [S] with it current and WotG
+# Betrayal at Beaucedine (18). qm_conflux at Status 0: nothing (no script, no default: a release). qm_cetus: Cetus
+# spawned and claimed (not shown until the kill step's packets), SENSE_OF_FOREBODING at Message priority. Again: Cetus
+# is up: nothing, a release. Cetus killed: Status 1, the Abyssal Purveyor title (and the kill's experience). qm_cetus:
+# 48; finished: Status 2. qm_cetus at Status 2: nothing, a release. qm_conflux: 49 (89, 23, 2964, 0, 0, 6881300, 0, 0);
+# finished on option 99: moved to the Walk of Echoes. The zone change (tick, login, left open): from Grauberg [S] at
+# Status 2: 28; its update on option 0: nothing; on option 1: 0 (Maiden of the Dusk not completed), an update packet
+# with no nonzero argument; finished on option 1: completed (Of Light and Darkness current).
+lists GraubergS/qm_cetus/onTrigger GraubergS/qm_conflux/onTrigger GraubergS/Cetus/onMobDeath GraubergS/onEventFinish/48 GraubergS/onEventFinish/49 WalkOfEchoes/onZoneIn/1 WalkOfEchoes/onEventUpdate/28 WalkOfEchoes/onEventFinish/28
+char zone=GraubergS pos=-140.28,-6.749,585.24 job=WAR lvl=99 nation=1
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Soa Abomination current
+mission Wotg BetrayalAtBeaucedine current
+mission Rov SomberDreams current
+login
+trigger qm_conflux
+finish-if-event
+trigger qm_cetus
+finish-if-event
+trigger qm_cetus
+finish-if-event
+kill #17142452
+trigger qm_cetus
+finish
+trigger qm_cetus
+finish-if-event
+trigger qm_conflux
+finish option=99
+tick 400
+login open
+update 28 option=0
+update 28 option=1
+finish option=1

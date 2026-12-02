@@ -1,0 +1,32 @@
+# Chamber of Oracles' Roar! A Cat Burglar Bares Her Fangs (battlefield 200, AMK 10's fight): each entry requirement
+# alone. AMK 10 current at status 0, no talisman: NO_BATTLEFIELD_ENTRY (no other content of the zone open); the
+# talisman (a GM) and status 1: the same; status 0 and AMK 9 current: the same; AMK 11 current (a later mission, not
+# completed): the same; AMK 10 current at status 0 with the talisman: the menu (bit 8), closed. The GM addMission
+# steps log the warnings above. The rival lines (ASA, RoV, SoA, ACP) keep the other logs' first missions quiet.
+warning: lua: addMission: overwriting current mission 9 of log 10 with 8 -- a GM's addMission over AMK 10
+warning: lua: addMission: overwriting current mission 8 of log 10 with 10 -- a GM's addMission over AMK 9
+warning: lua: addMission: overwriting current mission 10 of log 10 with 9 -- a GM's addMission over AMK 11
+char zone=ChamberOfOracles pos=-218.6,-1.9,23.0 job=WAR lvl=75
+mission Asa BurgeoningDread current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Amk RoarACatBurglarBaresHerFangs current
+login
+trigger SC_Entrance                     # no talisman
+finish-if-event
+keyitem NavaratnaTalisman               # a GM
+missionstatus Amk 1                     # a GM
+trigger SC_Entrance                     # status 1
+finish-if-event
+missionstatus Amk 0                     # a GM
+mission Amk RescueAMooglesLaborOfLove current # a GM
+trigger SC_Entrance                     # AMK 9
+finish-if-event
+mission Amk ReliefATriumphantReturn current # a GM
+trigger SC_Entrance                     # AMK 11
+finish-if-event
+mission Amk RoarACatBurglarBaresHerFangs current # a GM
+missionstatus Amk 0                     # a GM
+trigger SC_Entrance                     # all held: the menu
+finish-if-event

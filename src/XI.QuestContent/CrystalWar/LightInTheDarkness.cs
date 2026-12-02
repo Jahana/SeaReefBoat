@@ -34,7 +34,7 @@ namespace XI.QuestContent.CrystalWar
 
         protected override void Build(QuestScriptBuilder b)
         {
-            // 5 and 7 are set by the instance script (zones/Ruhotz_Silvermines/instances/light_in_the_darkness.lua:
+            // 5 and 7 are set by the instance script (Instances/RuhotzSilvermines/LightInTheDarkness.cs:
             // onInstanceComplete at Prog 4 / 7, onInstanceFailure at Prog 4), declared so the validator sees them set
             b.Steps(1, 2, 3, 4, 5, 6, 7);
 

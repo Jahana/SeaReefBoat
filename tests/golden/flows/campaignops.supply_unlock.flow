@@ -1,0 +1,21 @@
+# quest rework C5 CO6: the x16-unlock RELEASE of the San d'Oria supply offer, and the no-credit port arm. Stock and Awe II
+# (op 82, rank 4) is x16-unlock gated on 16 server-wide clears of Stock and Awe I (op 81). A level 99 Warrior of San d'Oria
+# at medal rank 4 with the gate already released (16 clears seeded) proves both branches the gate flow cannot reach:
+#   0 credits: accept Stock and Awe II (op 82) -> rank 4 >= 4 and the unlock is met (16 >= 16), but there is no credit ->
+#     ops:accept, no credit (OpsAcceptNoCredit: no current op set, no credit spent, the refusal message)
+#   1 credit: accept Stock and Awe II (op 82) -> rank + unlock + credit all met -> ops:accept, current 82 (the credit is
+#     spent 1 -> 0 and op 82 becomes the current op) -- the real x16-unlock + rank success
+char zone=SouthernSanDoriaS pos=-8.029,1.2,-34.919 job=WAR lvl=99
+opclears stock_and_awe_1_s 16
+login
+allegiance 1
+keyitem BronzeRibbonOfService
+keyitem BrassRibbonOfService
+keyitem AlliedRibbonOfBravery
+keyitem AlliedRibbonOfGlory
+charvar [campaign]opCredits 0
+trigger Rasdinice
+finish option=5373953
+charvar [campaign]opCredits 1
+trigger Rasdinice
+finish option=5373953

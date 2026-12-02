@@ -27,11 +27,22 @@ namespace XI.QuestContent.Roe
             new[] { 4020, 4009, 4015, 4011, 4017, 4014 },
         };
 
+        // the (M) records' rotation (user ruling 2026-11-30, bg-wiki's Monthly Objective Rotation): id -> the JST months
+        // (1-12) it is offered in, under main.ROE_MONTHLY_ROTATION. A monthly record not listed is offered every month.
+        // Group A = Jan/Apr/Jul/Oct, B = Feb/May/Aug/Nov, C = Mar/Jun/Sep/Dec.
+        private static readonly int[] MonthGroupB = { 2, 5, 8, 11 };
+
+        public static readonly IReadOnlyDictionary<int, int[]> MonthlyRotation = new Dictionary<int, int[]>
+        {
+            [3779] = MonthGroupB, // Gobbie Mystery Box (M)
+            [3782] = MonthGroupB, // Chocobo Races (M)
+        };
+
         public static readonly IReadOnlyList<RoeRecord> All = Build();
 
         private static List<RoeRecord> Build()
         {
-            var r = new List<RoeRecord>(1081);
+            var r = new List<RoeRecord>(1251);
             Part0(r);
             Part1(r);
             Part2(r);
@@ -1062,6 +1073,294 @@ namespace XI.QuestContent.Roe
                     Item = new RoeItem[] { RoeItem.Of(Item.Pickaxe, 12) },
                     Sparks = 100,
                 },
+            });
+            // Harvesting: Ceizak Battlegrounds I
+            r.Add(new RoeRecord(191)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 5,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { Zone = new int[] { Zone.CeizakBattlegrounds } },
+                Reward = new RoeReward
+                {
+                    Accolades = 10,
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.TrailblazingSickle, 12) },
+                    Sparks = 100,
+                },
+            });
+            // Harvesting: Ceizak Battlegrounds II
+            r.Add(new RoeRecord(192)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 1,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { ItemId = new int[] { Item.HeadOfIsleracea }, Zone = new int[] { Zone.CeizakBattlegrounds } },
+                Reward = new RoeReward { Accolades = 30, Exp = 1500, Sparks = 300 },
+            });
+            // Harvesting: Yahse Hunting Grounds I
+            r.Add(new RoeRecord(193)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 5,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { Zone = new int[] { Zone.YahseHuntingGrounds } },
+                Reward = new RoeReward
+                {
+                    Accolades = 10,
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.TrailblazingHatchet, 12) },
+                    Sparks = 100,
+                },
+            });
+            // Harvesting: Yahse Hunting Grounds II
+            r.Add(new RoeRecord(194)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 1,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { ItemId = new int[] { Item.UrundayLog }, Zone = new int[] { Zone.YahseHuntingGrounds } },
+                Reward = new RoeReward { Accolades = 30, Exp = 1500, Sparks = 300 },
+            });
+            // Harvesting: Foret de Hennetiel I
+            r.Add(new RoeRecord(195)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 5,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { Zone = new int[] { Zone.ForetDeHennetiel } },
+                Reward = new RoeReward
+                {
+                    Accolades = 10,
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.TrailblazingSickle, 12) },
+                    Sparks = 100,
+                },
+            });
+            // Harvesting: Foret de Hennetiel II
+            r.Add(new RoeRecord(196)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 1,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { ItemId = new int[] { Item.SaffronBlossom }, Zone = new int[] { Zone.ForetDeHennetiel } },
+                Reward = new RoeReward { Accolades = 30, Exp = 1500, Sparks = 300 },
+            });
+            // Harvesting: Morimar Basalt Fields I
+            r.Add(new RoeRecord(197)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 5,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { Zone = new int[] { Zone.MorimarBasaltFields } },
+                Reward = new RoeReward
+                {
+                    Accolades = 10,
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.TrailblazingPickaxe, 12) },
+                    Sparks = 100,
+                },
+            });
+            // Harvesting: Morimar Basalt Fields II
+            r.Add(new RoeRecord(198)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 1,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { ItemId = new int[] { Item.ChunkOfMidriumOre }, Zone = new int[] { Zone.MorimarBasaltFields } },
+                Reward = new RoeReward { Accolades = 30, Exp = 1500, Sparks = 300 },
+            });
+            // Harvesting: Yorcia Weald I
+            r.Add(new RoeRecord(199)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 5,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { Zone = new int[] { Zone.YorciaWeald } },
+                Reward = new RoeReward
+                {
+                    Accolades = 10,
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.TrailblazingHatchet, 12) },
+                    Sparks = 100,
+                },
+            });
+            // Harvesting: Yorcia Weald II
+            r.Add(new RoeRecord(200)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 1,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { ItemId = new int[] { Item.GuatambuLog }, Zone = new int[] { Zone.YorciaWeald } },
+                Reward = new RoeReward { Accolades = 30, Exp = 1500, Sparks = 300 },
+            });
+            // Harvesting: Marjami Ravine I
+            r.Add(new RoeRecord(201)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 5,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { Zone = new int[] { Zone.MarjamiRavine } },
+                Reward = new RoeReward
+                {
+                    Accolades = 10,
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.TrailblazingPickaxe, 12) },
+                    Sparks = 100,
+                },
+            });
+            // Harvesting: Marjami Ravine II
+            r.Add(new RoeRecord(202)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 1,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { ItemId = new int[] { Item.ChunkOfTitaniumOre }, Zone = new int[] { Zone.MarjamiRavine } },
+                Reward = new RoeReward { Accolades = 30, Exp = 1500, Sparks = 300 },
+            });
+            // Harvesting: Kamihr Drifts I
+            r.Add(new RoeRecord(203)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 5,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { Zone = new int[] { Zone.KamihrDrifts } },
+                Reward = new RoeReward
+                {
+                    Accolades = 10,
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.TrailblazingPickaxe, 12) },
+                    Sparks = 100,
+                },
+            });
+            // Harvesting: Kamihr Drifts II
+            r.Add(new RoeRecord(204)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 1,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { ItemId = new int[] { Item.GelidAggregate }, Zone = new int[] { Zone.KamihrDrifts } },
+                Reward = new RoeReward { Accolades = 30, Exp = 1500, Sparks = 300 },
+            });
+            // Harvesting: Sih Gates I
+            r.Add(new RoeRecord(205)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 5,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { Zone = new int[] { Zone.SihGates } },
+                Reward = new RoeReward
+                {
+                    Accolades = 10,
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.TrailblazingPickaxe, 12) },
+                    Sparks = 100,
+                },
+            });
+            // Harvesting: Sih Gates II
+            r.Add(new RoeRecord(206)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 1,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { ItemId = new int[] { Item.ChunkOfRhodiumOre }, Zone = new int[] { Zone.SihGates } },
+                Reward = new RoeReward { Accolades = 30, Exp = 1500, Sparks = 300 },
+            });
+            // Harvesting: Moh Gates I
+            r.Add(new RoeRecord(207)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 5,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { Zone = new int[] { Zone.MohGates } },
+                Reward = new RoeReward
+                {
+                    Accolades = 10,
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.TrailblazingPickaxe, 12) },
+                    Sparks = 100,
+                },
+            });
+            // Harvesting: Moh Gates II
+            r.Add(new RoeRecord(208)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 1,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { ItemId = new int[] { Item.ChunkOfVanadiumOre }, Zone = new int[] { Zone.MohGates } },
+                Reward = new RoeReward { Accolades = 30, Exp = 1500, Sparks = 300 },
+            });
+            // Harvesting: Cirdas Caverns I
+            r.Add(new RoeRecord(209)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 5,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { Zone = new int[] { Zone.CirdasCaverns } },
+                Reward = new RoeReward
+                {
+                    Accolades = 10,
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.TrailblazingPickaxe, 12) },
+                    Sparks = 100,
+                },
+            });
+            // Harvesting: Cirdas Caverns II
+            r.Add(new RoeRecord(210)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 1,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { ItemId = new int[] { Item.ScholarStone }, Zone = new int[] { Zone.CirdasCaverns } },
+                Reward = new RoeReward { Accolades = 30, Exp = 1500, Sparks = 300 },
+            });
+            // Harvesting: Dho Gates I
+            r.Add(new RoeRecord(211)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 5,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { Zone = new int[] { Zone.DhoGates } },
+                Reward = new RoeReward
+                {
+                    Accolades = 10,
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.TrailblazingPickaxe, 12) },
+                    Sparks = 100,
+                },
+            });
+            // Harvesting: Dho Gates II
+            r.Add(new RoeRecord(212)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 1,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { ItemId = new int[] { Item.ChunkOfSnowsteelOre }, Zone = new int[] { Zone.DhoGates } },
+                Reward = new RoeReward { Accolades = 30, Exp = 1500, Sparks = 300 },
+            });
+            // Harvesting: Woh Gates I
+            r.Add(new RoeRecord(213)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 5,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { Zone = new int[] { Zone.WohGates } },
+                Reward = new RoeReward
+                {
+                    Accolades = 10,
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.TrailblazingPickaxe, 12) },
+                    Sparks = 100,
+                },
+            });
+            // Harvesting: Woh Gates II
+            r.Add(new RoeRecord(214)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 1,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { ItemId = new int[] { Item.ChunkOfBismuthOre }, Zone = new int[] { Zone.WohGates } },
+                Reward = new RoeReward { Accolades = 30, Exp = 1500, Sparks = 300 },
             });
             // Conflict: West Ronfaure
             r.Add(new RoeRecord(215)
@@ -2579,6 +2878,54 @@ namespace XI.QuestContent.Roe
                 Reqs = new RoeReqs { MobName = new string[] { "Wheezing_Acuex" }, Zone = new int[] { Zone.WohGates } },
                 Reward = new RoeReward { Accolades = 16, Capacity = 100, Exp = 500, Sparks = 160 },
             });
+            // Subjugation: Colkhab
+            r.Add(new RoeRecord(373)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { MobName = new string[] { "Colkhab" } },
+                Reward = new RoeReward { Accolades = 100, Capacity = 1250, Exp = 5000, KeyItem = KeyItem.MatriarchNaakualParagon, Sparks = 1000 },
+            });
+            // Subjugation: Tchakka
+            r.Add(new RoeRecord(374)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { MobName = new string[] { "Tchakka" } },
+                Reward = new RoeReward { Accolades = 100, Capacity = 1250, Exp = 5000, KeyItem = KeyItem.RiptideNaakualParagon, Sparks = 1000 },
+            });
+            // Subjugation: Achuka
+            r.Add(new RoeRecord(375)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { MobName = new string[] { "Achuka" } },
+                Reward = new RoeReward { Accolades = 100, Capacity = 1250, Exp = 5000, KeyItem = KeyItem.FirebrandNaakualParagon, Sparks = 1000 },
+            });
+            // Subjugation: Yumcax
+            r.Add(new RoeRecord(376)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { MobName = new string[] { "Yumcax" } },
+                Reward = new RoeReward { Accolades = 100, Capacity = 1250, Exp = 5000, KeyItem = KeyItem.LigneousNaakualParagon, Sparks = 1000 },
+            });
+            // Subjugation: Hurkan
+            r.Add(new RoeRecord(377)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { MobName = new string[] { "Hurkan" } },
+                Reward = new RoeReward { Accolades = 100, Capacity = 1250, Exp = 5000, KeyItem = KeyItem.BoomingNaakualParagon, Sparks = 1000 },
+            });
+            // Subjugation: Kumhau
+            r.Add(new RoeRecord(378)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { MobName = new string[] { "Kumhau" } },
+                Reward = new RoeReward { Accolades = 100, Capacity = 1250, Exp = 5000, KeyItem = KeyItem.FlashfrostNaakualParagon, Sparks = 1000 },
+            });
             // Conflict: Behemoth's Dominion
             r.Add(new RoeRecord(380)
             {
@@ -3396,6 +3743,30 @@ namespace XI.QuestContent.Roe
                 Goal = 100,
                 Reqs = new RoeReqs { HealMin = 500 },
                 Reward = new RoeReward { Exp = 6000, Sparks = 2000 },
+            });
+            // Harvesting: Outer Ra'Kaznar I
+            r.Add(new RoeRecord(492)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 5,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { Zone = new int[] { Zone.OuterRakaznar } },
+                Reward = new RoeReward
+                {
+                    Accolades = 10,
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.TrailblazingPickaxe, 12) },
+                    Sparks = 100,
+                },
+            });
+            // Harvesting: Outer Ra'Kaznar II
+            r.Add(new RoeRecord(493)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 1,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { ItemId = new int[] { Item.ChunkOfRakaznarOre }, Zone = new int[] { Zone.OuterRakaznar } },
+                Reward = new RoeReward { Accolades = 30, Exp = 1500, Sparks = 300 },
             });
             // Conflict: Outer Ra'Kaznar I
             r.Add(new RoeRecord(494)
@@ -4433,6 +4804,81 @@ namespace XI.QuestContent.Roe
                     Exp = 900,
                     Item = new RoeItem[] { RoeItem.Of(Item.AreweRing) },
                     Sparks = 80,
+                },
+            });
+            // Harvesting: Abyssea - La Theine
+            r.Add(new RoeRecord(623)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 5,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { Zone = new int[] { Zone.AbysseaLaTheine } },
+                Reward = new RoeReward
+                {
+                    Accolades = 10,
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.Hatchet, 12) },
+                    Sparks = 100,
+                },
+            });
+            // Harvesting: Abyssea - Tahrongi
+            r.Add(new RoeRecord(624)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 5,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { Zone = new int[] { Zone.AbysseaTahrongi } },
+                Reward = new RoeReward
+                {
+                    Accolades = 10,
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.Pickaxe, 12) },
+                    Sparks = 100,
+                },
+            });
+            // Harvesting: Abyssea - Attohwa
+            r.Add(new RoeRecord(625)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 5,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { Zone = new int[] { Zone.AbysseaAttohwa } },
+                Reward = new RoeReward
+                {
+                    Accolades = 10,
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.Pickaxe, 12) },
+                    Sparks = 100,
+                },
+            });
+            // Harvesting: Abyssea - Misareaux
+            r.Add(new RoeRecord(626)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 5,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { Zone = new int[] { Zone.AbysseaMisareaux } },
+                Reward = new RoeReward
+                {
+                    Accolades = 10,
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.Hatchet, 12) },
+                    Sparks = 100,
+                },
+            });
+            // Harvesting: Abyssea - Grauberg
+            r.Add(new RoeRecord(627)
+            {
+                Trigger = RoeTrigger.HelmSuccess,
+                Goal = 5,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { Zone = new int[] { Zone.AbysseaGrauberg } },
+                Reward = new RoeReward
+                {
+                    Accolades = 10,
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.Sickle, 12) },
+                    Sparks = 100,
                 },
             });
             // WAR Artifact Quest I
@@ -5928,6 +6374,174 @@ namespace XI.QuestContent.Roe
                 Reqs = new RoeReqs { MobId = new int[] { 17088786 } },
                 Reward = new RoeReward { Accolades = 50, Exp = 2500, Sparks = 500 },
             });
+            // Subjugation (Unity Wanted NM): Hugemaw Harold, lv75
+            r.Add(new RoeRecord(817)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Hugemaw_Harold" } },
+                Reward = new RoeReward { Accolades = 300, Exp = 2500, Sparks = 500 },
+            });
+            // Subjugation (Unity Wanted NM): Bounding Belinda, lv75
+            r.Add(new RoeRecord(818)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Bounding_Belinda" } },
+                Reward = new RoeReward { Accolades = 300, Exp = 2500, Sparks = 500 },
+            });
+            // Subjugation (Unity Wanted NM): Prickly Pitriv, lv75
+            r.Add(new RoeRecord(819)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Prickly_Pitriv" } },
+                Reward = new RoeReward { Accolades = 300, Exp = 2500, Sparks = 500 },
+            });
+            // Subjugation (Unity Wanted NM): Ironhorn Baldurno, lv99
+            r.Add(new RoeRecord(820)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Ironhorn_Baldurno" } },
+                Reward = new RoeReward { Accolades = 500, Exp = 4000, Sparks = 750 },
+            });
+            // Subjugation (Unity Wanted NM): Sleepy Mabel, lv99
+            r.Add(new RoeRecord(821)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Sleepy_Mabel" } },
+                Reward = new RoeReward { Accolades = 500, Exp = 4000, Sparks = 750 },
+            });
+            // Subjugation (Unity Wanted NM): Valkurm Imperator, lv119
+            r.Add(new RoeRecord(822)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Valkurm_Imperator" } },
+                Reward = new RoeReward { Accolades = 2000, Capacity = 1000, Exp = 5000, Sparks = 1000 },
+            });
+            // Subjugation (Unity Wanted NM): Serpopard Ninlil, lv99
+            r.Add(new RoeRecord(823)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Serpopard_Ninlil" } },
+                Reward = new RoeReward { Accolades = 500, Exp = 4000, Sparks = 750 },
+            });
+            // Subjugation (Unity Wanted NM): Abyssdiver, lv119
+            r.Add(new RoeRecord(824)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Abyssdiver" } },
+                Reward = new RoeReward { Accolades = 2000, Capacity = 1000, Exp = 5000, Sparks = 1000 },
+            });
+            // Subjugation (Unity Wanted NM): Intuila, lv119
+            r.Add(new RoeRecord(825)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Intuila" } },
+                Reward = new RoeReward { Accolades = 2000, Capacity = 1000, Exp = 5000, Sparks = 1000 },
+            });
+            // Subjugation (Unity Wanted NM): Emperor Arthro, lv122
+            r.Add(new RoeRecord(826)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Emperor_Arthro" } },
+                Reward = new RoeReward { Accolades = 2500, Capacity = 1500, Exp = 6000, Sparks = 1250 },
+            });
+            // Subjugation (Unity Wanted NM): Orcfeltrap, lv119
+            r.Add(new RoeRecord(827)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Orcfeltrap" } },
+                Reward = new RoeReward { Accolades = 2000, Capacity = 1000, Exp = 5000, Sparks = 1000 },
+            });
+            // Subjugation (Unity Wanted NM): Lumber Jill, lv125
+            r.Add(new RoeRecord(828)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Lumber_Jill" } },
+                Reward = new RoeReward { Accolades = 3000, Capacity = 2000, Exp = 7500, Sparks = 1500 },
+            });
+            // Subjugation (Unity Wanted NM): Joyous Green, lv122
+            r.Add(new RoeRecord(829)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Joyous_Green" } },
+                Reward = new RoeReward { Accolades = 2500, Capacity = 1500, Exp = 6000, Sparks = 1250 },
+            });
+            // Subjugation (Unity Wanted NM): Strix, lv125
+            r.Add(new RoeRecord(830)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Strix" } },
+                Reward = new RoeReward { Accolades = 3000, Capacity = 2000, Exp = 7500, Sparks = 1500 },
+            });
+            // Subjugation (Unity Wanted NM): Warblade Beak, lv122
+            r.Add(new RoeRecord(831)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Warblade_Beak" } },
+                Reward = new RoeReward { Accolades = 2500, Capacity = 1500, Exp = 6000, Sparks = 1250 },
+            });
+            // Subjugation (Unity Wanted NM): Arke, lv125
+            r.Add(new RoeRecord(832)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Arke" } },
+                Reward = new RoeReward { Accolades = 3000, Capacity = 2000, Exp = 7500, Sparks = 1500 },
+            });
+            // Subjugation (Unity Wanted NM): Largantua, lv125
+            r.Add(new RoeRecord(833)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Largantua" } },
+                Reward = new RoeReward { Accolades = 3000, Capacity = 2000, Exp = 7500, Sparks = 1500 },
+            });
+            // Subjugation (Unity Wanted NM): Beist, lv125
+            r.Add(new RoeRecord(834)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Beist" } },
+                Reward = new RoeReward { Accolades = 3000, Capacity = 2000, Exp = 7500, Sparks = 1500 },
+            });
+            // Subjugation (Unity Wanted NM): Jester Malatrix, lv119
+            r.Add(new RoeRecord(835)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Jester_Malatrix" } },
+                Reward = new RoeReward { Accolades = 2000, Capacity = 1000, Exp = 5000, Sparks = 1000 },
+            });
+            // Subjugation (Unity Wanted NM): Cactrot Veloz, lv122
+            r.Add(new RoeRecord(836)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Cactrot_Veloz" } },
+                Reward = new RoeReward { Accolades = 2500, Capacity = 1500, Exp = 6000, Sparks = 1250 },
+            });
+            // Subjugation (Unity Wanted NM): Woodland Mender, lv122
+            r.Add(new RoeRecord(837)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Woodland_Mender" } },
+                Reward = new RoeReward { Accolades = 2500, Capacity = 1500, Exp = 6000, Sparks = 1250 },
+            });
             // Asuran Fists
             r.Add(new RoeRecord(839)
             {
@@ -6043,6 +6657,185 @@ namespace XI.QuestContent.Roe
                 },
                 Reward = new RoeReward { Exp = 300, Sparks = 100 },
             });
+            // Subjugation (Unity Wanted NM): Sybaritic Samantha, lv119
+            r.Add(new RoeRecord(854)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Sybaritic_Samantha" } },
+                Reward = new RoeReward { Accolades = 2000, Capacity = 1000, Exp = 5000, Sparks = 1000 },
+            });
+            // Subjugation (Unity Wanted NM): Keeper of Heiligtum, lv122
+            r.Add(new RoeRecord(855)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Keeper_of_Heiligtum" } },
+                Reward = new RoeReward { Accolades = 2500, Capacity = 1500, Exp = 6000, Sparks = 1250 },
+            });
+            // Subjugation (Unity Wanted NM): Douma Weapon, lv125
+            r.Add(new RoeRecord(856)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Douma_Weapon" } },
+                Reward = new RoeReward { Accolades = 3000, Capacity = 2000, Exp = 7500, Sparks = 1500 },
+            });
+            // Subjugation (Unity Wanted NM): Immanibugard, lv119
+            r.Add(new RoeRecord(859)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Immanibugard" } },
+                Reward = new RoeReward { Accolades = 2000, Capacity = 1000, Exp = 5000, Sparks = 1000 },
+            });
+            // Subjugation (Unity Wanted NM): Tiyanak, lv122
+            r.Add(new RoeRecord(860)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Tiyanak" } },
+                Reward = new RoeReward { Accolades = 2500, Capacity = 1500, Exp = 6000, Sparks = 1250 },
+            });
+            // Subjugation (Unity Wanted NM): Muut, lv125
+            r.Add(new RoeRecord(861)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Muut" } },
+                Reward = new RoeReward { Accolades = 3000, Capacity = 2000, Exp = 7500, Sparks = 1500 },
+            });
+            // Subjugation (Unity Wanted NM): Voso, lv122
+            r.Add(new RoeRecord(863)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Voso" } },
+                Reward = new RoeReward { Accolades = 2500, Capacity = 1500, Exp = 6000, Sparks = 1250 },
+            });
+            // Subjugation (Unity Wanted NM): Mephitas, lv125
+            r.Add(new RoeRecord(864)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Mephitas" } },
+                Reward = new RoeReward { Accolades = 3000, Capacity = 2000, Exp = 7500, Sparks = 1500 },
+            });
+            // Subjugation (Unity Wanted NM): Coca, lv125
+            r.Add(new RoeRecord(865)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Coca" } },
+                Reward = new RoeReward { Accolades = 3000, Capacity = 2000, Exp = 7500, Sparks = 1500 },
+            });
+            // Subjugation (Unity Wanted NM): Ayapec, lv125
+            r.Add(new RoeRecord(866)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Ayapec" } },
+                Reward = new RoeReward { Accolades = 3000, Capacity = 2000, Exp = 7500, Sparks = 1500 },
+            });
+            // Subjugation (Unity Wanted NM): Specter Worm, lv125
+            r.Add(new RoeRecord(867)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Specter_Worm" } },
+                Reward = new RoeReward { Accolades = 3000, Capacity = 2000, Exp = 7500, Sparks = 1500 },
+            });
+            // Level Cap Increase: 75 (BLU)
+            r.Add(new RoeRecord(871)
+            {
+                Trigger = RoeTrigger.CompleteQuest,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { QuestComplete = ((int)QuestLog.AhtUrghan, QuestId.AhtUrhgan.TheBeastWithin) },
+                Reward = new RoeReward { Exp = 300, Sparks = 100 },
+            });
+            // Level Cap Increase: 75 (COR)
+            r.Add(new RoeRecord(872)
+            {
+                Trigger = RoeTrigger.CompleteQuest,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { QuestComplete = ((int)QuestLog.AhtUrghan, QuestId.AhtUrhgan.BreakingTheBondsOfFate) },
+                Reward = new RoeReward { Exp = 300, Sparks = 100 },
+            });
+            // Level Cap Increase: 75 (PUP)
+            r.Add(new RoeRecord(873)
+            {
+                Trigger = RoeTrigger.CompleteQuest,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { QuestComplete = ((int)QuestLog.Bastok, QuestId.Bastok.AchievingTruePower) },
+                Reward = new RoeReward { Exp = 300, Sparks = 100 },
+            });
+            // Level Cap Increase: 75 (DNC)
+            r.Add(new RoeRecord(874)
+            {
+                Trigger = RoeTrigger.CompleteQuest,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { QuestComplete = ((int)QuestLog.Jeuno, QuestId.Jeuno.AFuriousFinale) },
+                Reward = new RoeReward { Exp = 300, Sparks = 100 },
+            });
+            // Level Cap Increase: 75 (SCH)
+            r.Add(new RoeRecord(875)
+            {
+                Trigger = RoeTrigger.CompleteQuest,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { QuestComplete = ((int)QuestLog.OtherAreas, QuestId.OtherAreas.SurvivalOfTheWisest) },
+                Reward = new RoeReward { Exp = 300, Sparks = 100 },
+            });
+            // Level Cap Increase: 75 (GEO)
+            r.Add(new RoeRecord(876)
+            {
+                Trigger = RoeTrigger.CompleteQuest,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { QuestComplete = ((int)QuestLog.Adoulin, QuestId.Adoulin.ElementaryMyDearSylvie) },
+                Reward = new RoeReward { Exp = 300, Sparks = 100 },
+            });
+            // Level Cap Increase: 75 (RUN)
+            r.Add(new RoeRecord(877)
+            {
+                Trigger = RoeTrigger.CompleteQuest,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { QuestComplete = ((int)QuestLog.Adoulin, QuestId.Adoulin.EndeavoringToAwaken) },
+                Reward = new RoeReward { Exp = 300, Sparks = 100 },
+            });
+            // Subjugation: Putraxia
+            r.Add(new RoeRecord(879)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Reqs = new RoeReqs { MobName = new string[] { "Putraxia" } },
+                Reward = new RoeReward { Accolades = 100, Capacity = 5000, Exp = 5000, Sparks = 1000 },
+            });
+            // Subjugation: Rancibus
+            r.Add(new RoeRecord(880)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Reqs = new RoeReqs { MobName = new string[] { "Rancibus" } },
+                Reward = new RoeReward { Accolades = 100, Capacity = 5000, Exp = 5000, Sparks = 1000 },
+            });
+            // Subjugation: Palloritus
+            r.Add(new RoeRecord(881)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Reqs = new RoeReqs { MobName = new string[] { "Palloritus" } },
+                Reward = new RoeReward { Accolades = 100, Capacity = 5000, Exp = 5000, Sparks = 1000 },
+            });
+            // Subjugation: Perfidien
+            r.Add(new RoeRecord(882)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Reqs = new RoeReqs { MobName = new string[] { "Perfidien" } },
+                Reward = new RoeReward { Accolades = 100, Capacity = 5000, Exp = 5000, Sparks = 1000 },
+            });
+            // Subjugation: Plouton
+            r.Add(new RoeRecord(883)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Reqs = new RoeReqs { MobName = new string[] { "Plouton" } },
+                Reward = new RoeReward { Accolades = 100, Capacity = 5000, Exp = 5000, Sparks = 1000 },
+            });
             // Conflict: Escha - Zi'Tah I
             r.Add(new RoeRecord(885)
             {
@@ -6134,6 +6927,54 @@ namespace XI.QuestContent.Roe
                     Item = new RoeItem[] { RoeItem.Of(Item.BeadPouch) },
                     Sparks = 300,
                 },
+            });
+            // Subjugation (Unity Wanted NM): Garbage Gel, lv122
+            r.Add(new RoeRecord(891)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Garbage_Gel" } },
+                Reward = new RoeReward { Accolades = 2500, Capacity = 1500, Exp = 6000, Sparks = 1250 },
+            });
+            // Subjugation (Unity Wanted NM): Bakunawa, lv125
+            r.Add(new RoeRecord(892)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Bakunawa" } },
+                Reward = new RoeReward { Accolades = 3000, Capacity = 2000, Exp = 7500, Sparks = 1500 },
+            });
+            // Subjugation (Unity Wanted NM): Azure-toothed Clawberry, lv125
+            r.Add(new RoeRecord(893)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Azure-toothed_Clawberry" } },
+                Reward = new RoeReward { Accolades = 3000, Capacity = 2000, Exp = 7500, Sparks = 1500 },
+            });
+            // Subjugation (Unity Wanted NM): Vermillion Fishfly, lv125
+            r.Add(new RoeRecord(894)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Vermillion_Fishfly" } },
+                Reward = new RoeReward { Accolades = 3000, Capacity = 2000, Exp = 7500, Sparks = 1500 },
+            });
+            // Subjugation (Unity Wanted NM): Kubool Ja's Mhuufya, lv125
+            r.Add(new RoeRecord(896)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Kubool_Ja's_Mhuufya" } },
+                Reward = new RoeReward { Accolades = 3000, Capacity = 2000, Exp = 7500, Sparks = 1500 },
+            });
+            // Subjugation (Unity Wanted NM): Centurio XX-I, lv125
+            r.Add(new RoeRecord(898)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobName = new string[] { "Centurio_XX-I" } },
+                Reward = new RoeReward { Accolades = 3000, Capacity = 2000, Exp = 7500, Sparks = 1500 },
             });
             // Conflict: Escha - Zi'Tah VI
             r.Add(new RoeRecord(901)
@@ -6634,6 +7475,314 @@ namespace XI.QuestContent.Roe
                     Sparks = 300,
                 },
             });
+            // Subjugation: Fu
+            r.Add(new RoeRecord(970)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Reqs = new RoeReqs { MobName = new string[] { "Fu" } },
+                Reward = new RoeReward { Accolades = 100, Capacity = 5000, Exp = 5000, Sparks = 1000 },
+            });
+            // Subjugation: Kyou
+            r.Add(new RoeRecord(971)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Reqs = new RoeReqs { MobName = new string[] { "Kyou" } },
+                Reward = new RoeReward { Accolades = 100, Capacity = 5000, Exp = 5000, Sparks = 1000 },
+            });
+            // Subjugation: Kei
+            r.Add(new RoeRecord(972)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Reqs = new RoeReqs { MobName = new string[] { "Kei" } },
+                Reward = new RoeReward { Accolades = 100, Capacity = 5000, Exp = 5000, Sparks = 1000 },
+            });
+            // Subjugation: Gin
+            r.Add(new RoeRecord(973)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Reqs = new RoeReqs { MobName = new string[] { "Gin" } },
+                Reward = new RoeReward { Accolades = 100, Capacity = 5000, Exp = 5000, Sparks = 1000 },
+            });
+            // Subjugation: Kin
+            r.Add(new RoeRecord(974)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Reqs = new RoeReqs { MobName = new string[] { "Kin" } },
+                Reward = new RoeReward { Accolades = 100, Capacity = 5000, Exp = 5000, Sparks = 1000 },
+            });
+            // Subjugate: Ghatjot
+            r.Add(new RoeRecord(981)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Reqs = new RoeReqs { MobName = new string[] { "Ghatjot" } },
+                Reward = new RoeReward { Accolades = 100, Capacity = 5000, Exp = 5000, Sparks = 1000 },
+            });
+            // Subjugate: Leshonn
+            r.Add(new RoeRecord(982)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Reqs = new RoeReqs { MobName = new string[] { "Leshonn" } },
+                Reward = new RoeReward { Accolades = 100, Capacity = 5000, Exp = 5000, Sparks = 1000 },
+            });
+            // Subjugate: Skomora
+            r.Add(new RoeRecord(983)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Reqs = new RoeReqs { MobName = new string[] { "Skomora" } },
+                Reward = new RoeReward { Accolades = 100, Capacity = 5000, Exp = 5000, Sparks = 1000 },
+            });
+            // Subjugate: Degei
+            r.Add(new RoeRecord(984)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Reqs = new RoeReqs { MobName = new string[] { "Degei" } },
+                Reward = new RoeReward { Accolades = 100, Capacity = 5000, Exp = 5000, Sparks = 1000 },
+            });
+            // Subjugate: Dhartok
+            r.Add(new RoeRecord(985)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Reqs = new RoeReqs { MobName = new string[] { "Dhartok" } },
+                Reward = new RoeReward { Accolades = 100, Capacity = 5000, Exp = 5000, Sparks = 1000 },
+            });
+            // Subjugate: Gartell
+            r.Add(new RoeRecord(986)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Reqs = new RoeReqs { MobName = new string[] { "Gartell" } },
+                Reward = new RoeReward { Accolades = 100, Capacity = 5000, Exp = 5000, Sparks = 1000 },
+            });
+            // Subjugate: Triboulex
+            r.Add(new RoeRecord(987)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Reqs = new RoeReqs { MobName = new string[] { "Triboulex" } },
+                Reward = new RoeReward { Accolades = 100, Capacity = 5000, Exp = 5000, Sparks = 1000 },
+            });
+            // Subjugate: Aita
+            r.Add(new RoeRecord(988)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Reqs = new RoeReqs { MobName = new string[] { "Aita" } },
+                Reward = new RoeReward { Accolades = 100, Capacity = 5000, Exp = 5000, Sparks = 1000 },
+            });
+            // Subjugate: Aminon
+            r.Add(new RoeRecord(989)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Reqs = new RoeReqs { MobName = new string[] { "Aminon" } },
+                Reward = new RoeReward { Accolades = 100, Capacity = 5000, Exp = 5000, Sparks = 1000 },
+            });
+            // Fishing: General/Tenacity (SUCCESSFUL_FISH). Any-catch (1001), total-anywhere (1007), rod-equipped
+            // (1010-1012, reuse the rodID req); and the per-catch small/big (1002/1003) and salt/fresh (1008/1009)
+            // records — the landed fish's size (big = not FISHINGSIZETYPE_SMALL) and water_type (0 fresh, 1 salt), both
+            // threaded on the event payload (fishBig/fishWater reqs). The rusted-objects record (1004) rides the separate
+            // CATCH_FISHING_ITEM trigger (an item catch, not a fish). Rewards decoded from the xref
+            // (goal|repeat|Sparks|EXP|[Accolades]|Item/GP), column order locked against shipped Region record 1023.
+            // Reel In a Catch
+            r.Add(new RoeRecord(1001)
+            {
+                Trigger = RoeTrigger.SuccessfulFish,
+                Reward = new RoeReward { Exp = 500, Sparks = 100, Item = new RoeItem[] { RoeItem.Of(Item.LittleWorm, 99) } },
+            });
+            // Reel In Multiple Small Fish I
+            r.Add(new RoeRecord(1002)
+            {
+                Trigger = RoeTrigger.SuccessfulFish,
+                Goal = 30,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { FishBig = false },
+                Reward = new RoeReward { Accolades = 10, Exp = 100, Sparks = 100, GuildPoints = (Guild.Fishing, 2000) },
+            });
+            // Reel In Multiple Big Fish I
+            r.Add(new RoeRecord(1003)
+            {
+                Trigger = RoeTrigger.SuccessfulFish,
+                Goal = 30,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { FishBig = true },
+                Reward = new RoeReward { Accolades = 10, Exp = 100, Sparks = 100, GuildPoints = (Guild.Fishing, 2000) },
+            });
+            // Reel In Multiple Rusted Objects -- the only record on the CATCH_FISHING_ITEM trigger (fired by CatchItem on
+            // an item catch, not a fish). itemID holds the six rusty fishing-pool items; a non-rusty catch is rejected.
+            r.Add(new RoeRecord(1004)
+            {
+                Trigger = RoeTrigger.CatchFishingItem,
+                Goal = 10,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { ItemId = new int[] { Item.RustyBucket, Item.RustyCap, Item.RustyLeggings, Item.RustySubligar, Item.RustyGreatsword, Item.RustyPick } },
+                Reward = new RoeReward { Accolades = 10, Exp = 200, Sparks = 100, GuildPoints = (Guild.Fishing, 2000) },
+            });
+            // Total Catches (Anywhere)
+            r.Add(new RoeRecord(1007)
+            {
+                Trigger = RoeTrigger.SuccessfulFish,
+                Goal = 100,
+                Flags = RoeFlags.Repeat,
+                Reward = new RoeReward { Accolades = 50, Exp = 500, Sparks = 500, GuildPoints = (Guild.Fishing, 3000) },
+            });
+            // Total Catches (Saltwater)
+            r.Add(new RoeRecord(1008)
+            {
+                Trigger = RoeTrigger.SuccessfulFish,
+                Goal = 50,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { FishWater = 1 },
+                Reward = new RoeReward { Accolades = 25, Exp = 250, Sparks = 250, Item = new RoeItem[] { RoeItem.Of(Item.Nebimonite, 12) } },
+            });
+            // Total Catches (Freshwater)
+            r.Add(new RoeRecord(1009)
+            {
+                Trigger = RoeTrigger.SuccessfulFish,
+                Goal = 50,
+                Flags = RoeFlags.Repeat,
+                Reqs = new RoeReqs { FishWater = 0 },
+                Reward = new RoeReward { Accolades = 25, Exp = 250, Sparks = 250, Item = new RoeItem[] { RoeItem.Of(Item.MoatCarp1, 12) } },
+            });
+            // Fish with a Willow Fishing Rod
+            r.Add(new RoeRecord(1010)
+            {
+                Trigger = RoeTrigger.SuccessfulFish,
+                Goal = 10,
+                Reqs = new RoeReqs { RodId = Item.WillowFishingRod },
+                Reward = new RoeReward { Exp = 100, Sparks = 100, Item = new RoeItem[] { RoeItem.Of(Item.YewFishingRod) } },
+            });
+            // Fish with a Yew Fishing Rod
+            r.Add(new RoeRecord(1011)
+            {
+                Trigger = RoeTrigger.SuccessfulFish,
+                Goal = 15,
+                Reqs = new RoeReqs { RodId = Item.YewFishingRod },
+                Reward = new RoeReward { Exp = 150, Sparks = 150, Item = new RoeItem[] { RoeItem.Of(Item.BambooFishingRod) } },
+            });
+            // Fish with a Bamboo Fishing Rod
+            r.Add(new RoeRecord(1012)
+            {
+                Trigger = RoeTrigger.SuccessfulFish,
+                Goal = 20,
+                Reqs = new RoeReqs { RodId = Item.BambooFishingRod },
+                Reward = new RoeReward { Exp = 200, Sparks = 200, Item = new RoeItem[] { RoeItem.Of(Item.FastwaterFishingRod) } },
+            });
+            // Region: Ronfaure (fishing: 75 catches with Lu Shang's rod)
+            r.Add(new RoeRecord(1023)
+            {
+                Trigger = RoeTrigger.SuccessfulFish,
+                Goal = 75,
+                Reqs = new RoeReqs { Region = Region.Ronfaure, RodId = Item.LuShangsFishingRod },
+                Reward = new RoeReward { Exp = 500, Sparks = 1500, GuildPoints = (Guild.Fishing, 2500) },
+            });
+            // Region: Gustaberg (fishing: 75 catches with Lu Shang's rod)
+            r.Add(new RoeRecord(1024)
+            {
+                Trigger = RoeTrigger.SuccessfulFish,
+                Goal = 75,
+                Reqs = new RoeReqs { Region = Region.Gustaberg, RodId = Item.LuShangsFishingRod },
+                Reward = new RoeReward { Exp = 500, Sparks = 1500, GuildPoints = (Guild.Fishing, 2500) },
+            });
+            // Region: Sarutabaruta (fishing: 75 catches with Lu Shang's rod)
+            r.Add(new RoeRecord(1025)
+            {
+                Trigger = RoeTrigger.SuccessfulFish,
+                Goal = 75,
+                Reqs = new RoeReqs { Region = Region.Sarutabaruta, RodId = Item.LuShangsFishingRod },
+                Reward = new RoeReward { Exp = 500, Sparks = 1500, GuildPoints = (Guild.Fishing, 2500) },
+            });
+            // Region: Zulkheim (fishing: 75 catches with Lu Shang's rod)
+            r.Add(new RoeRecord(1026)
+            {
+                Trigger = RoeTrigger.SuccessfulFish,
+                Goal = 75,
+                Reqs = new RoeReqs { Region = Region.Zulkheim, RodId = Item.LuShangsFishingRod },
+                Reward = new RoeReward { Exp = 500, Sparks = 1500, GuildPoints = (Guild.Fishing, 2500) },
+            });
+            // Region: Kolshushu (fishing: 75 catches with Lu Shang's rod)
+            r.Add(new RoeRecord(1027)
+            {
+                Trigger = RoeTrigger.SuccessfulFish,
+                Goal = 75,
+                Reqs = new RoeReqs { Region = Region.Kolshushu, RodId = Item.LuShangsFishingRod },
+                Reward = new RoeReward { Exp = 500, Sparks = 1500, GuildPoints = (Guild.Fishing, 2500) },
+            });
+            // Region: Norvallen (fishing: 75 catches with Lu Shang's rod)
+            r.Add(new RoeRecord(1028)
+            {
+                Trigger = RoeTrigger.SuccessfulFish,
+                Goal = 75,
+                Reqs = new RoeReqs { Region = Region.Norvallen, RodId = Item.LuShangsFishingRod },
+                Reward = new RoeReward { Exp = 500, Sparks = 1500, GuildPoints = (Guild.Fishing, 2500) },
+            });
+            // Region: Derfland (fishing: 75 catches with Lu Shang's rod)
+            r.Add(new RoeRecord(1029)
+            {
+                Trigger = RoeTrigger.SuccessfulFish,
+                Goal = 75,
+                Reqs = new RoeReqs { Region = Region.Derfland, RodId = Item.LuShangsFishingRod },
+                Reward = new RoeReward { Exp = 500, Sparks = 1500, GuildPoints = (Guild.Fishing, 2500) },
+            });
+            // Region: Aragoneu (fishing: 75 catches with Lu Shang's rod)
+            r.Add(new RoeRecord(1030)
+            {
+                Trigger = RoeTrigger.SuccessfulFish,
+                Goal = 75,
+                Reqs = new RoeReqs { Region = Region.Aragoneu, RodId = Item.LuShangsFishingRod },
+                Reward = new RoeReward { Exp = 500, Sparks = 1500, GuildPoints = (Guild.Fishing, 2500) },
+            });
+            // Region: Qufim (fishing: 75 catches with Lu Shang's rod)
+            r.Add(new RoeRecord(1031)
+            {
+                Trigger = RoeTrigger.SuccessfulFish,
+                Goal = 75,
+                Reqs = new RoeReqs { Region = Region.Qufimisland, RodId = Item.LuShangsFishingRod },
+                Reward = new RoeReward { Exp = 500, Sparks = 1500, GuildPoints = (Guild.Fishing, 2500) },
+            });
+            // Region: Fauregandi (fishing: 75 catches with Lu Shang's rod)
+            r.Add(new RoeRecord(1032)
+            {
+                Trigger = RoeTrigger.SuccessfulFish,
+                Goal = 75,
+                Reqs = new RoeReqs { Region = Region.Fauregandi, RodId = Item.LuShangsFishingRod },
+                Reward = new RoeReward { Exp = 500, Sparks = 1500, GuildPoints = (Guild.Fishing, 2500) },
+            });
+            // Region: Kuzotz (fishing: 75 catches with Lu Shang's rod)
+            r.Add(new RoeRecord(1033)
+            {
+                Trigger = RoeTrigger.SuccessfulFish,
+                Goal = 75,
+                Reqs = new RoeReqs { Region = Region.Kuzotz, RodId = Item.LuShangsFishingRod },
+                Reward = new RoeReward { Exp = 500, Sparks = 1500, GuildPoints = (Guild.Fishing, 2500) },
+            });
+            // Region: Vollbow (fishing: 75 catches with Lu Shang's rod)
+            r.Add(new RoeRecord(1034)
+            {
+                Trigger = RoeTrigger.SuccessfulFish,
+                Goal = 75,
+                Reqs = new RoeReqs { Region = Region.Vollbow, RodId = Item.LuShangsFishingRod },
+                Reward = new RoeReward { Exp = 500, Sparks = 1500, GuildPoints = (Guild.Fishing, 2500) },
+            });
+            // Region: Elshimo Lowlands (fishing: 75 catches with Lu Shang's rod)
+            r.Add(new RoeRecord(1035)
+            {
+                Trigger = RoeTrigger.SuccessfulFish,
+                Goal = 75,
+                Reqs = new RoeReqs { Region = Region.ElshimoLowlands, RodId = Item.LuShangsFishingRod },
+                Reward = new RoeReward { Exp = 500, Sparks = 1500, GuildPoints = (Guild.Fishing, 2500) },
+            });
+            // Region: Elshimo Uplands (fishing: 75 catches with Lu Shang's rod)
+            r.Add(new RoeRecord(1036)
+            {
+                Trigger = RoeTrigger.SuccessfulFish,
+                Goal = 75,
+                Reqs = new RoeReqs { Region = Region.ElshimoUplands, RodId = Item.LuShangsFishingRod },
+                Reward = new RoeReward { Exp = 500, Sparks = 1500, GuildPoints = (Guild.Fishing, 2500) },
+            });
+            // Region: Li'Telor (fishing: 75 catches with Lu Shang's rod)
+            r.Add(new RoeRecord(1037)
+            {
+                Trigger = RoeTrigger.SuccessfulFish,
+                Goal = 75,
+                Reqs = new RoeReqs { Region = Region.Litelor, RodId = Item.LuShangsFishingRod },
+                Reward = new RoeReward { Exp = 500, Sparks = 1500, GuildPoints = (Guild.Fishing, 2500) },
+            });
             // Achieve Level 99 (gives Kupon A-PK109 x5)
             r.Add(new RoeRecord(1045)
             {
@@ -6698,6 +7847,22 @@ namespace XI.QuestContent.Roe
                     Item = new RoeItem[] { RoeItem.Of(Item.CipherOfKoruMorusAlterEgo) },
                     Sparks = 200,
                 },
+            });
+            // Trust Ascension Slot 1
+            r.Add(new RoeRecord(1093)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Goal = 10,
+                Reqs = new RoeReqs { AlterEgo = 1, MobLevel = 102, MobXp = true },
+                Reward = new RoeReward { Capacity = 500, Exp = 1000, Sparks = 100 },
+            });
+            // Trust Ascension Slot 2
+            r.Add(new RoeRecord(1094)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Goal = 10,
+                Reqs = new RoeReqs { AlterEgo = 2, MobLevel = 104, MobXp = true },
+                Reward = new RoeReward { Capacity = 1000, Exp = 2000, Sparks = 100 },
             });
             // Level 30 Warrior +
             r.Add(new RoeRecord(1200)
@@ -7841,6 +9006,188 @@ namespace XI.QuestContent.Roe
                     Exp = 500,
                     Item = new RoeItem[] { RoeItem.Of(Item.CopyOfRemsTaleChapter7, 1) },
                     Sparks = 400,
+                },
+            });
+            // Fame: San d'Oria
+            r.Add(new RoeRecord(1289)
+            {
+                Trigger = RoeTrigger.TriggerNpc,
+                Check = RoeCheckForm.FameLevel,
+                FameReq = (FameArea.Sandoria, 9),
+                Reward = new RoeReward
+                {
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.CopperAmanVoucher) },
+                    Sparks = 300,
+                },
+            });
+            // Fame: Bastok
+            r.Add(new RoeRecord(1290)
+            {
+                Trigger = RoeTrigger.TriggerNpc,
+                Check = RoeCheckForm.FameLevel,
+                FameReq = (FameArea.Bastok, 9),
+                Reward = new RoeReward
+                {
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.CopperAmanVoucher) },
+                    Sparks = 300,
+                },
+            });
+            // Fame: Windurst
+            r.Add(new RoeRecord(1291)
+            {
+                Trigger = RoeTrigger.TriggerNpc,
+                Check = RoeCheckForm.FameLevel,
+                FameReq = (FameArea.Windurst, 9),
+                Reward = new RoeReward
+                {
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.CopperAmanVoucher) },
+                    Sparks = 300,
+                },
+            });
+            // Fame: Norg
+            r.Add(new RoeRecord(1292)
+            {
+                Trigger = RoeTrigger.TriggerNpc,
+                Check = RoeCheckForm.FameLevel,
+                FameReq = (FameArea.Norg, 9),
+                Reward = new RoeReward
+                {
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.CopperAmanVoucher) },
+                    Sparks = 300,
+                },
+            });
+            // Fame: Abyssea - La Theine
+            r.Add(new RoeRecord(1293)
+            {
+                Trigger = RoeTrigger.TriggerNpc,
+                Check = RoeCheckForm.FameLevel,
+                FameReq = (FameArea.AbysseaLatheine, 6),
+                Reward = new RoeReward
+                {
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.CopperAmanVoucher) },
+                    Sparks = 300,
+                },
+            });
+            // Fame: Abyssea - Konschtat
+            r.Add(new RoeRecord(1294)
+            {
+                Trigger = RoeTrigger.TriggerNpc,
+                Check = RoeCheckForm.FameLevel,
+                FameReq = (FameArea.AbysseaKonschtat, 6),
+                Reward = new RoeReward
+                {
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.CopperAmanVoucher) },
+                    Sparks = 300,
+                },
+            });
+            // Fame: Abyssea - Tahrongi
+            r.Add(new RoeRecord(1295)
+            {
+                Trigger = RoeTrigger.TriggerNpc,
+                Check = RoeCheckForm.FameLevel,
+                FameReq = (FameArea.AbysseaTahrongi, 6),
+                Reward = new RoeReward
+                {
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.CopperAmanVoucher) },
+                    Sparks = 300,
+                },
+            });
+            // Fame: Abyssea - Attohwa
+            r.Add(new RoeRecord(1296)
+            {
+                Trigger = RoeTrigger.TriggerNpc,
+                Check = RoeCheckForm.FameLevel,
+                FameReq = (FameArea.AbysseaAttohwa, 6),
+                Reward = new RoeReward
+                {
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.CopperAmanVoucher) },
+                    Sparks = 300,
+                },
+            });
+            // Fame: Abyssea - Misareaux
+            r.Add(new RoeRecord(1297)
+            {
+                Trigger = RoeTrigger.TriggerNpc,
+                Check = RoeCheckForm.FameLevel,
+                FameReq = (FameArea.AbysseaMisareaux, 6),
+                Reward = new RoeReward
+                {
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.CopperAmanVoucher) },
+                    Sparks = 300,
+                },
+            });
+            // Fame: Abyssea - Vunkerl
+            r.Add(new RoeRecord(1298)
+            {
+                Trigger = RoeTrigger.TriggerNpc,
+                Check = RoeCheckForm.FameLevel,
+                FameReq = (FameArea.AbysseaVunkerl, 6),
+                Reward = new RoeReward
+                {
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.CopperAmanVoucher) },
+                    Sparks = 300,
+                },
+            });
+            // Fame: Abyssea - Altepa
+            r.Add(new RoeRecord(1299)
+            {
+                Trigger = RoeTrigger.TriggerNpc,
+                Check = RoeCheckForm.FameLevel,
+                FameReq = (FameArea.AbysseaAltepa, 6),
+                Reward = new RoeReward
+                {
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.CopperAmanVoucher) },
+                    Sparks = 300,
+                },
+            });
+            // Fame: Abyssea - Uleguerand
+            r.Add(new RoeRecord(1300)
+            {
+                Trigger = RoeTrigger.TriggerNpc,
+                Check = RoeCheckForm.FameLevel,
+                FameReq = (FameArea.AbysseaUleguerand, 6),
+                Reward = new RoeReward
+                {
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.CopperAmanVoucher) },
+                    Sparks = 300,
+                },
+            });
+            // Fame: Abyssea - Grauberg
+            r.Add(new RoeRecord(1301)
+            {
+                Trigger = RoeTrigger.TriggerNpc,
+                Check = RoeCheckForm.FameLevel,
+                FameReq = (FameArea.AbysseaGrauberg, 6),
+                Reward = new RoeReward
+                {
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.CopperAmanVoucher) },
+                    Sparks = 300,
+                },
+            });
+            // Fame: Adoulin
+            r.Add(new RoeRecord(1302)
+            {
+                Trigger = RoeTrigger.TriggerNpc,
+                Check = RoeCheckForm.FameLevel,
+                FameReq = (FameArea.Adoulin, 9),
+                Reward = new RoeReward
+                {
+                    Exp = 500,
+                    Item = new RoeItem[] { RoeItem.Of(Item.CopperAmanVoucher) },
+                    Sparks = 300,
                 },
             });
         }
@@ -8990,6 +10337,70 @@ namespace XI.QuestContent.Roe
                     Sparks = 300,
                 },
             });
+            // Rhapsodies of Vana'diel 2-2
+            r.Add(new RoeRecord(1417)
+            {
+                Trigger = RoeTrigger.CompleteMission,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { MissionComplete = (MissionLog.Rov, Mission.Rov.InescapableBinds) },
+                Reward = new RoeReward { Exp = 500, Sparks = 300 },
+            });
+            // Rhapsodies of Vana'diel 2-3
+            r.Add(new RoeRecord(1418)
+            {
+                Trigger = RoeTrigger.CompleteMission,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { MissionComplete = (MissionLog.Rov, Mission.Rov.Reunited) },
+                Reward = new RoeReward { Exp = 500, Sparks = 300 },
+            });
+            // Rhapsodies of Vana'diel 2-4
+            r.Add(new RoeRecord(1419)
+            {
+                Trigger = RoeTrigger.CompleteMission,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { MissionComplete = (MissionLog.Rov, Mission.Rov.FromTheRuins) },
+                Reward = new RoeReward { Exp = 500, Sparks = 300 },
+            });
+            // Rhapsodies of Vana'diel 2-5
+            r.Add(new RoeRecord(1420)
+            {
+                Trigger = RoeTrigger.CompleteMission,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { MissionComplete = (MissionLog.Rov, Mission.Rov.OfLightAndDarkness) },
+                Reward = new RoeReward { Exp = 500, Sparks = 300 },
+            });
+            // Rhapsodies of Vana'diel 2-6
+            r.Add(new RoeRecord(1421)
+            {
+                Trigger = RoeTrigger.CompleteMission,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { MissionComplete = (MissionLog.Rov, Mission.Rov.TheDecisiveHeroine) },
+                Reward = new RoeReward { Exp = 500, Sparks = 300 },
+            });
+            // Rhapsodies of Vana'diel 2-7
+            r.Add(new RoeRecord(1422)
+            {
+                Trigger = RoeTrigger.CompleteMission,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { MissionComplete = (MissionLog.Rov, Mission.Rov.OverTheRainbow) },
+                Reward = new RoeReward { Exp = 500, Sparks = 300 },
+            });
+            // Rhapsodies of Vana'diel 2-8
+            r.Add(new RoeRecord(1423)
+            {
+                Trigger = RoeTrigger.CompleteMission,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { MissionComplete = (MissionLog.Rov, Mission.Rov.Banished) },
+                Reward = new RoeReward { Exp = 500, Sparks = 300 },
+            });
+            // Rhapsodies of Vana'diel 2-9
+            r.Add(new RoeRecord(1424)
+            {
+                Trigger = RoeTrigger.CompleteMission,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { MissionComplete = (MissionLog.Rov, Mission.Rov.UncertainFutures) },
+                Reward = new RoeReward { Exp = 500, Sparks = 300 },
+            });
             // Seekers of Adoulin Chapter 1
             r.Add(new RoeRecord(1426)
             {
@@ -9030,6 +10441,102 @@ namespace XI.QuestContent.Roe
                 Reqs = new RoeReqs { MissionComplete = (MissionLog.Soa, Mission.Soa.UndyingLight) },
                 Reward = new RoeReward { Exp = 500, Sparks = 300 },
             });
+            // Rhapsodies of Vana'diel 3-1
+            r.Add(new RoeRecord(1432)
+            {
+                Trigger = RoeTrigger.CompleteMission,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { MissionComplete = (MissionLog.Rov, Mission.Rov.DarknessBeckons) },
+                Reward = new RoeReward { Exp = 500, Sparks = 300 },
+            });
+            // Rhapsodies of Vana'diel 3-2
+            r.Add(new RoeRecord(1433)
+            {
+                Trigger = RoeTrigger.CompleteMission,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { MissionComplete = (MissionLog.Rov, Mission.Rov.TheCrucible) },
+                Reward = new RoeReward { Exp = 500, Sparks = 300 },
+            });
+            // Rhapsodies of Vana'diel 3-3
+            r.Add(new RoeRecord(1434)
+            {
+                Trigger = RoeTrigger.CompleteMission,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { MissionComplete = (MissionLog.Rov, Mission.Rov.TearsOfTheGenerals) },
+                Reward = new RoeReward { Exp = 500, Sparks = 300 },
+            });
+            // Rhapsodies of Vana'diel 3-4
+            r.Add(new RoeRecord(1435)
+            {
+                Trigger = RoeTrigger.CompleteMission,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { MissionComplete = (MissionLog.Rov, Mission.Rov.EyesOnYou) },
+                Reward = new RoeReward { Exp = 500, Sparks = 300 },
+            });
+            // Rhapsodies of Vana'diel 3-5
+            r.Add(new RoeRecord(1436)
+            {
+                Trigger = RoeTrigger.CompleteMission,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { MissionComplete = (MissionLog.Rov, Mission.Rov.BecomeSomethingMore) },
+                Reward = new RoeReward { Exp = 500, Sparks = 300 },
+            });
+            // Rhapsodies of Vana'diel 3-6
+            r.Add(new RoeRecord(1437)
+            {
+                Trigger = RoeTrigger.CompleteMission,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { MissionComplete = (MissionLog.Rov, Mission.Rov.UnshakableNightmares) },
+                Reward = new RoeReward { Exp = 500, Sparks = 300 },
+            });
+            // Rhapsodies of Vana'diel 3-7
+            r.Add(new RoeRecord(1438)
+            {
+                Trigger = RoeTrigger.CompleteMission,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { MissionComplete = (MissionLog.Rov, Mission.Rov.Sin) },
+                Reward = new RoeReward { Exp = 500, Sparks = 300 },
+            });
+            // Rhapsodies of Vana'diel 3-8
+            r.Add(new RoeRecord(1439)
+            {
+                Trigger = RoeTrigger.CompleteMission,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { MissionComplete = (MissionLog.Rov, Mission.Rov.VesselOfLight) },
+                Reward = new RoeReward { Exp = 500, Sparks = 300 },
+            });
+            // Rhapsodies of Vana'diel 3-9
+            r.Add(new RoeRecord(1440)
+            {
+                Trigger = RoeTrigger.CompleteMission,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { MissionComplete = (MissionLog.Rov, Mission.Rov.WayToDivinity) },
+                Reward = new RoeReward { Exp = 500, Sparks = 300 },
+            });
+            // Rhapsodies of Vana'diel 3-10
+            r.Add(new RoeRecord(1441)
+            {
+                Trigger = RoeTrigger.CompleteMission,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { MissionComplete = (MissionLog.Rov, Mission.Rov.AnUnendingSong) },
+                Reward = new RoeReward { Exp = 500, Sparks = 300 },
+            });
+            // Rhapsodies of Vana'diel 3-11
+            r.Add(new RoeRecord(1442)
+            {
+                Trigger = RoeTrigger.CompleteMission,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { MissionComplete = (MissionLog.Rov, Mission.Rov.AbsoluteTrust) },
+                Reward = new RoeReward { Exp = 500, Sparks = 300 },
+            });
+            // Rhapsodies of Vana'diel 3-12
+            r.Add(new RoeRecord(1443)
+            {
+                Trigger = RoeTrigger.CompleteMission,
+                Flags = RoeFlags.Retro,
+                Reqs = new RoeReqs { MissionComplete = (MissionLog.Rov, Mission.Rov.ARhapsodyForTheAges) },
+                Reward = new RoeReward { Exp = 500, Sparks = 300 },
+            });
             // Assist Channel
             r.Add(new RoeRecord(1448)
             {
@@ -9048,7 +10555,7 @@ namespace XI.QuestContent.Roe
                 Trigger = RoeTrigger.DefeatMob,
                 Goal = 20,
                 Flags = RoeFlags.Unity,
-                Reqs = new RoeReqs { MobXp = true },
+                Reqs = new RoeReqs { MobXp = true, UnityTrust = true },
                 Reward = new RoeReward { Accolades = 300, Exp = 500, Sparks = 100 },
             });
             // Vanquish Aquans A (UC)
@@ -9136,7 +10643,7 @@ namespace XI.QuestContent.Roe
                 Trigger = RoeTrigger.DefeatMob,
                 Goal = 20,
                 Flags = RoeFlags.Unity,
-                Reqs = new RoeReqs { MobXp = true },
+                Reqs = new RoeReqs { MobXp = true, UnityTrust = true },
                 Reward = new RoeReward { Accolades = 300, Exp = 500, Sparks = 100 },
             });
             // Vanquish Arcana B (UC)
@@ -9207,7 +10714,7 @@ namespace XI.QuestContent.Roe
                 Trigger = RoeTrigger.DefeatMob,
                 Goal = 20,
                 Flags = RoeFlags.Unity,
-                Reqs = new RoeReqs { MobXp = true },
+                Reqs = new RoeReqs { MobXp = true, UnityTrust = true },
                 Reward = new RoeReward { Accolades = 300, Exp = 500, Sparks = 100 },
             });
             // Vanquish Vermin C (UC)
@@ -9278,7 +10785,7 @@ namespace XI.QuestContent.Roe
                 Trigger = RoeTrigger.DefeatMob,
                 Goal = 20,
                 Flags = RoeFlags.Unity,
-                Reqs = new RoeReqs { MobXp = true },
+                Reqs = new RoeReqs { MobXp = true, UnityTrust = true },
                 Reward = new RoeReward { Accolades = 300, Exp = 500, Sparks = 100 },
             });
             // Vanquish Beasts D (UC)
@@ -9358,7 +10865,7 @@ namespace XI.QuestContent.Roe
                 Trigger = RoeTrigger.DefeatMob,
                 Goal = 20,
                 Flags = RoeFlags.Unity,
-                Reqs = new RoeReqs { MobXp = true },
+                Reqs = new RoeReqs { MobXp = true, UnityTrust = true },
                 Reward = new RoeReward { Accolades = 300, Exp = 500, Sparks = 100 },
             });
             // Vanquish Plantoids E (UC)
@@ -9438,7 +10945,7 @@ namespace XI.QuestContent.Roe
                 Trigger = RoeTrigger.DefeatMob,
                 Goal = 20,
                 Flags = RoeFlags.Unity,
-                Reqs = new RoeReqs { MobXp = true },
+                Reqs = new RoeReqs { MobXp = true, UnityTrust = true },
                 Reward = new RoeReward { Accolades = 300, Exp = 500, Sparks = 100 },
             });
             // Vanquish Lizards F (UC)
@@ -9495,6 +11002,58 @@ namespace XI.QuestContent.Roe
                 Flags = RoeFlags.Unity,
                 Reqs = new RoeReqs { SkillType = 1 },
                 Reward = new RoeReward { Accolades = 300, Exp = 500, Sparks = 100 },
+            });
+            // Van. Enemies w. Unity Leader A-F (UC): defeat 10 XP-yielding enemies while a (UC) trust is summoned.
+            // Same UnityTrust gate as the 3002 "Vanquish Multiple Enemies (UC)" tiers; goal 10 and reward
+            // (acc 500 / exp 500 / sparks 100) confirmed by retail capture 20261128-181057 (record 3057 completed
+            // at progress 10) against the xref reward column (Sparks|EXP|Accolades = 100|500|500).
+            r.Add(new RoeRecord(3055)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Goal = 10,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobXp = true, UnityTrust = true },
+                Reward = new RoeReward { Accolades = 500, Exp = 500, Sparks = 100 },
+            });
+            r.Add(new RoeRecord(3056)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Goal = 10,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobXp = true, UnityTrust = true },
+                Reward = new RoeReward { Accolades = 500, Exp = 500, Sparks = 100 },
+            });
+            r.Add(new RoeRecord(3057)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Goal = 10,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobXp = true, UnityTrust = true },
+                Reward = new RoeReward { Accolades = 500, Exp = 500, Sparks = 100 },
+            });
+            r.Add(new RoeRecord(3058)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Goal = 10,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobXp = true, UnityTrust = true },
+                Reward = new RoeReward { Accolades = 500, Exp = 500, Sparks = 100 },
+            });
+            r.Add(new RoeRecord(3059)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Goal = 10,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobXp = true, UnityTrust = true },
+                Reward = new RoeReward { Accolades = 500, Exp = 500, Sparks = 100 },
+            });
+            r.Add(new RoeRecord(3060)
+            {
+                Trigger = RoeTrigger.DefeatMob,
+                Goal = 10,
+                Flags = RoeFlags.Unity,
+                Reqs = new RoeReqs { MobXp = true, UnityTrust = true },
+                Reward = new RoeReward { Accolades = 500, Exp = 500, Sparks = 100 },
             });
             // Signet, brb (W)
             r.Add(new RoeRecord(3367)
@@ -11636,6 +13195,32 @@ namespace XI.QuestContent.Roe
                 Flags = RoeFlags.Unity,
                 Reqs = new RoeReqs { UnityLeader = UnityLeader.Sylvie },
                 Reward = new RoeReward { Accolades = 500, Exp = 500, Sparks = 100 },
+            });
+            // Gobbie Mystery Box (M): only the special dial counts, by tally points or an SP Gobbie Key (user, from
+            // retail 2026-11-30); goal and rewards bg-wiki's Monthly Objectives table
+            r.Add(new RoeRecord(3779)
+            {
+                Trigger = RoeTrigger.GobbieSpecialDial,
+                Goal = 3,
+                Flags = RoeFlags.Monthly,
+                Reward = new RoeReward
+                {
+                    Capacity = 500, Deeds = 10, Exp = 500, Sparks = 50,
+                    // the DAT's special reward, given as item 6716 (capture 20261130-141917, on 3782)
+                    Item = new RoeItem[] { RoeItem.Of(Item.TrustMagicPrimer) },
+                },
+            });
+            // Chocobo Races (M): a race counts when its cutscene starts in the grandstand (user, from retail 2026-11-30)
+            r.Add(new RoeRecord(3782)
+            {
+                Trigger = RoeTrigger.ChocoboRaceSpectate,
+                Flags = RoeFlags.Monthly,
+                Reward = new RoeReward
+                {
+                    Capacity = 1000, Deeds = 10, Exp = 1000, Sparks = 100,
+                    // the DAT's special reward: ROE_BONUS_ITEM (693) 6716 (capture 20261130-141917)
+                    Item = new RoeItem[] { RoeItem.Of(Item.TrustMagicPrimer) },
+                },
             });
             // Vanquish Aquans
             r.Add(new RoeRecord(4008)

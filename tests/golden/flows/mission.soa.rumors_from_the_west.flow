@@ -1,0 +1,20 @@
+# Rumors from the West (SoA 1-1, mission.soa.rumors_from_the_west), Darcia's offer: a level 99 Warrior in Lower Jeuno
+# with 999999 gil, the other logs' first missions moved on (the rival lines), Rumors from the West current. Darcia
+# plays 10117 (0, 40); its update answers 0 (less than 1000000 gil); option 0 does nothing. Again, option 1: the
+# mission completed (The Geomagnetron current, the completed bit), then the Geomagnetron (KEYITEM_OBTAINED 6398).
+# Darcia then plays The Geomagnetron's 10117 (1, 32), not this mission's.
+lists LowerJeuno/Darcia/onTrigger LowerJeuno/onEventUpdate/10117 LowerJeuno/onEventFinish/10117
+char zone=LowerJeuno pos=-36,-1,-12 job=WAR lvl=99 gil=999999
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa RumorsFromTheWest current
+login
+trigger Darcia                          # 10117 (0, 40)
+update 10117 option=0                   # 999999 gil: updateEvent(0)
+finish option=0                         # option 0: nothing
+trigger Darcia                          # 10117 (0, 40)
+update 10117 option=0                   # updateEvent(0)
+finish option=1                         # completed (The Geomagnetron current), then the Geomagnetron
+trigger Darcia                          # The Geomagnetron's 10117 (1, 32)
+finish option=0                         # The Geomagnetron's finish, option 0: nothing

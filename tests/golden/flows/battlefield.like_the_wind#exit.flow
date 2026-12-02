@@ -1,0 +1,26 @@
+# Like the Wind (battlefield.like_the_wind, Boneyard Gully, the key item MIASMA_FILTER). The entry NPC's trigger and
+# the zone's battlefield events are Head Wind's [672] (C#), the zone's first content (the trace's order lines). The
+# exits. A level 75 Warrior with the Miasma Filter: _081 triggered, area 1 entered (the key item used up); inside,
+# _082 and _084 each triggered (32003) and finished with 0 (still inside), _086 triggered and finished with 4
+# (leaveBattlefield, out); warped back by a GM (the zone-in gives the battlefield effect back), _081 triggered: the
+# framework's onEntryTrigger asks checkRequirements as no registrant, which wants every member's key item, used up: no
+# menu. Step by step: trigger _081: event 32000 (0,0,0,14). update 32000 option=17: ENTERING_THE_BATTLEFIELD_FOR (1);
+# MEMBERS_OF_YOUR_ALLIANCE (18); TIME_LIMIT_FOR_THIS_BATTLE_IS (15); the experimental notice (printToPlayer 'This
+# battlefield has been marked as experimental...', NS_SHOUT); the update [2,1,0,900]; the key item taken
+# (chars.keyitems). trigger _082: event 32003. trigger _084: event 32003. trigger _086: event 32003. warp
+# -617.9,-1.5,505.7 BoneyardGully: effects added: BATTLEFIELD (254). trigger _081: only the event release.
+lists BoneyardGully/_081/onTrigger BoneyardGully/_082/onTrigger BoneyardGully/_084/onTrigger BoneyardGully/_086/onTrigger BoneyardGully/onEventUpdate/32003 BoneyardGully/onEventFinish/32003
+char zone=BoneyardGully pos=-617.9,-1.5,505.7 job=WAR lvl=75
+keyitem MiasmaFilter
+login
+trigger _081
+update 32000 option=17
+finish
+trigger _082
+finish option=0
+trigger _084
+finish option=0
+trigger _086
+finish option=4
+warp -617.9,-1.5,505.7 BoneyardGully
+trigger _081

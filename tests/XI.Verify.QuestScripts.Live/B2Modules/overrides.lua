@@ -1,0 +1,18 @@
+-- QuestScripts.Live c3 B2: a module overriding methods of the Lua battlefield classes. Only
+-- Battlefield.onBattlefieldEnter runs through the C# battlefields' seam; the loader logs an error for each other one
+require('modules/module_utils')
+local m = Module:new('c3_b2_battlefield_overrides')
+m:addOverride('Battlefield.onBattlefieldEnter', function(self, player, battlefield)
+    super(self, player, battlefield)
+end)
+m:addOverride('Battlefield.checkRequirements', function(self, player, npc, isRegistrant, trade)
+    return super(self, player, npc, isRegistrant, trade)
+end)
+m:addOverride('BattlefieldQuest.onBattlefieldEnter', function(self, player, battlefield)
+    super(self, player, battlefield)
+end)
+m:addOverride('BattlefieldMission.onEventFinishWin', function(self, player, csid, option, npc)
+    super(self, player, csid, option, npc)
+end)
+m:addOverride('xi.battlefield.c3B2NotAClassMethod', function()
+end)

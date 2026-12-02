@@ -118,6 +118,9 @@ namespace XI.Map
 
         // run1 (relative to the run1 word @ element byte 0):
         public const int Unused00Bit = 0;              public const int Unused00Width = 1;   // off0 shift0
+        // what the C++ calls unused00 is the battle flag: retail sets it while a campaign battle is on in the region
+        // (C5 campaign-ops design R4; every 0x071 half of the RetailTap captures 2026-11-12..22)
+        public const int BattleBit = Unused00Bit;      public const int BattleWidth = Unused00Width;
         public const int OwnerBit = 1;                 public const int OwnerWidth = 3;      // off0 shift1
         public const int CurrentFortificationsBit = 4; public const int CurrentFortificationsWidth = 10; // off0 shift4
         public const int CurrentResourcesBit = 14;     public const int CurrentResourcesWidth = 10;      // off1 shift6 -> 8+6=14
@@ -133,6 +136,10 @@ namespace XI.Map
         public const int MaxFortificationsBit = 0;     public const int MaxFortificationsWidth = 10; // off8 shift0
         public const int MaxResourcesBit = 10;         public const int MaxResourcesWidth = 10;      // off9 shift2 -> (9-8)*8+2=10
         public const int Unused01Bit = 20;             public const int Unused01Width = 12;          // off10 shift4 -> (10-8)*8+4=20
+        // retail's unused01: its top bit (word bit 31) is set exactly when the battle flag is (all 9,256 region
+        // samples of the captures); its low 11 bits hold values of unknown meaning (0-4, the same for every frontline
+        // region at a time; design R12)
+        public const int Unused01BattleMask = 0x800;
     }
 
     // GP_SERV_COMMAND_INFLUENCE::CAMPAIGN::PacketData (outer, body-relative, default packing). sizeof=200, alignof=4.
@@ -176,6 +183,8 @@ namespace XI.Map
         public static ushort GetLength(ReadOnlySpan<byte> body) => BitConverter.ToUInt16(body.Slice(OffLength, 2));
         public static void SetLength(Span<byte> body, ushort v) => BitConverter.TryWriteBytes(body.Slice(OffLength, 2), v);
         public static byte GetPadding07(ReadOnlySpan<byte> body) => body[OffPadding07];
+        // retail sends 1 in the byte the C++ calls padding07, in every one of the captures' 712 halves
+        public static void SetPadding07(Span<byte> body, byte v) => body[OffPadding07] = v;
         public static byte GetZoneOffset(ReadOnlySpan<byte> body) => body[OffZoneOffset];
         public static void SetZoneOffset(Span<byte> body, byte v) => body[OffZoneOffset] = v;
         public static ReadOnlySpan<byte> GetPadding0A(ReadOnlySpan<byte> body) => body.Slice(OffPadding0A, Padding0ALen);
@@ -199,8 +208,13 @@ namespace XI.Map
         public static void SetNationMorale(Span<byte> b, int i, uint v) => BitWord.Set(b, NationWord(i), NationEntry.MoraleBit, NationEntry.MoraleWidth, v);
         public static uint GetNationProsperity(ReadOnlySpan<byte> b, int i) => BitWord.Get(b, NationWord(i), NationEntry.ProsperityBit, NationEntry.ProsperityWidth);
         public static void SetNationProsperity(Span<byte> b, int i, uint v) => BitWord.Set(b, NationWord(i), NationEntry.ProsperityBit, NationEntry.ProsperityWidth, v);
+        // the 14 bits the C++ calls unused: retail sends two 7-bit values of 90-100 there, meaning unknown
+        public static uint GetNationUnused(ReadOnlySpan<byte> b, int i) => BitWord.Get(b, NationWord(i), NationEntry.UnusedBit, NationEntry.UnusedWidth);
+        public static void SetNationUnused(Span<byte> b, int i, uint v) => BitWord.Set(b, NationWord(i), NationEntry.UnusedBit, NationEntry.UnusedWidth, v);
 
         // ---- campaignzone_t run1 fields (zone index 0..12, word @ ZoneRun1Word(i)) ----
+        public static uint GetZoneBattle(ReadOnlySpan<byte> b, int i) => BitWord.Get(b, ZoneRun1Word(i), ZoneEntry.BattleBit, ZoneEntry.BattleWidth);
+        public static void SetZoneBattle(Span<byte> b, int i, uint v) => BitWord.Set(b, ZoneRun1Word(i), ZoneEntry.BattleBit, ZoneEntry.BattleWidth, v);
         public static uint GetZoneOwner(ReadOnlySpan<byte> b, int i) => BitWord.Get(b, ZoneRun1Word(i), ZoneEntry.OwnerBit, ZoneEntry.OwnerWidth);
         public static void SetZoneOwner(Span<byte> b, int i, uint v) => BitWord.Set(b, ZoneRun1Word(i), ZoneEntry.OwnerBit, ZoneEntry.OwnerWidth, v);
         public static uint GetZoneCurrentFortifications(ReadOnlySpan<byte> b, int i) => BitWord.Get(b, ZoneRun1Word(i), ZoneEntry.CurrentFortificationsBit, ZoneEntry.CurrentFortificationsWidth);
@@ -225,5 +239,7 @@ namespace XI.Map
         public static void SetZoneMaxFortifications(Span<byte> b, int i, uint v) => BitWord.Set(b, ZoneRun2Word(i), ZoneEntry.MaxFortificationsBit, ZoneEntry.MaxFortificationsWidth, v);
         public static uint GetZoneMaxResources(ReadOnlySpan<byte> b, int i) => BitWord.Get(b, ZoneRun2Word(i), ZoneEntry.MaxResourcesBit, ZoneEntry.MaxResourcesWidth);
         public static void SetZoneMaxResources(Span<byte> b, int i, uint v) => BitWord.Set(b, ZoneRun2Word(i), ZoneEntry.MaxResourcesBit, ZoneEntry.MaxResourcesWidth, v);
+        public static uint GetZoneUnused01(ReadOnlySpan<byte> b, int i) => BitWord.Get(b, ZoneRun2Word(i), ZoneEntry.Unused01Bit, ZoneEntry.Unused01Width);
+        public static void SetZoneUnused01(Span<byte> b, int i, uint v) => BitWord.Set(b, ZoneRun2Word(i), ZoneEntry.Unused01Bit, ZoneEntry.Unused01Width, v);
     }
 }

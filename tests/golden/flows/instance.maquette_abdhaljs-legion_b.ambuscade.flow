@@ -1,0 +1,29 @@
+# Ambuscade, the instance run (Maquette Abdhaljs-Legion B, instance 30000, scripts/zones/Maquette_Abdhaljs-
+# Legion_B/instances/ambuscade.lua): a level 99 Warrior in Mhaura by the Ambuscade Tome with Ambuscade Primer Volume
+# One. The Tome (xi.ambuscade.onTriggerTome) plays 374; its finish on option 5 (xi.ambuscade.onEventFinishTome)
+# requests the instance (createInstance: Ambuscade has no registryRequirements to ask). In the tick the run is made:
+# the instance's onInstanceCreatedCallback (the char set on the run, a setPos into the instanced zone) and
+# onInstanceCreated (SpawnMob of every ID.mob entry, Bozzetto Breadwinner: the run holds no such mob, so nothing
+# spawns; a fake check pins the call). The login is the zone-in (Maquette's onInstanceZoneIn: the entry position). In
+# the next step the registration (afterInstanceRegister: the countdown of the run's time limit, 075) and the run's
+# first second (the instance's onInstanceTimeUpdate) come: no mob of the run is alive, so it completes, and the
+# instance's onInstanceComplete (xi.ambuscade.onInstanceComplete) gives 200 current and total hallmarks, takes the
+# primer and plays 10001. The update of 10001 reaches the instance's onEventUpdate (an empty function; the engine's
+# release), and its finish the instance's onEventFinish: a setPos to Mhaura, the next login's zone-in. A tick more
+# would complete the run again and start 10001 while it is open (a Lua script error), so the flow takes a single 3 s
+# step there.
+uncovered: instance:onInstanceFailure -- only a GM reaches it: no Maquette Abdhaljs-Legion B mob, NPC or zone script, xi.ambuscade or the instance fails the run (its onInstanceTimeUpdate leaves xi.instance.updateInstanceTime commented out, and the engine fails a run only through instance:fail()); the GM !instance command inside a run calls fail() (scripts/commands/instance.lua:25; GM ruling 2026-11-12); xi.instance.clearInstance (scripts/globals/instance.lua:330-335, from xi.instance.onTrigger and the assault entry) also calls fail() on the char's run, but a char's run is cleared when it zones out (ZoneHost.Instances.cs InstanceCharZoneOut) and no entrance NPC inside Maquette Abdhaljs-Legion B calls xi.instance.onTrigger, so it never meets an Ambuscade run
+uncovered: instance:onInstanceProgressUpdate -- an empty function only the GM !setprogress command reaches (scripts/commands/setprogress.lua:28; GM ruling 2026-11-12): no Maquette Abdhaljs-Legion B mob, NPC or zone script, xi.ambuscade or the instance sets this run's progress
+char zone=Mhaura pos=-28,-15.5,51 job=WAR lvl=99
+keyitem AmbuscadePrimerVolumeOne
+login
+trigger Ambuscade_Tome
+finish option=5
+tick 1000
+tick 400
+login
+tick 3000
+update 10001 option=0
+finish
+tick 400
+login

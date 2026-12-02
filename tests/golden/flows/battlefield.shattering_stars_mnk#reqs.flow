@@ -1,0 +1,60 @@
+# Shattering Stars (MNK) (battlefield.shattering_stars_mnk#reqs, Balga's Dais): six chars at BC_Entrance; the zone's
+# entry hooks are its first content's, Battlefield[116], Beyond Infinity (Balga's Dais), on C# (every trace's `order
+# 146/BC_Entrance/onTrade=Battlefield[116]`). Main (a level 66 Monk at level cap 70, Shattering Stars accepted with
+# Quest[3][132]tradedTestimony 1 (GMs), one Monk's Testimony): a trigger with no trade (a testimony fight's registrant
+# must trade): NO_BATTLEFIELD_ENTRY 7251, then the release, no menu; a trade of the White Mage's Testimony (Shattering
+# Stars (WHM)'s, which wants a White Mage): 7251. Each other trades a Monk's Testimony, all else as main: bob a level
+# 65 Monk (the level alone): 7251; cat with tradedTestimony 0 (the var alone): 7251; dan with the quest available and
+# tradedTestimony 1 (accepted alone): 7251; eve with it completed and tradedTestimony 0 (completed alone admits): the
+# 32000 menu (0,0,0,32), closed by finish-if-event (not entered); fay a level 66 Warrior (the job alone): 7251.
+lists BalgasDais/BC_Entrance/onTrade BalgasDais/BC_Entrance/onTrigger BalgasDais/onEventUpdate/32000 BalgasDais/onEventFinish/32000
+char zone=BalgasDais pos=300.4,-124.1,341.3 job=MNK lvl=66
+char bob zone=BalgasDais pos=300.4,-124.1,341.3 job=MNK lvl=65
+char cat zone=BalgasDais pos=300.4,-124.1,341.3 job=MNK lvl=66
+char dan zone=BalgasDais pos=300.4,-124.1,341.3 job=MNK lvl=66
+char eve zone=BalgasDais pos=300.4,-124.1,341.3 job=MNK lvl=66
+char fay zone=BalgasDais pos=300.4,-124.1,341.3 job=WAR lvl=66
+levelcap 70
+quest Jeuno.ShatteringStars accepted
+charvar Quest[3][132]tradedTestimony 1
+item MonksTestimony
+bob: levelcap 70
+bob: quest Jeuno.ShatteringStars accepted
+bob: charvar Quest[3][132]tradedTestimony 1
+bob: item MonksTestimony
+cat: levelcap 70
+cat: quest Jeuno.ShatteringStars accepted
+cat: charvar Quest[3][132]tradedTestimony 0
+cat: item MonksTestimony
+dan: levelcap 70
+dan: charvar Quest[3][132]tradedTestimony 1
+dan: item MonksTestimony
+eve: levelcap 70
+eve: quest Jeuno.ShatteringStars completed
+eve: charvar Quest[3][132]tradedTestimony 0
+eve: item MonksTestimony
+fay: levelcap 70
+fay: quest Jeuno.ShatteringStars accepted
+fay: charvar Quest[3][132]tradedTestimony 1
+fay: item MonksTestimony
+item WhiteMagesTestimony
+login
+bob: login
+cat: login
+dan: login
+eve: login
+fay: login
+trigger BC_Entrance
+finish-if-event
+trade BC_Entrance WhiteMagesTestimony x1
+finish-if-event
+bob: trade BC_Entrance MonksTestimony x1
+bob: finish-if-event
+cat: trade BC_Entrance MonksTestimony x1
+cat: finish-if-event
+dan: trade BC_Entrance MonksTestimony x1
+dan: finish-if-event
+eve: trade BC_Entrance MonksTestimony x1
+eve: finish-if-event
+fay: trade BC_Entrance MonksTestimony x1
+fay: finish-if-event

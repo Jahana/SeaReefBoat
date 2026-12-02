@@ -1,0 +1,23 @@
+# The Key to the Turris (SoA 5-2-2, mission.soa.the_key_to_the_turris): a level 99 Warrior in Western Adoulin (the rival
+# lines, The Key to the Turris current). Levil plays 40 (256, 0, 5, 0, 0, 0, 0, 4; no Levil.lua, no default action). A
+# GM warp to Kamihr Drifts at Status 0: no zone-in event. A GM warp to Ra'Kaznar Turris: no zone-in event. The Ominous
+# Postern plays 1 (0, 3530831, 2964, 627, 277, 1), whose finish sets Status 1 and sends the char to Kamihr Drifts (a
+# setPos: the next tick zones it out, the chars row holding the new position). The login is the zone-in: at Status 1 it
+# plays 58 (left open), whose finish completes the mission (Teodor's Summons current, the Status var cleared).
+lists WesternAdoulin/Levil/onTrigger RakaznarTurris/Ominous_Postern/onTrigger RakaznarTurris/onEventFinish/1
+lists KamihrDrifts/onZoneIn/1 KamihrDrifts/onEventFinish/58
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa TheKeyToTheTurris current
+login
+trigger Levil                           # 40
+finish
+warp -12,-1.05,488.86 KamihrDrifts                  # Status 0: nothing
+warp 120,37.5,20 RakaznarTurris
+trigger Ominous_Postern                 # 1
+finish                                  # Status 1, setPos to Kamihr Drifts
+tick 400
+login open                              # Status 1: 58
+finish                                  # completed: Teodor's Summons current

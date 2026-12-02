@@ -51,6 +51,9 @@ namespace XI.Zone
             zoneNamesRead_ = true;
             scripts.LoadGlobalScripts(zones);
             if (!RoeOnLua) InstallRoe();
+            // quest rework C5 K1: the Lua globals the Lua no longer defines get their C# bodies
+            // (ZoneHost.LuaGlobalPorts.cs)
+            InstallLuaGlobalPorts();
             // luautils.cpp:569-576: the Lua modules init.txt lists, before the containers (platform round P11)
             LoadLuaModules();
             if (loader_ != null)
@@ -455,6 +458,7 @@ namespace XI.Zone
                 if (c.CurrentEvent.EventId == eventId) EndCurrentEvent(s, c);
             }
             s.PacketList.AddLast(EventPackets.Eventucoff(c, EventucoffMode.EventRecvPending));
+            FlushDeferredState(c); // retail: 0x055/0x056/0x05E state packets follow the 0x052 release, folded
         }
 
         // ---- GP_CLI_COMMAND_EVENTENDXZY -----------------------------------------------------------------------------
@@ -499,6 +503,7 @@ namespace XI.Zone
                 foreach (var mob in pet.Notoriety) mob.Enmity.Clear(pet.Id);
             }
             s.PacketList.AddLast(EventPackets.Eventucoff(c, EventucoffMode.EventRecvPending));
+            FlushDeferredState(c); // retail: 0x055/0x056/0x05E state packets follow the 0x052 release, folded
         }
 
         // ---- GP_CLI_COMMAND_PASSWARDS ------------------------------------------------------------------------------
@@ -513,6 +518,7 @@ namespace XI.Zone
             log_($"event: {c.Name} update {c.CurrentEvent.EventId} string {System.Text.Encoding.Latin1.GetString(input)}");
             RunEventScript(c, "onEventUpdate", (ushort)c.CurrentEvent.EventId, () => lua_.PushBytes(input));
             s.PacketList.AddLast(EventPackets.Eventucoff(c, EventucoffMode.EventRecvPending));
+            FlushDeferredState(c); // retail: 0x055/0x056/0x05E state packets follow the 0x052 release, folded
             s.PacketList.AddLast(EventPackets.Eventucoff(c, EventucoffMode.CancelInput));
         }
 

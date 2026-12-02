@@ -1,0 +1,61 @@
+# The Black Coffin (ToAU 15), the instance run (The Ashu Talif, instance 6000,
+# scripts/zones/The_Ashu_Talif/instances/the_black_coffin.lua): a level 75 Warrior in Arrapago Reef by the Cutter (the
+# rival lines, The Black Coffin current, status 1 by a GM: 35's finish) with the Ephramadian Gold Coin. The Cutter's own
+# script (xi.instance.onTrigger: the lookup asks row 6000, this instance's registryRequirements, first) plays 221 (53,
+# -6, 0, 99, 6); its updates (xi.instance.onEventUpdate) request the instance; in the tick the run is made: the
+# instance's onInstanceCreatedCallback (xi.instance.onInstanceCreatedCallback: the char set on the run, instanceEntry 4)
+# and onInstanceCreated (progress 0, Gessho and wave 1 spawned). 221's finish on option 4 (xi.instance.onEventFinish)
+# sends the char into The Ashu Talif (a setPos: the next login is the zone-in, placed at the entry position; the zone's
+# onInstanceZoneIn gives the temporary item 5349). The registration (afterInstanceRegister): the coin fades
+# (FADES_INTO_NOTHINGNESS) and is taken, TIME_TO_COMPLETE 30. Perfect Dodge, Invincible and Elemental Sforzo (GM
+# effects) keep the char alive (test setup). The five of wave 1 killed with no killer (kill nokiller; a claim swing at
+# the crew did not take in 30 s): each death (the Ashu Talif Crew scripts) adds 1 progress, and at 5 the instance's
+# onInstanceProgressUpdate spawns wave 2 (the four crew untargetable, names hidden, stunned 5 s; the timers armed: no
+# packet shows these until a move, a fake check pins them). Three 5 s ticks: wave 1's despawns, then at 10 s the
+# Captain's OVERPOWERED_CREW and jmp0, at 12 s jmp1 and TEST_YOUR_BLADES (his timers). One of wave 2 killed with no
+# killer (progress 6: no second wave 2), then the Captain killed (unkillable: his own script completes the run at 20%
+# HP): Gessho's text, the instance's onInstanceComplete despawns Gessho and wave 2, status 2 and 102. 102's finish (The
+# Ashu Talif's Zone.lua) sends the char to Arrapago Reef (a setPos); the login's zone-in (from The Ashu Talif at status
+# 2) plays the mission's 9 (left open), finished: status 3 and a setPos to Nashmau, whose zone-in plays 281 (left open),
+# finished: the mission completed (Ghosts of the Past current).
+lists ArrapagoReef/onZoneIn/1 ArrapagoReef/onEventFinish/9 Nashmau/onZoneIn/1 Nashmau/onEventFinish/281
+char zone=ArrapagoReef pos=-463.026,-2,-394.478 job=WAR lvl=75 nation=1
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Toau TheBlackCoffin current
+keyitem EphramadianGoldCoin
+login
+missionstatus Toau 1
+trigger Cutter
+update 221 option=0
+tick 1000
+update 221 option=0
+tick 1000
+tick 1000
+finish option=4
+tick 400
+login
+tick 3000
+effect 49
+effect 50
+effect 522
+kill #17022980 nokiller
+kill #17022981 nokiller
+kill #17022982 nokiller
+kill #17022983 nokiller
+kill #17022984 nokiller
+tick 5000
+tick 5000
+tick 5000
+kill #17022986 nokiller
+kill #17022985
+tick 1000
+finish
+tick 400
+login open
+finish
+tick 400
+login open
+finish

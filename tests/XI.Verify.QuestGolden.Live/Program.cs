@@ -60,7 +60,12 @@ using XI.Quests.Authoring;
 //                                  and every changed script that calls a quest gone off with them (OverlayPlan's
 //                                  closure). Refused: at HEAD into tests/golden with scripts/ not committed
 //                                  (DirtyScriptsRefusal; --out elsewhere goes on); a script left at HEAD that calls a
-//                                  quest gone off (OverlayStray); a quest half-ported at the commit (OverlayHalfPorted)
+//                                  quest gone off (OverlayStray); a quest half-ported at the commit (OverlayHalfPorted);
+//                                  a battlefield's Lua (the key's, one gone off with the overlay, or a battlefield file
+//                                  it takes that no C# battlefield owns) on a framework scripts/globals/battlefield.lua
+//                                  without the class (Battlefield:new, BattlefieldQuest, BattlefieldMission outside
+//                                  comments; C3 Finale F1: FrameworkClassRefusal), the commit's (which the overlay
+//                                  takes) or at HEAD the tree's
 //   rerecord <key|all> [--out dir] [--explain]
 //                                  the C# run written as the trace (header csharp-rerecord, the checked-in lua-at kept);
 //                                  --explain (record too): a trace that changes (against the one in --out, else the
@@ -314,6 +319,14 @@ internal static partial class Program
                     ran.Add(f.Name);
                     if (failFast && _fail > failedBefore) stoppedAt = f.Name;
                 }
+                // the B2 review's finding 1: each flow that ran here with a requiredItems:worn waiver went through the
+                // replay's check (FlowWornWaiverProblems); read only when every flow passed (a failed one may have
+                // returned before its coverage block)
+                if (_fail == 0)
+                    foreach (var f in chosen.Where(f => ran.Contains(f.Name) && WornWaiverOwed(f) &&
+                                                        !wornWaiverChecked_.Contains(f)))
+                        Fail(f.Name, $"{f.Name}: its requiredItems:worn waiver was not checked by the replay " +
+                                     "(FlowWornWaiverProblems)");
                 if (stoppedAt != null)
                     Console.WriteLine(FailFastSummary(stoppedAt, ran, chosen.Select(f => f.Name).ToList()));
                 else
@@ -975,8 +988,12 @@ internal static partial class Program
         // a probe: the C# quests its run reaches (their handlers' calls), none of them the coverage gate's
         var probeQuests = new SortedSet<string>(StringComparer.Ordinal);
         var coverageHook = handlerCalled_;
-        // RoE is no quest: it runs on C# for every record, also on a probe's Lua side
-        if (IsProbe(f.Key)) handlerCalled_ = (key, _) => { if (key != ContainerKeys.RoeCoverage) probeQuests.Add(key); };
+        // RoE is no quest: it runs on C# for every record, also on a probe's Lua side; nor is a C# Lua global port
+        if (IsProbe(f.Key))
+            handlerCalled_ = (key, _) =>
+            {
+                if (key != ContainerKeys.RoeCoverage && GlobalPortOf(key) == null) probeQuests.Add(key);
+            };
         // a probe's C# run: its test-only twins of the Lua quests it rides on (Twins.cs)
         if (!luaSide && IsProbe(f.Key)) twins_ = TwinsOf(f.Name, CSharpQuestKeys());
         var runTwinKeys = twins_?.Select(TwinKey).ToList() ?? new List<string>();
@@ -999,7 +1016,13 @@ internal static partial class Program
         t.Masks.AddRange(masks);
         t.Chars.AddRange(f.Chars.Skip(1).Select(cs => cs.Name));
         // the C# side needs the quest in C#: a quest left to Lua would replay Lua against Lua (a probe has no quest)
-        if (!luaSide && !IsProbe(f.Key) && !ContainerKeys.IsRoe(f.Key) && !CSharpQuestLive(f.Key)) problems.Add($"{f.Key}: no C# quest is registered; replay would compare Lua with Lua");
+        if (!luaSide && !IsProbe(f.Key) && !ContainerKeys.IsRoe(f.Key) && GlobalPortOf(f.Key) == null &&
+            !CSharpQuestLive(f.Key))
+            problems.Add($"{f.Key}: no C# quest is registered; replay would compare Lua with Lua");
+        // a C# Lua global port's flow (quest rework C5 K1): its functions must be C#'s here
+        if (!luaSide && GlobalPortOf(f.Key) is { } port && zone.LuaGlobalPortOnLua(port.CoverageKey))
+            problems.Add($"{f.Key}: {port.LuaFile} still defines the {port.CoverageKey} functions; replay would " +
+                         "compare Lua with Lua");
         Statement current = null;
         stepWarnings_.Clear();
         var stepLogs = new List<StepLog>();
@@ -1121,6 +1144,7 @@ internal static partial class Program
                     break;
                 }
                 case "mission": SetMissionRow(st.Value, st.Amount, st.Status); break;
+                case "assault": SetAssaultRow(AssaultId(st.Name), st.Status); break;
                 case "rank": SetRankRow(cs.Nation, st.Amount, st.Value); break;
                 case "title": AddTitleRow(st.Value); break;
                 case "setting": SetSetting(st); break;
@@ -1130,6 +1154,8 @@ internal static partial class Program
                 case "storage": SetStorageRow(st.Name, st.Amount); break;
                 case "spell": SetSpellRow(st.Value); break;
                 case "unity": SetUnityRow(st.Value); break;
+                case "allegiance": SetAllegianceRow(st.Value); break;
+                case "opclears": SetOpClearsRow(st.Name, st.Amount); break;
             }
     }
 
@@ -1155,8 +1181,16 @@ internal static partial class Program
 
     // whether the last load put the key in C#: a container in CSharpQuests.live, or an NPC-call quest
     private static bool CSharpQuestLive(string key) =>
-        zone.IsNpcCallQuest(key) ||
+        zone.IsNpcCallQuest(key) || ContainerKeys.IsInstance(key) && zone.InstanceScriptBound(key) ||
         Lua($"local live = false for _, k in pairs(CSharpQuests and CSharpQuests.live or {{}}) do if k == {LuaStr(key)} then live = true end end report(tostring(live))") == "true";
+
+    // quest rework C5 P1: xi.assault.mission[name], the id an assault statement names; an unknown name fails the run
+    internal static int AssaultId(string name)
+    {
+        string id = Lua($"report(tostring(xi.assault and xi.assault.mission and xi.assault.mission[{LuaStr(name)}]))");
+        return int.TryParse(id, NumberStyles.Integer, CultureInfo.InvariantCulture, out int n) && n is > 0 and < 128
+            ? n : throw new InvalidOperationException($"unknown assault {name} (xi.assault.mission.{name} is {id})");
+    }
 
     // the quest key's log and id (the quest key registry, from xi.quest.id)
     private static QuestWireRef QuestRef(string key) =>
@@ -1235,6 +1269,9 @@ internal static partial class Program
             case "mission":
                 Lua($"player:{(st.Status == "completed" ? "completeMission" : "addMission")}({st.Value}, {st.Amount})");
                 break;
+            case "assault":
+                Lua($"player:{(st.Status == "completed" ? "completeAssault" : "addAssault")}({AssaultId(st.Name)})");
+                break;
             case "rank":
                 Lua($"player:setRank({st.Amount})");
                 if (st.Value >= 0) Lua($"player:setRankPoints({st.Value})");
@@ -1268,6 +1305,7 @@ internal static partial class Program
                 break;
             case "spawn": SpawnStep(StatementMob(st)); break;
             case "unity": UnityStep(st.Value); break;
+            case "allegiance": AllegianceStep(st.Value); break;
             default: throw new InvalidOperationException($"no runner for {st.Verb}");
         }
     }
@@ -1298,8 +1336,27 @@ internal static partial class Program
     // the Lua file of a roe.<topic> key, its record's Legacy: the overlay takes it, and what it requires, from the commit
     internal const string RoeLuaFile = "scripts/globals/roe.lua";
 
-    // the key a flow counts under in the coverage gate: its container's, or for every roe.<topic> flow the one RoE key
-    internal static string CoverageKey(string key) => ContainerKeys.IsRoe(key) ? ContainerKeys.RoeCoverage : key;
+    // the key a flow counts under in the coverage gate: its container's, or for every roe.<topic> flow the one RoE key,
+    // for every flow of a C# Lua global port (<CoverageKey>.<topic>: campaign.sigil) the port's
+    internal static string CoverageKey(string key) =>
+        ContainerKeys.IsRoe(key) ? ContainerKeys.RoeCoverage : GlobalPortOf(key)?.CoverageKey ?? key;
+
+    // quest rework C5 K1: the C# Lua global port (XI.QuestContent.LuaGlobalPorts) whose coverage key the key is, or
+    // whose flows' key it is (<CoverageKey>.<topic>); null for any other key. A port's flows run no container: its Lua
+    // file (LuaFile) is the record's legacy file, its functions the Lua side's when that file defines them
+    internal static LuaGlobalPort GlobalPortOf(string key) =>
+        XI.QuestContent.LuaGlobalPorts.All.FirstOrDefault(p => p.CoverageKey == key || p.OwnsFlowKey(key));
+
+    // the keys that clash with a port's (LuaGlobalPort.ClashesWith), "<key>: <port>" each
+    internal static IEnumerable<string> PortKeyClashes(IEnumerable<string> keys) =>
+        keys.SelectMany(k => XI.QuestContent.LuaGlobalPorts.All.Where(p => p.ClashesWith(k))
+                                 .Select(p => $"{k}: the {p.CoverageKey} port's"));
+
+    // whether the Lua text defines every function of the port (xi.campaign.sigilOnTrigger = function ..., or
+    // function xi.campaign.sigilOnTrigger(...)): the port's Lua is there
+    internal static bool LuaDefinesPort(string text, LuaGlobalPort port) =>
+        port.Functions.All(fn => Regex.IsMatch(text, @"(?m)^\s*(" + Regex.Escape(fn.Path) + @"\s*=|function\s+" +
+                                                     Regex.Escape(fn.Path) + @"\s*\()"));
 
     // a probe flow (tests/golden/flows/probe.<name>.flow, quest rework P3): a harness check, no quest's. Its key names no
     // quest: a record turns no quest off and runs the scripts at hand (no lua-at), a replay needs no C# quest, and the
@@ -1312,7 +1369,8 @@ internal static partial class Program
     // Lua side) runs the Lua of the commit LuaCommit picks (through a scripts overlay unless HEAD) and writes it as the
     // lua-at; it is refused for a flow that hides Lua files or a quest whose Lua code is gone there, and when Overlay
     // refuses (HEAD into tests/golden with scripts/ not committed; a script left at HEAD that calls a quest gone off
-    // with the overlay's closure; a quest half-ported at the commit); under "all" that skips the flow, by name it fails
+    // with the overlay's closure; a quest half-ported at the commit; a battlefield's Lua on a framework without the
+    // Battlefield class, C3 Finale F1); under "all" that skips the flow, by name it fails
     private static void RecordFlow(Flow f, int index, bool luaSide, string dir, bool byName, PacketStore store)
     {
         string path = TracePath(dir, f);
@@ -1398,6 +1456,7 @@ internal static partial class Program
     private static bool LuaCodeGone(string key)
     {
         if (ContainerKeys.IsRoe(key)) return !File.Exists(Path.Combine(scripts.ScriptsDir, "globals", "roe.lua"));
+        if (GlobalPortOf(key) is { } port) return !zone.LuaGlobalPortOnLua(port.CoverageKey);
         if (log.Any(l => l == $"quests: {key} in CSHARP_QUESTS_OFF has no Lua file; it stays in C#")) return true;
         string scriptRoot = Path.GetDirectoryName(scripts.ScriptsDir);
         if (CSharpContainerOf(key) is not { } c) return false;
@@ -1477,6 +1536,11 @@ internal static partial class Program
     internal static string LuaIdConstant(string key)
     {
         if (ContainerKeys.IsRoe(key)) return "xi.roe.records";
+        // quest rework C5 P1: an instance has no id constant (the engine finds its file by the instance_list row); a
+        // name no Lua text holds, so only its LegacyPath file is the overlay's (OverlayTakes)
+        if (ContainerKeys.IsInstance(key)) return "xi.cs.instance." + key;
+        // a C# Lua global port's: its first function (xi.campaign.getMedalRank)
+        if (GlobalPortOf(key) is { } port) return port.Functions[0].Path;
         string table = "xi.quest.id";
         if (ContainerKeys.IsMission(key)) (table, key) = ("xi.mission.id", key.Substring("mission.".Length));
         else if (ContainerKeys.IsBattlefield(key))
@@ -1498,9 +1562,10 @@ internal static partial class Program
     private static List<string> CSharpContainerKeys() =>
         CSharpContainers().Select(c => c.Key).ToList();
 
-    // the coverage gate's keys: every C# container's, and RoE's now its Lua is gone
+    // the coverage gate's keys: every C# container's, RoE's now its Lua is gone, and each C# Lua global port's
     private static List<string> CoverageGateKeys() =>
-        CSharpContainerKeys().Append(ContainerKeys.RoeCoverage).ToList();
+        CSharpContainerKeys().Append(ContainerKeys.RoeCoverage)
+            .Concat(XI.QuestContent.LuaGlobalPorts.All.Select(p => p.CoverageKey)).ToList();
 
     // the quest's key (ContainerScript.Key): <xi.quest.area[log]>.<const>, or a hidden quest's hiddenQuests.<file>
     // (quest rework P9)
@@ -1528,6 +1593,31 @@ internal static partial class Program
         : ContainerKeys.IsBattlefield(key) ? "scripts/battlefields"
         : "scripts/quests";
 
+    // quest rework C5 P1: the Lua file of an instance key in the tree at root (scripts/...lua, '/' separated), the one the
+    // engine resolves (ZoneHost.LoadInstances): scripts/assaults/<zone>/<name>.lua when there, else
+    // scripts/zones/<zone>/instances/<name>.lua; the key is the folder's and the file's names in lower case. Null when
+    // neither is there
+    internal static string InstanceLuaFile(string root, string key)
+    {
+        if (!ContainerKeys.IsInstance(key)) return null;
+        string Find(string dir, Func<string, string> pattern)
+        {
+            if (!Directory.Exists(dir)) return null;
+            foreach (var zone in Directory.GetDirectories(dir).OrderBy(d => d, StringComparer.Ordinal))
+            {
+                string zoneName = Path.GetFileName(zone);
+                string files = pattern(zone);
+                if (!Directory.Exists(files)) continue;
+                foreach (var file in Directory.GetFiles(files, "*.lua").OrderBy(p => p, StringComparer.Ordinal))
+                    if (ContainerKeys.Instance(zoneName, Path.GetFileNameWithoutExtension(file)) == key)
+                        return Path.GetRelativePath(root, file).Replace('\\', '/');
+            }
+            return null;
+        }
+        return Find(Path.Combine(root, "scripts", "assaults"), z => z) ??
+               Find(Path.Combine(root, "scripts", "zones"), z => Path.Combine(z, "instances"));
+    }
+
     // an NPC / mob / zone script (scripts/zones/<zone>/{npcs,mobs}/<name>.lua, Zone.lua)
     private static readonly Regex EntityScript = new(@"^scripts/zones/[^/]+/((npcs|mobs)/[^/]+|Zone)\.lua$");
     // a battlefield file (scripts/battlefields/<zone folder>/<name>.lua), where a mission's call in place may stand
@@ -1540,8 +1630,13 @@ internal static partial class Program
     private static bool LuaPresentAtHead(string key)
     {
         if (ContainerKeys.IsRoe(key)) return File.Exists(Path.Combine(Root, RoeLuaFile));
+        if (GlobalPortOf(key) is { } port)
+            return File.Exists(Path.Combine(Root, port.LuaFile)) &&
+                   LuaDefinesPort(File.ReadAllText(Path.Combine(Root, port.LuaFile)), port);
         var c = CSharpContainerOf(key);
         if (c?.LegacyPath != null) return File.Exists(Path.Combine(Root, c.LegacyPath + ".lua"));
+        // quest rework C5 P1: an instance with no C# class yet, by its file (no constant names it)
+        if (ContainerKeys.IsInstance(key)) return InstanceLuaFile(Root, key) != null;
         string constant = LuaIdConstant(key);
         bool mission = ContainerKeys.IsMission(key);
         var callSites = new List<string> { "scripts/zones" };
@@ -1645,14 +1740,16 @@ internal static partial class Program
     internal const string BattlefieldFramework = "scripts/globals/battlefield.lua";
 
     // the changed scripts, with the framework (BattlefieldFramework) among them when one of the keys is a battlefield's
-    // and it did not change since the commit: its text at the commit (frameworkAtCommit) both then and now, at its
-    // place in the diff's path order, so OverlayPlan takes it and follows its requires
+    // (or, C3 Finale F1, one of the taken files is a battlefield's Lua file: IsBattlefieldLuaFile) and it did not change
+    // since the commit: its text at the commit (frameworkAtCommit) both then and now, at its place in the diff's path
+    // order, so OverlayPlan takes it and follows its requires
     internal static List<(string Rel, string OldText, string NowText)> WithBattlefieldFramework(
         IReadOnlyList<(string Rel, string OldText, string NowText)> changed, IEnumerable<string> keys,
-        Func<string> frameworkAtCommit)
+        Func<string> frameworkAtCommit, IEnumerable<string> taken = null)
     {
         var list = changed.ToList();
-        if (!keys.Any(ContainerKeys.IsBattlefield) || list.Any(c => c.Rel == BattlefieldFramework)) return list;
+        if (!(keys.Any(ContainerKeys.IsBattlefield) || taken != null && taken.Any(IsBattlefieldLuaFile)) ||
+            list.Any(c => c.Rel == BattlefieldFramework)) return list;
         string text = frameworkAtCommit();
         int at = list.FindIndex(c => string.CompareOrdinal(c.Rel, BattlefieldFramework) > 0);
         list.Insert(at < 0 ? list.Count : at, (BattlefieldFramework, text, text));
@@ -1661,7 +1758,9 @@ internal static partial class Program
     // Quest rework C2 Task 10: a taken file that is the LegacyPath file of another C# container
     // (owners: the file to its container's key) turns that container off too. The mission and battlefield files
     // name each other (save_the_children.lua names its mission, 1_3_Save_the_Children.lua its battlefield), so a
-    // record of one brings the other's Lua back, and that Lua must run, not the C# container registered over it
+    // record of one brings the other's Lua back, and that Lua must run, not the C# container registered over it.
+    // C3 Finale F1 (review nit 3): a battlefield's Lua runs too when the plan takes a battlefield file no C# container
+    // owns (every file GetContainerFilenamesList lists is loaded), so the framework is taken then as well
     internal static (List<string> Taken, SortedSet<string> Off) OverlayPlan(
         IReadOnlyList<(string Rel, string OldText, string NowText)> changed,
         IReadOnlyList<(string Key, string Legacy, string Constant)> quests,
@@ -1672,7 +1771,8 @@ internal static partial class Program
         var taken = new bool[changed.Count];
         var off = new SortedSet<string>(StringComparer.Ordinal);
         var required = new HashSet<string>(StringComparer.Ordinal);
-        bool BattlefieldOff() => keys.Concat(off).Any(ContainerKeys.IsBattlefield);
+        bool BattlefieldLuaRuns() => keys.Concat(off).Any(ContainerKeys.IsBattlefield) ||
+                                     changed.Where((c, i) => taken[i]).Any(c => IsBattlefieldLuaFile(c.Rel));
         for (bool grew = true; grew;)
         {
             grew = false;
@@ -1682,7 +1782,7 @@ internal static partial class Program
                 var (rel, oldText, _) = changed[i];
                 if (!OverlayTakes(rel, oldText, now[i], quests) && !now[i].Overlaps(off) &&
                     !(rel.EndsWith(".lua", StringComparison.Ordinal) && required.Contains(rel[..^4])) &&
-                    !(rel == BattlefieldFramework && BattlefieldOff())) continue;
+                    !(rel == BattlefieldFramework && BattlefieldLuaRuns())) continue;
                 taken[i] = grew = true;
                 var then = CalledKeys(oldText);
                 off.UnionWith(now[i].Where(k => !then.Contains(k) && !keys.Contains(k)));
@@ -1695,8 +1795,9 @@ internal static partial class Program
 
     // the overlay's plan with the framework: the changed scripts get the framework when a record key is a
     // battlefield's (WithBattlefieldFramework), and OverlayPlan runs over them. When a battlefield goes off only as
-    // the owner of a taken file (a mission record that takes its battlefield's file), the plan runs again with the
-    // framework added for that off key, so the battlefield's Lua runs on the commit's framework
+    // the owner of a taken file (a mission record that takes its battlefield's file), or a taken battlefield file has
+    // no owner (C3 Finale F1), the plan runs again with the framework added, so the battlefield's Lua runs on the
+    // commit's framework
     internal static (List<(string Rel, string OldText, string NowText)> Changed, List<string> Taken,
                      SortedSet<string> Off)
         OverlayPlanFor(IReadOnlyList<(string Rel, string OldText, string NowText)> changed,
@@ -1706,13 +1807,140 @@ internal static partial class Program
         var keys = quests.Select(q => q.Key).ToList();
         var list = WithBattlefieldFramework(changed, keys, frameworkAtCommit);
         var (taken, off) = OverlayPlan(list, quests, owners);
-        var withOff = WithBattlefieldFramework(list, keys.Concat(off), frameworkAtCommit);
+        var withOff = WithBattlefieldFramework(list, keys.Concat(off), frameworkAtCommit, taken);
         if (withOff.Count != list.Count)
         {
             list = withOff;
             (taken, off) = OverlayPlan(list, quests, owners);
         }
         return (list, taken, off);
+    }
+
+    // C3 Finale F1: the framework a battlefield's Lua runs on must hold the Battlefield class, which F2 takes out of
+    // HEAD's file (F0 design, section 6). Outside Lua comments (WithoutLuaComments): a line `function Battlefield:new(`
+    // (every commit's full file defines it so; F2's slim file must not: F0 section 1 writes its loud stub as
+    // Battlefield.new, a dot, which is no class) and the two tables old battlefield files call, `BattlefieldQuest =`
+    // and `BattlefieldMission =` at a line's start
+    private static readonly Regex BattlefieldClassNew =
+        new(@"^[ \t]*function[ \t]+Battlefield[ \t]*:[ \t]*new[ \t]*\(", RegexOptions.Multiline);
+    private static readonly Regex BattlefieldClassTables =
+        new(@"^[ \t]*(BattlefieldQuest|BattlefieldMission)[ \t]*=(?!=)", RegexOptions.Multiline);
+    internal static bool HasBattlefieldClass(string frameworkText) => MissingBattlefieldClass(frameworkText) == null;
+    // the first part of the class the framework lacks: Battlefield:new, BattlefieldQuest or BattlefieldMission; null
+    // when it has them all
+    internal static string MissingBattlefieldClass(string frameworkText)
+    {
+        string code = WithoutLuaComments(frameworkText);
+        if (!BattlefieldClassNew.IsMatch(code)) return "Battlefield:new";
+        var tables = BattlefieldClassTables.Matches(code).Select(m => m.Groups[1].Value).ToHashSet(StringComparer.Ordinal);
+        return new[] { "BattlefieldQuest", "BattlefieldMission" }.FirstOrDefault(t => !tables.Contains(t));
+    }
+
+    // Lua text with its comments out: a -- line comment up to its line's end, a --[[ ]] / --[==[ ]==] block (to its
+    // closing bracket of the same level, or the end) as blanks with its line breaks kept. A '...' / "..." string and a
+    // [[ ]] / [==[ ]==] long string are kept as they are, so a comment opener inside one opens nothing
+    internal static string WithoutLuaComments(string text)
+    {
+        var sb = new StringBuilder(text.Length);
+        for (int i = 0; i < text.Length;)
+        {
+            char c = text[i];
+            if (c == '-' && i + 1 < text.Length && text[i + 1] == '-')
+            {
+                int level = LongBracketLevel(text, i + 2);
+                int end = level >= 0 ? LongBracketEnd(text, i + 2 + level + 2, level) : text.IndexOf('\n', i);
+                if (end < 0) end = text.Length;
+                if (level >= 0)
+                    for (int j = i; j < end; j++) sb.Append(text[j] == '\n' ? '\n' : ' ');
+                i = end;
+            }
+            else if (c == '[' && LongBracketLevel(text, i) is var lv && lv >= 0)
+            {
+                int end = LongBracketEnd(text, i + lv + 2, lv);
+                sb.Append(text, i, end - i);
+                i = end;
+            }
+            else if (c is '"' or '\'')
+            {
+                int j = i + 1;
+                while (j < text.Length && text[j] != c && text[j] != '\n') j += text[j] == '\\' ? 2 : 1;
+                j = Math.Min(text.Length, j < text.Length && text[j] == c ? j + 1 : j);
+                sb.Append(text, i, j - i);
+                i = j;
+            }
+            else
+            {
+                sb.Append(c);
+                i++;
+            }
+        }
+        return sb.ToString();
+    }
+
+    // at text[at]: a long bracket's opening [ =* [, its level (the number of =); else -1
+    private static int LongBracketLevel(string text, int at)
+    {
+        if (at >= text.Length || text[at] != '[') return -1;
+        int j = at + 1;
+        while (j < text.Length && text[j] == '=') j++;
+        return j < text.Length && text[j] == '[' ? j - at - 1 : -1;
+    }
+
+    // the index just after the long bracket's closing ] =* ] of that level from `from` on, else the text's end
+    private static int LongBracketEnd(string text, int from, int level)
+    {
+        string close = "]" + new string('=', level) + "]";
+        int k = from <= text.Length ? text.IndexOf(close, from, StringComparison.Ordinal) : -1;
+        return k < 0 ? text.Length : k + close.Length;
+    }
+
+    // a battlefield's Lua file, one GetContainerFilenamesList loads: scripts/battlefields/<zone>/<name>.lua, not
+    // helpers.lua
+    internal static bool IsBattlefieldLuaFile(string rel) =>
+        BattlefieldFile.IsMatch(rel) && !rel.EndsWith("/helpers.lua", StringComparison.Ordinal);
+
+    // the refusal of a record that runs a battlefield's Lua on a framework without the class. A battlefield's Lua runs
+    // when a battlefield's key is among luaKeys (the record's keys and those gone off with the overlay), or the plan
+    // takes a battlefield's Lua file that no C# battlefield among them owns (owners; review nit 3: an orphan file, its
+    // Lua loaded all the same). The framework: the commit's when the overlay takes it (its text there, from changed),
+    // else the working tree's (headFramework; at HEAD, no overlay). Null when no battlefield's Lua runs (a C#
+    // battlefield's proxy is Container:new, not the class) or the framework has the class
+    internal static string FrameworkClassRefusal(IReadOnlyList<(string Rel, string OldText, string NowText)> changed,
+        ICollection<string> taken, IEnumerable<string> luaKeys, IReadOnlyDictionary<string, string> owners,
+        Func<string> headFramework)
+    {
+        var battlefields = luaKeys.Where(ContainerKeys.IsBattlefield).Distinct(StringComparer.Ordinal).ToList();
+        var orphans = taken.Where(IsBattlefieldLuaFile)
+            .Where(rel => owners == null || !owners.TryGetValue(rel, out var owner) || !battlefields.Contains(owner))
+            .ToList();
+        battlefields.AddRange(orphans);
+        if (battlefields.Count == 0) return null;
+        bool fromCommit = taken.Contains(BattlefieldFramework);
+        string text = fromCommit ? changed.First(c => c.Rel == BattlefieldFramework).OldText : headFramework();
+        if (MissingBattlefieldClass(text) is not { } missing) return null;
+        return $"{BattlefieldFramework} {(fromCommit ? "at the commit" : "at HEAD")} has no {missing} (the Lua " +
+               $"battlefield class is gone), but the record runs the Lua of {string.Join(", ", battlefields)} on it: " +
+               "use --lua-at a commit whose framework still has the class";
+    }
+
+    // the refusal of an overlay's plan (changed, taken and off as OverlayPlanFor gives them; keys: the record's), the
+    // first of, in this order: a quest half-ported at the commit (OverlayHalfPorted); a battlefield's Lua, the
+    // record's own or one gone off with the overlay, on a framework without the class (FrameworkClassRefusal over keys
+    // and off); a script the overlay leaves at HEAD that calls a quest that is off or one of the keys (OverlayStray
+    // over callers(off and keys): the scripts that name one of them, those taken left out). Null when none: the
+    // overlay goes on. Overlay calls it, so the selftest's cases on it cover that wiring (review nit 1)
+    internal static string OverlayRefusal(IReadOnlyList<(string Rel, string OldText, string NowText)> changed,
+        ICollection<string> taken, ISet<string> off, IReadOnlyList<string> keys,
+        IReadOnlyDictionary<string, string> owners, Func<string> headFramework,
+        Func<ISet<string>, IEnumerable<(string Rel, string NowText)>> callers)
+    {
+        if (OverlayHalfPorted(changed, taken, off, keys) is { } half) return half;
+        if (FrameworkClassRefusal(changed, taken, keys.Concat(off), owners, headFramework) is { } noClass) return noClass;
+        var offOrKeys = new SortedSet<string>(off.Concat(keys), StringComparer.Ordinal);
+        if (OverlayStray(taken, offOrKeys, callers(offOrKeys)) is { } stray)
+            return $"{stray}, which the record turns off, and the overlay leaves that script as it is at HEAD " +
+                   "(unchanged since the commit, or added after it): its call would find no quest";
+        return null;
     }
 
     // the LegacyPath file (scripts/....lua) of each C# container, to its key: the owners OverlayPlan turns off when it
@@ -1790,6 +2018,12 @@ internal static partial class Program
             if (!intoGolden && DirtyScriptsRefusal(status, true) is { } allowed)
                 Console.WriteLine($"  {allowed.Substring(0, allowed.IndexOf("): ", StringComparison.Ordinal) + 1)}: " +
                                   "allowed, the record writes outside tests/golden");
+            if (FrameworkClassRefusal(Array.Empty<(string, string, string)>(), Array.Empty<string>(), keys, null,
+                                      () => File.ReadAllText(Path.Combine(Root, BattlefieldFramework))) is { } headNoClass)
+            {
+                refusal = $"lua-at {commit.Substring(0, 8)} (HEAD): {headNoClass}";
+                return null;
+            }
             Console.WriteLine($"  lua-at {commit} (HEAD): the working tree's scripts, no overlay");
             return null;
         }
@@ -1806,6 +2040,7 @@ internal static partial class Program
             Console.WriteLine($"  scripts/ in {tmp}: {files} files, {links} of them hard links");
         }
         var quests = keys.Select(k => (Key: k, Legacy: ContainerKeys.IsRoe(k) ? RoeLuaFile
+                                       : GlobalPortOf(k)?.LuaFile is { } pf ? pf
                                        : CSharpContainerOf(k)?.LegacyPath is { } lp ? lp + ".lua" : null,
                                        Constant: LuaIdConstant(k))).ToList();
         var (code, diff, error) = RunBytes("git", Root, "diff", "--name-status", "--no-renames", commit, "HEAD", "--", "scripts/");
@@ -1825,7 +2060,8 @@ internal static partial class Program
         }
         // a battlefield record's framework, unchanged since the commit: its text there, among the changed files; the
         // C# missions and battlefields whose LegacyPath files the overlay takes go off with them
-        var (planned, taken, off) = OverlayPlanFor(changed, quests, OverlayOwners(CSharpContainers()), () =>
+        var owners = OverlayOwners(CSharpContainers());
+        var (planned, taken, off) = OverlayPlanFor(changed, quests, owners, () =>
         {
             var (shown, old, why) = RunBytes("git", Root, "show", $"{commit}:{BattlefieldFramework}");
             if (shown != 0)
@@ -1834,25 +2070,21 @@ internal static partial class Program
             return Encoding.Latin1.GetString(old);
         });
         changed = planned;
-        if (OverlayHalfPorted(changed, taken, off, keys) is { } half)
+        // the plan's refusals, the first of (OverlayRefusal): a quest half-ported at the commit; a battlefield's Lua (the
+        // record's own, one gone off with the overlay, or an orphan battlefield file it takes) on a framework without
+        // the class (C3 Finale F1); a script the overlay leaves as it is at HEAD (the same at the commit, or not there)
+        // that calls a quest this record turns off, which would find no quest (an unknown key falls through): the
+        // record would not be the commit's Lua
+        IEnumerable<(string Rel, string NowText)> Callers(ISet<string> offOrKeys) =>
+            offOrKeys.SelectMany(k => GitGrep(k, new[] { "scripts/" })).Distinct(StringComparer.Ordinal)
+                .Where(rel => !taken.Contains(rel)).Select(rel => (rel, File.ReadAllText(Path.Combine(Root, rel))));
+        if (OverlayRefusal(changed, taken, off, keys, owners,
+                           () => File.ReadAllText(Path.Combine(Root, BattlefieldFramework)), Callers) is { } planRefusal)
         {
-            refusal = $"lua-at {commit.Substring(0, 8)}: {half}";
+            refusal = $"lua-at {commit.Substring(0, 8)}: {planRefusal}";
             return null;
         }
         overlayOff_.UnionWith(off);
-        // a script the overlay leaves as it is at HEAD (the same at the commit, or not there) that calls a quest this
-        // record turns off would find no quest (an unknown key falls through): the record would not be the commit's Lua
-        var offOrKeys = new SortedSet<string>(off.Concat(keys), StringComparer.Ordinal);
-        var callers = offOrKeys.SelectMany(k => GitGrep(k, new[] { "scripts/" })).Distinct(StringComparer.Ordinal)
-            .Where(rel => !taken.Contains(rel)).Select(rel => (rel, File.ReadAllText(Path.Combine(Root, rel))));
-        if (OverlayStray(taken, offOrKeys, callers) is { } stray)
-        {
-            refusal = $"lua-at {commit.Substring(0, 8)}: {stray}, which the record turns off, and the overlay " +
-                      "leaves that script as it is at HEAD (unchanged since the commit, or added after it): " +
-                      "its call would find no quest";
-            overlayOff_.Clear();
-            return null;
-        }
         foreach (var rel in taken)
         {
             byte[] old = oldBytes[rel];
@@ -2123,13 +2355,17 @@ internal static partial class Program
             replaying_ = null;
         }
         // the flow ran: its quest's handlers as this world declares them, for the coverage gate (a probe has no quest); a
-        // mission's by its key alike. A roe flow counts once C# runs RoE; on Lua it compares Lua with Lua, as a probe does
-        if (!IsProbe(f.Key) && !(ContainerKeys.IsRoe(f.Key) && zone.RoeOnLua))
+        // mission's by its key alike. A roe flow counts once C# runs RoE; on Lua it compares Lua with Lua, as a probe
+        // does; so does a C# Lua global port's flow (quest rework C5 K1)
+        if (!IsProbe(f.Key) && !(ContainerKeys.IsRoe(f.Key) && zone.RoeOnLua) &&
+            !(GlobalPortOf(f.Key) is { } flowPort && zone.LuaGlobalPortOnLua(flowPort.CoverageKey)))
         {
             string covered = CoverageKey(f.Key);
             coverage_.Ran.Add(f.Name);
             if (zone.HandlerLabels(covered) is { } labels) coverage_.Declared[covered] = labels.ToList();
             else coverage_.NoHandlers.Add(covered);
+            // a requiredItems:worn waiver of this flow holds only where its arm is unreached (FlowWornWaiverProblems)
+            problems.AddRange(FlowWornWaiverProblems(f, covered));
         }
         // each module the flow loads: its overrides' labels as this world applied them (null: not enabled here)
         foreach (var m in f.Modules)
@@ -2275,6 +2511,47 @@ internal static partial class Program
         return failures;
     }
 
+    // the replay's M1 check of one flow (the B2 review's finding 1): its requiredItems:worn waivers against this world's
+    // entry trade owners and worn shadow of the key (WornWaiverFailures); nothing for a flow with no such waiver. The
+    // startup gate runs it on a made-up flow too (GateB2WornWaiver)
+    internal static List<string> FlowWornWaiverProblems(Flow f, string key)
+    {
+        if (!f.Waivers.Any(w => w.Label == BattlefieldScript.LabelWorn)) return new List<string>();
+        wornWaiverChecked_.Add(f);
+        return WornWaiverFailures(f.Waivers, zone.BattlefieldEntryTradeOwners(key), zone.BattlefieldWornShadow(key));
+    }
+
+    // the flows FlowWornWaiverProblems checked in this process (by reference: the gate's made-up flow is none of the
+    // run's); the replay's loop fails a flow that ran with a worn waiver and is not here (WornWaiverOwed)
+    private static readonly HashSet<Flow> wornWaiverChecked_ = new();
+    private static bool WornWaiverOwed(Flow f) =>
+        !IsProbe(f.Key) && f.Waivers.Any(w => w.Label == BattlefieldScript.LabelWorn);
+
+    // quest rework C3 B2 (the Q4 review's M1): a waiver of a C# battlefield's requiredItems:worn holds only where no
+    // statement can reach the arm. The C# framework's onEntryTrade checks the worn item of every content of the zone
+    // (BattlefieldFramework.OnEntryTrade, the label's one Reached); the Lua framework's checks the proxy's fields and
+    // never reaches the label. So the arm is unreached only while the trade of each of the battlefield's entry NPCs
+    // is a Lua battlefield's (the zone's first registered content naming the NPC,
+    // ZoneHost.BattlefieldEntryTradeOwners). An entry NPC whose trade is a C# battlefield's fails each such waiver
+    // of the flow: a flow can trade the worn item there, so the arm is taken with a flow, not waived; unless an
+    // earlier content of the zone requires the same items with a worn message (shadow, ZoneHost.BattlefieldWornShadow:
+    // the C# loop returns at that content's worn check first, so this one's arm is still unreached). owners null
+    // (no C# battlefield has the key): nothing (the gate's unknown-handler line names that waiver)
+    internal static List<string> WornWaiverFailures(IEnumerable<Waiver> waivers,
+        IReadOnlyList<(string Npc, XI.Zone.ZoneHost.BattlefieldEntryOwner? Owner)> owners, int? shadow = null)
+    {
+        var failures = new List<string>();
+        if (owners == null || shadow != null) return failures;
+        var reachable = owners.Where(o => o.Owner is { CSharp: true }).ToList();
+        if (reachable.Count == 0) return failures;
+        string where = string.Join(", ", reachable.Select(o =>
+            $"{o.Npc}'s trade is the C# battlefield {o.Owner.Value.BattlefieldId}'s"));
+        foreach (var w in waivers.Where(w => w.Label == BattlefieldScript.LabelWorn))
+            failures.Add($"{w.File}:{w.Line}: waiver {w.Label} of a reachable arm: {where} (the C# framework's " +
+                         "onEntryTrade checks this content's worn item there): take it with a flow");
+        return failures;
+    }
+
     // replay all --jobs n: the shards as child processes at once, each writing its counts to a temp folder; their output
     // printed in shard order, a child that failed or wrote no counts a failure, the counts merged, the coverage gate once
     private static void ReplayJobs(int n)
@@ -2350,7 +2627,18 @@ internal static partial class Program
 
         // quest rework C4: the Lua is gone; replay would compare Lua with Lua otherwise, and a require left behind fails here
         Check("gate: RoE runs on C#", false, zone.RoeOnLua);
+        // quest rework C5 K1: every C# Lua global port runs on C# (its file defines none of its functions), and none is
+        // half ported
+        foreach (var port in XI.QuestContent.LuaGlobalPorts.All)
+            Check($"gate: {port.CoverageKey} runs on C#", false, zone.LuaGlobalPortOnLua(port.CoverageKey));
+        Check("gate: no Lua global port half ported", "", string.Join(" | ", zone.LuaGlobalPortProblems));
+        // (the K1 review's N1) no C# container's key (a quest's, a mission's, a battlefield's, an instance's) nor RoE's
+        // is a port's or one of its flows' (<CoverageKey>.<topic>): its flows would count under the port
+        Check("gate: no container key clashes with a Lua global port's", "",
+              string.Join(" | ", PortKeyClashes(CSharpContainerKeys().Append(ContainerKeys.RoeCoverage))));
         Check("gate: no global script failed to load", 0, scripts.LoadErrors);
+        // quest rework C3 B2 (the B2 review's finding 1): M1's owners, shadows and refusal on this world (GateB2.cs)
+        GateB2WornWaiver();
         // both RoE Lua files stay deleted: a roe.lua left behind passes its replays with no coverage verdict
         foreach (var gone in new[] { "roe.lua", "roe_records.lua" })
             Check($"gate: scripts/globals/{gone} stays deleted", false, File.Exists(Path.Combine(Root, "scripts", "globals", gone)));

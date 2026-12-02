@@ -1,0 +1,27 @@
+# That Which Curdles Blood (ASA 3) current, Port Windurst's Kuroido-Moido (the second, 17760274): with each of the four
+# kits (the Option var, set by a GM) 858 with the kit, Bast Parchment, 0, Inferior Cocoon, the kit's potion and Earth
+# Crystal. With no kit the mission answers nothing: the NPC's own script plays 225. The first Kuroido-Moido (17760267)
+# is cutscene_only: no script runs. The rival lines (RoV, SoA, ACP) keep the other logs' first missions quiet.
+char zone=PortWindurst pos=-112,-4.2,103 job=WAR lvl=75
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Asa ThatWhichCurdlesBlood current
+charvar Mission[11][2]Option 2779
+login
+trigger Kuroido-Moido+7                 # poison kit: 858
+finish
+charvar Mission[11][2]Option 2780       # a GM
+trigger Kuroido-Moido+7                 # blindness kit: 858
+finish
+charvar Mission[11][2]Option 2781       # a GM
+trigger Kuroido-Moido+7                 # sleep kit: 858
+finish
+charvar Mission[11][2]Option 2782       # a GM
+trigger Kuroido-Moido+7                 # silence kit: 858
+finish
+charvar Mission[11][2]Option 0          # a GM
+trigger Kuroido-Moido+7                 # no kit: the NPC's own
+finish-if-event
+trigger Kuroido-Moido                   # the other Kuroido-Moido: cutscene_only
+finish-if-event

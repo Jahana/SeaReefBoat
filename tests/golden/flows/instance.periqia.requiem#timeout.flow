@@ -1,0 +1,42 @@
+# Assault: Requiem failed by time (Periqia, instance 5602, 30 minutes): the entry as the base flow (the seal's first
+# trigger NOTHING_HAPPENS while the instances load, the second's 143, its update on option 0, the run made, 143's finish
+# on option 4 into Periqia, the registration: assaultEntered 32, 100 points, ASSAULT_START_OFFSET + 32, TIME_TO_COMPLETE
+# 30). GM effects keep the char alive (test setup). One undead killed (1 progress); then the clock runs on: the
+# instance's onInstanceTimeUpdate (xi.instance.updateInstanceTime with the Periqia's texts) shows TIME_REMAINING_MINUTES
+# 10 and 5, then TIME_REMAINING_SECONDS 60, 30 and 10; past the limit the run fails and the instance's onInstanceFailure
+# (the content's onAssaultFail, xi.assault.onInstanceFailure) despawns the mobs, MISSION_FAILED (10, 10), assaultEntered
+# 0, AssaultFailed 1 and 102. 102's finish (Periqia's Zone.lua) sends the char to Caedarva Mire (a setPos). At the seal
+# again AssaultFailed 1 fails the content's requirements, and the seal says NOTHING_HAPPENS.
+lists CaedarvaMire/onZoneIn/1
+char zone=CaedarvaMire pos=-353,-3,-20 job=WAR lvl=75
+keyitem PeriqiaAssaultOrders
+keyitem AssaultArmband
+assault REQUIEM current
+login
+trigger _273
+trigger _273
+update 143 option=0
+tick 1000
+update 143 option=0
+tick 1000
+tick 1000
+finish option=4
+tick 400
+login
+tick 3000
+effect 49
+effect 50
+effect 522
+kill #17006612
+tick 1000
+tick 1200000
+tick 300000
+tick 240000
+tick 25000
+tick 20000
+tick 10000
+tick 2000
+finish
+tick 400
+login
+trigger _273

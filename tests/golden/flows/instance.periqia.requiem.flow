@@ -1,0 +1,90 @@
+# Assault: Requiem, a solo run (Periqia, instance 5602, scripts/assaults/Periqia/requiem.lua): a level 75 Warrior by
+# Caedarva Mire's Runic Seal (_273.lua) with the Periqia Assault Orders, the Assault Armband and the assault current.
+# The harness world loads the instances on their first lookup (ZoneHost.InstanceDataOf, lazy): no assault's content is
+# in xi.assault.contentsByZone until then. So the first trigger's xi.assault.onRunicTrigger (Lua) finds no content and
+# falls to xi.instance.onTrigger, whose row 5600 (Shades of Vengeance) loads the instances and is refused:
+# NOTHING_HAPPENS. The second finds this content in xi.assault.contentsByZone (its requirements hold: orders, assault
+# current, assaultEntered and AssaultFailed 0, level 50) and plays 143 (32, -4, 0, 70, 0, 1); its update on option 0
+# (xi.assault.onAssaultUpdate: no level cap; then xi.instance.onEventUpdate) requests the instance; in the tick the run
+# is made: the instance's onInstanceCreatedCallback (Assault_Armband 1, the armband taken, then
+# xi.instance.onInstanceCreatedCallback with the entrance: instanceEntry 4, the 0BF) and onInstanceCreated
+# (InstanceAssault's: the rune and the lockbox placed, the walls _JKH and _JKI opened, the lockbox's listener; then the
+# 23 undead spawned but the five Draugars' Wyverns, spawned by their masters; five doors closed). 143's finish on option
+# 4 (xi.assault.onEventFinish, the confirm event) sends the char in (a setPos; the login is the zone-in at the entry
+# position). The registration (afterInstanceRegister): assaultEntered 32, 100 assault points, ASSAULT_START_OFFSET + 32
+# and TIME_TO_COMPLETE 30 (no fireflies: the entrance has an entry event). Perfect Dodge, Invincible and Elemental
+# Sforzo (GM effects) keep the char alive (test setup). The 18 undead killed by the char, five seconds after each: each
+# death adds 1 progress (its mob script), and the eighteenth reaches 18: the instance's onInstanceComplete shows the
+# rune and the lockbox and RUNE_UNLOCKED_POS (5, 9). The lockbox (its listener: xi.assault.onLockboxTrigger, Lua, calls
+# the content's onLockboxOpen, C#): no cap, so the unappraised item is rolled and given with the assault's appraisal,
+# PLAYER_OBTAINS_ITEM; the 'open' animation, then the bonus loot to the treasure pool; in the next 16 s the 'kesu'
+# animation and the lockbox's update (its two timers). The rune plays 100; its finish on option 1
+# (xi.assault.runeReleaseFinish, Lua: awardCompletionPoints) gives 1650 points (1000, the leader's 1.1, the first time's
+# 1.5; 100 were given on entry), ASSAULT_POINTS_OBTAINED, AssaultPromotion 5 and AssaultComplete 1, and plays 102; 102's
+# finish (the rune's script, runeReleaseFinish with Caedarva Mire) sends the char out; the login is Caedarva Mire's
+# zone-in.
+uncovered: instance:onEventUpdate -- an empty function (container.lua:125-126, register()'s field): the engine looks for an instance's event hooks under scripts/zones/<zone>/instances only (ZoneHost.Events.cs:528-533, luautils.cpp:5849-5876) and an assault's script is under scripts/assaults (its Filename pinned), so no event reaches it (ruling D8)
+uncovered: instance:onEventFinish -- an empty function (container.lua:128-129, register()'s field): the engine looks for an instance's event hooks under scripts/zones/<zone>/instances only (ZoneHost.Events.cs:528-533, luautils.cpp:5849-5876) and an assault's script is under scripts/assaults (its Filename pinned), so no event reaches it (ruling D8)
+lists CaedarvaMire/onZoneIn/1
+char zone=CaedarvaMire pos=-353,-3,-20 job=WAR lvl=75
+keyitem PeriqiaAssaultOrders
+keyitem AssaultArmband
+assault REQUIEM current
+login
+trigger _273
+trigger _273
+update 143 option=0
+tick 1000
+update 143 option=0
+tick 1000
+tick 1000
+finish option=4
+tick 400
+login
+tick 3000
+effect 49
+effect 50
+effect 522
+kill #17006612
+tick 5000
+kill #17006613
+tick 5000
+kill #17006614
+tick 5000
+kill #17006615
+tick 5000
+kill #17006616
+tick 5000
+kill #17006617
+tick 5000
+kill #17006619
+tick 5000
+kill #17006620
+tick 5000
+kill #17006621
+tick 5000
+kill #17006623
+tick 5000
+kill #17006625
+tick 5000
+kill #17006626
+tick 5000
+kill #17006627
+tick 5000
+kill #17006628
+tick 5000
+kill #17006630
+tick 5000
+kill #17006631
+tick 5000
+kill #17006633
+tick 5000
+kill #17006634
+tick 5000
+trigger ANCIENT_LOCKBOX
+tick 16000
+trigger RUNE_OF_RELEASE
+finish option=1
+finish
+tick 400
+login

@@ -130,7 +130,7 @@ internal static partial class Program
             Check("effects write: an INSERT refused: the DELETE rolled back with it, Protect's row kept", "40",
                   EffectIds());
             Check("  the persist: failure line",
-                  $"persist: char {id}: writing its char_effects rows failed (rolled back)",
+                  $"persist: char {id}: writing its char_effects rows failed (rolled back: InvalidOperationException: a char_effects INSERT failed)",
                   string.Join(" | ", log.Skip(mark).Where(l => l.StartsWith("persist: "))));
             Check("  one row", "1", Rows());
         }

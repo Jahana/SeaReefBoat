@@ -1,0 +1,19 @@
+# A Moogle Kupo d'Etat (AMK 1, the hub), the Mog House Exposition part alone: a level 10 Bastok char in Bastok Mines'
+# Mog House with AMK 1 current. A GM sets HQuest[moghouseExpo]notSeen 1 after the zone-in: the Moogle gets nothing
+# from AMK 1 (the Moogle's own script (xi.moghouse.moogleTrigger) answers with a release (its onTrigger false));
+# notSeen 0 again (a GM): 30023, finished: AMK 1 completed, AMK 2 current. The rival lines (ASA, RoV, SoA, ACP) keep
+# the other logs' first missions quiet.
+lists BastokMines/Moogle/onTrigger
+char zone=BastokMines pos=116.9,-1.6,-72 job=WAR lvl=10 nation=1
+mission Asa BurgeoningDread current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+login
+zoneline BastokMines                    # into the Mog House
+charvar HQuest[moghouseExpo]notSeen 1   # a GM
+trigger Moogle                          # notSeen 1
+finish-if-event
+charvar HQuest[moghouseExpo]notSeen 0   # a GM
+trigger Moogle                          # notSeen 0: 30023
+finish

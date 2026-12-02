@@ -1,0 +1,22 @@
+# Chamber of Oracles' Roar! A Cat Burglar Bares Her Fangs (battlefield 200, AMK 10's fight): entered as the main flow
+# (the talisman taken). The exit, Shimmering_Circle: the zone's first content (battlefield.cactuar_suave) answers the
+# trigger with 32003; this content's part is that event's finish, redirected to the char's battlefield: option 0
+# stays, option 4 leaves; the next tick removes the level restriction and the battlefield effect and saves the char
+# at the circle. The rival lines (ASA, RoV, SoA, ACP) keep the other logs' first missions quiet.
+char zone=ChamberOfOracles pos=-218.6,-1.9,23.0 job=WAR lvl=75
+mission Asa BurgeoningDread current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Amk RoarACatBurglarBaresHerFangs current
+keyitem NavaratnaTalisman
+login
+trigger SC_Entrance                     # the 32000 menu
+update 32000 option=129                 # index 8, area 1
+finish
+tick 2000
+trigger Shimmering_Circle               # 32003
+finish option=0                         # stays
+trigger Shimmering_Circle               # 32003
+finish option=4                         # left
+tick 10000

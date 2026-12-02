@@ -1,0 +1,52 @@
+# Pulling the Plug (battlefield.pulling_the_plug, Spire of Vahzl, the key item CENSER_OF_ACRIMONY). The entry NPC's
+# trigger and the zone's battlefield events are Desires of Emptiness' [864] (C#), the zone's first content (the
+# trace's order lines). The shields' formation. A level 75 Warrior with the Censer of Acrimony enters area 1; the red
+# Memory Receptacle claimed (the char's swing engages it; its onMobEngage, Memory_Receptacle_Red.lua, spawns the
+# area's three shields at one position of content.positions, the proxy field); a tick, then a walk: the shields shown
+# at their spawn points (shield 1 to 3 at position 2 of their lists); a JST day waited (GetSystemTime moves only with
+# wait); two ticks, then a walk: the shields shown away from their spawn points, moved by the first tick's
+# onBattlefieldTick (after the base tick: the moveTimer reached, a new position drawn, each living shield pathed to
+# its point of it; the draw, the paths, the local vars and the timer are pinned by fake checks); then the red
+# receptacle killed, the crate and the win as the base flow. Step by step: trigger _0n0: event 32000 (0,0,0,2). update
+# 32000 option=17: FADES_INTO_NOTHINGNESS (CENSER_OF_ACRIMONY); ENTERING_THE_BATTLEFIELD_FOR (1);
+# MEMBERS_OF_YOUR_ALLIANCE (18); TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update [2,1,0,1800]; the key item taken
+# (chars.keyitems). tick 2000: effects added: LEVEL_RESTRICTION (143), BATTLEFIELD (254). GM effects 49, 50, 522
+# (Perfect Dodge, Invincible, Elemental Sforzo: test setup). claim MEMORY_RECEPTACLE_RED: the char's swing engages it
+# (its battle packets only). walk -238,60.25,0: MEMORY_RECEPTACLE_SHIELD shown at (-230.98, 60.75, -8.65);
+# MEMORY_RECEPTACLE_SHIELD+1 shown at (-230.69, 60.75, -0.36); MEMORY_RECEPTACLE_SHIELD+2 shown at (-230.65, 60.75,
+# 9.29); MEMORY_RECEPTACLE_RED shown at (-239.99, 60.25, -0.06). wait jst=1: nothing. walk -240,60.25,2:
+# MEMORY_RECEPTACLE_SHIELD shown at (-235.68, 60.64, -8.77); MEMORY_RECEPTACLE_SHIELD+1 shown at (-234.10, 60.47,
+# -3.60); MEMORY_RECEPTACLE_SHIELD+2 shown at (-230.65, 60.50, 4.58); MEMORY_RECEPTACLE_RED shown at (-239.99, 60.25,
+# -0.06). kill MEMORY_RECEPTACLE_RED: their battle messages only. trigger Armoury_Crate: opened: the items Cluster of
+# Profane Memories, Grave Image, Virgin Image. tick 2000: event 32001 (1,1800,0,26,23,1). finish-if-event: the win's
+# experience: 3000 (a 02D, basic message 8: grantXP). tick 10000: effects removed: LEVEL_RESTRICTION (143),
+# BATTLEFIELD (254).
+lists SpireOfVahzl/_0n0/onTrigger SpireOfVahzl/onEventUpdate/32000 SpireOfVahzl/onEventFinish/32000 SpireOfVahzl/onEventFinish/32001
+char zone=SpireOfVahzl pos=0,0,0 job=WAR lvl=75 nation=0
+keyitem CenserOfAcrimony
+login
+trigger _0n0
+update 32000 option=17
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+claim MEMORY_RECEPTACLE_RED
+tick 2000
+walk -238,60.25,0
+wait jst=1
+tick 2000
+tick 2000
+walk -240,60.25,2
+kill MEMORY_RECEPTACLE_RED
+trigger Armoury_Crate
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000

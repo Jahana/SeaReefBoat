@@ -1,0 +1,64 @@
+# 3, 2, 1... (battlefield.three_two_one): the Time Bomb's self-destruct, the allDeath's other arm. A level 75 Warrior
+# with a Comet Orb. BC_Entrance's hooks and the zone's events are 3, 2, 1...'s [69] (the zone's first content: the
+# trace's order lines). The orb traded: the menu; 81 (area 1): registered, entered: A_CRACK_HAS_FORMED (the orb's wear),
+# ENTERING_THE_BATTLEFIELD_FOR (index 5), MEMBERS_OF_YOUR_PARTY (6: the content's maxPlayers),
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (30), the level restricted to 50. Finished: in the arena. The first tick: the effects
+# 143 (level restriction) and 254 (the battlefield). Perfect Dodge, Invincible and Elemental Sforzo (GM effects 49, 50,
+# 522), given in the arena, keep the char alive (test setup). Claimed: the Time Bomb (17367203) engaged; its onMobEngage
+# arms the fuse at GetSystemTime() + 60 (Time_Bomb.lua:24-28). The wall clock a day on (wait jst=1: GetSystemTime is the
+# harness's constant otherwise). Then each tick is one of its onMobFight's countdown messages (COUNTDOWN_OFFSET 7694 to
+# 7702, one a fight tick, the ticks 11 to 19 of the flow's steps); at the next fight tick the fuse is spent and the
+# ninth bit set: it uses Self-Destruct (its action, step 21) and sets the battlefield's timeBombExploded to 1. The blast
+# kills the char (the GM effects do not stop it: HP 0, the exp loss and the level down to 74) at the next tick, and the
+# battlefield's wipe warning THE_PARTY_WILL_BE_REMOVED (3) follows; the tick after, the bomb, no longer busy, sets its
+# own HP to 0: its death (onMobDeath); no crate packet, no loot and no 32001 follow. A win of the group's allDeath here
+# would look the same in this trace (mutants TTF34, TTF35, TTF37 pass it), so its timeBombExploded arm is pinned by the
+# c3 B4 TimeBombDeath check, not by this flow. Its despawn sets the battlefield's time limit to 0
+# (Time_Bomb.lua:95-96): at a later tick TIME_IN_THE_BATTLEFIELD_IS_UP and 32002 (the loss); finished: out. The two
+# long ticks: the lost arena's cleanup, then out: the effects removed.
+lists WaughroonShrine/BC_Entrance/onTrigger WaughroonShrine/BC_Entrance/onTrade WaughroonShrine/onEventUpdate/32000 WaughroonShrine/onEventFinish/32000 WaughroonShrine/onEventFinish/32001
+char zone=WaughroonShrine pos=-338.1,104.3,-260.3 job=WAR lvl=75
+item CometOrb
+login
+trade BC_Entrance CometOrb x1
+update 32000 option=81
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+claim #17367203
+wait jst=1
+tick 1000
+tick 1000
+tick 1000
+tick 1000
+tick 1000
+tick 1000
+tick 1000
+tick 1000
+tick 1000
+tick 1000
+tick 1000
+tick 1000
+tick 1000
+tick 1000
+tick 1000
+tick 1000
+tick 1000
+tick 1000
+tick 1000
+tick 1000
+tick 1000
+tick 1000
+tick 1000
+tick 1000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000

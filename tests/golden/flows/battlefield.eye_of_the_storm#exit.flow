@@ -1,0 +1,29 @@
+# Eye of the Storm (battlefield.eye_of_the_storm, Chamber of Oracles, the Lachesis Orb). The zone's entry hooks and
+# events are Cactuar Suave's [197] (the zone's first content, C#: the trace's order lines). The exit and the clearance
+# kept. A level 75 Warrior with a Lachesis Orb: the orb traded, area 1 entered; inside, Shimmering_Circle triggered
+# (32003; finished with 4: leaveBattlefield, out, the clearance kept); warped back by a GM (the zone-in gives the
+# clearance back: the char registered, the battlefield not in progress), the orb traded with the clearance
+# (WAIT_LONGER), the entry NPC triggered (the menu: enterExisting), in again (the orb's wear message again),
+# Shimmering_Circle again: out. Step by step: trade SC_Entrance LachesisOrb x1: event 32000 (0,0,0,64). update 32000
+# option=97: A_CRACK_HAS_FORMED (Lachesis Orb); ENTERING_THE_BATTLEFIELD_FOR (6); MEMBERS_OF_YOUR_PARTY (6);
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update [2,6,0,1800]. trigger Shimmering_Circle: event 32003. warp
+# -218.6,-1.9,23.0 ChamberOfOracles: effects added: BATTLEFIELD (254). trade SC_Entrance LachesisOrb x1: WAIT_LONGER (a
+# basic message). trigger SC_Entrance: event 32000 (0,0,0,64). update 32000 option=97: A_CRACK_HAS_FORMED (Lachesis
+# Orb); ENTERING_THE_BATTLEFIELD_FOR (6); MEMBERS_OF_YOUR_PARTY (6); TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update
+# [2,6,0,1800]. trigger Shimmering_Circle: event 32003.
+lists ChamberOfOracles/SC_Entrance/onTrigger ChamberOfOracles/SC_Entrance/onTrade ChamberOfOracles/Shimmering_Circle/onTrigger ChamberOfOracles/onEventUpdate/32003 ChamberOfOracles/onEventFinish/32003
+char zone=ChamberOfOracles pos=-218.6,-1.9,23.0 job=WAR lvl=75
+item LachesisOrb
+login
+trade SC_Entrance LachesisOrb x1
+update 32000 option=97
+finish
+trigger Shimmering_Circle
+finish option=4
+warp -218.6,-1.9,23.0 ChamberOfOracles
+trade SC_Entrance LachesisOrb x1
+trigger SC_Entrance
+update 32000 option=97
+finish
+trigger Shimmering_Circle
+finish option=4

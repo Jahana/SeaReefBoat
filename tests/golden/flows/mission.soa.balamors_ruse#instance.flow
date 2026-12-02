@@ -1,0 +1,40 @@
+# Balamor's Ruse (SoA 4-6, mission.soa.balamors_ruse#instance), the instance run (Rala Waterways [U],
+# scripts/zones/Rala_Waterways_U/instances/behind_the_sluices.lua): a level 99 Warrior in Rala Waterways (the rival
+# lines, Balamor's Ruse current) with the Waterway Facility Crank, SoA status 2 (a GM: Behind the Sluices' registry
+# reads the crank and the status, not the mission). The Antiquated Sluice Gate's own script (xi.instance.onTrigger)
+# plays 5511 (258, 8); its updates request the instance (createInstance) and its finish on option 8 sends the char into
+# Rala Waterways [U] (a setPos: the next login is the zone-in, placed at the entry position). The registration takes the
+# crank (KEYITEM_LOST). The four enemies killed (The Keeper, Mistdagger, the two Briars, by id): the fourth kill's step
+# plays the instance's onInstanceComplete: 1000 (SoA status left at 2: the instance sets 3 on Behind the Sluices only);
+# a second 1000 is refused while the first is open (the kill's expect-error). 1000's finish on option 1 runs the
+# mission's handler: the Status var 1 and the char sent to Rala Waterways (setPos 309.98 -5.768 -299.833, rotation 128;
+# Rala Waterways [U]'s Zone.lua acts on option 0 only). The login's zone-in plays 369 (left open), whose finish
+# completes the mission (The Charlatan current, the Status var cleared, SoA status 0).
+lists RalaWaterwaysU/onEventFinish/1000 RalaWaterways/onZoneIn/1 RalaWaterways/onEventFinish/369
+char zone=RalaWaterways pos=-530,-7,61 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa BalamorsRuse current
+keyitem WaterwayFacilityCrank
+login
+missionstatus Soa 2                     # a GM: Behind the Sluices' registry reads it
+trigger Antiquated_Sluice_Gate          # its script: 5511 (258, 8)
+update 5511 option=0                    # the instance requested
+tick 1000                               # the instance created
+update 5511 option=0
+tick 1000
+tick 1000
+finish option=8                         # into Rala Waterways [U] (a setPos)
+tick 400
+login                                   # the zone-in, at the entry position
+tick 3000                               # the registration: the crank lost
+walk -110,-6.3,-350                     # by the enemies
+kill #17838147                          # The Keeper
+kill #17838148                          # Mistdagger
+kill #17838149                          # The Briars
+kill #17838150 expect-error "tried to start event 1000 while already in it"
+finish option=1                         # 1000: Status 1, setPos to Rala Waterways
+tick 400
+login open                              # Status 1: 369
+finish                                  # completed: The Charlatan current

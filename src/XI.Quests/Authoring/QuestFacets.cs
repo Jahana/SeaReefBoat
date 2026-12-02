@@ -54,6 +54,12 @@ namespace XI.Quests.Authoring
         // player:getHP() / player:getMP()
         int HP { get; }
         int MP { get; }
+        // player:getMaxHP(), player:getMaxMP() (on IBattlefieldPlayer before quest rework C3 A3, AMK 13's Flame of Fate
+        // restores both)
+        int MaxHP { get; }
+        int MaxMP { get; }
+        // (quest rework C3 A3) VanadielDayOfTheWeek(): the Vana'diel weekday, 0..7 (xi.day)
+        int VanadielDayOfTheWeek { get; }
         // player:getMainJob()
         int MainJob { get; }
         // player:canEquipItem(item, checkLevel): the main job and race may wear it (and the level, when checkLevel)
@@ -62,6 +68,9 @@ namespace XI.Quests.Authoring
         bool IsArtifactArmor(int item);
         // xi.quest.getMustZone(player, log, xi.quest.id[area][constName]): another quest's mustZone
         bool QuestMustZone(QuestLog log, string constName);
+        // (quest rework C3 S1, Budding Prospects' Masad) xi.quest.getVar(player, log, xi.quest.id[area][constName],
+        // name): another quest's var
+        int QuestVar(QuestLog log, string constName, string name);
         // player:hasCompletedMission(missionLog, mission): pass the generated XI.QuestContent.MissionLog and
         // XI.QuestContent.Mission.<Area> int constants (MissionLog.Cop, Mission.Cop.TheCallOfTheWyrmking); the enum
         // XI.Quests.MissionLog is a different type (the mission blob's), easily confused with the generated class
@@ -75,6 +84,14 @@ namespace XI.Quests.Authoring
         // rewards menu): the index of the highest Wildcat badge held in xi.besieged.badges (PSC 1 .. Captain 11), 0 for
         // none
         int MercenaryRank { get; }
+        // xi.besieged.getAstralCandescence() (quest rework C3 R2, Reunited's 167): the global looked up at each call;
+        // scripts/globals/besieged.lua hard-codes 1
+        int AstralCandescence { get; }
+        // xi.rhapsodies.charactersAvailable(player) (scripts/globals/rhapsodies.lua, quest rework C3 R2): every
+        // character the char's current RoV mission needs (xi.rhapsodies.requiredCharacters) is free of its own
+        // expansion's story (xi.rhapsodies.unavailability, with CoP's Dawn exception); the global looked up at each
+        // call
+        bool RhapsodiesCharactersAvailable();
         // xi.abyssea.getTraverserCap(player) (B3b Abyssea group 1, The Truth Beckons): 3, plus one per Abyssite of
         // Avarice held
         int TraverserCap { get; }
@@ -187,6 +204,10 @@ namespace XI.Quests.Authoring
         // player:getParty(): each member's getZoneID(), checkDistance(player), getNation(), getRace() and getMainJob(), in
         // the table's order (the char among them; alone, the char only). Count is #player:getParty()
         System.Collections.Generic.IReadOnlyList<(int ZoneId, double Distance, int Nation, int Race, int MainJob)> PartyMembers { get; }
+        // (quest rework C3 S7, Balamor's Ruse's onMobDeath) for _, partyMember in ipairs(player:getParty()) do body
+        // end: body run once per member, in the table's order (the char among them; alone, the char only), each member
+        // read and given to through IQuestPartyMember while body runs
+        void ForEachPartyMember(System.Action<IQuestPartyMember> body);
         // player:getRank(nation): the char's rank in that nation (xi.nation: 0 San d'Oria, 1 Bastok, 2 Windurst)
         int Rank(int nation);
         // player:getRankPoints() (quest rework C2; a check reads it since C3 N6: San d'Oria 8-2's optional dialogue)
@@ -240,6 +261,23 @@ namespace XI.Quests.Authoring
         // xi.monstrosity.hasUnlockedSpecies(player, species) (Monstrosity Bee): the char has the species unlocked. The
         // bridge calls the Lua global
         bool MonstrosityHasUnlockedSpecies(int species);
+        // (quest rework C5 O1, the assault orders) player:getAssaultPoint(area): the char's points of that assault area
+        // (xi.assault.assaultArea, 0 to 4; another area reads 0)
+        int AssaultPoint(int area);
+        // player:getCurrentAssault(): the assault the char has orders for (xi.assault.mission), 0 for none
+        int CurrentAssault { get; }
+        // player:hasCompletedAssault(id)
+        bool HasCompletedAssault(int id);
+        // (quest rework C5 K1) player:getStatusEffect(effect), then effect:getTimeRemaining(): the milliseconds left
+        // (0 for an effect with no duration), null when the char has no such effect (getStatusEffect returns nil)
+        double? StatusEffectTimeRemaining(int effect);
+        // (quest rework C5 K1) xi.extravaganza.campaignActive(): the Trust extravaganza running (an
+        // xi.extravaganza.campaign value, 0 NONE). The bridge calls the Lua global
+        int ExtravaganzaCampaignActive();
+        // (quest rework C5 K1) GetItemByID(item) ~= nil: the id is an item_basic row
+        bool ItemExists(int item);
+        // (quest rework C5 K1) GetItemLevelRequirementsByID(item): an equipment's level, 0 for anything else
+        int ItemLevelRequirement(int item);
     }
 
     public interface IQuestProgressView
@@ -258,6 +296,15 @@ namespace XI.Quests.Authoring
     public interface IQuestPlayer : IQuestPlayerView
     {
         void DelKeyItem(int keyItem);
+        // (quest rework C5 O1, the assault orders) player:delAssaultPoint(area, amount)
+        void DelAssaultPoint(int area, int amount);
+        // player:addAssault(id), player:delAssault(id), player:completeAssault(id): the assault log's current mission
+        // set, cleared (only when it is id), and cleared with id marked completed
+        void AddAssault(int id);
+        void DelAssault(int id);
+        void CompleteAssault(int id);
+        // player:setCurrency(currency, amount): the points set (no cap, no message), by the lower-case name ('id_tags')
+        void SetCurrency(string currency, int amount);
         // player:addFame(fameArea, amount)
         void AddFame(int fameArea, int amount);
         // player:addItem(item, qty)
@@ -336,6 +383,16 @@ namespace XI.Quests.Authoring
         void DelQuest(QuestLog log, string constName);
         // player:updateEvent(args...): the open event's update (an OnEventUpdate)
         void UpdateEvent(params int[] args);
+        // (quest rework C3 A3) player:updateEventString(args...): the strings first, then any numbers, as the Lua
+        // passes them (ASA 5's updateEventString(name, name, name, '', 49284, 524420, 0, ...))
+        void UpdateEventString(params QuestArg[] args);
+        // (quest rework C3 A3) utils.uniqueRandomTable(minVal, maxVal, numEntries): numEntries distinct values of
+        // minVal..maxVal in utils.permgen's shuffled order (math.randomInt rolls); an empty table when numEntries is
+        // more than the values
+        int[] UniqueRandomTable(int minVal, int maxVal, int numEntries);
+        // (quest rework C3 A3) npcUtil.giveItem(player, { a, b, ... }): a table of bare item ids, one of each (ASA 5's
+        // { SOULTRAPPER, 12 }: items 18721 and 12, as the Lua's table means)
+        bool GiveItemList(params int[] items);
         // xi.quest.setVar(player, log, xi.quest.id[area][constName], name, value): another quest's var
         void SetQuestVar(QuestLog log, string constName, string name, int value);
         // GetMobByID(zones[zone].mob[mobName] + offset):isSpawned() / :isAlive(), in the handler's zone (the Lua scripts'
@@ -400,6 +457,9 @@ namespace XI.Quests.Authoring
         // player:startEvent(csid, args...): the handler starts the event itself; a Lua handler that does so returns nil, so
         // the C# handler returns null and the lookup goes on to its other actions (a QuestReply would end the lookup)
         void StartEvent(int csid, params int[] args);
+        // (quest rework C5 K1) player:startEvent(csid, args...) with Lua numbers that may hold a fraction, passed as
+        // they are (the Allied Sigil's time stamp: VanadielTime() plus the sigil's milliseconds left over 1000)
+        void StartEventNumbers(int csid, params double[] args);
         // player:startCutscene(csid, args...) (Embers of His Past's 17 finish starts 18): a cutscene, started as
         // StartEvent starts an event (the engine's startCutscene binding: an event of type Cutscene)
         void StartCutscene(int csid, params int[] args);
@@ -427,6 +487,15 @@ namespace XI.Quests.Authoring
         // player:addStatusEffect(effect, { duration = durationSeconds, origin = player }): the same with no power field
         // (A Pioneer's Best (Imaginary) Friend's Ionis)
         void AddStatusEffectForDuration(int effect, int durationSeconds);
+        // (quest rework C3 A3) player:addStatusEffect(effect, { power = power, origin = player }): no duration,
+        // subPower or flag field (AMK 13's LEVEL_RESTRICTION)
+        void AddStatusEffectWithPower(int effect, int power);
+        // (quest rework C3 A3) player:addStatusEffect(effect, { power = power, duration = durationSeconds, origin =
+        // player, tick = tick }) (AMK 13's INVISIBLE, DEODORIZE and SNEAK)
+        void AddStatusEffectForDuration(int effect, int power, int durationSeconds, int tick);
+        // (quest rework C5 K1) player:addStatusEffect(effect, { power = power, duration = durationSeconds, origin =
+        // player, subPower = subPower }) (the Allied Sigil)
+        void AddStatusEffectWithSubPower(int effect, int power, int durationSeconds, int subPower);
         // player:delStatusEffectsByFlag(flag, silent): every effect with any of the xi.effectFlag bits removed, silent
         // true for no wear-off message
         void DelStatusEffectsByFlag(int flag, bool silent);
@@ -541,6 +610,14 @@ namespace XI.Quests.Authoring
         void MonstrositySuibhneGreet();
         // xi.monstrosity.unlockSpecies(player, species) (Monstrosity Bee). The bridge calls the Lua global
         void MonstrosityUnlockSpecies(int species);
+        // (quest rework C3 S4) xi.soa.helpers.initGameRound(player) (scripts/missions/soa/helpers.lua; SoA 3-4-0 and
+        // 3-4-1, Teodor's dice game at Masad): the game's local vars reset. The bridge requires the helper file and
+        // calls the Lua global
+        void SoaInitGameRound();
+        // (quest rework C3 S4) xi.soa.helpers.updateMinigameEvent(player, csid, option, npc): one turn of the dice
+        // game, its rolls the Lua's math.randomInt, its updateEvent the Lua's; npc the handler's (nil when it has
+        // none). The bridge calls the Lua global
+        void SoaUpdateMinigameEvent(int csid, int option);
         // player:setHomePoint() (New Character Cutscenes): the char's home point is its current position
         void SetHomePoint();
         // player:startEvent(csid, { flags = flags, isHidden = isHidden }) (New Character Cutscenes' Bastok Markets)
@@ -598,6 +675,35 @@ namespace XI.Quests.Authoring
         // (quest rework C3 N5, The Pirate's Cove's qm4) GetMobByID(zones[zone].mob[mobName] + offset):updateClaim(
         // player): no spawn; a nil mob raises, as the Lua's call on nil does
         void MobUpdateClaim(string mobName, int offset = 0);
+        // (quest rework C3 A2, AMK 6 and 7) xi.amk.helpers.getDiggingZone(player): the char's AMK 7 digging zone, the
+        // var Mission[10][6]diggingZone, rolled with math.randomInt and saved when it names no dig site. The bridge
+        // calls the Lua global (scripts/missions/amk/helpers.lua stays)
+        int AmkDiggingZone();
+        // (quest rework C3 A2) xi.amk.helpers.digSites[zone].eventID: the dig zone's cutscene index; a zone with no
+        // dig site raises, as the Lua's index of nil does
+        int AmkDigSiteEventId(int zone);
+        // (quest rework C3 A3, AMK 13's trivia) the keys of xi.amk.helpers.triviaQuestions in the order the Lua's pairs
+        // walks them (LuaJIT's, which no C# computes): read from the Lua table itself
+        System.Collections.Generic.IReadOnlyList<int> AmkTriviaQuestionIds();
+        // (quest rework C3 A3) xi.amk.helpers.triviaQuestions[question](player): the { right, wrong } answers, the
+        // char's stats read and the wrong one rolled (math.randomInt) by the Lua function (amk/helpers.lua stays); a
+        // question with no function raises, as the Lua's call of nil does
+        System.Collections.Generic.IReadOnlyList<int> AmkTriviaAnswers(int question);
+        // (quest rework C3 A2, AMK 6's Cardians) xi.confrontation.start(player, npc, { mobIds... }, { onWin = <the
+        // callback's closure>, distanceLimit = distanceLimit }): the char's alliance and the mobs tagged with the
+        // CONFRONTATION effect, the mobs popped at the handler's npc (npcUtil.popFromQM), the checks armed. The
+        // confrontation runs onWin with each of its chars (any zone) when every mob is gone: the callback runs with
+        // that char as q.Player (the closure CSharpQuests.callback makes, as a player timer's)
+        void ConfrontationStart(System.Collections.Generic.IReadOnlyList<int> mobIds, QuestCallback onWin,
+                                int distanceLimit);
+        // (quest rework C3 A2, AMK 6's Cardians) local mob = GetMobByID(mobId); if mob then mob:setMod(xi.mod[mod],
+        // value) ... end: each mod in the order given, by its xi.mod name (SLASH_SDT); nothing when the id names no
+        // mob; an unknown mod name raises, as the Lua's nil argument does
+        void MobSetModsById(int mobId, params (string Mod, int Value)[] mods);
+        // (quest rework C3 A2, AMK 6's onWin) local messageMob = GetMobByID(zones[mobZone].mob[mobKey]); if messageMob
+        // then player:messageText(messageMob, zones[text.Zone].text[text.Name]) end: the mob the speaker, the char the
+        // entity, showName and mode left nil
+        void MessageTextFromMob(ushort mobZone, string mobKey, ZoneText text);
     }
 
     public interface IQuestProgress : IQuestProgressView
@@ -645,9 +751,24 @@ namespace XI.Quests.Authoring
         int WeaponskillDamage { get; }
     }
 
+    // a member of player:getParty() inside IQuestPlayer.ForEachPartyMember's body (quest rework C3 S7); valid only
+    // while that body runs
+    public interface IQuestPartyMember
+    {
+        // partyMember:getZoneID()
+        int ZoneId { get; }
+        // partyMember:getCurrentMission(missionLog): pass the generated XI.QuestContent.MissionLog constant
+        int CurrentMission(int missionLog);
+        // npcUtil.giveKeyItem(partyMember, keyItem): the key item and KEYITEM_OBTAINED (in the member's zone) when the
+        // member lacks it; answers true
+        bool GiveKeyItem(int keyItem);
+    }
+
     // the NPC the handler is about (npc:...); null outside NPC handlers
     public interface IQuestNpc
     {
+        // (quest rework C3 S7, Balamor's Ruse's onMobDeath) npc:getZoneID() / mob:getZoneID()
+        int ZoneId { get; }
         // npc:getID()
         int Id { get; }
         // npc:getName(): the entity's script name, what the Npc.<Zone>.<Ident> constants hold (Fire in the Hole's
@@ -797,6 +918,17 @@ namespace XI.Quests.Authoring
     {
         // npcUtil.tradeMatches(trade, items)
         bool Matches(params (int Item, int Qty)[] items);
+        // (quest rework C3 A3) npcUtil.tradeMatches(trade, { a, b, ... }): the item table flat, not a table of
+        // { item, qty } pairs, as a Lua bug passes it (ASA 3's npcUtil.tradeMatches(trade, { asaKit, 1 })).
+        // tradeMatches indexes each entry as a pair, so any entry raises "attempt to index local 'entry' (a number
+        // value)"; an empty list answers as tradeMatches's own does
+        bool MatchesFlat(params int[] entries);
+        // (quest rework C3 A3) trade:getItem(slot) ~= nil
+        bool SlotHasItem(int slot);
+        // (quest rework C3 A3) trade:getItem(slot):getExData()[field] when it is a string (a soul plate's signature),
+        // else null; getExData answers a table for every item (lua_item.cpp), so only the field may be nil. A nil item
+        // raises, as the Lua's call on nil does
+        string ItemExDataString(int slot, string field);
         // trade:hasItemQty(item, qty)
         bool HasItemQty(int item, int qty);
         // trade:getItemCount()
@@ -848,6 +980,10 @@ namespace XI.Quests.Authoring
     {
         // player:messageSpecial(zones[text.Zone].text[text.Name], ...)
         void Special(ZoneText text, params int[] args);
+        // (quest rework C3 A3) the same with a name the zone's IDs.lua may lack, passed on as the Lua passes it: nil,
+        // so messageSpecial raises "bad argument #2 (number expected, got nil)" (AMK 13's GRENADIER_DAY_HINT, missing
+        // from Beaucedine Glacier's IDs.lua)
+        void SpecialOrNil(ZoneText text, params int[] args);
         // player:messageName(zones[text.Zone].text[text.Name], nil, ...): no entity, the params from the third
         // argument on
         void MessageName(ZoneText text, params int[] args);

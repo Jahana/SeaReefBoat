@@ -1,0 +1,20 @@
+# The Wyrmking Descends (battlefield.wyrmking_descends, Riverne Site #B01, the item MONARCHS_ORB traded). The entry
+# NPC's trigger and the zone's battlefield events are Storms of Fate's [896] (C#), the zone's first content (the
+# trace's order lines). entryRequirement as the registrant. main (Storms of Fate accepted, not completed, no Prog:
+# Storms of Fate's battlefield wants Prog 2) trades the Monarch's Orb to Unstable_Displacement: the orb is the item,
+# but entryRequirement wants the quest completed: no menu and no reply. bob (Storms of Fate completed) trades his orb:
+# the 32000 menu with index 1's bit, closed. Step by step: trade Unstable_Displacement MonarchsOrb x1: no reply (no
+# event, no message). bob: trade Unstable_Displacement MonarchsOrb x1: event 32000 (0,0,0,2).
+lists RiverneSiteB01/Unstable_Displacement/onTrigger RiverneSiteB01/Unstable_Displacement/onTrade RiverneSiteB01/onEventUpdate/32000 RiverneSiteB01/onEventFinish/32000 RiverneSiteB01/onEventFinish/32001
+char zone=RiverneSiteB01 pos=-611.3,1.8,693.2 job=WAR lvl=75
+char bob zone=RiverneSiteB01 pos=-611.3,1.8,693.2 job=WAR lvl=75
+item MonarchsOrb
+quest Jeuno.StormsOfFate accepted
+bob: item MonarchsOrb
+bob: quest Jeuno.StormsOfFate completed
+login
+bob: login
+trade Unstable_Displacement MonarchsOrb x1
+finish-if-event
+bob: trade Unstable_Displacement MonarchsOrb x1
+bob: finish

@@ -275,206 +275,273 @@ internal static partial class Program
             Check($"idempotent {sc.Name}", projected.ToHex(), projected2.ToHex());
         }
 
-        RunAuthoringGate();
-        RunImporterGate(scenarios);
-        RunExpiryGate();
-        RunCharProgressGate();
-        RunMalformedRowGate();
-        RunQuestKeysGate();
-        RunStoreBatchGate();
-        RunQuestScriptGate();
-        RunFacets();
-        RunAnyStatusAndLocals();
-        RunPlatformP1();
-        RunPlatformP2();
-        RunWindurstGroup1();
-        RunWindurstGroup2();
-        RunWindurstGroup3();
-        RunWindurstGroup4();
-        RunWindurstGroup5();
-        RunWindurstGroup6();
-        RunWindurstGroup7();
-        RunWindurstGroup8();
-        RunWindurstGroup10();
-        RunWindurstGroup11();
-        RunWindurstGroup12();
-        RunWindurstGroup13();
-        RunWindurstGroup14();
-        RunWindurstGroup15();
-        RunWindurstGroup16();
-        RunWindurstGroup17();
-        RunWindurstGroup18();
-        RunWindurstGroup19();
-        RunWindurstGroup20();
-        RunWindurstGroup21();
-        RunWindurstGroup22();
-        RunWindurstGroup23();
-        RunWindurstGroup24();
-        RunWindurstGroup26();
-        RunWindurstGroup27();
-        RunWindurstGroup29();
-        RunWindurstGroup30();
-        RunWindurstGroup31();
-        RunWindurstGroup32();
-        RunOtherAreasGroup1();
-        RunOtherAreasGroup2();
-        RunOtherAreasGroup3();
-        RunOtherAreasGroup4();
-        RunOtherAreasGroup5();
-        RunOtherAreasGroup6();
-        RunOtherAreasGroup7();
-        RunOtherAreasGroup8();
-        RunOtherAreasGroup9();
-        RunOtherAreasGroup10();
-        RunOtherAreasGroup11();
-        RunOtherAreasGroup12();
-        RunSandoriaGroup12();
-        RunOutlandsGroup1();
-        RunOutlandsGroup2();
-        RunOutlandsGroup3();
-        RunOutlandsGroup4();
-        RunOutlandsGroup5();
-        RunOutlandsGroup6();
-        RunOutlandsGroup7();
-        RunOutlandsGroup8();
-        RunOutlandsGroup9();
-        RunOutlandsGroup10();
-        RunPlatformP4();
-        RunPlatformP5();
-        RunPlatformP6();
-        RunPlatformP7();
-        RunPlatformP8();
-        RunPlatformP9();
-        RunPlatformP10();
-        RunDeferredGroup1();
-        RunCrystalWarGroup1();
-        RunCrystalWarGroup12();
-        RunCrystalWarGroup2();
-        RunCrystalWarGroup3();
-        RunCrystalWarGroup4();
-        RunCrystalWarGroup5();
-        RunCrystalWarGroup6();
-        RunCrystalWarGroup7();
-        RunCrystalWarGroup8();
-        RunCrystalWarGroup9();
-        RunCrystalWarGroup10();
-        RunCrystalWarGroup11();
-        RunJenoLevelGate();
-        RunJeunoGroup15();
-        RunJeunoGroup16();
-        RunJeunoGroup17();
-        RunJeunoGroup18();
-        RunJeunoGroup19();
-        RunJeunoGroup20();
-        RunAhtUrhganGroup1();
-        RunAhtUrhganGroup2();
-        RunAhtUrhganGroup3();
-        RunAhtUrhganGroup4();
-        RunAhtUrhganGroup5();
-        RunAhtUrhganGroup6();
-        RunAhtUrhganGroup7();
-        RunAhtUrhganGroup8();
-        RunAhtUrhganGroup9();
-        RunAhtUrhganGroup10();
-        RunAhtUrhganGroup11();
-        RunHiddenGroup1();
-        RunHiddenGroup2();
-        RunHiddenGroup3();
-        RunHiddenGroup4();
-        RunHiddenGroup5();
-        RunAbysseaGroup1();
-        RunAbysseaGroup2();
-        RunAbysseaGroup3();
-        RunAbysseaGroup4();
-        RunAbysseaGroup5();
-        RunAdoulinGroup1();
-        RunAdoulinGroup2();
-        RunAdoulinGroup7();
+        Guard(nameof(RunAuthoringGate), RunAuthoringGate);
+        Guard(nameof(RunImporterGate), () => RunImporterGate(scenarios));
+        Guard(nameof(RunExpiryGate), RunExpiryGate);
+        Guard(nameof(RunCharProgressGate), RunCharProgressGate);
+        Guard(nameof(RunMalformedRowGate), RunMalformedRowGate);
+        Guard(nameof(RunQuestKeysGate), RunQuestKeysGate);
+        Guard(nameof(RunStoreBatchGate), RunStoreBatchGate);
+        Guard(nameof(RunQuestScriptGate), RunQuestScriptGate);
+        Guard(nameof(RunFacets), RunFacets);
+        Guard(nameof(RunAnyStatusAndLocals), RunAnyStatusAndLocals);
+        Guard(nameof(RunPlatformP1), RunPlatformP1);
+        Guard(nameof(RunPlatformP2), RunPlatformP2);
+        Guard(nameof(RunWindurstGroup1), RunWindurstGroup1);
+        Guard(nameof(RunWindurstGroup2), RunWindurstGroup2);
+        Guard(nameof(RunWindurstGroup3), RunWindurstGroup3);
+        Guard(nameof(RunWindurstGroup4), RunWindurstGroup4);
+        Guard(nameof(RunWindurstGroup5), RunWindurstGroup5);
+        Guard(nameof(RunWindurstGroup6), RunWindurstGroup6);
+        Guard(nameof(RunWindurstGroup7), RunWindurstGroup7);
+        Guard(nameof(RunWindurstGroup8), RunWindurstGroup8);
+        Guard(nameof(RunWindurstGroup10), RunWindurstGroup10);
+        Guard(nameof(RunWindurstGroup11), RunWindurstGroup11);
+        Guard(nameof(RunWindurstGroup12), RunWindurstGroup12);
+        Guard(nameof(RunWindurstGroup13), RunWindurstGroup13);
+        Guard(nameof(RunWindurstGroup14), RunWindurstGroup14);
+        Guard(nameof(RunWindurstGroup15), RunWindurstGroup15);
+        Guard(nameof(RunWindurstGroup16), RunWindurstGroup16);
+        Guard(nameof(RunWindurstGroup17), RunWindurstGroup17);
+        Guard(nameof(RunWindurstGroup18), RunWindurstGroup18);
+        Guard(nameof(RunWindurstGroup19), RunWindurstGroup19);
+        Guard(nameof(RunWindurstGroup20), RunWindurstGroup20);
+        Guard(nameof(RunWindurstGroup21), RunWindurstGroup21);
+        Guard(nameof(RunWindurstGroup22), RunWindurstGroup22);
+        Guard(nameof(RunWindurstGroup23), RunWindurstGroup23);
+        Guard(nameof(RunWindurstGroup24), RunWindurstGroup24);
+        Guard(nameof(RunWindurstGroup26), RunWindurstGroup26);
+        Guard(nameof(RunWindurstGroup27), RunWindurstGroup27);
+        Guard(nameof(RunWindurstGroup29), RunWindurstGroup29);
+        Guard(nameof(RunWindurstGroup30), RunWindurstGroup30);
+        Guard(nameof(RunWindurstGroup31), RunWindurstGroup31);
+        Guard(nameof(RunWindurstGroup32), RunWindurstGroup32);
+        Guard(nameof(RunOtherAreasGroup1), RunOtherAreasGroup1);
+        Guard(nameof(RunOtherAreasGroup2), RunOtherAreasGroup2);
+        Guard(nameof(RunOtherAreasGroup3), RunOtherAreasGroup3);
+        Guard(nameof(RunOtherAreasGroup4), RunOtherAreasGroup4);
+        Guard(nameof(RunOtherAreasGroup5), RunOtherAreasGroup5);
+        Guard(nameof(RunOtherAreasGroup6), RunOtherAreasGroup6);
+        Guard(nameof(RunOtherAreasGroup7), RunOtherAreasGroup7);
+        Guard(nameof(RunOtherAreasGroup8), RunOtherAreasGroup8);
+        Guard(nameof(RunOtherAreasGroup9), RunOtherAreasGroup9);
+        Guard(nameof(RunOtherAreasGroup10), RunOtherAreasGroup10);
+        Guard(nameof(RunOtherAreasGroup11), RunOtherAreasGroup11);
+        Guard(nameof(RunOtherAreasGroup12), RunOtherAreasGroup12);
+        Guard(nameof(RunSandoriaGroup12), RunSandoriaGroup12);
+        Guard(nameof(RunOutlandsGroup1), RunOutlandsGroup1);
+        Guard(nameof(RunOutlandsGroup2), RunOutlandsGroup2);
+        Guard(nameof(RunOutlandsGroup3), RunOutlandsGroup3);
+        Guard(nameof(RunOutlandsGroup4), RunOutlandsGroup4);
+        Guard(nameof(RunOutlandsGroup5), RunOutlandsGroup5);
+        Guard(nameof(RunOutlandsGroup6), RunOutlandsGroup6);
+        Guard(nameof(RunOutlandsGroup7), RunOutlandsGroup7);
+        Guard(nameof(RunOutlandsGroup8), RunOutlandsGroup8);
+        Guard(nameof(RunOutlandsGroup9), RunOutlandsGroup9);
+        Guard(nameof(RunOutlandsGroup10), RunOutlandsGroup10);
+        Guard(nameof(RunPlatformP4), RunPlatformP4);
+        Guard(nameof(RunPlatformP5), RunPlatformP5);
+        Guard(nameof(RunPlatformP6), RunPlatformP6);
+        Guard(nameof(RunPlatformP7), RunPlatformP7);
+        Guard(nameof(RunPlatformP8), RunPlatformP8);
+        Guard(nameof(RunPlatformP9), RunPlatformP9);
+        Guard(nameof(RunPlatformP10), RunPlatformP10);
+        Guard(nameof(RunDeferredGroup1), RunDeferredGroup1);
+        Guard(nameof(RunCrystalWarGroup1), RunCrystalWarGroup1);
+        Guard(nameof(RunCrystalWarGroup12), RunCrystalWarGroup12);
+        Guard(nameof(RunCrystalWarGroup2), RunCrystalWarGroup2);
+        Guard(nameof(RunCrystalWarGroup3), RunCrystalWarGroup3);
+        Guard(nameof(RunCrystalWarGroup4), RunCrystalWarGroup4);
+        Guard(nameof(RunCrystalWarGroup5), RunCrystalWarGroup5);
+        Guard(nameof(RunCrystalWarGroup6), RunCrystalWarGroup6);
+        Guard(nameof(RunCrystalWarGroup7), RunCrystalWarGroup7);
+        Guard(nameof(RunCrystalWarGroup8), RunCrystalWarGroup8);
+        Guard(nameof(RunCrystalWarGroup9), RunCrystalWarGroup9);
+        Guard(nameof(RunCrystalWarGroup10), RunCrystalWarGroup10);
+        Guard(nameof(RunCrystalWarGroup11), RunCrystalWarGroup11);
+        Guard(nameof(RunJenoLevelGate), RunJenoLevelGate);
+        Guard(nameof(RunJeunoGroup15), RunJeunoGroup15);
+        Guard(nameof(RunJeunoGroup16), RunJeunoGroup16);
+        Guard(nameof(RunJeunoGroup17), RunJeunoGroup17);
+        Guard(nameof(RunJeunoGroup18), RunJeunoGroup18);
+        Guard(nameof(RunJeunoGroup19), RunJeunoGroup19);
+        Guard(nameof(RunJeunoGroup20), RunJeunoGroup20);
+        Guard(nameof(RunAhtUrhganGroup1), RunAhtUrhganGroup1);
+        Guard(nameof(RunAhtUrhganGroup2), RunAhtUrhganGroup2);
+        Guard(nameof(RunAhtUrhganGroup3), RunAhtUrhganGroup3);
+        Guard(nameof(RunAhtUrhganGroup4), RunAhtUrhganGroup4);
+        Guard(nameof(RunAhtUrhganGroup5), RunAhtUrhganGroup5);
+        Guard(nameof(RunAhtUrhganGroup6), RunAhtUrhganGroup6);
+        Guard(nameof(RunAhtUrhganGroup7), RunAhtUrhganGroup7);
+        Guard(nameof(RunAhtUrhganGroup8), RunAhtUrhganGroup8);
+        Guard(nameof(RunAhtUrhganGroup9), RunAhtUrhganGroup9);
+        Guard(nameof(RunAhtUrhganGroup10), RunAhtUrhganGroup10);
+        Guard(nameof(RunAhtUrhganGroup11), RunAhtUrhganGroup11);
+        Guard(nameof(RunHiddenGroup1), RunHiddenGroup1);
+        Guard(nameof(RunHiddenGroup2), RunHiddenGroup2);
+        Guard(nameof(RunHiddenGroup3), RunHiddenGroup3);
+        Guard(nameof(RunHiddenGroup4), RunHiddenGroup4);
+        Guard(nameof(RunHiddenGroup5), RunHiddenGroup5);
+        Guard(nameof(RunAbysseaGroup1), RunAbysseaGroup1);
+        Guard(nameof(RunAbysseaGroup2), RunAbysseaGroup2);
+        Guard(nameof(RunAbysseaGroup3), RunAbysseaGroup3);
+        Guard(nameof(RunAbysseaGroup4), RunAbysseaGroup4);
+        Guard(nameof(RunAbysseaGroup5), RunAbysseaGroup5);
+        Guard(nameof(RunAdoulinGroup1), RunAdoulinGroup1);
+        Guard(nameof(RunAdoulinGroup2), RunAdoulinGroup2);
+        Guard(nameof(RunAdoulinGroup7), RunAdoulinGroup7);
 
         // quest-b3b-hidden-3 (Adoulin groups 3, 4)
-        RunAdoulinGroup3();
-        RunAdoulinGroup4();
+        Guard(nameof(RunAdoulinGroup3), RunAdoulinGroup3);
+        Guard(nameof(RunAdoulinGroup4), RunAdoulinGroup4);
 
         // quest rework B3b hidden-2 lane (Adoulin groups 6, 8 and 5)
-        RunAdoulinGroup6();
-        RunAdoulinGroup8();
-        RunAdoulinGroup5();
+        Guard(nameof(RunAdoulinGroup6), RunAdoulinGroup6);
+        Guard(nameof(RunAdoulinGroup8), RunAdoulinGroup8);
+        Guard(nameof(RunAdoulinGroup5), RunAdoulinGroup5);
 
         // quest rework B3b San d'Oria-3 lane (San d'Oria group 14)
-        RunSandoriaGroup14();
+        Guard(nameof(RunSandoriaGroup14), RunSandoriaGroup14);
 
         // quest rework B3b San d'Oria-4 lane (San d'Oria groups 15 and 16)
-        RunSandoriaGroup15();
-        RunSandoriaGroup16();
+        Guard(nameof(RunSandoriaGroup15), RunSandoriaGroup15);
+        Guard(nameof(RunSandoriaGroup16), RunSandoriaGroup16);
 
         // the no-log quests lane (The Sahagin's Key, All the Way to the Bank)
-        RunNoLogQuests();
+        Guard(nameof(RunNoLogQuests), RunNoLogQuests);
 
         // carry-quests-1: the shared npcUtil ports; every C# quest's LegacyPath (unique, its log's folder, a Lua file
         // naming the quest)
-        RunNpcUtilChecks();
-        RunLegacyPathGate();
+        Guard(nameof(RunNpcUtilChecks), RunNpcUtilChecks);
+        Guard(nameof(RunLegacyPathGate), RunLegacyPathGate);
         // quest rework C2: the shared container core (ContainerScript under QuestScript)
-        RunC2Core();
+        Guard(nameof(RunC2Core), RunC2Core);
         // quest rework C2 Task 3: MissionScript and q.Mission
-        RunC2Mission();
+        Guard(nameof(RunC2Mission), RunC2Mission);
         // quest rework C2 Task 7: Bastok 1-1, CoP 1-1 and RoV 1-1 on C#
-        RunC2MissionPorts();
-        RunC2Battlefields();
+        Guard(nameof(RunC2MissionPorts), RunC2MissionPorts);
+        Guard(nameof(RunC2Battlefields), RunC2Battlefields);
         // quest rework C4: the records against the Lua dump
-        RunC4Records();
-        RunC4Checks();
+        Guard(nameof(RunC4Records), RunC4Records);
+        Guard(nameof(RunC4Checks), RunC4Checks);
+        // quest rework C5 K1: the Allied Sigil on C#
+        Guard(nameof(RunC5K1), RunC5K1);
         // quest rework C3 Prep: the platform carries
-        RunC3Prep();
-        RunC3Cop();
-        RunC3CopC3a();
-        RunC3CopC3b();
-        RunC3CopC3c();
-        RunC3CopC4();
-        RunC3Bfquest();
-        RunC3Toau();
-        RunC3ToauT2();
-        RunC3ToauT3();
-        RunC3ToauT4();
-        RunC3ToauT5();
-        RunC3ToauT6();
-        RunC3ToauT7();
-        RunC3ToauT8();
-        RunC3RotzC5();
-        RunC3RotzC6();
+        Guard(nameof(RunC3Prep), RunC3Prep);
+        Guard(nameof(RunC3Cop), RunC3Cop);
+        Guard(nameof(RunC3CopC3a), RunC3CopC3a);
+        Guard(nameof(RunC3CopC3b), RunC3CopC3b);
+        Guard(nameof(RunC3CopC3c), RunC3CopC3c);
+        Guard(nameof(RunC3CopC4), RunC3CopC4);
+        Guard(nameof(RunC3Bfquest), RunC3Bfquest);
+        Guard(nameof(RunC3Toau), RunC3Toau);
+        Guard(nameof(RunC3ToauT2), RunC3ToauT2);
+        Guard(nameof(RunC3ToauT3), RunC3ToauT3);
+        Guard(nameof(RunC3ToauT4), RunC3ToauT4);
+        Guard(nameof(RunC3ToauT5), RunC3ToauT5);
+        Guard(nameof(RunC3ToauT6), RunC3ToauT6);
+        Guard(nameof(RunC3ToauT7), RunC3ToauT7);
+        Guard(nameof(RunC3ToauT8), RunC3ToauT8);
+        Guard(nameof(RunC3RotzC5), RunC3RotzC5);
+        Guard(nameof(RunC3RotzC6), RunC3RotzC6);
+        Guard(nameof(RunC3RovR1), RunC3RovR1);
+        Guard(nameof(RunC3RovR2), RunC3RovR2);
+        Guard(nameof(RunC3RovR3), RunC3RovR3);
+        Guard(nameof(RunC3RovV1), RunC3RovV1);
+        Guard(nameof(RunC3RovV2), RunC3RovV2);
+        Guard(nameof(RunC3RovV3), RunC3RovV3);
+        Guard(nameof(RunC3RovV4), RunC3RovV4);
+        // quest rework C3 part 2, Standalone B1: the Shattering Stars battlefields
+        Guard(nameof(RunC3BfstandB1), RunC3BfstandB1);
+        Guard(nameof(RunC3BfstandB2), RunC3BfstandB2);
+        // quest rework C3 part 2, Standalone B3: the Horlais Peak orb fights
+        Guard(nameof(RunC3BfstandB3), RunC3BfstandB3);
+        // quest rework C3 part 2, Standalone B4: the Waughroon Shrine orb fights
+        Guard(nameof(RunC3BfstandB4), RunC3BfstandB4);
+        // quest rework C3 part 2, Standalone B6: the twelve fights of six zones
+        Guard(nameof(RunC3BfstandB6), RunC3BfstandB6);
+        // quest rework C3 part 2, Standalone B7: the ENMs and the ToAU arenas
+        Guard(nameof(RunC3BfstandB7), RunC3BfstandB7);
+        // quest rework C3 part 2, Standalone B5: the Qu'Bia Arena orb fights
+        Guard(nameof(RunC3BfstandB5), RunC3BfstandB5);
+        // quest rework C3 part 2, Standalone B8: Boneyard Gully, Monarch Linn, the Riverne sites and the Spires
+        Guard(nameof(RunC3BfstandB8), RunC3BfstandB8);
         // quest rework C3 Batch F: the facet members several lanes need
-        RunC3Facets();
-        RunC3Nations();
-        RunCarryQuests1();
+        Guard(nameof(RunC3Facets), RunC3Facets);
+        Guard(nameof(RunC3Nations), RunC3Nations);
+        // quest rework C3 part 2, Seekers of Adoulin (S1: 1-1 to 2-2-2)
+        Guard(nameof(RunC3SoaS1), RunC3SoaS1);
+        // quest rework C3 part 2, Seekers of Adoulin (S2: 2-3 to 2-7-3)
+        Guard(nameof(RunC3SoaS2), RunC3SoaS2);
+        // quest rework C3 part 2, Seekers of Adoulin (S3: 3-1-0 to 3-3-5)
+        Guard(nameof(RunC3SoaS3), RunC3SoaS3);
+        // quest rework C3 part 2, Seekers of Adoulin (S4: 3-4-0 to 3-6-5)
+        Guard(nameof(RunC3SoaS4), RunC3SoaS4);
+        // quest rework C3 part 2, Seekers of Adoulin (S5: 4-1-0 to 4-2-4)
+        Guard(nameof(RunC3SoaS5), RunC3SoaS5);
+        // quest rework C3 part 2, Seekers of Adoulin (S6: 4-3-0 to 4-4-4)
+        Guard(nameof(RunC3SoaS6), RunC3SoaS6);
+        // quest rework C3 part 2, Seekers of Adoulin (S7: 4-5-0 to 5-1-3)
+        Guard(nameof(RunC3SoaS7), RunC3SoaS7);
+        // quest rework C3 part 2, Seekers of Adoulin (S8: 5-2-0 to 5-5-1)
+        Guard(nameof(RunC3SoaS8), RunC3SoaS8);
+        // quest rework C3 part 2, Add-ons
+        Guard(nameof(RunC3AddonsA1), RunC3AddonsA1);
+        Guard(nameof(RunC3AddonsA2), RunC3AddonsA2);
+        Guard(nameof(RunC3AddonsA3), RunC3AddonsA3);
+        Guard(nameof(RunC3AddonsA4), RunC3AddonsA4);
+        // quest rework C5 O1: the assault orders and Rytaal on C#
+        Guard(nameof(RunC5O1), RunC5O1);
+        // quest rework C5 P1: the instance kind and its two ports
+        Guard(nameof(RunC5P1), RunC5P1);
+        // quest rework C5 A1: the assault framework and the assaults
+        Guard(nameof(RunC5A1), RunC5A1);
+        // quest rework C5 I1: the six mission and quest instances
+        Guard(nameof(RunC5I1), RunC5I1);
+        // quest rework C5 I2: Nyzul, Ambuscade and the unreachable instance scripts
+        Guard(nameof(RunC5I2), RunC5I2);
+        // quest rework C5 CO4: the Allied Campaign on C# (arbiter, medal evaluation, battle-end award)
+        Guard(nameof(RunC5CO4), RunC5CO4);
+        // quest rework C5 CO5: the Campaign Ops core (credits, op table, unlock predicates, accept/report engine)
+        Guard(nameof(RunC5CO5), RunC5CO5);
+        // quest rework C5 CO6: the first playable supply ops (op table decode, materiel pools, offer/supply/report split)
+        Guard(nameof(RunC5CO6), RunC5CO6);
+        // quest rework C5 CO7: the campaign instanced ops (op/instance decode, OfferableInstanced, accept/run/report)
+        Guard(nameof(RunC5CO7), RunC5CO7);
+        // quest rework C5 CO8: the campaign field ops (op 22 decode, OfferableField, CompletesOnWin, accept/report)
+        Guard(nameof(RunC5CO8), RunC5CO8);
+        Guard(nameof(RunCarryQuests1), RunCarryQuests1);
 
-        RunOnlyFilterGate();
-        RunContentIdsGate();
-        RunSchemaFileGate();
-        RunC1Campaign();
-        RunC1Sync();
-        RunC1Store();
-        RunDailyGate();
-        var missionScens = RunMissionGate();
-        RunMissionModelGate(missionScens);
-        RunMissionAuthoringGate();
-        var assaultScens = RunAssaultGate();
-        RunAssaultModelGate(assaultScens);
-        var eminenceScens = RunEminenceGate();
-        RunEminenceModelGate(eminenceScens);
-        var keyitemsScens = RunKeyItemsGate();
-        RunKeyItemModelGate(keyitemsScens);
-        RunMigrationGate(
+        Guard(nameof(RunOnlyFilterGate), RunOnlyFilterGate);
+        Guard(nameof(RunGuardSelftest), RunGuardSelftest);
+        Guard(nameof(RunCapturedIntRounding), RunCapturedIntRounding);
+        Guard(nameof(RunContentIdsGate), RunContentIdsGate);
+        Guard(nameof(RunSchemaFileGate), RunSchemaFileGate);
+        Guard(nameof(RunC1Campaign), RunC1Campaign);
+        Guard(nameof(RunC1Sync), RunC1Sync);
+        Guard(nameof(RunC1Store), RunC1Store);
+        Guard(nameof(RunDailyGate), RunDailyGate);
+        var missionScens = Guard(nameof(RunMissionGate), () => RunMissionGate());
+        Guard(nameof(RunMissionModelGate), () => RunMissionModelGate(missionScens));
+        Guard(nameof(RunMissionAuthoringGate), RunMissionAuthoringGate);
+        var assaultScens = Guard(nameof(RunAssaultGate), () => RunAssaultGate());
+        Guard(nameof(RunAssaultModelGate), () => RunAssaultModelGate(assaultScens));
+        var eminenceScens = Guard(nameof(RunEminenceGate), () => RunEminenceGate());
+        Guard(nameof(RunEminenceModelGate), () => RunEminenceModelGate(eminenceScens));
+        var keyitemsScens = Guard(nameof(RunKeyItemsGate), () => RunKeyItemsGate());
+        Guard(nameof(RunKeyItemModelGate), () => RunKeyItemModelGate(keyitemsScens));
+        Guard(nameof(RunMigrationGate), () => RunMigrationGate(
             PickBlob(scenarios, "mixed", s => s.Name, s => s.Blob),
             PickBlob(missionScens, "mixed", s => s.Name, s => s.Blob),
             PickBlob(assaultScens, "multi_complete", s => s.Name, s => s.Blob),
             PickBlob(eminenceScens, "mixed", s => s.Name, s => s.Blob),
-            PickBlob(keyitemsScens, "mixed", s => s.Name, s => s.Blob));
-        RunBindGate(
+            PickBlob(keyitemsScens, "mixed", s => s.Name, s => s.Blob)));
+        Guard(nameof(RunBindGate), () => RunBindGate(
             PickBlob(scenarios, "mixed", s => s.Name, s => s.Blob),
             PickBlob(missionScens, "mixed", s => s.Name, s => s.Blob),
             PickBlob(assaultScens, "multi_complete", s => s.Name, s => s.Blob),
             PickBlob(eminenceScens, "mixed", s => s.Name, s => s.Blob),
-            PickBlob(keyitemsScens, "mixed", s => s.Name, s => s.Blob));
+            PickBlob(keyitemsScens, "mixed", s => s.Name, s => s.Blob)));
 
         return Result($"  (scenarios: {scenarios.Count})");
     }
@@ -4122,6 +4189,81 @@ internal static partial class Program
         var keys = new List<string>(d.Keys);
         keys.Sort(StringComparer.Ordinal);
         return string.Join(",", keys.ConvertAll(k => k + "=" + d[k]));
+    }
+
+    // A gate that throws (a lookup that found nothing, a null deref) must not end the run before its RESULT line:
+    // catch it, count a [FAIL] naming the gate, then go on to the next one. Without this a single throwing Run* helper
+    // (for instance a .Single that matched nothing) aborts XI.Verify.Quests with a bare stack trace and no verdict,
+    // so every later check is lost silently and the gate script sees a non-zero exit with no RESULT to parse.
+    static void Guard(string name, Action body)
+    {
+        try { body(); }
+        catch (Exception e) { BadAlways($"gate {name} threw: {e.GetType().Name}: {e.Message}"); }
+    }
+    // the value-returning form: on a throw it counts the [FAIL] and hands back default so a dependent gate still runs
+    // (guarded in turn) instead of taking the whole run down with it.
+    static T Guard<T>(string name, Func<T> body)
+    {
+        try { return body(); }
+        catch (Exception e) { BadAlways($"gate {name} threw: {e.GetType().Name}: {e.Message}"); return default!; }
+    }
+    // a gate crashing is always a real failure, so count and print it regardless of any --only filter: the filter picks
+    // which CHECKS run, not whether a crash is reported, and a synthetic "gate X threw" name can never match a check
+    // prefix, so routing it through the filtered Bad would drop it on the --only path and re-open the silent-loss hole
+    // this whole change exists to close. Null only_ for the one Bad call (as RunGuardSelftest does for its own).
+    static void BadAlways(string m)
+    {
+        var savedOnly = only_;
+        only_ = null;
+        Bad(m);
+        only_ = savedOnly;
+    }
+
+    // self-test: a throwing gate is caught and counted exactly once, so the run continues to its RESULT line. It uses
+    // out_/only_ (the existing counting seams) so it neither prints a stray [FAIL] nor disturbs the real tally.
+    static void RunGuardSelftest()
+    {
+        Console.WriteLine("\n== guard: a throwing gate does not abort the run (harness robustness) ==");
+        var savedOnly = only_;
+        var savedRoute = out_;
+        out_ = TextWriter.Null;       // route the guard's synthetic [FAIL] lines to nowhere
+
+        // (1) with no filter: a throwing gate is caught and counts exactly one failure.
+        only_ = null;
+        int failBefore = _fail;
+        Guard("selftest", () => throw new InvalidOperationException("boom"));
+        bool continued = true;        // reached only because Guard swallowed the throw rather than propagating it
+        int synthFails = _fail - failBefore;
+
+        // (2) under an --only filter whose prefix the gate name cannot match, the crash must STILL count: otherwise a
+        //     gate that throws mid-section goes silently green on the filtered path (the hole BadAlways closes).
+        only_ = new List<string> { "a-prefix-no-gate-name-can-start-with" };
+        int failBeforeFiltered = _fail;
+        Guard("selftest", () => throw new InvalidOperationException("boom"));
+        int synthFailsFiltered = _fail - failBeforeFiltered;
+
+        _fail = failBefore;           // drop both synthetic failures from the real tally
+        only_ = savedOnly;
+        out_ = savedRoute;
+        Check("guard: a throwing gate is caught, control continues", "True", continued.ToString());
+        Check("guard: the caught gate counts exactly one failure", "1", synthFails.ToString());
+        Check("guard: a crash still counts under an --only filter it cannot match", "1", synthFailsFiltered.ToString());
+    }
+
+    // self-test: the fake CapturedInt rounds a captured number half away from zero, exactly as the live CapturedInt
+    // (ZoneHost.BattlefieldScripts.cs, (int)LlRound) and the C++ llround do -- NOT half to even, which the old
+    // Convert.ToInt32(double) gave (2.5 -> 2). Pins the C3 PR2 carry so a fake check and a live check read a captured
+    // number the same the day a port first captures a non-integer.
+    static void RunCapturedIntRounding()
+    {
+        Console.WriteLine("\n== c3 PR2: fake CapturedInt rounds half away from zero (agrees with the live engine) ==");
+        string R(object o) => XI.Quests.Authoring.CaptureConvert.ToInt(o).ToString();
+        Check("c3 PR2: a whole number is itself", "7", R(7));
+        Check("c3 PR2: 2.5 rounds up to 3 (half away from zero, not half to even's 2)", "3", R(2.5));
+        Check("c3 PR2: 0.5 rounds up to 1 (not 0)", "1", R(0.5));
+        Check("c3 PR2: -2.5 rounds to -3 (away from zero, not -2)", "-3", R(-2.5));
+        Check("c3 PR2: 2.49 rounds down to 2", "2", R(2.49));
+        Check("c3 PR2: a non-number reads 0", "0", R(null));
     }
 
     static void Check(string name, string expected, string actual)

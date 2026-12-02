@@ -1,0 +1,62 @@
+# Assault: Excavation Duty, a solo run (Lebros Cavern, instance 6300,
+# scripts/assaults/Lebros_Cavern/excavation_duty.lua): a level 75 Warrior by Mount Zhayolm's Runic Seal with the Lebros
+# Assault Orders, the Assault Armband and the assault current (the assault statement). The seal's script (_1p3.lua:
+# xi.assault.onRunicTrigger, Lua) finds no content yet (the instances load on their first lookup) and falls to
+# xi.instance.onTrigger, whose lookup row 6300 (instance.lua) loads the instances and asks the instance's
+# registryRequirements (true): 203 (21, -4, 0, 50, 0, 1); its update on option 0 (xi.assault.onAssaultUpdate: no level
+# cap; then xi.instance.onEventUpdate) requests the instance; in the tick the run is made: the instance's
+# onInstanceCreatedCallback (Assault_Armband 1, the armband taken, then xi.instance.onInstanceCreatedCallback with the
+# entrance: instanceEntry 4, the 0BF) and onInstanceCreated (the Rune of Release and the Ancient Lockbox placed, the
+# Volcanic Bombs and the Brittle Rocks spawned, the lockbox's ON_TRIGGER listener). 203's finish on option 4
+# (xi.assault.onEventFinish, the confirm event) sends the char in (a setPos; the login is the zone-in at the entry
+# position). The registration (afterInstanceRegister): assaultEntered 21, 100 assault points, ASSAULT_START_OFFSET + 21
+# and TIME_TO_COMPLETE 30 (no fireflies: the entrance has an entry event). Perfect Dodge, Invincible and Elemental
+# Sforzo (GM effects) keep the char alive (test setup). The five targetable Brittle Rocks killed by the char, five
+# seconds after each: each death opens its door, despawns its silent twin and adds 1 progress (Brittle_Rock.lua), and
+# the fifth reaches 5 (onInstanceProgressUpdate): the instance's onInstanceComplete shows the rune and the lockbox
+# (setStatus) and RUNE_UNLOCKED_POS (5, 10). The lockbox (its listener: xi.assault.onLockboxTrigger, Lua, calls the
+# content's onLockboxOpen, C#): no cap, so the unappraised item is rolled and given with the assault's appraisal,
+# PLAYER_OBTAINS_ITEM; the 'open' animation, then the bonus loot to the treasure pool; in the next 16 s the 'kesu'
+# animation and the lockbox's update (its two timers). The rune plays 100; its finish on option 1
+# (xi.assault.runeReleaseFinish, Lua: awardCompletionPoints) gives 1815 points (1100, the leader's 1.1, the first time's
+# 1.5; 100 were given on entry), ASSAULT_POINTS_OBTAINED, AssaultPromotion 5 and AssaultComplete 1, and plays 102; 102's
+# finish (the rune's script, runeReleaseFinish with Mount Zhayolm) sends the char out; the login is Mount Zhayolm's
+# zone-in.
+uncovered: instance:onEventUpdate -- an empty function (container.lua:125-126, register()'s field): the engine looks for an instance's event hooks under scripts/zones/<zone>/instances only (ZoneHost.Events.cs:528-533, luautils.cpp:5849-5876) and an assault's script is under scripts/assaults (its Filename pinned), so no event reaches it (ruling D8)
+uncovered: instance:onEventFinish -- an empty function (container.lua:128-129, register()'s field): the engine looks for an instance's event hooks under scripts/zones/<zone>/instances only (ZoneHost.Events.cs:528-533, luautils.cpp:5849-5876) and an assault's script is under scripts/assaults (its Filename pinned), so no event reaches it (ruling D8)
+lists MountZhayolm/onZoneIn/1
+char zone=MountZhayolm pos=703,-18,382 job=WAR lvl=75
+keyitem LebrosAssaultOrders
+keyitem AssaultArmband
+assault EXCAVATION_DUTY current
+login
+trigger _1p3
+update 203 option=0
+tick 1000
+update 203 option=0
+tick 1000
+tick 1000
+finish option=4
+tick 400
+login
+tick 3000
+effect 49
+effect 50
+effect 522
+kill #17035283
+tick 5000
+kill #17035285
+tick 5000
+kill #17035287
+tick 5000
+kill #17035289
+tick 5000
+kill #17035291
+tick 5000
+trigger ANCIENT_LOCKBOX
+tick 16000
+trigger RUNE_OF_RELEASE
+finish option=1
+finish
+tick 400
+login

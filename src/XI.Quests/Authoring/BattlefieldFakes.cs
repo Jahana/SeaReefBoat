@@ -78,8 +78,6 @@ namespace XI.Quests.Authoring
         public IBattlefieldMob PetMob { get; set; }
         public IBattlefieldMob Pet() => PetMob;
         public int TargId { get; set; }
-        public int MaxHP { get; set; }
-        public int MaxMP { get; set; }
         public int TP { get; set; }
         public void SetTP(int value)
         {
@@ -138,6 +136,7 @@ namespace XI.Quests.Authoring
         }
         public void PathThrough(double[] points, int flags) =>
             Calls.Add($"Mob.PathThrough({string.Join(",", points)};{flags})");
+        public void PathTo(double x, double y, double z) => Calls.Add($"Mob.PathTo({x},{y},{z})");
         public void MessageText(int textId) => Calls.Add($"Mob.MessageText({textId})");
 
         // the Batch F members: state in fields a test sets, every call that does something recorded in Calls
@@ -200,6 +199,11 @@ namespace XI.Quests.Authoring
             Pos = (x, y, z, rot ?? Pos.Rot);
         }
         public (double X, double Y, double Z, int Rot) GetPos() => Pos;
+        // getXPos, getYPos, getZPos, getRotPos: the fields of Pos
+        public double XPos => Pos.X;
+        public double YPos => Pos.Y;
+        public double ZPos => Pos.Z;
+        public int RotPos => Pos.Rot;
         public void LookAt(double x, double y, double z) => Rec("LookAt", x, y, z);
         public int HP { get; set; }
         public void SetHP(int value)
@@ -263,6 +267,19 @@ namespace XI.Quests.Authoring
         }
         public void AddEnmity(IBattlefieldEntity entity, int ce, int ve) => Rec("AddEnmity", EntityId(entity), ce, ve);
         public void ResetEnmity(IBattlefieldEntity entity) => Rec("ResetEnmity", EntityId(entity));
+        // quest rework C5 P1: updateTarget recorded; checkDistance answers Distances[the entity's id] (0 when unset);
+        // a null entity is the binding's invalid input: recorded as Mob.CheckDistance(invalid inputs), answered 0
+        public void UpdateTarget() => Rec("UpdateTarget");
+        public readonly Dictionary<int, double> Distances = new Dictionary<int, double>();
+        public double CheckDistance(IBattlefieldEntity entity)
+        {
+            if (EntityId(entity) is not int id)
+            {
+                Rec("CheckDistance", "invalid inputs");
+                return 0;
+            }
+            return Distances.TryGetValue(id, out var d) ? d : 0;
+        }
         public List<BattlefieldEnmityEntry> EnmityEntries { get; } = new List<BattlefieldEnmityEntry>();
         public IReadOnlyList<BattlefieldEnmityEntry> GetEnmityList() => EnmityEntries.ToList();
         public void UseMobAbility() => Rec("UseMobAbility");
@@ -324,6 +341,51 @@ namespace XI.Quests.Authoring
         {
             Rec("RemoveListener", identifier);
             Callbacks?.Unlisten(this, identifier);
+        }
+
+        // quest rework C5 I1: an instance callback's arming, checked against Script (the instance script of the call;
+        // none: an arming throws) and kept in InstanceTimers for a test to fire (InstanceCallbackArgsFake)
+        public InstanceScript Script { get; set; }
+        public readonly List<(int Ms, InstanceCallback Callback, object[] Captures)> InstanceTimers =
+            new List<(int Ms, InstanceCallback Callback, object[] Captures)>();
+        // a char's entity (a fake player's AsEntity): an instance callback is refused on it, as live (a mob's facet
+        // arms on mobs only; an NPC's is IInstanceNpc's, C5 I2)
+        public bool IsChar { get; set; }
+        public void Timer(int ms, InstanceCallback callback, params object[] captures)
+        {
+            if (IsChar)
+                throw new InvalidOperationException(
+                    $"instance callback {callback?.Name}: armed on a mob only (its call has no player)");
+            InstanceCallback.CheckArming(Script, callback, ms, captures);
+            InstanceTimers.Add((ms, callback, captures ?? Array.Empty<object>()));
+            Rec("Timer", ms, callback.Name);
+        }
+
+        // quest rework C5 I1
+        public bool NameHidden { get; set; }
+        public void HideName(bool value)
+        {
+            Rec("HideName", value);
+            NameHidden = value;
+        }
+        public void Stun(int ms) => Rec("Stun", ms);
+        public void ShowText(IBattlefieldEntity entity, int textId) => Rec("ShowText", EntityId(entity), textId);
+        public void EntityAnimationPacket(string animation) => Rec("EntityAnimationPacket", animation);
+
+        // quest rework C5 A1 (seagull_grounded): clearPath and setBaseSpeed recorded (BaseSpeed kept); atPoint answers
+        // whether Pos is within 0.01 of the point (ZoneHost.MobRoam.cs atPoint), a query that records nothing (as
+        // checkDistance's and getLocalVar's), so a test sets Pos to place the mob at or off a waypoint
+        public int BaseSpeed { get; set; } = 40;
+        public void ClearPath() => Rec("ClearPath");
+        public void SetBaseSpeed(int speed)
+        {
+            Rec("SetBaseSpeed", speed);
+            BaseSpeed = speed;
+        }
+        public bool AtPoint(double x, double y, double z)
+        {
+            double dx = Pos.X - x, dy = Pos.Y - y, dz = Pos.Z - z;
+            return dx * dx + dy * dy + dz * dz <= 0.01 * 0.01;
         }
     }
 
@@ -479,6 +541,14 @@ namespace XI.Quests.Authoring
                 Player = q.Player, Npc = q.Npc, Trade = passTrade ? q.Trade : null, Engine = q.Engine, Self = this,
             };
             return Script.CheckRequirements(c, isRegistrant);
+        }
+
+        // the groups a hook set (self.groups = ...); null until SetGroups
+        public List<BattlefieldGroup> GroupsSet { get; private set; }
+        public void SetGroups(IReadOnlyList<BattlefieldGroup> groups)
+        {
+            Calls.Add($"setGroups({groups.Count})");
+            GroupsSet = groups.ToList();
         }
 
         public void OnEntryEventUpdate(IBattlefieldContext q, int csid, int option) =>
@@ -640,6 +710,20 @@ namespace XI.Quests.Authoring
         {
             Calls.Add($"Shuffle({string.Join(",", values)})");
             return ShuffleResult ?? values.ToArray();
+        }
+        // what Permgen answers; null: 1 to maxVal in order
+        public int[] PermgenResult { get; set; }
+        public IReadOnlyList<int> Permgen(int maxVal)
+        {
+            Calls.Add($"Permgen({maxVal})");
+            return PermgenResult ?? Enumerable.Range(1, maxVal).ToArray();
+        }
+        // what RandomEntry answers, in order, as an index into the values (from 0); when empty, the first entry
+        public readonly Queue<int> EntryPicks = new Queue<int>();
+        public int RandomEntry(IReadOnlyList<int> values)
+        {
+            Calls.Add($"RandomEntry({string.Join(",", values)})");
+            return values[EntryPicks.Count > 0 ? EntryPicks.Dequeue() : 0];
         }
         // the ids of the mobs xi.combat.behavior.isEntityBusy answers true for
         public readonly HashSet<int> BusyMobs = new HashSet<int>();
@@ -813,8 +897,8 @@ namespace XI.Quests.Authoring
             public int CaptureCount => captures_.Length;
             public IBattlefieldView CapturedBattlefield(int index) => (IBattlefieldView)captures_[index];
             public IBattlefieldMob CapturedEntity(int index) => AsEntity(captures_[index]);
-            public int CapturedInt(int index) =>
-                captures_[index] is IConvertible c ? c.ToInt32(System.Globalization.CultureInfo.InvariantCulture) : 0;
+            public int CapturedInt(int index) => CaptureConvert.ToInt(captures_[index]);
+            public IInstanceRun CapturedInstance(int index) => (IInstanceRun)captures_[index];
         }
     }
 

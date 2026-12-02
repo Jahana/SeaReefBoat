@@ -1,0 +1,27 @@
+# The Disappearance of Nyline (SoA 3-3-3, mission.soa.the_disappearance_of_nyline): a level 99 Warrior in Eastern
+# Adoulin by the Boarding House door (the rival lines, The Disappearance of Nyline current, Option 0). The door plays
+# 1512, whose finish sets Option 1; again (Option 1): NOTHING_OUT_OF_ORDINARY (Eastern Adoulin's DefaultActions). A GM
+# warp to Western Adoulin: Levil plays 141. A GM warp to Foret de Hennetiel, outside trigger area 1 (the Ergon Locus
+# cylinder of the zone's onInitialize); 3 s for the ZoningIn timer. Walking into area 1 plays 517, whose finish
+# completes the mission (Shared Consciousness current, Option cleared). Out and in again: nothing.
+lists EasternAdoulin/Door_Boarding_House/onTrigger EasternAdoulin/onEventFinish/1512 WesternAdoulin/Levil/onTrigger ForetDeHennetiel/onTriggerAreaEnter/1 ForetDeHennetiel/onEventFinish/517
+char zone=EasternAdoulin pos=-41,-0.15,-38 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa TheDisappearanceOfNyline current
+login
+trigger Door_Boarding_House             # Option 0: 1512
+finish                                  # Option 1
+trigger Door_Boarding_House             # Option 1: NOTHING_OUT_OF_ORDINARY (DefaultActions)
+finish-if-event
+warp -85,3.35,12.6 WesternAdoulin
+trigger Levil                           # 141
+finish
+warp 529.9,0,130 ForetDeHennetiel       # outside area 1
+tick 3000
+walk 529.9,0,157                        # into area 1: 517
+finish                                  # completed: Shared Consciousness current
+walk 529.9,0,130
+walk 529.9,0,157                        # in again: nothing
+finish-if-event

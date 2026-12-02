@@ -348,9 +348,10 @@ namespace XI.Zone
         private readonly int? missionCurrent_, missionStatus_;
         private LiveMissionProgress missionFacet_;
 
-        // the mission's facet; null for a quest's context
+        // the mission's facet; null for a quest's context; a C# Lua global's context (no quest) throws
         public IMissionProgress Mission =>
-            quest_.Mission == null ? null : missionFacet_ ??= new LiveMissionProgress(this);
+            quest_ == null ? throw new InvalidOperationException(LuaGlobalNoQuest)
+            : quest_.Mission == null ? null : missionFacet_ ??= new LiveMissionProgress(this);
         IMissionProgressView IQuestCheck.Mission => Mission;
 
         private sealed class LiveMissionProgress : IMissionProgress

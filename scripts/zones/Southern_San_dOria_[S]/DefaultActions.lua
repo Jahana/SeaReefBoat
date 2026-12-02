@@ -47,8 +47,10 @@ return {
     ['Orcish_Captive']           = { event = 609 },
     ['Palardaifault_V_Draffles'] = { event = 301 },
     ['Piscariaux']               = { event = 42 },
-    ['Quartermaster']            = { event = 201 },
-    ['Rasdinice']                = { event = 311 },
+    -- Quartermaster / Rasdinice: the C5 CO6 campaign-ops NPCs. No DefaultActions entry -- their stubs drive the port
+    -- (CampaignOpsPort) as the sole handler so the retail multi-event flow (offer 307 / abandon 308 / report 310 / order
+    -- 202 / hand-in 203) is deterministic; a DefaultActions event would alternate with the stub (interaction_lookup
+    -- onHandler) and shadow it on every other trigger. Logic lives in C# (ruling C).
     ['Raustigne']                = { event = 606 },
     ['Remiotte']                 = { event = 51 },
     ['Rholont']                  = { event = 32 },

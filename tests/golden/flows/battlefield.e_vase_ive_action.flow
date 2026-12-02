@@ -1,0 +1,57 @@
+# E-vase-ive Action (battlefield.e_vase_ive_action, Qu'Bia Arena KSNM(30), Lachesis Orb: a plain Battlefield, index 2,
+# 30 minutes, 6 players, no level cap, the Lachesis Orb required with A_CRACK_HAS_FORMED and ORB_IS_CRACKED, 9 loot
+# groups, Burning_Circle the exit). A level 75 Warrior with a Lachesis Orb and a Chunk of Copper Ore. BC_Entrance's
+# hooks and the zone's events are An Awful Autopsy's [527] (the zone's first content: the trace's order lines).
+# BC_Entrance's trigger: the registrant brings no trade, and no fight of the zone is open to a trigger here:
+# NO_BATTLEFIELD_ENTRY. Trades: the ore alone; the orb with the ore (not exactly the orb): NO_BATTLEFIELD_ENTRY. The orb
+# alone: the 32000 menu (options 4: index 2). Updates 32 (area 0) and 36 (area 4, past the zone's 3): REQS_NOT_MET
+# ([5]); 33 (area 1): registered, entered: A_CRACK_HAS_FORMED (the orb's wear), ENTERING_THE_BATTLEFIELD_FOR (index 2),
+# MEMBERS_OF_YOUR_PARTY (6: the content's maxPlayers), TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the orb kept (it wears: no
+# tradeComplete). Finished: in the arena. The first tick: the effects 254 (the battlefield). Perfect Dodge, Invincible
+# and Elemental Sforzo (GM effects 49, 50, 522), given in the arena, keep the char alive (test setup). The char kills
+# the Fire Pot (17621227), one of the essential group: the kill engages it, and on engaging its onMobEngage despawns
+# the other five pots (Fire_Pot.lua:26-34). The group's allDeath (handleAllMonstersDefeated) fires: all six of the group
+# count dead -- the Fire Pot by its HP, and the Ice, Air, Earth, Thunder and Water Pots by their despawn state
+# (StatusEffectContainer.IsDead, as the C++ CBattleEntity::isDead counts a mob despawned with its HP intact dead,
+# battle_entity.cpp:130-133), so killing the one engaged pot defeats the whole group and wins the fight. Two ticks.
+# Arena 1's Armoury Crate (Armoury_Crate+165) put in the battlefield and shown. The crate
+# opened: handleLootRolls, one roll per group on the seeded RNG (the picks as recorded): 24000 gil (one player: all of
+# it, 1000 -> 25000), then 7 items by addTreasure in group order, each lotted to the lone char at once: Medicine
+# Earring, Phoenix Feather, Vile Elixir P1, Sorcerers Earring, Coral Fragment, Demon Horn, Square of Raxa. WON, the
+# cutscene timer 5. At the sixth tick the cleanup: 32001 (1,1800,0,66,206,2: the area, the time limit, 0, the seconds
+# inside, the zone, the index); finished: no title, no XP (the file sets neither). The two long ticks: the won arena's
+# cleanup, then out: the effect removed. Warped back by BC_Entrance, the cracked orb traded again: the framework's
+# onEntryTrade (An Awful Autopsy's hook) checks the zone's contents in order and stops at the first that requires the
+# orb with a worn message; its wear spent: ORB_IS_CRACKED.
+lists QubiaArena/BC_Entrance/onTrigger QubiaArena/BC_Entrance/onTrade QubiaArena/onEventUpdate/32000 QubiaArena/onEventFinish/32000 QubiaArena/onEventFinish/32001
+char zone=QubiaArena pos=-212.2,-24.6,20.1 job=WAR lvl=75
+item LachesisOrb
+item ChunkOfCopperOre
+login
+trigger BC_Entrance
+trade BC_Entrance ChunkOfCopperOre x1
+trade BC_Entrance LachesisOrb x1 ChunkOfCopperOre x1
+trade BC_Entrance LachesisOrb x1
+update 32000 option=32
+update 32000 option=36
+update 32000 option=33
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+kill #17621227
+tick 2000
+tick 2000
+trigger Armoury_Crate+165
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000
+warp -212.2,-24.6,20.1 QubiaArena
+trade BC_Entrance LachesisOrb x1

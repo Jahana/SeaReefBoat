@@ -1,0 +1,45 @@
+# Tough Nut to Crack (battlefield.tough_nut_to_crack, Navukgo Execution Chamber, the key item
+# CONFIDENTIAL_IMPERIAL_ORDER). The entry NPC's trigger and the zone's battlefield events are Achieving True Power's
+# [1123] (C#), the zone's first content (the trace's order lines). A level 75 Warrior with the Confidential Imperial
+# Order: _1s0 triggered (the 32000 menu with the content's index bit; the menu holds the fights whose key item the
+# char has); the updates with area 0, with area 4 (past the zone's three) and with area 1 (registered and entered, the
+# key item used up: IMPERIAL_ORDER_BREAKS, requiredKeyItems); in the arena, the Watch Wamoura (the essential mob)
+# killed: its death puts the area's armoury crate in (it shows at its trigger, the next step: the harness sends no
+# update between steps); the crate opened: handleLootRolls, one roll per loot group on the seeded RNG (the picks as
+# recorded), the gil to the lone char and each item lotted to it at once; WON, and at the sixth tick the cleanup
+# 32001; then the won arena's cleanup and out. Warped back by a GM, _1s0 triggered again with no key item. Step by
+# step: trigger _1s0: event 32000 (0,0,0,1). update 32000 option=0: nothing. update 32000 option=4: REQS_NOT_MET
+# ([5]). update 32000 option=1: IMPERIAL_ORDER_BREAKS (CONFIDENTIAL_IMPERIAL_ORDER); ENTERING_THE_BATTLEFIELD_FOR;
+# MEMBERS_OF_YOUR_PARTY (6); TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update [2,0,0,1800]; the key item taken
+# (chars.keyitems). tick 2000: effects added: LEVEL_RESTRICTION (143), BATTLEFIELD (254). GM effects 49, 50, 522
+# (Perfect Dodge, Invincible, Elemental Sforzo: test setup). kill #17039361: their battle messages only. trigger
+# Armoury_Crate: opened: gil 1000 -> 9000; the items Gobnius Ring, Dexterity Potion, Chunk of Darksteel Ore, Chunk of
+# Darksteel Ore, Iyo Scale, Light Spirit Pact, Demon Horn, Chocobo Egg a Little Warm, Wamoura Cocoon. tick 2000: event
+# 32001 (1,1800,0,19,64). tick 10000: effects removed: LEVEL_RESTRICTION (143), BATTLEFIELD (254). trigger _1s0:
+# NO_BATTLEFIELD_ENTRY; DefaultActions.lua messageSpecial -1, shown as 32767.
+lists NavukgoExecutionChamber/_1s0/onTrigger NavukgoExecutionChamber/onEventUpdate/32000 NavukgoExecutionChamber/onEventFinish/32000 NavukgoExecutionChamber/onEventFinish/32001
+char zone=NavukgoExecutionChamber pos=-598.5,8,-100 job=WAR lvl=75
+keyitem ConfidentialImperialOrder
+login
+trigger _1s0
+update 32000 option=0
+update 32000 option=4
+update 32000 option=1
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+kill #17039361
+trigger Armoury_Crate
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000
+warp -598.5,8,-100 NavukgoExecutionChamber
+trigger _1s0

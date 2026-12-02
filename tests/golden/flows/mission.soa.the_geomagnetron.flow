@@ -1,0 +1,26 @@
+# The Geomagnetron (SoA 1-2, mission.soa.the_geomagnetron): a level 99 Warrior in Lower Jeuno with 999999 gil and the
+# Geomagnetron (the rival lines, The Geomagnetron current, the char var SOA 0). Darcia plays 10117 (1, 32); its update
+# answers 0 (less than 1000000 gil); options 0 and 1 do nothing (only 2 acts). A GM sets SOA 1, standing in for a
+# Geomagnetic Fount (xi.geomagneticFount.checkFount): Darcia plays 10118, whose finish completes the mission (Onward
+# to Adoulin current), takes the Geomagnetron and gives it again (KEYITEM_OBTAINED 6398), gives the Adoulinian Charter
+# Permit (6398) and sets SOA 0. Darcia then plays her own script's 10123.
+lists LowerJeuno/Darcia/onTrigger LowerJeuno/onEventUpdate/10117 LowerJeuno/onEventFinish/10117
+lists LowerJeuno/onEventFinish/10118
+char zone=LowerJeuno pos=-36,-1,-12 job=WAR lvl=99 gil=999999
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa TheGeomagnetron current
+keyitem Geomagnetron
+login
+trigger Darcia                          # SOA 0: 10117 (1, 32)
+update 10117 option=0                   # 999999 gil: updateEvent(0)
+finish option=0                         # option 0: nothing
+trigger Darcia                          # 10117 (1, 32)
+update 10117 option=0                   # updateEvent(0)
+finish option=1                         # option 1: nothing
+charvar SOA 1                           # a GM, as a Geomagnetic Fount sets it
+trigger Darcia                          # SOA 1: 10118
+finish                                  # completed, the Geomagnetron again, the permit, SOA 0
+trigger Darcia                          # Onward to Adoulin current: Darcia.lua's 10123
+finish                                  # nothing

@@ -1,0 +1,47 @@
+# Shattering Stars (WAR) (battlefield.shattering_stars_war#helper, Horlais Peak): a party at BC_Entrance: main (a level
+# 66 Warrior at level cap 70, Shattering Stars accepted with Quest[3][132]tradedTestimony 1 (GMs), one Warrior's
+# Testimony) enters area 1 (81) by the testimony: TESTIMONY_WEARS (3 shown, 2 left). The members by the trigger, no
+# trade: bob (completed, tradedTestimony 0) and cat (accepted, tradedTestimony 1) each get the 32000 menu (0,0,0,32):
+# entryRequirement holds a member to it too; each update 81: REQS_NOT_MET (5); finished: not entered (one player to a
+# battlefield). dan (accepted, tradedTestimony 0) gets only the release, no menu and no message; his update and
+# finish-if-event find no event.
+lists HorlaisPeak/BC_Entrance/onTrade HorlaisPeak/BC_Entrance/onTrigger HorlaisPeak/onEventUpdate/32000 HorlaisPeak/onEventFinish/32000 HorlaisPeak/onEventFinish/32001
+char zone=HorlaisPeak pos=-501.5,158.3,-212.6 job=WAR lvl=66
+char bob zone=HorlaisPeak pos=-501.5,158.3,-212.6 job=WAR lvl=66
+char cat zone=HorlaisPeak pos=-501.5,158.3,-212.6 job=WAR lvl=66
+char dan zone=HorlaisPeak pos=-501.5,158.3,-212.6 job=WAR lvl=66
+levelcap 70
+quest Jeuno.ShatteringStars accepted
+charvar Quest[3][132]tradedTestimony 1
+item WarriorsTestimony
+bob: levelcap 70
+bob: quest Jeuno.ShatteringStars completed
+bob: charvar Quest[3][132]tradedTestimony 0
+cat: levelcap 70
+cat: quest Jeuno.ShatteringStars accepted
+cat: charvar Quest[3][132]tradedTestimony 1
+dan: levelcap 70
+dan: quest Jeuno.ShatteringStars accepted
+dan: charvar Quest[3][132]tradedTestimony 0
+login
+bob: login
+invite bob
+bob: accept
+cat: login
+invite cat
+cat: accept
+dan: login
+invite dan
+dan: accept
+trade BC_Entrance WarriorsTestimony x1
+update 32000 option=81
+finish
+bob: trigger BC_Entrance
+bob: update 32000 option=81
+bob: finish-if-event
+cat: trigger BC_Entrance
+cat: update 32000 option=81
+cat: finish-if-event
+dan: trigger BC_Entrance
+dan: update 32000 option=81
+dan: finish-if-event

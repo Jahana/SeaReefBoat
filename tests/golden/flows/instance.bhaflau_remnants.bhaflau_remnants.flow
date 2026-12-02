@@ -1,0 +1,21 @@
+# Bhaflau Remnants (Salvage; instance 7500, scripts/zones/Bhaflau_Remnants/instances/bhaflau_remnants.lua), quest
+# rework C5 I2 (ruling D2: ported, every hook waived). This flow carries the waivers (the coverage gate wants a flow of
+# each instance key): the char logs in by its Gilded Gateway (_20w) and talks to it. Its instance_list row and its
+# xi.instance.lookup entry are there, but its Gilded Gateway (_20w) has the xi.instance.onTrigger call commented out
+# and answers NOTHING_HAPPENS (the trace's one reply). Every hook of the C# port is waived below, and the fake checks
+# (tests/XI.Verify.Quests/C5I2.cs) pin each hook's body.
+uncovered: instance:registryRequirements -- only the GM !instance command (scripts/commands/instance.lua:30, permission 1) makes this run (GM ruling 2026-11-12)
+uncovered: instance:entryRequirements -- only the GM !instance command (scripts/commands/instance.lua:30, permission 1) makes this run (GM ruling 2026-11-12)
+uncovered: instance:onInstanceCreated -- only the GM !instance command (scripts/commands/instance.lua:30, permission 1) makes this run (GM ruling 2026-11-12)
+uncovered: instance:onInstanceCreatedCallback -- only the GM !instance command (scripts/commands/instance.lua:30, permission 1) makes this run (GM ruling 2026-11-12)
+uncovered: instance:afterInstanceRegister -- only the GM !instance command (scripts/commands/instance.lua:30, permission 1) makes this run (GM ruling 2026-11-12)
+uncovered: instance:onInstanceTimeUpdate -- only the GM !instance command (scripts/commands/instance.lua:30, permission 1) makes this run (GM ruling 2026-11-12)
+uncovered: instance:onInstanceFailure -- only the GM !instance command (scripts/commands/instance.lua:30, permission 1) makes this run (GM ruling 2026-11-12)
+uncovered: instance:onTriggerAreaEnter -- only the GM !instance command (scripts/commands/instance.lua:30, permission 1) makes this run (GM ruling 2026-11-12)
+uncovered: instance:onInstanceProgressUpdate -- only the GM !instance command (scripts/commands/instance.lua:30, permission 1) makes this run (GM ruling 2026-11-12)
+uncovered: instance:onInstanceComplete -- only the GM !instance command (scripts/commands/instance.lua:30, permission 1) makes this run (GM ruling 2026-11-12)
+uncovered: instance:onEventUpdate -- only the GM !instance command (scripts/commands/instance.lua:30, permission 1) makes this run (GM ruling 2026-11-12)
+uncovered: instance:onEventFinish -- only the GM !instance command (scripts/commands/instance.lua:30, permission 1) makes this run (GM ruling 2026-11-12)
+char zone=AlzadaalUnderseaRuins pos=620,-2,-201 job=WAR lvl=75 nation=1
+login
+trigger _20w

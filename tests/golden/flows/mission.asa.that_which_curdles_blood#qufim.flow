@@ -1,0 +1,18 @@
+# ASA 3 current, the blindness kit: a trade of either kit to Qufim Island's Trodden Snow raises in npcUtil.tradeMatches
+# (the flat { kit, 1 } table, expect-error); no event, the trade kept. The rival lines (RoV, SoA, ACP) keep the other
+# logs' first missions quiet.
+uncovered: 1/-/onEventFinish:44 -- 44 is played only by Trodden Snow's trade, whose npcUtil.tradeMatches(trade, { asaKit, 1 }) raises on the flat table's first entry for every trade (npc_util.lua:964, this flow), and no other script plays 44 in Qufim Island; only a GM's !cs plays it otherwise (GM-only, ruled unreachable 2026-11-12)
+char zone=QufimIsland pos=-19.7,-17.3,106 job=WAR lvl=75
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Asa ThatWhichCurdlesBlood current
+charvar Mission[11][2]Option 2780
+item EnfeeblementKitOfPoison
+item EnfeeblementKitOfBlindness
+login
+walk -19.7,-17.3,105.6
+trade Trodden_Snow EnfeeblementKitOfPoison x1 expect-error "attempt to index local 'entry' (a number value)" # the other kit
+finish-if-event
+trade Trodden_Snow EnfeeblementKitOfBlindness x1 expect-error "attempt to index local 'entry' (a number value)" # the kit
+finish-if-event

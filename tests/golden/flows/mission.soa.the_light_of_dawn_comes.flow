@@ -1,0 +1,20 @@
+# The Light of Dawn Comes (SoA 4-3-9, mission.soa.the_light_of_dawn_comes): a level 99 Warrior in Western Adoulin (the
+# rival lines, The Light of Dawn Comes current), its Timer var 8001 (the day is 8000). Levil plays 166 (the Timer
+# tomorrow; no Levil.lua, no default action). The Timer 8000 (a GM: today): Levil plays 177 (256, 0, 255, 255, 255, 255,
+# 255, 0), whose finish completes the mission (Cries from the Deep current, the Timer var cleared). Levil then plays
+# Cries from the Deep's 180.
+lists WesternAdoulin/Levil/onTrigger WesternAdoulin/onEventFinish/177
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa TheLightOfDawnComes current
+charvar Mission[12][92]Timer 8001
+login
+trigger Levil                           # the Timer tomorrow: 166
+finish
+charvar Mission[12][92]Timer 8000       # a GM: today
+trigger Levil                           # 177
+finish                                  # completed: Cries from the Deep current
+trigger Levil                           # Cries from the Deep's 180
+finish

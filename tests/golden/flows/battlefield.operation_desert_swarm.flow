@@ -1,0 +1,57 @@
+# Operation Desert Storm (battlefield.operation_desert_swarm, Waughroon Shrine KSNM30, Lachesis Orb: a plain
+# Battlefield, index 17, 30 minutes, 6 players, no level cap, the Lachesis Orb required with A_CRACK_HAS_FORMED and
+# ORB_IS_CRACKED, 7 loot groups, Burning_Circle the exit). A level 75 Warrior with a Lachesis Orb and a Chunk of Copper
+# Ore. BC_Entrance's hooks and the zone's events are 3, 2, 1...'s [69] (the zone's first content: the trace's order
+# lines). BC_Entrance's trigger: the registrant brings no trade, and no fight of the zone is open to a trigger here:
+# NO_BATTLEFIELD_ENTRY. Trades: the ore alone; the orb with the ore (not exactly the orb): NO_BATTLEFIELD_ENTRY. The orb
+# alone: the 32000 menu (options 131072: index 17). Updates 272 (area 0) and 276 (area 4, past the zone's 3):
+# REQS_NOT_MET ([5]); 273 (area 1): registered, entered: A_CRACK_HAS_FORMED (the orb's wear),
+# ENTERING_THE_BATTLEFIELD_FOR (index 17), MEMBERS_OF_YOUR_PARTY (6: the content's maxPlayers),
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (30), no level restriction; the orb kept (it wears: no tradeComplete). Finished: in the
+# arena. The first tick: the effects 254 (the battlefield). Perfect Dodge, Invincible and Elemental Sforzo (GM effects
+# 49, 50, 522), given in the arena, keep the char alive (test setup). Killed: the six Platoon Scorpions (17367266-71,
+# the essential group, one superlinked party); the last death: the group's allDeath (handleAllMonstersDefeated): arena
+# 1's Armoury Crate (Armoury_Crate+183) put in the battlefield and shown, its ON_TRIGGER listener added. The crate
+# opened: handleLootRolls, one roll per group on the seeded RNG (the picks as recorded): 24000 gil (one player: all of
+# it, 1000 -> 25000), then 6 items by addTreasure in group order, each lotted to the lone char at once: High Quality
+# Scorpion Shell, Rampager, Claymore Grip, Warwolf Belt, Spool of Gold Thread, Phoenix Feather. WON, the cutscene timer
+# 5. At the sixth tick the cleanup: 32001 (1,1800,0,64,144,17: the area, the time limit, 0, the seconds inside, the
+# zone, the index); finished: no title, no XP (the file sets neither). The two long ticks: the won arena's cleanup, then
+# out: the effect removed. Warped back by BC_Entrance, the cracked orb traded again: the framework's onEntryTrade (3, 2,
+# 1...'s hook) checks the zone's contents in order and stops at the first that requires the orb with a worn message; its
+# wear spent: ORB_IS_CRACKED.
+lists WaughroonShrine/BC_Entrance/onTrigger WaughroonShrine/BC_Entrance/onTrade WaughroonShrine/onEventUpdate/32000 WaughroonShrine/onEventFinish/32000 WaughroonShrine/onEventFinish/32001
+char zone=WaughroonShrine pos=-338.1,104.3,-260.3 job=WAR lvl=75
+item LachesisOrb
+item ChunkOfCopperOre
+login
+trigger BC_Entrance
+trade BC_Entrance ChunkOfCopperOre x1
+trade BC_Entrance LachesisOrb x1 ChunkOfCopperOre x1
+trade BC_Entrance LachesisOrb x1
+update 32000 option=272
+update 32000 option=276
+update 32000 option=273
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+kill #17367266
+kill #17367267
+kill #17367268
+kill #17367269
+kill #17367270
+kill #17367271
+trigger Armoury_Crate+183
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000
+warp -338.1,104.3,-260.3 WaughroonShrine
+trade BC_Entrance LachesisOrb x1

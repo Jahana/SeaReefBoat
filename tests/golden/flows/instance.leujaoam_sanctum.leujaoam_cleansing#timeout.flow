@@ -1,0 +1,42 @@
+# Assault: Leujaoam Cleansing failed by time (Leujaoam Sanctum, instance 6900, 30 minutes): the entry as the base
+# flow (the seal's 140, its update on option 0, the run made, 140's finish on option 4 into the sanctum, the
+# registration: assaultEntered 1, 100 points, ASSAULT_START_OFFSET + 1, TIME_TO_COMPLETE 30). GM effects keep the char
+# alive (test setup). One worm killed; then the clock runs on: the instance's onInstanceTimeUpdate
+# (xi.instance.updateInstanceTime with the sanctum's texts) shows TIME_REMAINING_MINUTES 10 and 5, then
+# TIME_REMAINING_SECONDS 60, 30 and 10; past the limit the run fails and the instance's onInstanceFailure (the
+# content's onAssaultFail, xi.assault.onInstanceFailure) despawns the worms, MISSION_FAILED (10, 10), assaultEntered 0,
+# AssaultFailed 1 and 102. 102's finish (Leujaoam Sanctum's Zone.lua) sends the char to Caedarva Mire (a setPos). At
+# the seal again AssaultFailed 1 fails the content's requirements: onRunicTrigger falls to xi.instance.onTrigger, whose
+# lookup row 6900 asks the instance's registryRequirements (false), and the seal says NOTHING_HAPPENS.
+lists CaedarvaMire/onZoneIn/1
+char zone=CaedarvaMire pos=486,-23,-500 job=WAR lvl=75
+keyitem LeujaoamAssaultOrders
+keyitem AssaultArmband
+assault LEUJAOAM_CLEANSING current
+login
+trigger _272
+update 140 option=0
+tick 1000
+update 140 option=0
+tick 1000
+tick 1000
+finish option=4
+tick 400
+login
+tick 3000
+effect 49
+effect 50
+effect 522
+kill #17059841
+tick 1000
+tick 1200000
+tick 300000
+tick 240000
+tick 25000
+tick 20000
+tick 10000
+tick 2000
+finish
+tick 400
+login
+trigger _272

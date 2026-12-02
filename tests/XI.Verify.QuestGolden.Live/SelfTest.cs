@@ -269,6 +269,10 @@ internal static partial class Program
         SelfTestCarryHarness3();
         SelfTestC2();
         SelfTestC4();
+        SelfTestC5O1();
+        SelfTestF1();
+        SelfTestC5();
+        SelfTestK1();
         SelfTestSpeed();
         SelfTestMutants();
         Console.WriteLine("the flow parser");

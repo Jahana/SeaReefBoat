@@ -1,0 +1,55 @@
+# Shattering Stars (DRG) (battlefield.shattering_stars_drg#areas, Chamber of Oracles): four chars, each a level 66
+# Dragoon at level cap 70, Shattering Stars accepted with Quest[3][132]tradedTestimony 1 (GMs), one Dragoon's
+# Testimony; one player to a battlefield. main enters area 1 (65), bob area 2 (66), cat area 3 (67), each by the
+# testimony: TESTIMONY_WEARS (3 shown, 2 left). dan's trade with all three areas taken: NO_BATTLEFIELD_ENTRY 7255, no
+# menu. bob's MAAT+8 brought to 1 HP (unkillable): in the kill step his mob script's YOU_DECIDED_TO_SHOW_UP,
+# THAT_LL_HURT_IN_THE_MORNING and YOUVE_COME_A_LONG_WAY, and 32001 (2,600,0,2,168,4: area 2, 2 s inside, index 4). bob
+# finishes it: the battlefield's onEventFinishWin (nothing shown), then the quest's 32001 (jeuno.shattering_stars, C#;
+# battlefieldWin 196): a Scroll of Instant Warp (ITEM_OBTAINED), Prog 14 (the job), maatsCap 8192, the title Maat
+# Masher (454). cat's MAAT+10 brought to 1 HP (unkillable): in the kill step his mob script's YOU_DECIDED_TO_SHOW_UP,
+# THAT_LL_HURT_IN_THE_MORNING and YOUVE_COME_A_LONG_WAY, and 32001 (3,600,0,8,168,4: area 3, 8 s inside, index 4). cat
+# finishes it: the battlefield's onEventFinishWin (nothing shown), then the quest's 32001 (jeuno.shattering_stars, C#;
+# battlefieldWin 196): a Scroll of Instant Warp (ITEM_OBTAINED), Prog 14 (the job), maatsCap 8192, the title Maat
+# Masher (454).
+lists ChamberOfOracles/SC_Entrance/onTrade ChamberOfOracles/onEventUpdate/32000 ChamberOfOracles/onEventFinish/32000 ChamberOfOracles/onEventFinish/32001
+char zone=ChamberOfOracles pos=-218.6,-1.9,23.0 job=DRG lvl=66
+char bob zone=ChamberOfOracles pos=-218.6,-1.9,23.0 job=DRG lvl=66
+char cat zone=ChamberOfOracles pos=-218.6,-1.9,23.0 job=DRG lvl=66
+char dan zone=ChamberOfOracles pos=-218.6,-1.9,23.0 job=DRG lvl=66
+levelcap 70
+quest Jeuno.ShatteringStars accepted
+charvar Quest[3][132]tradedTestimony 1
+item DragoonsTestimony
+bob: levelcap 70
+bob: quest Jeuno.ShatteringStars accepted
+bob: charvar Quest[3][132]tradedTestimony 1
+bob: item DragoonsTestimony
+cat: levelcap 70
+cat: quest Jeuno.ShatteringStars accepted
+cat: charvar Quest[3][132]tradedTestimony 1
+cat: item DragoonsTestimony
+dan: levelcap 70
+dan: quest Jeuno.ShatteringStars accepted
+dan: charvar Quest[3][132]tradedTestimony 1
+dan: item DragoonsTestimony
+login
+bob: login
+cat: login
+dan: login
+trade SC_Entrance DragoonsTestimony x1
+update 32000 option=65
+finish
+bob: trade SC_Entrance DragoonsTestimony x1
+bob: update 32000 option=66
+bob: finish
+cat: trade SC_Entrance DragoonsTestimony x1
+cat: update 32000 option=67
+cat: finish
+dan: trade SC_Entrance DragoonsTestimony x1
+dan: finish-if-event
+bob: kill MAAT+8
+bob: finish
+bob: finish-if-event
+cat: kill MAAT+10
+cat: finish
+cat: finish-if-event

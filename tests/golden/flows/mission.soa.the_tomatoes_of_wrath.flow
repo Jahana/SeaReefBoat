@@ -1,0 +1,27 @@
+# The Tomatoes of Wrath (SoA 4-4-2, mission.soa.the_tomatoes_of_wrath): a level 99 Warrior in Western Adoulin (the rival
+# lines, The Tomatoes of Wrath current). Levil plays 40 (256, 0, 255, 255, 255, 255, 255, 4) (no Levil.lua, no default
+# action). A GM warp to Rala Waterways: Chalvava (Option 0) plays 370 (258, 3033627, 1756, -6267, 20780, 121, 554049,
+# 0), whose finish sets the Option var 1; again (Option 1): an event release only (no npc Lua, no default action;
+# Flavors of Our Lives is not accepted). A GM warp to Eastern Adoulin: Ploh Trishbahk plays 1533 (257, 935, 127, 0,
+# 4063, 1999, 1989, 0), whose finish completes the mission (A Grave Mistake current, the Option var cleared). Ploh
+# Trishbahk then plays A Grave Mistake's 1541.
+lists WesternAdoulin/Levil/onTrigger EasternAdoulin/Ploh_Trishbahk/onTrigger EasternAdoulin/onEventFinish/1533
+lists RalaWaterways/Chalvava/onTrigger RalaWaterways/onEventFinish/370
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa TheTomatoesOfWrath current
+login
+trigger Levil                           # 40
+finish
+warp -316.5,-1,-318 RalaWaterways
+trigger Chalvava                        # Option 0: 370
+finish                                  # Option 1
+trigger Chalvava                        # Option 1: a release only
+finish-if-event
+warp 100,-40.15,-50 EasternAdoulin
+trigger Ploh_Trishbahk                  # 1533
+finish                                  # completed: A Grave Mistake current
+trigger Ploh_Trishbahk                  # A Grave Mistake's 1541
+finish

@@ -87,11 +87,12 @@ internal static partial class Program
         folders.Missions = LuaMissionFolders(root, out string missionProblems);
         Check("legacy:each mission log's files lie in one folder of scripts/missions, one log to a folder", "",
               missionProblems);
-        // (ToAU, Zilart, CoP, WoTG and the three nations have none: their last mission files went with C3 T4, C6, C4,
-        // T8 and N5/N6. The ToAU, Zilart and nation folders are gone; CoP's and WoTG's keep only helpers.lua, which
-        // makes no Mission:new: see PortedLogFolders)
+        // (no log has one: the last mission files went with C3 T4 (ToAU), C6 (Zilart), C4 (CoP), T8 (WoTG), N5/N6
+        // (the three nations), A1 (ACP), R3 (RoV), V4 (TVR), A3 (AMK), A4 (ASA) and S8 (SoA). The ToAU, Zilart, nation,
+        // ACP, RoV and TVR folders are gone; CoP's, WoTG's, AMK's, ASA's and SoA's keep only helpers.lua, which makes
+        // no Mission:new: see PortedLogFolders)
         Check("legacy:the mission logs' folders (those with files)",
-              "ACP acp, AMK amk, ASA asa, SoA soa, RoV rov, TVR tvr",
+              "",
               string.Join(", ", folders.Missions.OrderBy(e => e.Key).Select(e => $"{e.Key} {e.Value}")));
         folders.Battlefields = LuaBattlefieldFolders(root);
         // (a battlefield with no bcnm_records row, the two Aman Troves of Horlais Peak, has no folder and no file)
@@ -99,7 +100,8 @@ internal static partial class Program
               BattlefieldFileProblems(root, folders.Battlefields));
 
         Check("legacy:each LegacyPath is in its kind's folder (scripts/quests/<log's folder>, " +
-              "scripts/missions/<log's folder>, scripts/battlefields/<zone's folder>)", "",
+              "scripts/missions/<log's folder>, scripts/battlefields/<zone's folder>, " +
+              "scripts/zones/<zone>/instances or scripts/assaults/<zone>)", "",
               LegacyPathFolderProblems(containers.Select(q => (q.Type, q.Script.LegacyPath, q.Script)), folders));
 
         // the Lua file's last text: the tree's, else the parent of the commit that last deleted it
@@ -179,8 +181,9 @@ internal static partial class Program
               folders.Battlefields.TryGetValue("battlefield.ouryu_cometh", out var riverne) ? riverne : "(none)");
     }
 
-    // Voracious Resurgence 10-1 at its Lua file, for the gate's own checks (never in XI.QuestContent; no C3 lane ports
-    // the TVR log; CoP 1-2's file is gone since quest rework C3 C1, as CoP 1-1's is since C2 Task 7)
+    // Voracious Resurgence 10-1 at its Lua file, for the gate's own checks (never in XI.QuestContent; CoP 1-2's file is
+    // gone since quest rework C3 C1, as CoP 1-1's is since C2 Task 7). C3 V4 deleted it with the TVR log's other last
+    // files: its text comes from git's history, and its folder from PortedLogFolders' TVR entry
     sealed class LegacyTestMission : MissionScript
     {
         public LegacyTestMission() : base(MissionLog.TVR, "TO_MOVALPOLOS") { }
@@ -206,8 +209,11 @@ internal static partial class Program
         public Dictionary<string, string> Battlefields;
     }
 
-    // a hidden quest's file name (its key's), else null: only a quest can be hidden
-    static string HiddenNameOf(ContainerScript c) => (c as QuestScript)?.HiddenName;
+    // a hidden quest's file name (its key's), else null: only a quest can be hidden. Quest rework C5 P1: an instance
+    // script's file names no constant either (its file name is its key's and its instance_list row's: the bridge's
+    // registration checks the row, ZoneHost.InstanceRowProblem), so its name stands as a hidden quest's does
+    static string HiddenNameOf(ContainerScript c) =>
+        (c as QuestScript)?.HiddenName ?? (c as InstanceScript)?.InstanceName;
 
     // the constant the container's Lua file names: a quest's or a mission's ConstName, a battlefield's
     // xi.battlefield.id constant (its key's, upper case)
@@ -216,6 +222,7 @@ internal static partial class Program
         QuestScript q => q.ConstName,
         MissionScript m => m.ConstName,
         _ when c.Kind == ContainerKind.Battlefield => c.Key.Substring(c.Key.IndexOf('.') + 1).ToUpperInvariant(),
+        InstanceScript => null,
         _ => throw new InvalidOperationException($"{c.Key}: no constant for a container of kind {c.Kind}"),
     };
 
@@ -226,7 +233,8 @@ internal static partial class Program
             .Select(g => $"{string.Join(", ", g.Select(q => q.Type))}: {g.Key}"));
 
     // the mission logs whose every Lua file is ported (C3 T4 ToAU, C4 CoP, C6 Zilart, T8 WoTG, N5/N6 the three
-    // nations), so no Mission:new names their folder: each one's LegacyPaths must lie in the folder it had, named here
+    // nations, A1 ACP, R3 RoV, V4 TVR, A3 AMK, A4 ASA, S8 SoA), so no Mission:new names their folder: each one's
+    // LegacyPaths must lie in the folder it had, named here
     static readonly Dictionary<MissionLog, string> PortedLogFolders = new()
     {
         [MissionLog.ToAU] = "scripts/missions/toau/",
@@ -236,6 +244,12 @@ internal static partial class Program
         [MissionLog.Sandoria] = "scripts/missions/sandoria/",
         [MissionLog.Bastok] = "scripts/missions/bastok/",
         [MissionLog.Windurst] = "scripts/missions/windurst/",
+        [MissionLog.ACP] = "scripts/missions/acp/",
+        [MissionLog.RoV] = "scripts/missions/rov/",
+        [MissionLog.TVR] = "scripts/missions/tvr/",
+        [MissionLog.AMK] = "scripts/missions/amk/",
+        [MissionLog.ASA] = "scripts/missions/asa/",
+        [MissionLog.SoA] = "scripts/missions/soa/",
     };
 
     // the folder the container's LegacyPath must lie in ("scripts/<kind>/<folder>/"), by its kind; null with why when
@@ -252,13 +266,17 @@ internal static partial class Program
             case MissionScript m:
                 if (folders.Missions.TryGetValue(m.Log, out var log)) return "scripts/missions/" + log + "/";
                 // a log with no Lua file left (every one ported) has no folder to read: its LegacyPaths stand for it
-                // (ToAU since C3 T4; CoP since C4 and WoTG since T8, whose folders keep only helpers.lua, no
-                // Mission:new; Zilart since C6; the three nations since N5/N6)
+                // (ToAU since C3 T4; CoP since C4, WoTG since T8, AMK since A3, ASA since A4 and SoA since S8, whose
+                // folders keep only helpers.lua, no Mission:new; Zilart since C6; the three nations since N5/N6; ACP
+                // since A1; RoV since R3; TVR since V4)
                 if (PortedLogFolders.TryGetValue(m.Log, out var gone) && m.LegacyPath != null
                     && m.LegacyPath.StartsWith(gone, StringComparison.Ordinal))
                     return gone;
                 none = $"no folder of scripts/missions for mission log {m.Log}";
                 return null;
+            // quest rework C5 P1: an instance script's zone folder, of scripts/assaults for an assault's
+            case InstanceScript i:
+                return i.IsAssault ? $"scripts/assaults/{i.ZoneFolder}/" : $"scripts/zones/{i.ZoneFolder}/instances/";
             default:
                 if (c.Kind == ContainerKind.Battlefield && folders.Battlefields.TryGetValue(c.Key, out var zone))
                     return "scripts/battlefields/" + zone + "/";
@@ -350,12 +368,22 @@ internal static partial class Program
     }
 
     // each battlefield file of <root>/scripts/battlefields (battlefieldId = xi.battlefield.id.<CONST>) in the folder
-    // LuaBattlefieldFolders gives its key: the rule's proof over the whole tree
+    // LuaBattlefieldFolders gives its key: the rule's proof over the whole tree. With no Lua battlefield file left
+    // (the end of quest rework C3 part 2) git leaves no scripts/battlefields folder: no file, no problem, as long as
+    // git tracks no file there either (a partial checkout would otherwise pass with nothing read)
     static string BattlefieldFileProblems(string root, IReadOnlyDictionary<string, string> folders)
     {
         var bad = new List<string>();
         string dir = Path.Combine(root, "scripts", "battlefields");
-        var files = Directory.GetFiles(dir, "*.lua", SearchOption.AllDirectories);
+        if (!Directory.Exists(dir))
+        {
+            string tracked = GitTrackedFiles(root, "scripts/battlefields", out bool ok);
+            if (!ok) bad.Add($"scripts/battlefields is missing and git ls-files failed: {tracked.Trim()}");
+            else if (tracked.Length > 0)
+                bad.Add($"scripts/battlefields is missing but git tracks {tracked.Split('\n').Length} files there");
+        }
+        var files = Directory.Exists(dir)
+            ? Directory.GetFiles(dir, "*.lua", SearchOption.AllDirectories) : Array.Empty<string>();
         foreach (var file in files.OrderBy(f => f, StringComparer.Ordinal))
         {
             string rel = Path.GetRelativePath(dir, file).Replace('\\', '/');
@@ -381,6 +409,23 @@ internal static partial class Program
             .Where(q => q.HiddenName == null &&
                         !Regex.IsMatch(q.Text, @"(?<![A-Za-z0-9_])" + Regex.Escape(q.ConstName) + @"(?![A-Za-z0-9_])"))
             .Select(q => $"{q.Type}: the file does not name {q.ConstName}"));
+
+    // git ls-files -- <path> in root, trimmed (one file a line; empty when git tracks none there); ok: git ran and
+    // exited 0 (else the text is git's error)
+    static string GitTrackedFiles(string root, string path, out bool ok)
+    {
+        var psi = new ProcessStartInfo("git", $"ls-files -- {path}")
+        {
+            WorkingDirectory = root, RedirectStandardOutput = true, RedirectStandardError = true,
+            UseShellExecute = false,
+        };
+        using var p = Process.Start(psi);
+        var stdout = p.StandardOutput.ReadToEndAsync();
+        var stderr = p.StandardError.ReadToEndAsync();
+        p.WaitForExit();
+        ok = p.ExitCode == 0;
+        return (ok ? stdout.Result : stderr.Result).Trim();
+    }
 
     // rel path -> the file's last text, for each of the paths in the tree or deleted in git's history (one git log
     // and one git cat-file --batch) under scripts/quests, scripts/missions and scripts/battlefields (quest rework C2);
@@ -415,9 +460,21 @@ internal static partial class Program
             return code == 0 ? stdout.Result : stderr.Result;
         }
 
-        // the newest deletion of each path first: "C <hash>" lines, then the paths that commit deleted
-        string log = Git("log --diff-filter=D --no-renames --name-only --format=C%x20%H -- " +
-                         "scripts/quests scripts/missions scripts/battlefields", null, out int lc);
+        // the newest deletion of each path first: "C <hash>" lines, then the paths that commit deleted (quest rework C5
+        // P1: an instance script's file by its own path, scripts/zones being too wide a folder to walk).
+        // --full-history (quest rework C5 CO8): when a file is created AND deleted entirely within a branch and that
+        // branch is then merged --no-ff into main, main's first parent never held the file, so the merge is TREESAME to
+        // it for that path and git's default history simplification prunes the deletion commit -- a path "deleted in
+        // history" would read as missing from a fresh main checkout (CO7's brave_dawn_i / pit_spider_i stubs did, once
+        // their merge reached main). --full-history disables that simplification so the side-branch deletion is kept; it
+        // adds only those hidden deletions (the folder D-count is unchanged), and the deletion commit is still a non-
+        // merge, so the <commit>^:<path> blob read below is unaffected.
+        string[] walked = { "scripts/quests/", "scripts/missions/", "scripts/battlefields/" };
+        string instanceFiles = string.Join("", gone
+            .Where(rel => !walked.Any(w => rel.StartsWith(w, StringComparison.Ordinal)))
+            .OrderBy(rel => rel, StringComparer.Ordinal).Select(rel => " " + rel));
+        string log = Git("log --full-history --diff-filter=D --no-renames --name-only --format=C%x20%H -- " +
+                         "scripts/quests scripts/missions scripts/battlefields" + instanceFiles, null, out int lc);
         if (lc != 0)
         {
             error = "git log failed: " + log.Trim();

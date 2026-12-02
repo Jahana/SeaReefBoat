@@ -1,9 +1,10 @@
-// XI.Verify.Quests -- quest rework C3, branch Q1 (Quest battlefields): the fourteen quest battlefields of the Cloisters'
-// trials and the small fights (Trial by Fire/Ice/Wind/Lightning/Water, their trial-size twins and Earth's, The Puppet
-// Master, The Moonlit Path, A Thief in Norg?!). The data of each against its Lua file's, the hooks each overrides,
-// xi.cs.questEvent (the engine's QuestEvent) behind the Frost, Gales, Storms and Tides trials and the trial-size
-// files, the trial-size entry requirement, Earth's inline onEventFinishWin and the two registrant-only
-// checkRequirements. The traces see the quest's own steps; these see the arms no flow reaches.
+// XI.Verify.Quests -- quest rework C3, branch Q1 (Quest battlefields): the fourteen quest battlefields of
+// the Cloisters' trials and the small fights (Trial by Fire/Ice/Wind/Lightning/Water, their trial-size twins
+// and Earth's, The Puppet Master, The Moonlit Path, A Thief in Norg?!). The data of each against its Lua
+// file's, the hooks each overrides, xi.cs.questEvent (the engine's QuestEvent) behind the Frost, Gales,
+// Storms and Tides trials and the trial-size files, the trial-size entry requirement, Earth's inline
+// onEventFinishWin and the two registrant-only checkRequirements. The traces see the quest's own steps;
+// these see the arms no flow reaches.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -34,7 +35,9 @@ internal static partial class Program
     {
         var d = s.Data;
         var qd = (BattlefieldQuestData)d;
-        var items = d.RequiredItems == null ? "-" : string.Join("/", d.RequiredItems.Items) + (d.RequiredItems.Keep ? "k" : "");
+        var items = d.RequiredItems == null
+            ? "-"
+            : string.Join("/", d.RequiredItems.Items) + (d.RequiredItems.Keep ? "k" : "");
         var kis = d.RequiredKeyItems == null
             ? "-"
             : string.Join("/", d.RequiredKeyItems.Items.Select(k => string.Join("+", k.Ids))) +
@@ -94,7 +97,8 @@ internal static partial class Program
         Check("c3 Q1: the trials' overrides: Fire none; Ice, Wind, Lightning, Water onEventFinishWin",
               "|OnEventFinishWin|OnEventFinishWin|OnEventFinishWin|OnEventFinishWin",
               string.Join("|", all.Select(C3Q1Hooks)));
-        // xi.cs.questEvent(player, npc, key, csid, option): the quest's key, the csid and option unchanged, no player call
+        // xi.cs.questEvent(player, npc, key, csid, option): the quest's key, the csid and option unchanged, no
+        // player call
         Check("c3 Q1: the trials' onEventFinishWin is xi.cs.questEvent with the quest's key, the csid and the option",
               "|QuestEvent(sandoria.trial_by_ice,32001,7)|QuestEvent(outlands.trial_by_wind,32001,7)|" +
               "QuestEvent(otherAreas.trial_by_lightning,32001,7)|QuestEvent(outlands.trial_by_water,32001,7)",
@@ -151,7 +155,8 @@ internal static partial class Program
               $"{Entry(all[0], QC.Job.Smn, 20)} {Entry(all[0], QC.Job.Smn, 19)} {Entry(all[1], QC.Job.Smn, 75)} " +
               Entry(all[5], QC.Job.Rdm, 20));
         Check("c3 Q1: the trial-size quest events: Fire, Ice, Wind, Lightning, Water hand xi.cs.questEvent their keys",
-              "QuestEvent(outlands.trial_size_trial_by_fire,32001,7)|QuestEvent(sandoria.trial_size_trial_by_ice,32001,7)|" +
+              "QuestEvent(outlands.trial_size_trial_by_fire,32001,7)|" +
+              "QuestEvent(sandoria.trial_size_trial_by_ice,32001,7)|" +
               "QuestEvent(outlands.trial_size_trial_by_wind,32001,7)|" +
               "QuestEvent(otherAreas.trial_size_trial_by_lightning,32001,7)|" +
               "QuestEvent(outlands.trial_size_trial_by_water,32001,7)",
@@ -200,7 +205,8 @@ internal static partial class Program
               "|battlefield.puppet_master scripts/battlefields/Cloister_of_Tremors/puppet_master," +
               "battlefield.moonlit_path scripts/battlefields/Full_Moon_Fountain/moonlit_path," +
               "battlefield.thief_in_norg scripts/battlefields/Waughroon_Shrine/thief_in_norg",
-              string.Join(" | ", new BattlefieldScript[] { pm, mp, tn }.SelectMany(BattlefieldScriptValidator.Validate)) +
+              string.Join(" | ",
+                  new BattlefieldScript[] { pm, mp, tn }.SelectMany(BattlefieldScriptValidator.Validate)) +
               "|" + string.Join(",", new BattlefieldScript[] { pm, mp, tn }.Select(s => $"{s.Key} {s.LegacyPath}")));
         Check("c3 Q1: puppet master's fields (zone, id, no exp loss, 18 players, 1800 s, index 1, NPCs, the Earth " +
               "Pendulum kept, no key items, Windurst's quest, the var, one group)",
@@ -212,13 +218,15 @@ internal static partial class Program
               $"{QC.Zone.FullMoonFountain} {QC.Battlefield.MoonlitPath} False 6 0 1800 0 MS_Entrance Moon_Spiral - " +
               $"{QC.KeyItem.MoonBauble}k Windurst THE_MOONLIT_PATH - 1",
               C3Q1Fields(mp));
-        Check("c3 Q1: a thief in norg's fields (BattlefieldQuest:new: exp loss off, 6 players, index 4, the Banishing Charm kept, " +
+        Check("c3 Q1: a thief in norg's fields (BattlefieldQuest:new: exp loss off, 6 players, index 4, the " +
+              "Banishing Charm kept, " +
               "Outlands' quest, the var, three groups)",
               $"{QC.Zone.WaughroonShrine} {QC.Battlefield.ThiefInNorg} False 6 0 1800 4 BC_Entrance Burning_Circle " +
               $"{QC.Item.BanishingCharm}k - Outlands A_THIEF_IN_NORG Quest[5][142]Prog 3",
               C3Q1Fields(tn));
         Check("c3 Q1: the requirement values: puppet master 1, thief in norg 6",
-              "1 6", $"{((BattlefieldQuestData)pm.Data).RequiredValue} {((BattlefieldQuestData)tn.Data).RequiredValue}");
+              "1 6",
+              $"{((BattlefieldQuestData)pm.Data).RequiredValue} {((BattlefieldQuestData)tn.Data).RequiredValue}");
         Check("c3 Q1: overrides: puppet master and thief in norg checkRequirements; moonlit path none",
               "CheckRequirements||CheckRequirements", $"{C3Q1Hooks(pm)}|{C3Q1Hooks(mp)}|{C3Q1Hooks(tn)}");
         Check("c3 Q1: each group's mob lists: one list per area (GALGALIM; FENRIR_PRIME; the Gaki's three groups)",

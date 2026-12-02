@@ -1,0 +1,19 @@
+# Onward to Adoulin, each section's status: a level 99 Warrior in Lower Jeuno without the Adoulinian Charter Permit
+# (the rival lines, Onward to Adoulin current, status 0). Ceizak Battlegrounds' zone-in at status 0: nothing. Status 1
+# (a GM), back in Lower Jeuno: the Waypoint plays no mission event; its own script says WAYPOINT_EXAMINE (10374, no
+# permit). Ceizak at status 1: 3, finished: completed (Heartwings and the Kindhearted current).
+lists LowerJeuno/Waypoint/onTrigger CeizakBattlegrounds/onZoneIn/1
+char zone=LowerJeuno pos=-33,0,-29 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa OnwardToAdoulin current
+login
+warp 330,0,-250 CeizakBattlegrounds open  # status 0: nothing
+finish-if-event                         # nothing open
+missionstatus Soa 1                     # a GM
+warp -33,0,-29 LowerJeuno               # nothing
+trigger Waypoint                        # status 1: Waypoint.lua's WAYPOINT_EXAMINE
+missionstatus Soa 1                     # a GM: already 1
+warp 330,0,-250 CeizakBattlegrounds open  # status 1: 3
+finish                                  # completed

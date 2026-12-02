@@ -1,0 +1,34 @@
+# Abomination (SoA 5-4-1, mission.soa.abomination): a level 99 Warrior in Ra'Kaznar Inner Court (the rival lines,
+# Abomination current, the SoA rival line itself). The login: no zone-in event; the afterZoneIn (the tick), the Awakened
+# Crystallized Psyche lacking and Status 0: the psyche given (KEYITEM_OBTAINED). A rezone, the psyche held: the
+# afterZoneIn gives nothing. GM warps to Ra'Kaznar Turris and to Ceizak Battlegrounds at Status 0: no zone-in event. A
+# GM warp back; the psyche taken and the Status var 1 (a GM: what the fight's 32001 would write, which no script starts;
+# the uncovered: line); a rezone: the afterZoneIn (Status 1) gives nothing. A GM warp to Ceizak Battlegrounds at Status
+# 1: no zone-in event. A GM warp to Ra'Kaznar Turris: the zone-in plays 4 (left open), whose finish sets Status 2 and
+# sends the char to Ceizak Battlegrounds (a setPos: the next tick zones it out). The login is the zone-in: at Status 2
+# it plays 29 (left open), whose finish completes the mission (Undying Light current, the Status var cleared).
+lists RakaznarInnerCourt/afterZoneIn/1 RakaznarTurris/onZoneIn/1 RakaznarTurris/onEventFinish/4
+lists CeizakBattlegrounds/onZoneIn/1 CeizakBattlegrounds/onEventFinish/29
+uncovered: 1/-/onEventFinish:32001 -- no fight is in Ra'Kaznar Turris, so nothing opens 32001 there: 32001 is started only for a char in a battlefield, by scripts/globals/battlefield.lua (:1230, :1484, :1575) and by a C# battlefield's own win (AncientFlamesBeckon.cs:60, JadeSepulcher/MomentOfTruth.cs:72, TheShroudedMaw/WakingDreams.cs:119, none in this zone), no C# battlefield names the zone (scripts/battlefields is gone), sql/bcnm_info.sql has no row for zone 277, no C# content and no module names the zone, and the C++ queues an event only from the Lua binding (CCharEntity::queueEvent, called from lua_base_entity.cpp:1288 alone); no statement starts an event by id. The finish's body (Status 1, the setPos in Ra'Kaznar Turris) is pinned by the fake check c3 S8 abomination: 32001's finish in tests/XI.Verify.Quests/C3SoaS8.cs
+char zone=RakaznarInnerCourt pos=751.5,120,20 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+login
+tick 5000                               # afterZoneIn: the Awakened Crystallized Psyche given
+rezone
+tick 5000                               # the psyche held: nothing
+warp 120,37.5,20 RakaznarTurris               # Status 0: nothing
+warp 273.43,0.071,-233.61 CeizakBattlegrounds           # Status 0: nothing
+warp 751.5,120,20 RakaznarInnerCourt
+delkeyitem AwakenedCrystallizedPsyche   # a GM
+charvar Mission[12][123]Status 1        # a GM: what the fight's 32001 writes
+rezone
+tick 5000                               # Status 1: nothing
+warp 273.43,0.071,-233.61 CeizakBattlegrounds           # Status 1: nothing
+warp 120,37.5,20 RakaznarTurris open          # Status 1: 4
+finish                                  # Status 2, setPos to Ceizak Battlegrounds
+tick 400
+login open                              # Status 2: 29
+finish                                  # completed: Undying Light current

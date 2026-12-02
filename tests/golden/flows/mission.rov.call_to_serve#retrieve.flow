@@ -1,0 +1,28 @@
+# Call to Serve (RoV 2-3) with a full bag: a level 75 Warrior of Bastok in Lower Jeuno with it current (a fresh char's
+# CoP), the bag filled (a GM). Into Port Jeuno, the zone-in left open: 399; update option 1: (0, 0, 1, 1); finished: no
+# free slot: MYSTIC_RETRIEVER, Retrieve 1. Out and back in place, left open (Retrieve 1, Status 0): 402; finished:
+# Status 1. Out and back (Status 1): no Call to Serve event: A Journey Begins' 324, answered with 0 (its Prog 1). The
+# Mystic Retriever (Retrieve 1): npcUtil.giveItem fails (ITEM_CANNOT_BE_OBTAINED), no completion, no reply (a release).
+# The bag emptied (a GM). The Mystic Retriever: the Cipher: Prishe II (ITEM_OBTAINED), completed (Numbering Days
+# current; the vars cleared). Again: no handler: a release.
+lists PortJeuno/onZoneIn/1 PortJeuno/Mystic_Retriever/onTrigger PortJeuno/onEventUpdate/399 PortJeuno/onEventFinish/399 PortJeuno/onEventFinish/402
+char zone=LowerJeuno pos=15.5,-0.1,-6.1 job=WAR lvl=75 nation=1
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Soa Abomination current
+mission Rov CallToServe current
+login
+fill-inventory                           # a GM
+warp -51.344,0,-9.978 PortJeuno open     # 399
+update 399 option=1                      # (0, 0, 1, 1)
+finish                                   # MYSTIC_RETRIEVER, Retrieve 1
+rezone open                              # Retrieve 1: 402
+finish                                   # Status 1
+rezone                                   # Status 1: A Journey Begins' 324
+trigger Mystic_Retriever                 # ITEM_CANNOT_BE_OBTAINED, no completion
+finish-if-event
+free-inventory                           # a GM
+trigger Mystic_Retriever                 # the cipher, completed
+finish-if-event
+trigger Mystic_Retriever                 # a release
+finish-if-event

@@ -1,0 +1,55 @@
+# An Awful Autopsy (battlefield.awful_autopsy#adds): the timed adds and the early deaths that do not win. A level 75
+# Warrior with a Comet Orb. BC_Entrance's hooks and the zone's events are An Awful Autopsy's [527] (the zone's first
+# content: the trace's order lines). The orb traded: the menu; 241 (area 1): registered, entered: A_CRACK_HAS_FORMED
+# (the orb's wear), ENTERING_THE_BATTLEFIELD_FOR (index 15), MEMBERS_OF_YOUR_PARTY (3: the content's maxPlayers),
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (15). Finished: in the arena. The first tick: the effects 143 (level restriction) and
+# 254 (the battlefield). Perfect Dodge, Invincible and Elemental Sforzo (GM effects 49, 50, 522), given in the arena,
+# keep the char alive (test setup). Claimed: Chahnameed's Stomach (17621167). The clock run on 420 s in one tick (900 s
+# for the fight, 422 inside: 478 left), then a tick: the tick override (after the base tick) reaches timedSpawns' first
+# row (480): Phase 1, the Intestine (17621168, content.groups[2], spawned false) set by the Stomach and spawned on its
+# target (its place and enmity no packet shows: the c3 B5 checks pin them; it shows as its kill). Killed: the Intestine:
+# the group's death, the file's handleDeath, finds the Stomach alive. The crate triggered then: only the event release,
+# no loot (the Stomach alive: no win). The clock on 120 s and a tick (358 left): Phase 2, the Liver (17621169); on 240 s
+# and a tick (118 left): Phase 3, Chahnameed (17621170); one more tick, Phase 3: the override returns at once. Killed:
+# the Stomach, the Liver, then Chahnameed; each death runs handleDeath, the last finding none of the four alive:
+# handleAllMonstersDefeated, arena 1's Armoury Crate (Armoury_Crate+103) put in the battlefield and shown. The crate
+# opened: handleLootRolls, one roll per group on the seeded RNG (the picks as recorded): 15000 gil (one player: all of
+# it, 1000 -> 16000), then 7 items by addTreasure in group order, each lotted to the lone char at once: Undead Skin,
+# Undead Skin, Undead Skin, Sly Gauntlets, Ivory Mitts, Scroll of Freeze, Ram Horn. WON, the cutscene timer 5. At the
+# sixth tick the cleanup: 32001 (1,900,0,834,206,15: the area, the time limit, 0, the seconds inside, the zone, the
+# index); finished: no title, no XP (the file sets neither). The two long ticks: the won arena's cleanup, the level back
+# to 75, then out: the effects removed.
+lists QubiaArena/BC_Entrance/onTrigger QubiaArena/BC_Entrance/onTrade QubiaArena/onEventUpdate/32000 QubiaArena/onEventFinish/32000 QubiaArena/onEventFinish/32001
+char zone=QubiaArena pos=-212.2,-24.6,20.1 job=WAR lvl=75
+item CometOrb
+login
+trade BC_Entrance CometOrb x1
+update 32000 option=241
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+claim #17621167
+tick 420000
+tick 2000
+kill #17621168
+trigger Armoury_Crate+103
+tick 120000
+tick 2000
+tick 240000
+tick 2000
+tick 2000
+kill #17621167
+kill #17621169
+kill #17621170
+trigger Armoury_Crate+103
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000

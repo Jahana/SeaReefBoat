@@ -73,6 +73,9 @@ internal static partial class Program
     // the next worlds' ModuleInitLines (P11)
     private static IReadOnlyList<string> worldModuleLines_ = CommittedModuleLines;
 
+    // the next worlds' ScriptEngine.FileFixtures (quest rework C5 I2: C5Instances.cs's Lua Extermination)
+    private static IReadOnlyDictionary<string, string> worldFileFixtures_ = new Dictionary<string, string>();
+
     // hidden: require names the scripts engine skips (a Lua file gone); skipDiscovered: only the test quests are
     // registered
     private static void NewWorld(string[] hidden, bool skipDiscovered, params string[] csharpQuestsOff)
@@ -98,9 +101,24 @@ internal static partial class Program
         zone.ModuleInitLines = worldModuleLines_;
         scripts = new ScriptEngine(Path.GetDirectoryName(dataDir_), log.Add, line => { log.Add(line); errorLog.Add(line); });
         if (hidden != null) scripts.HiddenContainerFiles = new HashSet<string>(hidden, StringComparer.Ordinal);
-        // the fixture Lua quests, listed as Lua quest files of scripts/quests (Program.cs FixtureLuaFile)
-        scripts.ExtraContainerFiles = FixtureContainerFiles;
+        scripts.FileFixtures = worldFileFixtures_;
+        // the fixture Lua quests, listed as Lua quest files of scripts/quests (Program.cs FixtureLuaFile), and the Lua
+        // battlefield class frozen at C3 Finale F2, run after scripts/globals, which the two battlefield fixtures are
+        // built with (C3FinaleF2.cs); a world without the class (the engine's framework) lists neither of them
+        if (luaBattlefieldClass_)
+        {
+            scripts.ExtraGlobalFiles = new[] { LuaBattlefieldClassFile };
+            scripts.ExtraContainerFiles = FixtureContainerFiles;
+        }
+        else
+        {
+            scripts.ExtraContainerFiles = FixtureContainerFiles
+                .Where(f => f.Key != BfFixtureLuaFile && f.Key != BalgaFixtureLuaFile)
+                .ToDictionary(f => f.Key, f => f.Value);
+        }
         zone.SkipDiscoveredQuests = skipDiscovered;
+        // quest rework C5 K1: the test ports of the next worlds (C5K1Seam.cs)
+        zone.TestLuaGlobalPorts.AddRange(worldGlobalPorts_);
         scripts.SeedRandom(Seed);
         scripts.VanaTicksNow = () => vanaTicks;
         scripts.UnixNowMs = () => unixNow * 1000;

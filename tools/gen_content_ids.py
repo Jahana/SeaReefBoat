@@ -43,6 +43,8 @@ ENUMS = [
     ("xi.ecosystem", "ecosystem.codegen.lua", "Ecosystem", "int"),
     ("xi.attackType", "attack_type.codegen.lua", "AttackType", "int"),
     ("xi.unityLeader", "unity_leader.lua", "UnityLeader", "int"),
+    ("xi.region", "region.lua", "Region", "int"),
+    ("xi.guild", "guild.lua", "Guild", "int"),
     ("xi.roeTrigger", "roe_trigger.lua", "RoeTrigger", "int"),
     # a source file outside scripts/enum is named from scripts/
     ("xi.battlefield.id", "globals/battlefield.lua", "Battlefield", "int"),

@@ -166,8 +166,10 @@ namespace XI.Quests.Authoring
         // a zone-in reply as the bridge returns it to luautils::OnZoneIn (quest rework P8): the cutscene id (956), the table
         // { id, textTable, flags } ({956,0,0}) when the reply sets text_table or flags, or "refused: <why>" when the bridge
         // would refuse it (QuestScriptValidator.ZoneInReplyProblem; nothing plays)
+        // (quest rework C3 A3) an AsZoneInAction reply as "action <Describe>": the action itself, no cutscene id
         public static string DescribeZoneIn(QuestReply r) =>
             QuestScriptValidator.ZoneInReplyProblem(r) is { } problem ? "refused: " + problem
+            : r.ZoneInAction ? "action " + Describe(r)
             : QuestScriptValidator.ZoneInTable(r) is { } t ? $"{{{t.Id},{t.TextTable},{t.Flags}}}"
             : r.Id.ToString();
 
@@ -334,6 +336,24 @@ namespace XI.Quests.Authoring
             Record("Player", "AddStatusEffectForDuration", effect, durationSeconds);
             StatusEffects.Add(effect);
         }
+        // (quest rework C3 A3) recorded as Player.AddStatusEffectWithPower(<effect>,<power>)
+        public virtual void AddStatusEffectWithPower(int effect, int power)
+        {
+            Record("Player", "AddStatusEffectWithPower", effect, power);
+            StatusEffects.Add(effect);
+        }
+        // (quest rework C3 A3) recorded as Player.AddStatusEffectForDuration(<effect>,<power>,<duration>,tick=<tick>)
+        public virtual void AddStatusEffectForDuration(int effect, int power, int durationSeconds, int tick)
+        {
+            Record("Player", "AddStatusEffectForDuration", effect, power, durationSeconds, $"tick={tick}");
+            StatusEffects.Add(effect);
+        }
+        // (quest rework C5 K1) recorded as Player.AddStatusEffectWithSubPower(<effect>,<power>,<duration>,subPower=<n>)
+        public virtual void AddStatusEffectWithSubPower(int effect, int power, int durationSeconds, int subPower)
+        {
+            Record("Player", "AddStatusEffectWithSubPower", effect, power, durationSeconds, $"subPower={subPower}");
+            StatusEffects.Add(effect);
+        }
         // recorded as Player.DelStatusEffectsByFlag(<flag>,<silent>); the fake keeps no flags: its effects stay
         public virtual void DelStatusEffectsByFlag(int flag, bool silent) =>
             Record("Player", "DelStatusEffectsByFlag", flag, silent);
@@ -351,6 +371,12 @@ namespace XI.Quests.Authoring
         public int AutomatonModelId { get; set; }
         public int HP { get; set; }
         public int MP { get; set; }
+        // player:getMaxHP() / getMaxMP() (quest rework C3 A3: BattlefieldPlayerFake's before)
+        public int MaxHP { get; set; }
+        public int MaxMP { get; set; }
+        // (quest rework C3 A3) VanadielDayOfTheWeek()
+        public int VanaWeekday { get; set; }
+        public virtual int VanadielDayOfTheWeek => VanaWeekday;
         public int MainJob { get; set; }
         // the items CanEquipItem answers true for (the level ignored), and the artifact armor
         public HashSet<int> Equippable { get; } = new HashSet<int>();
@@ -366,6 +392,10 @@ namespace XI.Quests.Authoring
         public readonly HashSet<string> QuestMustZones = new HashSet<string>();
         public readonly HashSet<string> CompletedMissions = new HashSet<string>();
         public virtual bool QuestMustZone(QuestLog log, string constName) => QuestMustZones.Contains($"{log}/{constName}");
+        // "<log>/<const>/<name>" of the other quests' vars QuestVar reads (absent: 0, as an unset char var)
+        public readonly Dictionary<string, int> QuestVars = new Dictionary<string, int>();
+        public virtual int QuestVar(QuestLog log, string constName, string name) =>
+            QuestVars.TryGetValue($"{log}/{constName}/{name}", out int v) ? v : 0;
         public virtual bool HasCompletedMission(int missionLog, int mission) => CompletedMissions.Contains($"{missionLog}/{mission}");
         // the zones whose maw is unlocked (HasUnlockedMaw reads it)
         public readonly HashSet<int> UnlockedMaws = new HashSet<int>();
@@ -383,6 +413,12 @@ namespace XI.Quests.Authoring
         // xi.besieged.getMercenaryRank(player)
         public int MercRank { get; set; }
         public virtual int MercenaryRank => MercRank;
+        // xi.besieged.getAstralCandescence(): the global's 1 unless a test sets it
+        public int AstralCandescenceValue { get; set; } = 1;
+        public virtual int AstralCandescence => AstralCandescenceValue;
+        // xi.rhapsodies.charactersAvailable(player)'s answer (a test sets it)
+        public bool RhapsodiesAvailable { get; set; } = true;
+        public virtual bool RhapsodiesCharactersAvailable() => RhapsodiesAvailable;
         // xi.abyssea.getTraverserCap(player)
         public int TraverserCapValue { get; set; } = 3;
         public virtual int TraverserCap => TraverserCapValue;
@@ -513,6 +549,55 @@ namespace XI.Quests.Authoring
         // xi.monstrosity.hasUnlockedSpecies(player, species): the species held
         public HashSet<int> UnlockedSpecies { get; } = new HashSet<int>();
         public virtual bool MonstrosityHasUnlockedSpecies(int species) => UnlockedSpecies.Contains(species);
+        // (quest rework C5 O1) the assault log and points: AssaultPoints by area, as the binding keeps them (an area
+        // outside 0-4 reads 0 and a delete there does nothing; a delete clamps at 0), the current assault (AddAssault
+        // sets it, DelAssault clears it when it is the id, CompleteAssault clears it and adds the id to
+        // CompletedAssaults); each effect recorded as Player.<Member>(<args>)
+        public Dictionary<int, int> AssaultPoints { get; } = new Dictionary<int, int>();
+        public int CurrentAssaultId { get; set; }
+        public HashSet<int> CompletedAssaults { get; } = new HashSet<int>();
+        public virtual int AssaultPoint(int area) =>
+            area is >= 0 and < 5 && AssaultPoints.TryGetValue(area, out var v) ? v : 0;
+        public virtual int CurrentAssault => CurrentAssaultId;
+        public virtual bool HasCompletedAssault(int id) => CompletedAssaults.Contains(id);
+        public virtual void DelAssaultPoint(int area, int amount)
+        {
+            Record("Player", "DelAssaultPoint", area, amount);
+            if (area is >= 0 and < 5)
+                AssaultPoints[area] = (int)System.Math.Clamp((long)AssaultPoint(area) - amount, 0, int.MaxValue);
+        }
+        public virtual void AddAssault(int id) { Record("Player", "AddAssault", id); CurrentAssaultId = id; }
+        public virtual void DelAssault(int id)
+        {
+            Record("Player", "DelAssault", id);
+            if (CurrentAssaultId == id) CurrentAssaultId = 0;
+        }
+        public virtual void CompleteAssault(int id)
+        {
+            Record("Player", "CompleteAssault", id);
+            CurrentAssaultId = 0;
+            CompletedAssaults.Add(id);
+        }
+        // player:setCurrency(name, amount): CurrencyHeld set to it (recorded as Player.SetCurrency(<name>,<amount>))
+        public virtual void SetCurrency(string currency, int amount)
+        {
+            Record("Player", "SetCurrency", currency, amount);
+            CurrencyHeld[currency] = amount;
+        }
+        // (quest rework C5 K1) player:getStatusEffect(effect):getTimeRemaining(): EffectTimeRemaining's milliseconds
+        // for an effect StatusEffects holds (0 when it has no entry), null for one it does not
+        public Dictionary<int, double> EffectTimeRemaining { get; } = new Dictionary<int, double>();
+        public virtual double? StatusEffectTimeRemaining(int effect) =>
+            !StatusEffects.Contains(effect) ? null : EffectTimeRemaining.TryGetValue(effect, out var ms) ? ms : 0;
+        // (quest rework C5 K1) xi.extravaganza.campaignActive(): ExtravaganzaActive (0, NONE, as the Lua's is)
+        public int ExtravaganzaActive { get; set; }
+        public virtual int ExtravaganzaCampaignActive() => ExtravaganzaActive;
+        // (quest rework C5 K1) GetItemByID(item) ~= nil and GetItemLevelRequirementsByID(item): every item exists but
+        // those in MissingItems; the level is ItemLevels' (0 when it has none)
+        public HashSet<int> MissingItems { get; } = new HashSet<int>();
+        public Dictionary<int, int> ItemLevels { get; } = new Dictionary<int, int>();
+        public virtual bool ItemExists(int item) => !MissingItems.Contains(item);
+        public virtual int ItemLevelRequirement(int item) => ItemLevels.TryGetValue(item, out var lvl) ? lvl : 0;
         // player:getPos(), and player:setPos (recorded as Player.SetPos(<x>,<y>,<z>,<rot>,<zone>), the numbers written
         // invariantly; the position then that)
         public (double X, double Y, double Z, int Rot) Position { get; set; }
@@ -712,6 +797,12 @@ namespace XI.Quests.Authoring
         public virtual void AddKeyItem(int keyItem) { Record("Player", "AddKeyItem", keyItem); KeyItems[keyItem] = true; }
         public virtual void StartEvent(int csid, params int[] args) =>
             Record("Player", "StartEvent", new object[] { csid }.Concat(args.Cast<object>()).ToArray());
+        // (quest rework C5 K1) recorded as Player.StartEvent(<csid>,<arg>,...), each number as Lua would print it
+        // (invariant, round trip: 12.5)
+        public virtual void StartEventNumbers(int csid, params double[] args) =>
+            Record("Player", "StartEvent", new object[] { csid }
+                .Concat(args.Select(a => (object)a.ToString("R", System.Globalization.CultureInfo.InvariantCulture)))
+                .ToArray());
         // recorded as Player.StartCutscene(<csid>,<arg>,...)
         public virtual void StartCutscene(int csid, params int[] args) =>
             Record("Player", "StartCutscene", new object[] { csid }.Concat(args.Cast<object>()).ToArray());
@@ -751,6 +842,28 @@ namespace XI.Quests.Authoring
             new List<(int ZoneId, double Distance, int Nation, int Race, int MainJob)>();
         public virtual IReadOnlyList<(int ZoneId, double Distance, int Nation, int Race, int MainJob)> PartyMembers =>
             new[] { ((int)Zone, 0.0, Nation, Race, MainJob) }.Concat(PartyMemberRows).ToList();
+        // ForEachPartyMember's party (quest rework C3 S7): the char first (its Zone, its CurrentMissions, its own
+        // GiveKeyItem, recorded as Player.GiveKeyItem(<ki>)), then PartyMemberFakes, the other members a test adds
+        // (each give recorded as Party[<n>].GiveKeyItem(<ki>), n from 1 for the first added)
+        public List<QuestPartyMemberFake> PartyMemberFakes { get; } = new List<QuestPartyMemberFake>();
+        public virtual void ForEachPartyMember(System.Action<IQuestPartyMember> body)
+        {
+            body(new SelfPartyMember(this));
+            for (int i = 0; i < PartyMemberFakes.Count; i++)
+            {
+                PartyMemberFakes[i].Bind(this, i + 1);
+                body(PartyMemberFakes[i]);
+            }
+        }
+        private sealed class SelfPartyMember : IQuestPartyMember
+        {
+            private readonly QuestContextFake owner_;
+            public SelfPartyMember(QuestContextFake owner) { owner_ = owner; }
+            public int ZoneId => owner_.Zone;
+            public int CurrentMission(int missionLog) => owner_.CurrentMission(missionLog);
+            public bool GiveKeyItem(int keyItem) => owner_.GiveKeyItem(keyItem);
+        }
+        internal void RecordPartyGive(int index, int keyItem) => Record($"Party[{index}]", "GiveKeyItem", keyItem);
         // recorded as Player.SetQuestVar(<log>,<const>,<name>,<value>)
         public virtual void SetQuestVar(QuestLog log, string constName, string name, int value) => Record("Player", "SetQuestVar", log, constName, name, value);
         // the mobs spawned and alive, keyed "<mobName>+<offset>"; SpawnMob (recorded as Player.SpawnMob(<name>,<offset>,<claim>))
@@ -851,6 +964,35 @@ namespace XI.Quests.Authoring
         // recorded as Player.MobUpdateClaim(<name>,<offset>)
         public virtual void MobUpdateClaim(string mobName, int offset = 0) =>
             Record("Player", "MobUpdateClaim", mobName, offset);
+        // (quest rework C3 A2) xi.amk.helpers.getDiggingZone: recorded as Player.AmkDiggingZone(), answers
+        // AmkDigZone
+        public int AmkDigZone { get; set; }
+        public virtual int AmkDiggingZone()
+        {
+            Record("Player", "AmkDiggingZone");
+            return AmkDigZone;
+        }
+        // xi.amk.helpers.digSites[zone].eventID: the dig sites a test sets; a zone not there throws, as the Lua's index
+        // of nil does
+        public Dictionary<int, int> AmkDigSiteEventIds { get; } = new Dictionary<int, int>();
+        public virtual int AmkDigSiteEventId(int zone) =>
+            AmkDigSiteEventIds.TryGetValue(zone, out var id) ? id
+                : throw new System.InvalidOperationException($"no dig site for zone {zone}");
+        // recorded as Player.ConfrontationStart(<id id ...>,<callback>,<distanceLimit>); the onWin kept for a test to
+        // run (as the confrontation would, with each of its chars)
+        public QuestCallback ConfrontationOnWin { get; private set; }
+        public virtual void ConfrontationStart(IReadOnlyList<int> mobIds, QuestCallback onWin, int distanceLimit)
+        {
+            CheckCallback(onWin);
+            Record("Player", "ConfrontationStart", string.Join(" ", mobIds), onWin.Name, distanceLimit);
+            ConfrontationOnWin = onWin;
+        }
+        // recorded as Player.MobSetModsById(<id>,<mod>=<value> ...)
+        public virtual void MobSetModsById(int mobId, params (string Mod, int Value)[] mods) =>
+            Record("Player", "MobSetModsById", mobId, string.Join(" ", mods.Select(m => $"{m.Mod}={m.Value}")));
+        // recorded as Player.MessageTextFromMob(<zone>,<key>,<text>)
+        public virtual void MessageTextFromMob(ushort mobZone, string mobKey, ZoneText text) =>
+            Record("Player", "MessageTextFromMob", mobZone, mobKey, text.Name);
         // recorded as Player.SpawnMobWithNpcCooldown(<name>,<npcId>,<npcVar>,<seconds>); spawned and alive at offset 0 and
         // true, unless SpawnResult is false (SpawnMob's nil)
         public bool SpawnResult { get; set; } = true;
@@ -873,6 +1015,10 @@ namespace XI.Quests.Authoring
         public virtual void SurvivalGuideOnTrigger() => Record("Player", "SurvivalGuideOnTrigger");
         // recorded as Player.MonstrositySuibhneGreet()
         public virtual void MonstrositySuibhneGreet() => Record("Player", "MonstrositySuibhneGreet");
+        // (quest rework C3 S4) recorded as Player.SoaInitGameRound() / Player.SoaUpdateMinigameEvent(<csid>,<option>)
+        public virtual void SoaInitGameRound() => Record("Player", "SoaInitGameRound");
+        public virtual void SoaUpdateMinigameEvent(int csid, int option) =>
+            Record("Player", "SoaUpdateMinigameEvent", csid, option);
         // recorded as Player.MonstrosityUnlockSpecies(<species>); the species is then held
         public virtual void MonstrosityUnlockSpecies(int species)
         {
@@ -1049,6 +1195,42 @@ namespace XI.Quests.Authoring
         public virtual void CompleteQuest(QuestLog log, string constName) => Record("Player", "CompleteQuest", log, constName);
         // recorded as Player.UpdateEvent(<arg>,...)
         public virtual void UpdateEvent(params int[] args) => Record("Player", "UpdateEvent", args.Cast<object>().ToArray());
+        // (quest rework C3 A3) recorded as Player.UpdateEventString(<args, strings quoted>)
+        public virtual void UpdateEventString(params QuestArg[] args) =>
+            Record("Player", "UpdateEventString", args.Cast<object>().ToArray());
+        // (quest rework C3 A3) recorded as Player.UniqueRandomTable(<min>,<max>,<n>); answers the next of
+        // UniqueRandomTables, else min, min + 1, ... (empty when n is more than the values)
+        public Queue<int[]> UniqueRandomTables { get; } = new Queue<int[]>();
+        public virtual int[] UniqueRandomTable(int minVal, int maxVal, int numEntries)
+        {
+            Record("Player", "UniqueRandomTable", minVal, maxVal, numEntries);
+            if (UniqueRandomTables.Count > 0) return UniqueRandomTables.Dequeue();
+            if (numEntries > maxVal - minVal + 1) return new int[0];
+            return Enumerable.Range(minVal, numEntries).ToArray();
+        }
+        // (quest rework C3 A3) recorded as Player.GiveItemList(<a b ...>); answers GiveResult
+        public virtual bool GiveItemList(params int[] items)
+        {
+            Record("Player", "GiveItemList", string.Join(" ", items));
+            return GiveResult;
+        }
+        // (quest rework C3 A3) the keys AmkTriviaQuestionIds answers (recorded as Player.AmkTriviaQuestionIds()), 0..9
+        // unless a test sets them
+        public List<int> AmkTriviaIds { get; } = Enumerable.Range(0, 10).ToList();
+        public virtual IReadOnlyList<int> AmkTriviaQuestionIds()
+        {
+            Record("Player", "AmkTriviaQuestionIds");
+            return AmkTriviaIds.ToArray();
+        }
+        // (quest rework C3 A3) the answers by question (recorded as Player.AmkTriviaAnswers(<q>)); a question not there
+        // throws, as the Lua's call of nil does
+        public Dictionary<int, int[]> AmkTrivia { get; } = new Dictionary<int, int[]>();
+        public virtual IReadOnlyList<int> AmkTriviaAnswers(int question)
+        {
+            Record("Player", "AmkTriviaAnswers", question);
+            return AmkTrivia.TryGetValue(question, out var a) ? a
+                : throw new System.InvalidOperationException("attempt to call a nil value");
+        }
         public virtual void SetHP(int hp) { Record("Player", "SetHP", hp); HP = hp; }
         public virtual void SetMP(int mp) { Record("Player", "SetMP", mp); MP = mp; }
         public virtual void UnlockJob(int job) => Record("Player", "UnlockJob", job);
@@ -1129,6 +1311,30 @@ namespace XI.Quests.Authoring
 
         // ---- the trade and the text ----
         public virtual bool Matches(params (int Item, int Qty)[] items) => TradeResult;
+        // (quest rework C3 A3) npcUtil.tradeMatches with a flat item table: recorded as Trade.MatchesFlat(<a b ...>);
+        // any entry raises as the Lua's index of a number does, unless a test sets FlatMatchResult (to reach the code
+        // after it, which no live trade reaches); an empty list answers TradeResult
+        public bool? FlatMatchResult { get; set; }
+        public virtual bool MatchesFlat(params int[] entries)
+        {
+            Record("Trade", "MatchesFlat", string.Join(" ", entries));
+            if (FlatMatchResult is bool b) return b;
+            if (entries.Length > 0)
+                throw new System.InvalidOperationException("attempt to index local 'entry' (a number value)");
+            return TradeResult;
+        }
+        // (quest rework C3 A3) trade:getItem(slot) ~= nil: true unless the slot is in EmptyTradeSlots
+        public HashSet<int> EmptyTradeSlots { get; } = new HashSet<int>();
+        public virtual bool SlotHasItem(int slot) => !EmptyTradeSlots.Contains(slot);
+        // (quest rework C3 A3) getExData()[field] by (slot, field); null when not set; an empty slot throws
+        public Dictionary<(int Slot, string Field), string> TradeExDataStrings { get; } =
+            new Dictionary<(int Slot, string Field), string>();
+        public virtual string ItemExDataString(int slot, string field)
+        {
+            if (EmptyTradeSlots.Contains(slot))
+                throw new System.InvalidOperationException($"trade:getItem({slot}) is nil");
+            return TradeExDataStrings.TryGetValue((slot, field), out var s) ? s : null;
+        }
         public Dictionary<int, int> TradeItems { get; } = new Dictionary<int, int>();
         // trade:hasItemQty(item, qty): exactly qty of the item offered (quest rework P9: `==`, as the live binding and C++
         // lua_trade_container.cpp; it read "at least" before)
@@ -1198,6 +1404,15 @@ namespace XI.Quests.Authoring
         public virtual int ItemWeaponskillPoints(int slot) => TradeWeaponskillPoints.TryGetValue(slot, out var p) ? p : 0;
         public virtual void Special(ZoneText text, params int[] args) =>
             Record("Text", "Special", new object[] { text }.Concat(args.Cast<object>()).ToArray());  // Text.Special(<zone>:<NAME>,args)
+        // (quest rework C3 A3) recorded as Text.SpecialOrNil(<zone>:<NAME>,args); a name in MissingTexts then throws,
+        // as messageSpecial's nil does
+        public HashSet<string> MissingTexts { get; } = new HashSet<string>();
+        public virtual void SpecialOrNil(ZoneText text, params int[] args)
+        {
+            Record("Text", "SpecialOrNil", new object[] { text }.Concat(args.Cast<object>()).ToArray());
+            if (MissingTexts.Contains(text.Name))
+                throw new System.InvalidOperationException("bad argument #2 (number expected, got nil)");
+        }
         // recorded as Text.MessageName(<zone>:<NAME>,args)
         public virtual void MessageName(ZoneText text, params int[] args) =>
             Record("Text", "MessageName", new object[] { text }.Concat(args.Cast<object>()).ToArray());
@@ -1230,6 +1445,30 @@ namespace XI.Quests.Authoring
         public int WeaponskillDamage { get; set; }
     }
 
+    // another member of a fake's party (quest rework C3 S7): its zone, its current missions by log, the key items given
+    // to it; GiveKeyItem records the give on its owner as Party[<n>].GiveKeyItem(<ki>), adds the key item and answers
+    // true (a member already holding it is not modelled: no check reads KeyItems)
+    public sealed class QuestPartyMemberFake : IQuestPartyMember
+    {
+        private QuestContextFake owner_;
+        private int index_;
+        public int ZoneId { get; set; }
+        public Dictionary<int, int> CurrentMissions { get; } = new Dictionary<int, int>();
+        public HashSet<int> KeyItems { get; } = new HashSet<int>();
+        public int CurrentMission(int missionLog) => CurrentMissions.TryGetValue(missionLog, out var v) ? v : 0;
+        public bool GiveKeyItem(int keyItem)
+        {
+            owner_?.RecordPartyGive(index_, keyItem);
+            KeyItems.Add(keyItem);
+            return true;
+        }
+        internal void Bind(QuestContextFake owner, int index)
+        {
+            owner_ = owner;
+            index_ = index;
+        }
+    }
+
     public sealed class QuestNpcFake : IQuestNpc
     {
         private readonly List<string> calls_;
@@ -1241,6 +1480,8 @@ namespace XI.Quests.Authoring
         }
 
         public int Id { get; set; }
+        // npc:getZoneID() / mob:getZoneID()
+        public int ZoneId { get; set; }
         // npc:getName()
         public string Name { get; set; }
         public readonly Dictionary<string, int> LocalVars = new Dictionary<string, int>();

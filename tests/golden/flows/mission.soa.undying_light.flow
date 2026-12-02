@@ -1,0 +1,37 @@
+# Undying Light (SoA 5-5, mission.soa.undying_light): a level 99 Warrior in Eastern Adoulin (the rival lines, Undying
+# Light current). The login at Status 0: no zone-in event. Ploh Trishbahk at Status 0: the mission answers nothing, so
+# Eastern Adoulin's default 563 (DefaultActions; Ploh Trishbahk has no npc Lua) plays. A GM warp to Western Adoulin from
+# Eastern Adoulin: no zone-in event. A GM warp to Ceizak Battlegrounds, then to Western Adoulin from it at Status 0: the
+# zone-in plays 182 (left open); its update on option 0 sends nothing, on 1 the 05C [5,0,-2,975,4063,1487,1999,4]
+# (utils.MAX_UINT32 - 1 read as signed), on 9 the 05C [0,0,1,0,0,0,1107628388,4]; its finish sets Status 1. GM warps to
+# Ceizak Battlegrounds and back to Western Adoulin (from Ceizak, Status 1): no zone-in event; a GM warp to Eastern
+# Adoulin at Status 1: none. Ploh Trishbahk (Status 1) plays 1547 (0, 23, 2964, 0, 33554431, 138785268, 3967), whose
+# finish sets Status 2 and sets the char in Eastern Adoulin (a setPos: the next tick zones it out). The login is the
+# zone-in: at Status 2 it plays 1549 (left open), whose finish completes the mission (The Light Within current) and
+# writes The Light Within's Timer var 8001 (tomorrow) and Status var 1.
+lists WesternAdoulin/onZoneIn/1 WesternAdoulin/onEventUpdate/182 WesternAdoulin/onEventFinish/182
+lists EasternAdoulin/Ploh_Trishbahk/onTrigger EasternAdoulin/onZoneIn/1 EasternAdoulin/onEventFinish/1547
+lists EasternAdoulin/onEventFinish/1549
+char zone=EasternAdoulin pos=100,-40.15,-50 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa UndyingLight current
+login                                   # Status 0: nothing
+trigger Ploh_Trishbahk                  # Status 0: the default 563
+finish-if-event
+warp -85,3.35,12.6 WesternAdoulin               # from Eastern Adoulin: nothing
+warp 273.43,0.071,-233.61 CeizakBattlegrounds
+warp -85,3.35,12.6 WesternAdoulin open          # from Ceizak, Status 0: 182
+update 182 option=0                     # nothing
+update 182 option=1                     # 05C [5,0,-2,975,4063,1487,1999,4]
+update 182 option=9                     # 05C [0,0,1,0,0,0,1107628388,4]
+finish                                  # Status 1
+warp 273.43,0.071,-233.61 CeizakBattlegrounds
+warp -85,3.35,12.6 WesternAdoulin               # from Ceizak, Status 1: nothing
+warp 100,-40.15,-50 EasternAdoulin               # Status 1: nothing
+trigger Ploh_Trishbahk                  # Status 1: 1547
+finish                                  # Status 2, setPos in Eastern Adoulin
+tick 400
+login open                              # Status 2: 1549
+finish                                  # completed: The Light Within current, its Timer and Status

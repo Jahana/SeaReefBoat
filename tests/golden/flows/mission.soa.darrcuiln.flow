@@ -1,0 +1,20 @@
+# Darrcuiln (SoA 4-2-4, mission.soa.darrcuiln): a level 99 Warrior in Western Adoulin (the rival lines, Darrcuiln
+# current). Levil plays 165 (no Levil.lua, no default action). A GM warp to Woh Gates: no zone-in event. The Darkened
+# Crevice plays 8, whose finish completes the mission (the Tuft of Golden Fur, KEYITEM_OBTAINED; The Gates current).
+# The Darkened Crevice again: an event release only (no npc Lua and no default action for it; The Gates has no
+# handler there).
+lists WesternAdoulin/Levil/onTrigger WohGates/Darkened_Crevice/onTrigger WohGates/onEventFinish/8
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Darrcuiln current
+login
+trigger Levil                           # 165
+finish
+warp 187.25,27.31,240.72 WohGates open                 # nothing
+finish-if-event
+trigger Darkened_Crevice                # 8
+finish                                  # completed: the Tuft of Golden Fur, The Gates current
+trigger Darkened_Crevice                # a release only
+finish-if-event

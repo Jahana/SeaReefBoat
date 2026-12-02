@@ -1,0 +1,61 @@
+# Shattering Stars (SAM) (battlefield.shattering_stars_sam#reqs, Chamber of Oracles): six chars at SC_Entrance; the
+# zone's entry hooks are its first content's, Battlefield[197], Cactuar Suave, on C# (every trace's `order
+# 168/SC_Entrance/onTrade=Battlefield[197]`). Main (a level 66 Samurai at level cap 70, Shattering Stars accepted with
+# Quest[3][132]tradedTestimony 1 (GMs), one Samurai's Testimony): a trigger with no trade (a testimony fight's
+# registrant must trade): NO_BATTLEFIELD_ENTRY 7255, then the release, no menu; a trade of the Ninja's Testimony
+# (Shattering Stars (NIN)'s, which wants a Ninja): 7255. Each other trades a Samurai's Testimony, all else as main: bob
+# a level 65 Samurai (the level alone): 7255; cat with tradedTestimony 0 (the var alone): 7255; dan with the quest
+# available and tradedTestimony 1 (accepted alone): 7255; eve with it completed and tradedTestimony 0 (completed alone
+# admits): the 32000 menu (0,0,0,4), closed by finish-if-event (not entered); fay a level 66 Warrior (the job alone):
+# 7255.
+lists ChamberOfOracles/SC_Entrance/onTrade ChamberOfOracles/SC_Entrance/onTrigger ChamberOfOracles/onEventUpdate/32000 ChamberOfOracles/onEventFinish/32000
+char zone=ChamberOfOracles pos=-218.6,-1.9,23.0 job=SAM lvl=66
+char bob zone=ChamberOfOracles pos=-218.6,-1.9,23.0 job=SAM lvl=65
+char cat zone=ChamberOfOracles pos=-218.6,-1.9,23.0 job=SAM lvl=66
+char dan zone=ChamberOfOracles pos=-218.6,-1.9,23.0 job=SAM lvl=66
+char eve zone=ChamberOfOracles pos=-218.6,-1.9,23.0 job=SAM lvl=66
+char fay zone=ChamberOfOracles pos=-218.6,-1.9,23.0 job=WAR lvl=66
+levelcap 70
+quest Jeuno.ShatteringStars accepted
+charvar Quest[3][132]tradedTestimony 1
+item SamuraisTestimony
+bob: levelcap 70
+bob: quest Jeuno.ShatteringStars accepted
+bob: charvar Quest[3][132]tradedTestimony 1
+bob: item SamuraisTestimony
+cat: levelcap 70
+cat: quest Jeuno.ShatteringStars accepted
+cat: charvar Quest[3][132]tradedTestimony 0
+cat: item SamuraisTestimony
+dan: levelcap 70
+dan: charvar Quest[3][132]tradedTestimony 1
+dan: item SamuraisTestimony
+eve: levelcap 70
+eve: quest Jeuno.ShatteringStars completed
+eve: charvar Quest[3][132]tradedTestimony 0
+eve: item SamuraisTestimony
+fay: levelcap 70
+fay: quest Jeuno.ShatteringStars accepted
+fay: charvar Quest[3][132]tradedTestimony 1
+fay: item SamuraisTestimony
+item NinjasTestimony
+login
+bob: login
+cat: login
+dan: login
+eve: login
+fay: login
+trigger SC_Entrance
+finish-if-event
+trade SC_Entrance NinjasTestimony x1
+finish-if-event
+bob: trade SC_Entrance SamuraisTestimony x1
+bob: finish-if-event
+cat: trade SC_Entrance SamuraisTestimony x1
+cat: finish-if-event
+dan: trade SC_Entrance SamuraisTestimony x1
+dan: finish-if-event
+eve: trade SC_Entrance SamuraisTestimony x1
+eve: finish-if-event
+fay: trade SC_Entrance SamuraisTestimony x1
+fay: finish-if-event

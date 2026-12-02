@@ -1,0 +1,19 @@
+# Rumors from the West, no zone-in cutscene in the Mog House: a level 99 Warrior of nation 2 logging into Windurst
+# Woods (the rival lines, Rumors from the West current). The login's zone-in plays 839 (left open, finished: bit 2,
+# status 4); a GM sets the status back to 0. Through the zone's Mog House line the char is in the Mog House
+# (chars.moghouse set to the char) and the zone-in plays nothing with bit 2 clear. No later step changes
+# chars.moghouse, so player:inMogHouse() stays true through the GM warps to Windurst Waters and back into Windurst
+# Woods, and that zone-in plays nothing either.
+lists WindurstWoods/onZoneIn/1
+char zone=WindurstWoods pos=66.5,-4.75,239.6 job=WAR lvl=99 nation=2
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa RumorsFromTheWest current
+login open                              # bit 2 clear: 839
+finish                                  # bit 2 set: status 4
+missionstatus Soa 0                     # a GM: bit 2 clear again
+zoneline WindurstWoods                  # the Mog House: nothing
+warp 169,-1,160 WindurstWaters          # chars.moghouse still set: nothing
+warp 66.5,-4.75,239.6 WindurstWoods open  # chars.moghouse still set: nothing
+finish                                  # nothing open

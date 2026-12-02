@@ -11,6 +11,7 @@ namespace XI.Quests
         int Species { get; }
         int Family { get; }
         int Ecosystem { get; }
+        int Level { get; }
     }
 
     // what the checks read of the player
@@ -27,6 +28,11 @@ namespace XI.Quests
         int MainLevel { get; }
         int Sparks { get; }
         int AverageItemLevel { get; }
+        int FameLevel(int area);
+        int RegionId { get; }
+        int EquippedRod { get; }
+        bool UnityTrustActive { get; }
+        int AlterEgoCount { get; }
     }
 
     // the params table of xi.roe.onRecordTrigger: the progress, the mob, and the datagrams by name
@@ -50,6 +56,10 @@ namespace XI.Quests
         public long? AtkType => Number("atkType");
         public long? ItemId => Number("itemid");
         public long? SkillType => Number("skillType");
+        // the landed fish on a SUCCESSFUL_FISH: 1 if a big fish (not FISHINGSIZETYPE_SMALL) else 0; and the water_type
+        // (0 fresh, 1 salt). CatchFish sets both; a non-fishing event leaves them null.
+        public long? FishBig => Number("fishBig");
+        public long? FishWater => Number("fishWater");
     }
 
     // scripts/globals/roe.lua's checks and masterCheck, and the records' own check functions, pure over IRoeFacts
@@ -64,29 +74,31 @@ namespace XI.Quests
             null, "DEFEAT_MOB", "USE_WEAPONSKILL", "LOOT_ITEM", "SUCCESSFUL_SYNTHESIS", "TAKE_DAMAGE", "DEAL_DAMAGE",
             "GAIN_EXPERIENCE", "HEAL_ALLY", "BUFF_ALLY", "ACHIEVE_LEVEL", "COMPLETE_QUEST", "COMPLETE_MISSION",
             "HELM_SUCCESS", "CHOCOBO_DIG_SUCCESS", "UNITY_CHAT", "MAGIC_BURST", "HEAL_UNITY_ALLY", "TRIGGER_NPC",
+            "SUCCESSFUL_FISH", "CATCH_FISHING_ITEM", "GOBBIE_SPECIAL_DIAL", "CHOCOBO_RACE_SPECTATE",
         };
 
         private static readonly string[] ReqKeys =
         {
-            "mobID", "mobName", "mobXP", "mobFamily", "mobSystem", "dmgMin", "dmgMax", "atkType", "healMin", "zone",
-            "zoneNot", "itemID", "levelSync", "jobLvl", "questComplete", "missionComplete", "unityLeader", "skillType",
-            "monipulator",
+            "mobID", "mobName", "mobXP", "mobFamily", "mobSystem", "mobLevel", "dmgMin", "dmgMax", "atkType", "healMin",
+            "zone", "zoneNot", "itemID", "levelSync", "jobLvl", "questComplete", "missionComplete", "unityLeader",
+            "skillType", "monipulator", "region", "rodID", "unityTrust", "alterEgo", "fishBig", "fishWater",
         };
 
         private static readonly string[] CheckForms =
         {
-            "mainLevel", "sparks", "itemLevel", "questEither", "progressDmg", "progressHeal", "progressExp",
+            "mainLevel", "sparks", "itemLevel", "questEither", "progressDmg", "progressHeal", "progressExp", "fameLevel",
         };
 
         private static readonly string[] RewardLabels =
         {
             "reward:item:first", "reward:item:repeat", "reward:item:full", "reward:keyItem", "reward:sparks:first",
-            "reward:sparks:repeat", "reward:exp", "reward:capacity", "reward:accolades",
+            "reward:sparks:repeat", "reward:exp", "reward:capacity", "reward:accolades", "reward:guildPoints", "reward:deeds",
         };
 
         private static readonly string[] FlagLabels =
         {
             "flag:repeat", "flag:timed", "flag:retro", "flag:daily", "flag:weekly", "flag:unity", "flag:hidden",
+            "flag:monthly", "flag:monthly:rotation",
         };
 
         // what the coverage gate wants reached by a trace or waived. mJobLvl, collectSparks and hasItemLevel are
@@ -127,6 +139,8 @@ namespace XI.Quests
                     return Form("progressHeal", AddProgress(p, p.Heal), reached);
                 case RoeCheckForm.ProgressExp:
                     return Form("progressExp", AddProgress(p, p.Exp), reached);
+                case RoeCheckForm.FameLevel:
+                    return Form("fameLevel", player.FameLevel(self.FameReq.Area) >= self.FameReq.Rank, reached);
                 default:
                     throw new ArgumentOutOfRangeException(nameof(self));
             }
@@ -166,6 +180,7 @@ namespace XI.Quests
             Req("mobSpecies", r.MobSpecies != null, () => mob != null && r.MobSpecies.Contains(mob.Species));
             Req("mobFamily", r.MobFamily != null, () => mob != null && r.MobFamily.Contains(mob.Family));
             Req("mobSystem", r.MobSystem != null, () => mob != null && r.MobSystem.Contains(mob.Ecosystem));
+            Req("mobLevel", r.MobLevel != null, () => mob != null && mob.Level >= r.MobLevel);
             Req("dmgMin", r.DmgMin != null, () => p.Dmg >= r.DmgMin);
             Req("dmgMax", r.DmgMax != null, () => p.Dmg <= r.DmgMax);
             Req("atkType", r.AtkType != null, () => p.AtkType == r.AtkType);
@@ -182,6 +197,12 @@ namespace XI.Quests
             Req("unityLeader", r.UnityLeader != null, () => player.UnityLeader == r.UnityLeader);
             Req("skillType", r.SkillType != null, () => p.SkillType == r.SkillType);
             Req("monipulator", r.Monipulator, () => player.MainJob == JobMon);
+            Req("region", r.Region != null, () => player.RegionId == r.Region);
+            Req("rodID", r.RodId != null, () => player.EquippedRod == r.RodId);
+            Req("unityTrust", r.UnityTrust, () => player.UnityTrustActive);
+            Req("alterEgo", r.AlterEgo != null, () => player.AlterEgoCount >= r.AlterEgo);
+            Req("fishBig", r.FishBig != null, () => p.FishBig is long big && (big == 1) == r.FishBig.Value);
+            Req("fishWater", r.FishWater != null, () => p.FishWater is long water && water == r.FishWater.Value);
             // no entry in the Lua's checks table: masterCheck fails
             if (r.MJobLvl != null || r.CollectSparks != null || r.HasItemLevel != null) ok = false;
             return ok;

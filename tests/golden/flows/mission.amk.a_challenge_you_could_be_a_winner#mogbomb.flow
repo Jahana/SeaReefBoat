@@ -1,0 +1,20 @@
+# AMK 13 current, progress 1, the Pocket Mogbomb held: part 2-c. The Goblin Grenadier's messageSpecial of
+# GRENADIER_TAKE_PRIZE, not in Beaucedine Glacier's IDs.lua, raises (expect-error); its DefaultActions event 509
+# answers. The Lonely Evergreen 502 (the Mogbomb, the Trivia Challenge Kupon); its finish takes the Mogbomb, gives the
+# Trivia Kupon (6579) and sets progress 2. Part 3: the Evergreen 501 (the Trivia Kupon). The rival lines (ASA, RoV,
+# SoA, ACP) keep the other logs' first missions quiet.
+char zone=BeaucedineGlacier pos=-160,-80,178 job=WAR lvl=75
+mission Asa BurgeoningDread current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Amk AChallengeYouCouldBeAWinner current
+charvar Mission[10][12]progress 1
+keyitem PocketMogbomb
+login
+trigger Goblin_Grenadier expect-error "bad argument #2 (number expected, got nil)" # the mogbomb held
+finish-if-event
+trigger Lonely_Evergreen                # 502
+finish                                  # the trivia kupon, progress 2
+trigger Lonely_Evergreen                # 501
+finish

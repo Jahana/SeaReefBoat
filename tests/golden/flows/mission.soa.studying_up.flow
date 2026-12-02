@@ -1,0 +1,37 @@
+# Studying Up (SoA 4-2-2, mission.soa.studying_up): a level 99 Warrior in Western Adoulin (the rival lines, Studying Up
+# current). Levil plays 165 (no Levil.lua, no default action). A GM warp to Mount Kamihr, then one to Kamihr Drifts
+# (Status 0): no zone-in event. The Alpine Trail plays 45 (the zone's default, PATH_SEEMS_TO_LEAD, does not play),
+# finished on 0: nothing; 45 again, finished on 1: the Status var 1 and the char sent to Mount Kamihr (a setPos: the
+# next tick zones it out, the chars row holding 306.42, -0.051, -24.974, rotation 199; the login is the zone-in): the
+# zone-in plays 2 (left open); its update on 0 sends nothing, on 1 the 05C [10,0,1756,740,0,1]; its finish sets Status
+# 2 and sends the char to Kamihr Drifts (a setPos: -8.495, 0.454, 487.467, rotation 12); the login's zone-in completes
+# the mission with no event (A Vow of Truth current, the Status var cleared). A GM warp to Western Adoulin: Levil plays
+# A Vow of Truth's 165.
+lists WesternAdoulin/Levil/onTrigger KamihrDrifts/Alpine_Trail/onTrigger KamihrDrifts/onZoneIn/1
+lists KamihrDrifts/onEventFinish/45 MountKamihr/onZoneIn/1 MountKamihr/onEventUpdate/2 MountKamihr/onEventFinish/2
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa StudyingUp current
+login
+trigger Levil                           # 165
+finish
+warp 306.42,-0.051,-24.974 MountKamihr open              # Status 0: nothing
+finish-if-event
+warp -12,-1.05,488.86 KamihrDrifts open             # Status 0: nothing
+finish-if-event
+trigger Alpine_Trail                    # 45
+finish option=0                         # nothing
+trigger Alpine_Trail                    # 45
+finish option=1                         # Status 1, setPos to Mount Kamihr
+tick 400
+login open                              # 2
+update 2 option=0                       # nothing
+update 2 option=1                       # 05C [10,0,1756,740,0,1]
+finish                                  # Status 2, setPos to Kamihr Drifts
+tick 400
+login                                   # zone-in, no event: completed
+warp -85,3.35,12.6 WesternAdoulin
+trigger Levil                           # A Vow of Truth's 165
+finish

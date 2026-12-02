@@ -704,7 +704,10 @@ namespace XI.Zone
             return bf.Status != Battlefield.StatusOpen;
         }
 
-        // CBattlefield::handleDeath: the dying mob's groups hear of it, with how many of each group are dead
+        // CBattlefield::handleDeath: the dying mob's groups hear of it, with how many of each group are dead.
+        // A group member counts dead when it is gone from the zone or StatusEffectContainer.IsDead (CBattleEntity::isDead):
+        // no HP, or in the death/despawn state -- so a mob despawned with its HP intact (e.g. the first Qu'Bia ghost's
+        // onMobEngage despawning its siblings) counts dead here, as the C++ does (battle_entity.cpp:130-133), not alive.
         private void BattlefieldHandleDeath(Battlefield bf, MobEntity dying)
         {
             if (bf.Groups.Count == 0) return;
@@ -713,7 +716,7 @@ namespace XI.Zone
             {
                 int deathCount = 0;
                 foreach (uint id in group.MobIds)
-                    if (!bf.Zone.MobById.TryGetValue(id, out var m) || !m.IsAlive) deathCount++;
+                    if (!bf.Zone.MobById.TryGetValue(id, out var m) || StatusEffectContainer.IsDead(m)) deathCount++;
                 if (!group.MobIds.Contains(dying.Id)) continue;
 
                 if (group.DeathCallback != null)

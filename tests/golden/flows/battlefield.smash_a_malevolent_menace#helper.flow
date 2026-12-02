@@ -1,0 +1,57 @@
+# The Throne Room's Smash! A Malevolent Menace (AMK 14's fight) with two helpers in the leader's party, none with the
+# kupon: main has AMK 14 current at status 0 and the Mega Bonanza Kupon; eve has AMK 14 completed; bob has AMK 14
+# current at status 1 (a GM). Each takes the menu and enters area 1 (onlyInitiator: neither needs the kupon). Riko
+# Kupenreich killed: WON: 32001 to all three; each finish: no title, no experience, no mission change. The rival
+# lines (ASA, RoV, SoA, ACP) keep the other logs' first missions quiet.
+char zone=ThroneRoom pos=-108,-6,0 job=WAR lvl=75
+char eve zone=ThroneRoom pos=-108,-6,0 job=WAR lvl=75
+char bob zone=ThroneRoom pos=-108,-6,0 job=WAR lvl=75
+mission Asa BurgeoningDread current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Amk SmashAMalevolentMenace current
+keyitem MegaBonanzaKupon
+eve: mission Asa BurgeoningDread current
+eve: mission Rov ARhapsodyForTheAges current
+eve: mission Soa Abomination current
+eve: mission Acp ACrystallineProphecyFin current
+eve: mission Amk SmashAMalevolentMenace completed
+bob: mission Asa BurgeoningDread current
+bob: mission Rov ARhapsodyForTheAges current
+bob: mission Soa Abomination current
+bob: mission Acp ACrystallineProphecyFin current
+bob: mission Amk SmashAMalevolentMenace current
+login
+eve: login
+bob: login
+bob: missionstatus Amk 1
+invite eve
+eve: accept
+invite bob
+bob: accept
+trigger _4l1                            # the 32000 menu
+update 32000 option=65                  # index 4, area 1
+finish
+eve: trigger _4l1
+eve: update 32000 option=65
+eve: finish
+bob: trigger _4l1
+bob: update 32000 option=65
+bob: finish
+tick 2000                               # the first tick
+effect 49                               # a GM: Perfect Dodge
+effect 50                               # a GM: Invincible
+effect 522                              # a GM: Elemental Sforzo
+kill RIKO_KUPENREICH                    # allDeath: WON
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+eve: finish-if-event
+bob: finish-if-event
+tick 11000
+tick 10000

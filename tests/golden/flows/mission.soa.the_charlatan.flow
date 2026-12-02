@@ -1,0 +1,36 @@
+# The Charlatan (SoA 4-6-1, mission.soa.the_charlatan): a level 99 Warrior in Western Adoulin (the rival lines, The
+# Charlatan current). Levil plays 40 (256, 0, 127, 0, 0, 0, 1999, 4; no Levil.lua, no default action). A GM warp to
+# Eastern Adoulin, the bag filled. Ploh Trishbahk (Option 0) plays 1538 (257, 16744959, -2, 0, 0, 1487, 1997, 0); its
+# update on 4 sends the 05C [0,0,65535,900], on 2 the 05C [2]; its finish on 1: Adoulin's Refuge +1 cannot be given
+# (ITEM_CANNOT_BE_OBTAINED), the Option var 1, then the handler raises at its exp line (xi.settings.EXP_RATE is nil: no
+# exp; the step's expect-error). Ploh Trishbahk (Option 1) plays 1548 (257, 23, 2964, 0, 0, 1487, 1997, 0), finished on
+# 1 with the bag full: ITEM_CANNOT_BE_OBTAINED, nothing else. The bag emptied: 1548 again; its update on 4 sends
+# [0,0,65535,900], on 0 the 05C of zeros; its finish on 2 gives Ygnas's Resolve +1 (ITEM_OBTAINED) and completes the
+# mission (Royal Blessings current, the Option var cleared). Ploh Trishbahk then answers with Eastern Adoulin's default
+# 563 (DefaultActions; Ploh Trishbahk has no npc Lua): Royal Blessings has no handler there.
+lists WesternAdoulin/Levil/onTrigger EasternAdoulin/Ploh_Trishbahk/onTrigger
+lists EasternAdoulin/onEventUpdate/1538 EasternAdoulin/onEventUpdate/1548 EasternAdoulin/onEventFinish/1538
+lists EasternAdoulin/onEventFinish/1548
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa TheCharlatan current
+login
+trigger Levil                           # 40
+finish
+warp 100,-40.15,-50 EasternAdoulin
+fill-inventory
+trigger Ploh_Trishbahk                  # Option 0: 1538
+update 1538 option=4                    # the long update
+update 1538 option=2                    # updateEvent(2)
+finish option=1 expect-error "attempt to perform arithmetic on field 'EXP_RATE'"
+trigger Ploh_Trishbahk                  # Option 1: 1548
+finish option=1                         # the bag full: nothing
+free-inventory
+trigger Ploh_Trishbahk                  # 1548
+update 1548 option=4                    # the long update
+update 1548 option=0                    # updateEvent(0)
+finish option=2                         # Ygnas's Resolve +1, completed
+trigger Ploh_Trishbahk                  # Royal Blessings has none: the default 563
+finish-if-event

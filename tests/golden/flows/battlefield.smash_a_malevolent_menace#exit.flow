@@ -1,0 +1,38 @@
+# The Throne Room's Smash! A Malevolent Menace (AMK 14's fight): entered as the main flow (the kupon taken). The exit
+# _4l2 (the zone's shared Battlefield.onExitTrigger): 32003, redirected to the char's battlefield; option 0 stays,
+# option 4 leaves; the next tick takes the level restriction off and saves the battlefield effect at tier 0. The kupon
+# again (a GM) and entered again: the exit _4l3, 32003, option 4 leaves; once more with _4l4. The rival lines (ASA,
+# RoV, SoA, ACP) keep the other logs' first missions quiet.
+char zone=ThroneRoom pos=-108,-6,0 job=WAR lvl=75
+mission Asa BurgeoningDread current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Amk SmashAMalevolentMenace current
+keyitem MegaBonanzaKupon
+login
+trigger _4l1                            # the 32000 menu
+update 32000 option=65                  # index 4, area 1
+finish
+tick 2000
+trigger _4l2                            # 32003
+finish option=0                         # stays
+trigger _4l2                            # 32003
+finish option=4                         # left
+tick 10000
+keyitem MegaBonanzaKupon                # a GM: the kupon again (the entry took it)
+trigger _4l1                            # the 32000 menu again
+update 32000 option=65                  # entered
+finish
+tick 2000
+trigger _4l3                            # 32003
+finish option=4                         # left
+tick 10000
+keyitem MegaBonanzaKupon                # a GM
+trigger _4l1                            # the 32000 menu again
+update 32000 option=65                  # entered
+finish
+tick 2000
+trigger _4l4                            # 32003
+finish option=4                         # left
+tick 10000

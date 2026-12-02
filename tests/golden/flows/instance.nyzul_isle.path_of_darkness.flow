@@ -1,0 +1,66 @@
+# Path of Darkness (ToAU 42), the instance run (Nyzul Isle, instance 7700,
+# scripts/zones/Nyzul_Isle/instances/path_of_darkness.lua): a level 75 Warrior in Alzadaal Undersea Ruins by the Runic
+# Seal (the rival lines, Path of Darkness current, status 1 by a GM, the Nyzul Isle Route). The Runic Seal's own script
+# (_20m.lua: xi.instance.onTrigger, the lookup asking rows 7700, 7701 and 7702 in turn) plays 405 (58, -6, 0, 99, 5):
+# the instance's registryRequirements holds. Its update (xi.instance.onEventUpdate, then _20m's NYZUL_INSTANCE 1)
+# requests the instance; the cancelled finish starts 116 (2). In the tick the run is made:
+# xi.instance.onInstanceCreatedCallback (the char set on the run), then the instance's own 405 update (3 x 7) for the
+# char in the entrance zone; onInstanceCreated spawns Amnaf and Naja. 116's finish on option 1
+# (xi.instance.onEventFinish) sends the char to Nyzul Isle; the login is the zone-in (the zone's onInstanceZoneIn: the
+# entry position, its visual packets; onZoneIn's fade-in 51, answered by the login, its finish the zone's). The
+# registration: TIME_TO_COMPLETE 30, the route fades and is taken, the Undersea Ruins Fireflies. GM effects keep the
+# char alive (test setup). Amnaf claimed and brought to 1 HP (unkillable; the 4 Imperial Gears spawn at his engage; his
+# texts); his fight adds 10 progress: the instance's onInstanceProgressUpdate (10 to 19) despawns him, and his despawn
+# adds 10 (20). The 4 gears killed, 15 s after each (each despawn adds 1, the last a tick later): at 24 Naja's Stage 2
+# (her text) and Amnaf spawned again at half HP. Amnaf brought to 1 HP again: the 4 gears spawn again at his engage; 34
+# despawns him (30 to 39), his despawn adds 10 (44). The 4 gears killed: at 48 the Psycheflayer spawns, Naja's Stage 3
+# (her text), the door (_253 + 8) opened. The Psycheflayer killed: his text; his despawn adds 2 (50): the run completed;
+# onInstanceComplete sets status 2 and sends the char to Alzadaal Undersea Ruins at 0, 0, 0. The login's zone-in plays
+# the mission's 7, answered by the login: the mission completed (Fangs of the Lion current).
+char zone=AlzadaalUnderseaRuins pos=125,-2,20 job=WAR lvl=75 nation=1
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Toau PathOfDarkness current
+keyitem NyzulIsleRoute
+login
+missionstatus Toau 1
+trigger _20m
+update 405 option=0
+finish option=1073741824
+tick 1000
+finish option=1
+tick 400
+login
+tick 3000
+effect 49
+effect 50
+effect 522
+kill #17093132
+tick 15000
+kill #17093134
+tick 15000
+kill #17093135
+tick 15000
+kill #17093136
+tick 15000
+kill #17093137
+tick 15000
+tick 15000
+kill #17093132
+tick 15000
+kill #17093134
+tick 15000
+kill #17093135
+tick 15000
+kill #17093136
+tick 15000
+kill #17093137
+tick 15000
+tick 15000
+kill #17093133
+tick 15000
+tick 15000
+tick 400
+login

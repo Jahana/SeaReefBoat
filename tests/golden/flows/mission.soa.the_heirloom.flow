@@ -1,0 +1,20 @@
+# The Heirloom (SoA 2-1-2, mission.soa.the_heirloom): a level 99 Warrior in Western Adoulin (the rival lines, The
+# Heirloom current). Levil plays 103 (an event). A GM warp to Eastern Adoulin, outside trigger area 1; 3 s for
+# xi.player.onGameIn's ZoningIn timer (no trigger area is entered while it is set). Walking into area 1 (around Ploh
+# Trishbahk) plays 1502, whose finish completes the mission (An Aimless Journey current). Out and in again: nothing.
+lists WesternAdoulin/Levil/onTrigger EasternAdoulin/onTriggerAreaEnter/1 EasternAdoulin/onEventFinish/1502
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa TheHeirloom current
+login
+trigger Levil                           # 103
+finish                                  # nothing
+warp 100,-40.15,-50 EasternAdoulin      # outside area 1
+tick 3000                               # ZoningIn cleared
+walk 100,-40.15,-62                     # into area 1: 1502
+finish                                  # completed
+walk 100,-40.15,-50                     # out
+walk 100,-40.15,-62                     # in again, An Aimless Journey current: nothing
+finish-if-event                         # nothing open

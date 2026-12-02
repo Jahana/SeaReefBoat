@@ -1,0 +1,57 @@
+# A Curse from the Past (SoA 3-1-2, mission.soa.a_curse_from_the_past): a level 99 Warrior in Eastern Adoulin (the
+# rival lines, A Curse from the Past current, status 0). Behsa Alehgo (no Eternal Flame) and Erminold (status 0):
+# nothing plays (an event release; neither has an npc Lua or a default action). Ploh Trishbahk (status 0, Option 0)
+# plays 1519, whose finish sets Option 1; then 1520; then 563 (Eastern Adoulin's DefaultActions). Rigobertine (no
+# flame) plays 1521, whose finish gives the Eternal Flame (KEYITEM_OBTAINED) and sets status 1; then 1522; then
+# nothing (an event release). Behsa Alehgo (the flame) plays 1523. Erminold (status 1): nothing. A GM warp to Western
+# Adoulin: Levil plays 138. Fontis Xanira (status 1, no vial, no stone) gives the Vial of Untainted Holy Water
+# (KEYITEM_OBTAINED, status still 1); again (the vial): NOTHING_OUT_OF_ORDINARY (Western Adoulin's DefaultActions).
+# Sunrise Beacon (status 1, no stone, the vial) sets status 2 and gives the Piece of a Stone Wall; again (the stone):
+# NOTHING_OUT_OF_ORDINARY. A GM warp to Eastern Adoulin: Ploh Trishbahk (status 2) plays 1524; Rigobertine (the flame,
+# in the zone again) 1522; Erminold (status 2) 1525, whose finish completes the mission (the Weather Vane Wings,
+# KEYITEM_OBTAINED; The Purgation current, Option cleared).
+lists EasternAdoulin/Behsa_Alehgo/onTrigger EasternAdoulin/Erminold/onTrigger EasternAdoulin/Ploh_Trishbahk/onTrigger EasternAdoulin/Rigobertine/onTrigger EasternAdoulin/onEventFinish/1519 EasternAdoulin/onEventFinish/1521 EasternAdoulin/onEventFinish/1525 WesternAdoulin/Fontis_Xanira/onTrigger WesternAdoulin/Sunrise_Beacon/onTrigger WesternAdoulin/Levil/onTrigger
+char zone=EasternAdoulin pos=66,-40.15,0 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa ACurseFromThePast current
+login
+trigger Behsa_Alehgo                    # no flame: nothing
+finish-if-event
+trigger Erminold                        # status 0: nothing
+finish-if-event
+trigger Ploh_Trishbahk                  # status 0, Option 0: 1519
+finish                                  # Option 1
+trigger Ploh_Trishbahk                  # 1520
+finish
+trigger Ploh_Trishbahk                  # 563 (DefaultActions)
+finish-if-event
+trigger Rigobertine                     # no flame: 1521
+finish                                  # flame, status 1
+trigger Rigobertine                     # 1522
+finish
+trigger Rigobertine                     # nothing
+finish-if-event
+trigger Behsa_Alehgo                    # flame: 1523
+finish
+trigger Erminold                        # status 1: nothing
+finish-if-event
+warp -85,3.35,12.6 WesternAdoulin
+trigger Levil                           # 138
+finish
+trigger Fontis_Xanira                   # status 1, no vial, no stone: the vial (status 1)
+finish-if-event
+trigger Fontis_Xanira                   # the vial: NOTHING_OUT_OF_ORDINARY (DefaultActions)
+finish-if-event
+trigger Sunrise_Beacon                  # status 1, no stone, the vial: status 2, the stone
+finish-if-event
+trigger Sunrise_Beacon                  # the stone: NOTHING_OUT_OF_ORDINARY (DefaultActions)
+finish-if-event
+warp 66,-40.15,0 EasternAdoulin
+trigger Ploh_Trishbahk                  # status 2: 1524
+finish
+trigger Rigobertine                     # the flame, in the zone again: 1522
+finish
+trigger Erminold                        # status 2: 1525
+finish                                  # completed: Weather Vane Wings, The Purgation current

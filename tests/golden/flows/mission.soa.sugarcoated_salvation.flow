@@ -1,0 +1,26 @@
+# Sugarcoated Salvation (SoA 4-5-3, mission.soa.sugarcoated_salvation): a level 99 Warrior in Western Adoulin (the rival
+# lines, Sugarcoated Salvation current), holding the Suffering Sacchariferous. Levil plays 40 (256, 0, 255, 0, 0, 26018,
+# 4095, 4; no Levil.lua, no default action). A GM warp to the Celennia Memorial Library: Andreine plays 8 (284, 1316886,
+# 2963, 28635, 0, 0, 0, 0; an event); its finish does nothing (no handler). A GM warp to Eastern Adoulin: Ploh Trishbahk
+# plays 1537 (257, -1, 255, 0, 66977790, 8338494, 4095, 0), whose finish takes the Suffering Sacchariferous
+# (LOST_KEYITEM) and completes the mission (the Sepulcher Ensign, KEYITEM_OBTAINED; Arciela's Resolve current). Ploh
+# Trishbahk then plays Arciela's Resolve's 1546.
+lists WesternAdoulin/Levil/onTrigger CelenniaMemorialLibrary/Andreine/onTrigger EasternAdoulin/Ploh_Trishbahk/onTrigger
+lists EasternAdoulin/onEventFinish/1537
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa SugarcoatedSalvation current
+keyitem SufferingSacchariferous
+login
+trigger Levil                           # 40
+finish
+warp -115,-2.15,-93 CelenniaMemorialLibrary
+trigger Andreine                        # 8 (an event)
+finish                                  # nothing
+warp 100,-40.15,-50 EasternAdoulin
+trigger Ploh_Trishbahk                  # 1537
+finish                                  # the KI taken, completed: the Sepulcher Ensign
+trigger Ploh_Trishbahk                  # Arciela's Resolve's 1546
+finish

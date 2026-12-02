@@ -1,0 +1,44 @@
+# AMK 13 current in Beaucedine Glacier. Progress 0: no part answers the Lonely Evergreen, its DefaultActions text
+# (6590). Progress 1 (a GM): 504; option 0 changes nothing, option 1 sets the need to zone. Part 2-b: the Evergreen
+# 503; the Goblin Grenadier without the Map of the Northlands Area 509; with the map (a GM) and no pip set 508 (390),
+# whose finish rolls the pip set; the six pips 510-515, each with its position (x, z, y times 1000), its element (pip
+# set 7's: 4, 1, 1, 3, 4, 3) and the map. With a pip set the Grenadier's messageSpecial of GRENADIER_DAY_HINT, not in
+# Beaucedine Glacier's IDs.lua, raises (expect-error); the Grenadier's DefaultActions event 509 answers in its place.
+# The rival lines (ASA, RoV, SoA, ACP) keep the other logs' first missions quiet.
+uncovered: 3/-/onEventUpdate:507 -- 507 is played only by the Goblin Grenadier's reply in part 2-b, after its messageSpecial of GRENADIER_DAY_HINT, which Beaucedine Glacier's IDs.lua lacks: the nil text raises first (this flow's last step), and no other script plays 507 in Beaucedine Glacier; only a GM's !cs plays it otherwise (GM-only, ruled unreachable 2026-11-12)
+uncovered: 3/-/onEventFinish:507 -- 507 never plays (the update's waiver above): the Grenadier's reply raises before it, and no other script plays 507 in Beaucedine Glacier; only a GM's !cs plays it otherwise (GM-only, ruled unreachable 2026-11-12)
+char zone=BeaucedineGlacier pos=-160,-80,178 job=WAR lvl=75
+mission Asa BurgeoningDread current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Amk AChallengeYouCouldBeAWinner current
+login
+trigger Lonely_Evergreen                # progress 0: no part answers
+finish-if-event
+charvar Mission[10][12]progress 1       # a GM
+trigger Lonely_Evergreen                # 504
+finish option=0                         # nothing
+trigger Lonely_Evergreen                # 504
+finish option=1                         # needToZone
+trigger Lonely_Evergreen                # 503
+finish
+trigger Goblin_Grenadier                # no map: 509
+finish
+keyitem MapOfTheNorthlandsArea          # a GM
+trigger Goblin_Grenadier                # no pip set: 508
+finish                                  # the pip set rolled
+trigger Northwestern_Pip                # 510
+finish
+trigger Western_Pip                     # 511
+finish
+trigger Southwestern_Pip                # 512
+finish
+trigger Northeastern_Pip                # 513
+finish
+trigger Eastern_Pip                     # 514
+finish
+trigger Southeastern_Pip                # 515
+finish
+trigger Goblin_Grenadier expect-error "bad argument #2 (number expected, got nil)" # the pip set held
+finish-if-event

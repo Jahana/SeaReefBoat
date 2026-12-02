@@ -1,0 +1,19 @@
+# Rumors from the West, no zone-in cutscene in the Mog House: a level 99 Warrior of nation 0 logging into Northern San
+# d'Oria (the rival lines, Rumors from the West current). The login's zone-in plays 878 (left open, finished: bit 0,
+# status 1); a GM sets the status back to 0. Through the zone's Mog House line the char is in the Mog House
+# (chars.moghouse set to the char) and the zone-in plays nothing with bit 0 clear. No later step changes
+# chars.moghouse, so player:inMogHouse() stays true through the GM warps to Southern San d'Oria and back into Northern
+# San d'Oria, and that zone-in plays nothing either.
+lists NorthernSanDoria/onZoneIn/1
+char zone=NorthernSanDoria pos=-240,7,57.9 job=WAR lvl=99 nation=0
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa RumorsFromTheWest current
+login open                              # bit 0 clear: 878
+finish                                  # bit 0 set: status 1
+missionstatus Soa 0                     # a GM: bit 0 clear again
+zoneline NorthernSanDoria               # the Mog House: nothing
+warp 97.4,0.0,113.6 SouthernSanDoria    # chars.moghouse still set: nothing
+warp -240,7,57.9 NorthernSanDoria open  # chars.moghouse still set: nothing
+finish                                  # nothing open

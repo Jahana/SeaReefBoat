@@ -1,0 +1,48 @@
+# A Grave Mistake (SoA 4-4-3, mission.soa.a_grave_mistake): a level 99 Warrior in Western Adoulin (the rival lines, A
+# Grave Mistake current). Levil plays 40 (256, 0, 0, 3, 1, 0, -1, 4: utils.MAX_UINT32 read as signed) (no Levil.lua, no
+# default action). A GM warp to Eastern Adoulin: Ploh Trishbahk (Status 0) plays 1541 (257, 16744959, -4096, 0, 4063,
+# 1999, 1999, 0). A GM warp to Rala Waterways: Sainene (bit 0 clear) plays 372, whose finish sets the Status var's bit 0
+# (1); again (bit 0 set): 320. The Stout Weir (no fuse) plays 371, whose finish sets bit 2 (Status 5) and gives the
+# Broken Fuse (KEYITEM_OBTAINED); again (the fuse held): 373. Eastern Adoulin: Ploh Trishbahk (Status 5) plays 1541.
+# Rala Waterways: the Waterways Overlook (bit 1 clear) sets bit 1 (Status 7) and sends A_QUICK_GLANCE_REVEALS; again
+# (bit 1 set): A_QUICK_GLANCE_REVEALS, no write. Eastern Adoulin: Ploh Trishbahk (Status 7) plays 1534 (257, 0, 5, 0,
+# 67108863, 1081558, 4095, 0), whose finish completes the mission (An Emergency Convocation current, the Status var
+# cleared), takes the Broken Fuse (LOST_KEYITEM) and sets An Emergency Convocation's mustZone var (257, Eastern
+# Adoulin). Ploh Trishbahk then plays An Emergency Convocation's 1542 (its mustZone set).
+lists WesternAdoulin/Levil/onTrigger EasternAdoulin/Ploh_Trishbahk/onTrigger EasternAdoulin/onEventFinish/1534
+lists RalaWaterways/Sainene/onTrigger RalaWaterways/Stout_Weir/onTrigger RalaWaterways/Waterways_Overlook/onTrigger
+lists RalaWaterways/onEventFinish/371 RalaWaterways/onEventFinish/372
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa AGraveMistake current
+login
+trigger Levil                           # 40
+finish
+warp 100,-40.15,-50 EasternAdoulin
+trigger Ploh_Trishbahk                  # Status 0: 1541
+finish
+warp 309.9,-5.77,-68.8 RalaWaterways
+trigger Sainene                         # bit 0 clear: 372
+finish                                  # bit 0
+trigger Sainene                         # bit 0 set: 320
+finish
+warp -426,-1,-148.2 RalaWaterways
+trigger Stout_Weir                      # no fuse: 371
+finish                                  # bit 2, the Broken Fuse
+trigger Stout_Weir                      # the fuse held: 373
+finish
+warp 100,-40.15,-50 EasternAdoulin
+trigger Ploh_Trishbahk                  # Status 5: 1541
+finish
+warp -16.5,-6.06,37.43 RalaWaterways
+trigger Waterways_Overlook              # bit 1, A_QUICK_GLANCE_REVEALS
+finish-if-event
+trigger Waterways_Overlook              # bit 1 set: A_QUICK_GLANCE_REVEALS
+finish-if-event
+warp 100,-40.15,-50 EasternAdoulin
+trigger Ploh_Trishbahk                  # Status 7: 1534
+finish                                  # completed: the fuse taken, An Emergency Convocation's mustZone
+trigger Ploh_Trishbahk                  # An Emergency Convocation, mustZone: 1542
+finish

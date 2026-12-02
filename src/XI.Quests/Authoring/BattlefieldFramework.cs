@@ -629,8 +629,8 @@ namespace XI.Quests.Authoring
             OnBattlefieldEnterOwn();
         }
 
-        // battlefield.lua:1094
-        public void OnBattlefieldEnterOwn()
+        // battlefield.lua:1094. Private: a port that called it would skip the Lua modules' override chain
+        private void OnBattlefieldEnterOwn()
         {
             var player = Player;
             var battlefield = Bf;

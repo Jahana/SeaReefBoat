@@ -1,0 +1,33 @@
+# The Beginning (RoV 1-5, mission.rov.the_beginning): Selbina's Pacomart (his script starts 179 from Flames of Prayer
+# on; default 180), then Norg. A level 75 Warrior of Bastok with it current in Selbina. Status 2 (a GM): the trigger's
+# test fails and his script starts nothing (The Beginning is before Flames of Prayer): the default 180. Status 1 (a GM):
+# the progress event 179; finished with 0: nothing; again, finished with 1: set down at (0, 0, 0) in Norg (the mission's
+# finish, and his script's finish, which sets the same); the login there. Heillal (no script): the progress event 281
+# beats his default 64; finished. By the Oaken Door: Comitiolus: DIDYA_GET_BUMPED (priority 1005); _700: 276 (1005);
+# finished: completed (the Reisenjima Sanctorium Orb; Flames of Prayer current, status 0). Flames of Prayer current:
+# Comitiolus' default 72; Heillal's default 64.
+lists Selbina/Pacomart/onTrigger Selbina/onEventFinish/179 Norg/_700/onTrigger Norg/Comitiolus/onTrigger Norg/Heillal/onTrigger Norg/onEventFinish/276 Norg/onEventFinish/281
+char zone=Selbina pos=-10.3,-7.287,-6.742 job=WAR lvl=75 nation=1
+mission Rov TheBeginning current
+login
+missionstatus Rov 2                      # a GM: the Mhaura path
+trigger Pacomart                         # status 2: the default 180
+finish-if-event
+missionstatus Rov 1                      # a GM: the Selbina path
+trigger Pacomart                         # 179
+finish option=0                          # nothing
+trigger Pacomart                         # 179
+finish option=1                          # set down in Norg
+tick 400                                 # the zone change
+login                                    # in Norg
+warp 28,-5.8,2.3 Norg
+trigger Heillal                          # 281
+finish
+warp 98,-7,-12 Norg
+trigger Comitiolus                       # DIDYA_GET_BUMPED
+trigger _700                             # 276
+finish                                   # the orb; completed (Flames of Prayer current)
+trigger Comitiolus                       # the default 72
+finish-if-event
+trigger Heillal                          # the default 64
+finish-if-event

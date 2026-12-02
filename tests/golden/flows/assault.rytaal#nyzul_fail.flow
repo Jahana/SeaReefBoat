@@ -1,0 +1,18 @@
+# Rytaal after a failed Nyzul Isle Investigation. With NYZUL_ENABLED on (a setting), the PSC badge and an ID tag:
+# Sorrowful Sage's option 817 (selection 1, mission 51) sets current assault 51, takes the tag and gives the Nyzul Isle
+# orders (KEYITEM_OBTAINED). Then AssaultFailed 1 and Assault_Armband 1 (GM steps). Rytaal says NYZUL_FAIL (messageText
+# from the char, not ASSAULT_FAILED), clears the current assault (none completed), takes the orders (no map to take) and
+# clears the vars; it starts no event. Talking again: 268, the stock made (3 tags).
+char zone=AhtUrhganWhitegate pos=114,-1,-42 job=WAR lvl=75
+mission Toau KnightOfGold current
+keyitem PscWildcatBadge
+keyitem ImperialArmyIdTag
+setting NYZUL_ENABLED true
+login
+trigger Sorrowful_Sage
+finish option=817
+charvar AssaultFailed 1
+charvar Assault_Armband 1
+trigger Rytaal
+trigger Rytaal
+finish option=0

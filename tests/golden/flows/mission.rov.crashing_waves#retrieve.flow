@@ -1,0 +1,33 @@
+# Crashing Waves (RoV 2-2) with a full bag: a level 75 Warrior of Bastok with it current and CoP The Road Forks (325)
+# current, after the zone-in lock, the bag filled (a GM). Area 1: 10244 (0, 0, 0, 0); finished: no free slot:
+# MYSTIC_RETRIEVER, Retrieve 1. Out and in (Retrieve 1, Status 0): the event 10245; finished: Status 1. Out and in
+# (Status 1): no event. The Mystic Retriever (Retrieve 1): npcUtil.giveItem fails (ITEM_CANNOT_BE_OBTAINED), no
+# completion, no reply (no default either: a release). The bag emptied (a GM). The Mystic Retriever: the Cipher: Tenzen
+# II (ITEM_OBTAINED), completed (Call to Serve current; the vars cleared), no reply. Again: no handler: a release.
+lists RuludeGardens/onTriggerAreaEnter/1 RuludeGardens/Mystic_Retriever/onTrigger RuludeGardens/onEventFinish/10244 RuludeGardens/onEventFinish/10245
+char zone=RuludeGardens pos=0,3,10 job=WAR lvl=75 nation=1
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Soa Abomination current
+mission Cop TheRoadForks current
+mission Rov CrashingWaves current
+login
+tick 1000                                # past the zone-in lock
+tick 1000
+tick 1000
+fill-inventory                           # a GM
+walk 0,3,50                              # 10244
+finish                                   # MYSTIC_RETRIEVER, Retrieve 1
+walk 0,3,10                              # out
+walk 0,3,50                              # Retrieve 1: 10245
+finish                                   # Status 1
+walk 0,3,10                              # out
+walk 0,3,50                              # Status 1: no event
+finish-if-event
+trigger Mystic_Retriever                 # ITEM_CANNOT_BE_OBTAINED, no completion
+finish-if-event
+free-inventory                           # a GM
+trigger Mystic_Retriever                 # the cipher, completed
+finish-if-event
+trigger Mystic_Retriever                 # no handler: a release
+finish-if-event

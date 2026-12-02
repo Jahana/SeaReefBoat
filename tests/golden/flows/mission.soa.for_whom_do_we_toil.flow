@@ -1,0 +1,28 @@
+# For Whom Do We Toil? (SoA 2-5-2, mission.soa.for_whom_do_we_toil): a level 99 Warrior in Western Adoulin (the rival
+# lines, For Whom Do We Toil? current). Levil plays 126 (an event). A GM warp to Rala Waterways at status 0: the zone-in
+# plays 356 (left open), whose finish sets status 1. Sluice Gate #6 plays 343 (status 1, failCount under 3, the Timer 0
+# has come); finished on option 1 (a wrong password) twice: failCount 1, then 2; at failCount 2 it plays 343 again,
+# finished on option 2 (no answer): status 2. At status 2 the gate completes the mission and answers no action: the Note
+# Detailing Seditious Plans (KEYITEM_OBTAINED), Aiming for Ygnas current, failCount cleared. Then the gate shows
+# DefaultActions' NOTHING_HAPPENS.
+lists WesternAdoulin/Levil/onTrigger RalaWaterways/onZoneIn/1 RalaWaterways/Sluice_Gate_6/onTrigger RalaWaterways/onEventFinish/356 RalaWaterways/onEventFinish/343
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa ForWhomDoWeToil current
+login
+trigger Levil                           # 126
+finish                                  # nothing
+warp -561.5,-5.768,61.5 RalaWaterways open             # status 0: 356
+finish                                  # status 1
+trigger Sluice_Gate_6                   # 343
+finish option=1                         # failCount 1
+trigger Sluice_Gate_6                   # 343
+finish option=1                         # failCount 2
+trigger Sluice_Gate_6                   # failCount 2: 343
+finish option=2                         # status 2
+trigger Sluice_Gate_6                   # status 2: completed
+finish-if-event
+trigger Sluice_Gate_6                   # Aiming for Ygnas current
+finish-if-event

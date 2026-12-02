@@ -1,0 +1,19 @@
+# Budding Prospects (SoA 2-1-0, mission.soa.budding_prospects): a level 99 Warrior in Western Adoulin (the rival
+# lines, Budding Prospects current, Flavors of Our Lives not begun, the mission's Timer 0). Levil plays 102 (an
+# event). Masad answers nothing (the mission's handler returns nil: the quest not completed, no Timer; no quest of his
+# answers). Flavors of Our Lives completed (a GM): Masad plays 8, whose finish completes the mission (The Light
+# Shining in Your Eyes current).
+lists WesternAdoulin/Levil/onTrigger WesternAdoulin/Masad/onTrigger WesternAdoulin/onEventFinish/8
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa BuddingProspects current
+login
+trigger Levil                           # 102
+finish                                  # nothing
+trigger Masad                           # nothing
+finish-if-event
+quest Adoulin.FlavorsOfOurLives completed  # a GM
+trigger Masad                           # the quest completed: 8
+finish                                  # completed

@@ -1,0 +1,26 @@
+# quest rework C5 CO6: the medal-rank gate on the San d'Oria supply offer, and the proof that a refused accept never
+# spends the credit. A level 99 Warrior of San d'Oria with one credit, starting at Rasdinice, climbing the medal ranks.
+# Materiel Storm II (op 92, rank 5) is UNGATED (no x16-clears prerequisite); Stock and Awe II (op 82, rank 4) is x16-unlock
+# gated on 16 server-wide clears of Stock and Awe I (op 81). This char has no clears, so op 82 stays unlock-locked even
+# once its rank is met -- the rank gate and the unlock gate are independent. Both ops have a sourced materiel pool (both
+# Offerable).
+#   rank 0: accept Materiel Storm II (op 92, rank 5) -> ops:accept:refused (rank 0 < 5); the credit is untouched
+#   rank 3 (three medals): accept Stock and Awe II (op 82, rank 4) -> ops:accept:refused (rank 3 < 4); untouched
+#   rank 4 (four medals): accept Stock and Awe II (op 82, rank 4) -> the rank gate opens, but the x16 unlock is still
+#     locked (0 clears) -> ops:accept, other (OpsAcceptOther: no credit spent, no current op, no 0x056) -- the credit
+#     survived all three refusals. The x16-unlock RELEASE (rank + unlock both met -> a real accept) and the no-credit
+#     port arm are proven by campaignops.supply_unlock.flow.
+char zone=SouthernSanDoriaS pos=-8.029,1.2,-34.919 job=WAR lvl=99
+login
+allegiance 1
+charvar [campaign]opCredits 1
+trigger Rasdinice
+finish option=6029313
+keyitem BronzeRibbonOfService
+keyitem BrassRibbonOfService
+keyitem AlliedRibbonOfBravery
+trigger Rasdinice
+finish option=5373953
+keyitem AlliedRibbonOfGlory
+trigger Rasdinice
+finish option=5373953

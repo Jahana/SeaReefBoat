@@ -1,0 +1,20 @@
+# Crashing Waves (RoV 2-2): Ru'Lude Gardens' trigger area 1. A level 75 Warrior of Bastok with it current and CoP
+# Sheltering Doubt (368) current (Tenzen free; A Vessel Without a Captain completed), after the zone-in lock. Into area
+# 1: the progress event 10244 (1, 1, 1, 0); finished: the Cipher: Tenzen II (npcUtil.giveItem, ITEM_OBTAINED), completed
+# (Call to Serve current). Out of the area and in again: Call to Serve has no Ru'Lude handler: no event.
+lists RuludeGardens/onTriggerAreaEnter/1 RuludeGardens/onEventFinish/10244 RuludeGardens/onEventFinish/10245
+char zone=RuludeGardens pos=0,3,10 job=WAR lvl=75 nation=1
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Soa Abomination current
+mission Cop ShelteringDoubt current
+mission Rov CrashingWaves current
+login
+tick 1000                                # past the zone-in lock
+tick 1000
+tick 1000
+walk 0,3,50                              # 10244 (1, 1, 1, 0)
+finish                                   # the cipher, completed
+walk 0,3,10                              # out
+walk 0,3,50                              # no event
+finish-if-event

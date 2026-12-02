@@ -8,7 +8,7 @@
 // starts 240, whose finish sets Prog 1; Ratihb at Prog 1 without the Life Float once Wait has passed (or is 0): 798 (the
 // float again, Wait = JstMidnight()); the Cutter at Prog 2: 238; the Arrapago zone-in from The Ashu Talif at Prog 2:
 // 238; 238's finish completes it (Corsair's Tricorne, Paragon of Corsair Excellence). Prog 1 -> 2 is the instance's own
-// (zones/The_Ashu_Talif/instances/against_all_odds.lua, onInstanceComplete: Prog 2, Wait 0), not this file's.
+// (Instances/TheAshuTalif/AgainstAllOdds.cs, onInstanceComplete: Prog 2, Wait 0), not this file's.
 // Kept as the Lua has it: area 5's 797 on every entry while available; 238's finish ignores complete's result; the
 // zone-in's 238 ignores the char's position.
 using XI.Quests;

@@ -9,7 +9,7 @@ using XI.Script;
 using XI.Zone;
 
 // XI.Verify.Missions3.Live -- live gate for the remaining mission logs driven end to end as a client drives them,
-// through the mission interaction container (xi.mission, scripts/missions/wotg, soa, rov, acp, amk, asa, tvr): Wings
+// through the mission interaction container (xi.mission: scripts/missions/wotg, soa, asa; RoV, ACP, TVR, AMK on C#): Wings
 // of the Goddess, Seekers of Adoulin, Rhapsodies of Vana'diel and the add-on scenarios. The 0x00A login and its
 // zone-in cutscenes, 0x05B event ends and updates, 0x05C EVENTENDXZY (a battlefield's arena asked for), 0x015 moves,
 // 0x01A Talk and Attack, 0x036 trades and 0x05E zone lines, and every step's effect: the mission log
@@ -2573,11 +2573,16 @@ internal static class Program
         Check("  option 2: updateEvent(2)", "2", Upd());
         EventEnd(1529, 1);
         // the finish's addExp(500 * xi.settings.EXP_RATE): EXP_RATE lives in xi.settings.main, the product of a nil is the
-        // script's own error, after the reward and the complete
+        // script's own error, after the reward and the complete, caught by the interaction framework's handler pcall
+        // ("Error running handler") on Lua, by the C# handler runner on C# (quest rework C3 S6: "quests:
+        // mission.soa.the_lightsland <handler>: attempt to perform arithmetic on field 'EXP_RATE' (a nil value)")
         ushort refuge = ushort.Parse(Lua("report(xi.item.ADOULINS_REFUGE)"));
+        bool ExpRateError(string l) =>
+            (l.Contains("Error running handler") || l.Contains("quests: mission.soa.the_lightsland ")) &&
+            l.Contains("EXP_RATE");
         Check("  option 1: Adoulin's Refuge, The Lightsland complete, The Light of Dawn Comes current with its Timer; addExp's nil EXP_RATE errors",
               $"1/{SoaId("THE_LIGHT_OF_DAWN_COMES")},0/{VanaTime.CountDays(vanaTicks) + 1}/True",
-              $"{Qty(refuge)}/{Mission(LogSoa)}/{AVar(SoaId("THE_LIGHT_OF_DAWN_COMES"), "Timer")}/{log.Any(l => l.Contains("Error running handler") && l.Contains("EXP_RATE"))}");
+              $"{Qty(refuge)}/{Mission(LogSoa)}/{AVar(SoaId("THE_LIGHT_OF_DAWN_COMES"), "Timer")}/{log.Any(ExpRateError)}");
 
         Console.WriteLine("SoA 4-3-9 The Light of Dawn Comes from the East");
         Warp(-87.2f, 3.35f, 14.7f, WesternAdoulin);
@@ -3699,7 +3704,15 @@ internal static class Program
             int n = 0;
             for (int i = 0; n < max && i < max * 3 && !done(); i++)
             {
-                if (Qty(tool) == "0") Lua($"player:addItem({tool}, 12)");
+                if (Qty(tool) == "0")
+                {
+                    // HELM yields pile up in the bag; on the trade that zeroes the tool a yield can reclaim the
+                    // freed slot, leaving the bag full and the tool gone, so this restock silently no-ops and the
+                    // Slot(tool) below throws on a missing row. Empty the yields first (key items are a separate
+                    // container, so done()'s key-item count is untouched) to keep the restock and Slot(tool) sound.
+                    Lua("for slot = 1, 80 do local it = player:getStorageItem(0, slot, 255) if it then player:delItem(it:getID(), it:getQuantity()) end end");
+                    Lua($"player:addItem({tool}, 12)");
+                }
                 var pt = zone.ZoneInfoOf(c.Zone).Npcs.FirstOrDefault(p => p.Name == point && p.Status == NpcEntity.StatusNormal);
                 if (pt == null) { Tick(5000); continue; }
                 Near(pt.Id);
@@ -4009,11 +4022,16 @@ internal static class Program
               Ev());
         EndAny();
         // the Grenadier's handler: messageSpecial(text.GRENADIER_DAY_HINT, ...) before its 507, but Beaucedine Glacier's
-        // IDs.lua has no GRENADIER_DAY_HINT: a nil message id, the handler's error (caught by the framework), no 507
-        int handlerErrors = log.Count(l => l.Contains("Error running handler"));
+        // IDs.lua has no GRENADIER_DAY_HINT: a nil message id, the handler's error (caught by the framework's pcall on
+        // Lua, "Error running handler"; by the C# handler runner on C#, quest rework C3 A3: "quests:
+        // mission.amk.a_challenge_you_could_be_a_winner <handler>: bad argument #2 ..."), no 507
+        bool GrenadierError(string l) =>
+            l.Contains("Error running handler") ||
+            (l.Contains("quests: mission.amk.a_challenge_you_could_be_a_winner ") && l.Contains("bad argument #2"));
+        int handlerErrors = log.Count(GrenadierError);
         TalkTo("Goblin_Grenadier");
         Check("the Grenadier with the set: the handler errors (no GRENADIER_DAY_HINT in IDs.lua), no 507",
-              "True/False", $"{log.Count(l => l.Contains("Error running handler")) > handlerErrors}/{Cur() == "507"}");
+              "True/False", $"{log.Count(GrenadierError) > handlerErrors}/{Cur() == "507"}");
         EndAny();
         // 507's option 5 (the answer right, no hint) a GM's: the Pocket Mogbomb, the zone requirement lifted
         Lua("player:addKeyItem(xi.keyItem.POCKET_MOGBOMB) player:needToZone(false)");
@@ -4174,11 +4192,17 @@ internal static class Program
         TradeTo("Trodden_Snow", (Slot(otherKit), 1));
         Check("Qufim's Trodden Snow, another kit traded: no event", "none", Cur());
         // the handler's npcUtil.tradeMatches(trade, { asaKit, 1 }) takes each entry as an { id, qty } table: entry[1] on a
-        // number, the handler's error (caught by the framework), no 44 for any kit
-        int tradeErrors = log.Count(l => l.Contains("Error running handler") && l.Contains("npc_util"));
+        // number, the handler's error (caught by the framework on Lua; on C#, quest rework C3 A3, by the C# handler
+        // runner: "quests: mission.asa.that_which_curdles_blood <handler>: ... attempt to index local 'entry' ..."), no
+        // 44 for any kit
+        bool KitError(string l) =>
+            (l.Contains("Error running handler") && l.Contains("npc_util")) ||
+            (l.Contains("quests: mission.asa.that_which_curdles_blood ") &&
+             l.Contains("attempt to index local 'entry'"));
+        int tradeErrors = log.Count(KitError);
         TradeTo("Trodden_Snow", (Slot(ushort.Parse(kit)), 1));
         Check("  the Option's kit traded: the handler errors (tradeMatches given a flat list), no 44", "True/False",
-              $"{log.Count(l => l.Contains("Error running handler") && l.Contains("npc_util")) > tradeErrors}/{Cur() == "44"}");
+              $"{log.Count(KitError) > tradeErrors}/{Cur() == "44"}");
         EndAny();
         // 44's finish a GM's: the mission's reward (the six seals), the kit taken
         Lua($"player:delItem({kit}, 1) player:completeMission({LogAsa}, {AsaId("THAT_WHICH_CURDLES_BLOOD")}) " +
@@ -4246,13 +4270,17 @@ internal static class Program
                                 "DireBat", "LagoonSahagin", "DeltaSahagin", "CoastalSahagin", "Mousse", "RobberCrab", "ShoreSahagin" };
         ushort soulPlate = ushort.Parse(It("SOUL_PLATE"));
         void Plate(string sig) => Lua($"local p = player:addItem({{ id = {soulPlate}, silent = true }}) p:setExData({{ signature = '{sig}', zoneId = 176, level = 40 }})");
-        int plateErrors = log.Count(l => l.Contains("Error running handler") && l.Contains("npc_util"));
+        // the handler's error: the framework's on Lua, the C# handler runner's on C# (quest rework C3 A3)
+        bool PlateError(string l) =>
+            (l.Contains("Error running handler") && l.Contains("npc_util")) ||
+            (l.Contains("quests: mission.asa.enemy_of_the_empire_i ") && l.Contains("attempt to index local 'entry'"));
+        int plateErrors = log.Count(PlateError);
         Plate(signatures[m1 - 1]);
         TradeTo("Andrause", (Slot(soulPlate), 1));
         // the handler's npcUtil.tradeMatches(trade, { xi.item.SOUL_PLATE, 1 }) (a flat list, as That Which Curdles Blood's):
         // entry[1] on a number, the handler's error, no 241 (nor 242) for any plate
         Check("  a requested mob's plate traded: the handler errors (tradeMatches given a flat list), no 241", "True/none/-",
-              $"{log.Count(l => l.Contains("Error running handler") && l.Contains("npc_util")) > plateErrors}/{Cur()}/{AsaVar("Plates")}");
+              $"{log.Count(PlateError) > plateErrors}/{Cur()}/{AsaVar("Plates")}");
         EndAny();
         Lua($"player:delItem({soulPlate}, 1)");
         // the three trades' var updates a GM's, 241 started by a GM after each: its updates and finish the script's

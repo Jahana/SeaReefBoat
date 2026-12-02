@@ -1,0 +1,27 @@
+# Bugard in the Clouds (battlefield.bugard_in_the_clouds, Monarch Linn, the key item MONARCH_BEARD). The entry NPC's
+# trigger and the zone's battlefield events are Ancient Vows' [960] (C#), the zone's first content (the trace's order
+# lines). The exits. A level 75 Warrior with the Monarch Beard: SD_Entrance triggered, area 1 entered (the key item
+# used up); inside, SD_BCNM_Exit_1 and SD_BCNM_Exit_2 each triggered (32003) and finished with 0 (still inside),
+# SD_BCNM_Exit_3 triggered and finished with 4 (leaveBattlefield, out); warped back by a GM (the zone-in gives the
+# battlefield effect back), SD_Entrance triggered: the framework's onEntryTrigger asks checkRequirements as no
+# registrant, which wants every member's key item, used up: no menu. Step by step: trigger SD_Entrance: event 32000
+# (0,0,0,52). update 32000 option=65: TORN_FROM_YOUR_HANDS (MONARCH_BEARD); ENTERING_THE_BATTLEFIELD_FOR (4);
+# MEMBERS_OF_YOUR_ALLIANCE (18); TIME_LIMIT_FOR_THIS_BATTLE_IS (15); the update [2,4,0,900]; the key item taken
+# (chars.keyitems). trigger SD_BCNM_Exit_1: event 32003. trigger SD_BCNM_Exit_2: event 32003. trigger SD_BCNM_Exit_3:
+# event 32003. warp -37.6,-3.35,-540 MonarchLinn: effects added: BATTLEFIELD (254). trigger SD_Entrance: GLOWING_MIST
+# (DefaultActions.lua).
+lists MonarchLinn/SD_Entrance/onTrigger MonarchLinn/SD_BCNM_Exit_1/onTrigger MonarchLinn/SD_BCNM_Exit_2/onTrigger MonarchLinn/SD_BCNM_Exit_3/onTrigger MonarchLinn/onEventUpdate/32003 MonarchLinn/onEventFinish/32003
+char zone=MonarchLinn pos=-37.6,-3.35,-540 job=WAR lvl=75
+keyitem MonarchBeard
+login
+trigger SD_Entrance
+update 32000 option=65
+finish
+trigger SD_BCNM_Exit_1
+finish option=0
+trigger SD_BCNM_Exit_2
+finish option=0
+trigger SD_BCNM_Exit_3
+finish option=4
+warp -37.6,-3.35,-540 MonarchLinn
+trigger SD_Entrance

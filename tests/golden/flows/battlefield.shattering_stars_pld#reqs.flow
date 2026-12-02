@@ -1,0 +1,61 @@
+# Shattering Stars (PLD) (battlefield.shattering_stars_pld#reqs, Qu'Bia Arena): six chars at BC_Entrance; the zone's
+# entry hooks are its first content's, Battlefield[527], Awful Autopsy, (every trace's `order
+# 206/BC_Entrance/onTrade=Battlefield[527]`; Lua at the record, C# since B5). Main (a level 66 Paladin at level cap 70,
+# Shattering Stars accepted with Quest[3][132]tradedTestimony 1 (GMs), one Paladin's Testimony): a trigger with no trade
+# (a testimony fight's registrant must trade): NO_BATTLEFIELD_ENTRY 7255, then the release, no menu; a trade of the Dark
+# Knight's Testimony (Shattering Stars (DRK)'s, which wants a Dark Knight): 7255. Each other trades a Paladin's
+# Testimony, all else as main: bob a level 65 Paladin (the level alone): 7255; cat with tradedTestimony 0 (the var
+# alone): 7255; dan with the quest available and tradedTestimony 1 (accepted alone): 7255; eve with it completed and
+# tradedTestimony 0 (completed alone admits): the 32000 menu (0,0,0,32), closed by finish-if-event (not entered); fay a
+# level 66 Warrior (the job alone): 7255.
+lists QubiaArena/BC_Entrance/onTrade QubiaArena/BC_Entrance/onTrigger QubiaArena/onEventUpdate/32000 QubiaArena/onEventFinish/32000
+char zone=QubiaArena pos=-212.2,-24.6,20.1 job=PLD lvl=66
+char bob zone=QubiaArena pos=-212.2,-24.6,20.1 job=PLD lvl=65
+char cat zone=QubiaArena pos=-212.2,-24.6,20.1 job=PLD lvl=66
+char dan zone=QubiaArena pos=-212.2,-24.6,20.1 job=PLD lvl=66
+char eve zone=QubiaArena pos=-212.2,-24.6,20.1 job=PLD lvl=66
+char fay zone=QubiaArena pos=-212.2,-24.6,20.1 job=WAR lvl=66
+levelcap 70
+quest Jeuno.ShatteringStars accepted
+charvar Quest[3][132]tradedTestimony 1
+item PaladinsTestimony
+bob: levelcap 70
+bob: quest Jeuno.ShatteringStars accepted
+bob: charvar Quest[3][132]tradedTestimony 1
+bob: item PaladinsTestimony
+cat: levelcap 70
+cat: quest Jeuno.ShatteringStars accepted
+cat: charvar Quest[3][132]tradedTestimony 0
+cat: item PaladinsTestimony
+dan: levelcap 70
+dan: charvar Quest[3][132]tradedTestimony 1
+dan: item PaladinsTestimony
+eve: levelcap 70
+eve: quest Jeuno.ShatteringStars completed
+eve: charvar Quest[3][132]tradedTestimony 0
+eve: item PaladinsTestimony
+fay: levelcap 70
+fay: quest Jeuno.ShatteringStars accepted
+fay: charvar Quest[3][132]tradedTestimony 1
+fay: item PaladinsTestimony
+item DarkKnightsTestimony
+login
+bob: login
+cat: login
+dan: login
+eve: login
+fay: login
+trigger BC_Entrance
+finish-if-event
+trade BC_Entrance DarkKnightsTestimony x1
+finish-if-event
+bob: trade BC_Entrance PaladinsTestimony x1
+bob: finish-if-event
+cat: trade BC_Entrance PaladinsTestimony x1
+cat: finish-if-event
+dan: trade BC_Entrance PaladinsTestimony x1
+dan: finish-if-event
+eve: trade BC_Entrance PaladinsTestimony x1
+eve: finish-if-event
+fay: trade BC_Entrance PaladinsTestimony x1
+fay: finish-if-event

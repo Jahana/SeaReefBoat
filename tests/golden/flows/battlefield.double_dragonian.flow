@@ -1,0 +1,53 @@
+# Double Dragonian (battlefield.double_dragonian, Horlais Peak KSNM, Clotho Orb: a plain Battlefield, index 15, 30
+# minutes, 6 players, no level cap, the Clotho Orb required with A_CRACK_HAS_FORMED and ORB_IS_CRACKED, 8 loot groups,
+# Burning_Circle the exit). A level 75 Warrior with a Clotho Orb and a Chunk of Copper Ore. BC_Entrance's hooks and the
+# zone's events are Beyond Infinity's [20] (C#, the zone's first content: the trace's order lines). BC_Entrance's
+# trigger: the registrant brings no trade, and no fight of the zone is open to a trigger here: NO_BATTLEFIELD_ENTRY.
+# Trades: the ore alone; the orb with the ore (not exactly the orb): NO_BATTLEFIELD_ENTRY. The orb alone: the 32000 menu
+# (options 32768: index 15). Updates 240 (area 0) and 244 (area 4, past the zone's 3): REQS_NOT_MET ([5]); 241 (area 1):
+# registered, entered: A_CRACK_HAS_FORMED (the orb's wear), ENTERING_THE_BATTLEFIELD_FOR (index 15),
+# MEMBERS_OF_YOUR_PARTY (6: the content's maxPlayers), TIME_LIMIT_FOR_THIS_BATTLE_IS (30), no level restriction; the orb
+# kept (it wears: no tradeComplete). Finished: in the arena. The first tick: the effect 254 (the battlefield). Perfect
+# Dodge, Invincible and Elemental Sforzo: GM effects 49, 50, 522 given in the arena (test setup). Killed: the Dragonian
+# Berzerker and the Dragonian Minstrel (17346735-36, the essential group, one superlinked party); the last death: the
+# group's allDeath (handleAllMonstersDefeated): arena 1's Armoury Crate (Armoury_Crate+140) put in the battlefield,
+# shown at the next step (its trigger), its ON_TRIGGER listener added. The crate opened: handleLootRolls, one roll per
+# group on the seeded RNG (the picks as recorded): 24000 gil (one player: all of it, 1000 -> 25000), then 8 items by
+# addTreasure in group order, each lotted to the lone char at once: Heart Snatcher, Dragon Heart, Slice of Dragon Meat,
+# Spear Strap, Minuet Earring, Hoplites Harpe, Ram Horn, Phoenix Feather. WON, the cutscene timer 5. At the sixth tick
+# the cleanup: 32001 (1,1800,0,28,139,15: the area, the time limit, 0, the seconds inside, the zone, the index);
+# finished: no title, no XP (the file sets neither). The two long ticks: the won arena's cleanup, then out: the effect
+# removed. Warped back by BC_Entrance, the cracked orb traded again: the C# framework's onEntryTrade (Beyond Infinity's
+# hook) checks the zone's contents in order and stops at the first that requires the orb with a worn message; its wear
+# spent: ORB_IS_CRACKED.
+lists HorlaisPeak/BC_Entrance/onTrigger HorlaisPeak/BC_Entrance/onTrade HorlaisPeak/onEventUpdate/32000 HorlaisPeak/onEventFinish/32000 HorlaisPeak/onEventFinish/32001
+char zone=HorlaisPeak pos=-501.5,158.3,-212.6 job=WAR lvl=75
+item ClothoOrb
+item ChunkOfCopperOre
+login
+trigger BC_Entrance
+trade BC_Entrance ChunkOfCopperOre x1
+trade BC_Entrance ClothoOrb x1 ChunkOfCopperOre x1
+trade BC_Entrance ClothoOrb x1
+update 32000 option=240
+update 32000 option=244
+update 32000 option=241
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+kill #17346735
+kill #17346736
+trigger Armoury_Crate+140
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000
+warp -501.5,158.3,-212.6 HorlaisPeak
+trade BC_Entrance ClothoOrb x1

@@ -1,0 +1,28 @@
+# Factory Rejects (battlefield.factory_rejects#exit): the exit and the clearance kept. A level 75 Warrior with a Star
+# Orb. BC_Entrance's hooks and the zone's events are An Awful Autopsy's [527] (the zone's first content: the trace's
+# order lines). The orb traded: the menu; 209 (area 1): registered, entered: A_CRACK_HAS_FORMED (the orb's wear),
+# ENTERING_THE_BATTLEFIELD_FOR (index 13), MEMBERS_OF_YOUR_PARTY (6: the content's maxPlayers),
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (30). Finished: in the arena. Burning_Circle (arena 1's) in the battlefield: 32003;
+# finished with 4: leaveBattlefield(1) (EXIT: no event). A GM warp back by BC_Entrance: the zone-in gives the clearance
+# back (effect 254: the char registered, the battlefield not in progress). The orb traded with the clearance:
+# WAIT_LONGER (a basic message). BC_Entrance's trigger with the clearance: checkRequirements as no registrant (no trade
+# needed then): the menu (enterExisting 1); 209 (area 1): registered, entered: A_CRACK_HAS_FORMED (the orb's wear,
+# again), ENTERING_THE_BATTLEFIELD_FOR (index 13), MEMBERS_OF_YOUR_PARTY (6: the content's maxPlayers),
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (30). Finished: in the arena. Burning_Circle: inside again: 32003; finished with 0: not
+# 4: still inside.
+lists QubiaArena/BC_Entrance/onTrigger QubiaArena/BC_Entrance/onTrade QubiaArena/Burning_Circle/onTrigger QubiaArena/onEventFinish/32003
+char zone=QubiaArena pos=-212.2,-24.6,20.1 job=WAR lvl=75
+item StarOrb
+login
+trade BC_Entrance StarOrb x1
+update 32000 option=209
+finish
+trigger Burning_Circle
+finish option=4
+warp -212.2,-24.6,20.1 QubiaArena
+trade BC_Entrance StarOrb x1
+trigger BC_Entrance
+update 32000 option=209
+finish
+trigger Burning_Circle
+finish option=0

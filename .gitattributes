@@ -1,4 +1,9 @@
 tests/golden/** text eol=lf
 tests/golden/packets.store merge=union
+
+# Generated files (tools/gen_content_ids.py) are deterministic LF. Pin them so a clone made with
+# core.autocrlf=true (the common Windows default) does not check them out as CRLF, which would make
+# every `gen_content_ids.py --check` report them as differing.
+*.g.cs text eol=lf
 *.nav binary
 *.ximesh binary

@@ -1,0 +1,31 @@
+# Soul Siphon (SoA 3-6-2, mission.soa.soul_siphon): a level 99 Warrior in Western Adoulin (the rival lines, Soul Siphon
+# current: id 66). Levil plays 152 (no Levil.lua, no default action). A GM warp to Cirdas Caverns, then one to Kamihr
+# Drifts (Status 0): no zone-in event. The Hollowed Pathway plays 32, finished on 1: nothing; 32 again, finished on 0:
+# the Status var 1 and a setPos to Cirdas Caverns (the next tick zones the char out; the login is the zone-in): the
+# zone-in plays 29 (left open), whose finish sets Status 2 and sends the char to Kamihr Drifts (a setPos); the login's
+# zone-in completes the mission and plays no event (Stonewalled current, the Status var cleared; no completed flag
+# is written for an id of 64 or more).
+lists WesternAdoulin/Levil/onTrigger KamihrDrifts/Hollowed_Pathway/onTrigger KamihrDrifts/onZoneIn/1
+lists KamihrDrifts/onEventFinish/32 CirdasCaverns/onZoneIn/1 CirdasCaverns/onEventFinish/29
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa SoulSiphon current
+login
+trigger Levil                           # 152
+finish
+warp -100.7,29.7,216.2 CirdasCaverns open            # Status 0: nothing
+finish-if-event
+warp 215.4,39,-444.4 KamihrDrifts open             # Status 0: nothing
+finish-if-event
+trigger Hollowed_Pathway                # 32
+finish option=1                         # nothing
+trigger Hollowed_Pathway                # 32
+finish option=0                         # Status 1, setPos to Cirdas Caverns
+tick 400
+login open                              # 29
+finish                                  # Status 2, setPos to Kamihr Drifts
+tick 400
+login open                              # the zone-in completes it, no event: Stonewalled current
+finish-if-event

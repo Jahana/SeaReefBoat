@@ -1,0 +1,53 @@
+# The Wyrmking Descends (battlefield.wyrmking_descends, Riverne Site #B01, the item MONARCHS_ORB traded). The entry
+# NPC's trigger and the zone's battlefield events are Storms of Fate's [896] (C#), the zone's first content (the
+# trace's order lines). A level 75 Warrior with Storms of Fate completed and a Monarch's Orb and a Cloud Evoker:
+# Unstable_Displacement triggered with no trade (no content's requirement met: Storms of Fate's battlefield wants the
+# quest accepted at Prog 2, this one an orb traded: DefaultActions.lua's SPACE_SEEMS_DISTORTED), the evoker traded
+# (Ouryu Cometh's item, of the other site: no reply), the orb traded (entryRequirement: Storms of Fate completed; the
+# 32000 menu, index 1); the update with area 0 (registered in the fixed area 1 and entered, the orb used up;
+# battlefieldEntry heals the char, which shows nothing at full HP: a fake check pins it), then with areas 4 and 1
+# (already registered: update [1]); in the arena, Bahamut_bv2 (group 1) killed: Bahamut_bv2.lua's onMobDeath gives the
+# Wyrm Astonisher title and its three death lines (BAHAMUT_TAUNT + 9, then + 10 and + 11 on its timers), and the death
+# runs group 1's allDeath, handleAllMonstersDefeated, which sets WON with no armoury crate (none in the zone, no loot;
+# Bahamut's own drops lotted at his death); at the fifth tick the cleanup 32001; then the won arena's cleanup and out.
+# Warped back by a GM, Unstable_Displacement triggered again with no item. Step by step: trigger
+# Unstable_Displacement: SPACE_SEEMS_DISTORTED (DefaultActions.lua). trade Unstable_Displacement CloudEvoker x1: no
+# reply (no event, no message). trade Unstable_Displacement MonarchsOrb x1: event 32000 (0,0,0,2). update 32000
+# option=16: ENTERING_THE_BATTLEFIELD_FOR (1); MEMBERS_OF_YOUR_ALLIANCE (18); TIME_LIMIT_FOR_THIS_BATTLE_IS (60); the
+# update [2,1,0,3600]; the traded item used up: Monarchs Orb. update 32000 option=20: the update [1]. update 32000
+# option=17: the update [1]. tick 2000: effects added: LEVEL_RESTRICTION (143), BATTLEFIELD (254). GM effects 49, 50,
+# 522 (Perfect Dodge, Invincible, Elemental Sforzo: test setup). kill BAHAMUT_V2: the mob text BAHAMUT_TAUNT + 9
+# (entity 16896157); the mob's own drops lotted at its death: item 17597, item 18061, Lock of Sirens Hair, Chunk of
+# Kunwu Ore, item 647; the title WYRM_ASTONISHER (the mob script). tick 2000: the mob text BAHAMUT_TAUNT + 10 (entity
+# 16896157). tick 2000: the mob text BAHAMUT_TAUNT + 11 (entity 16896157). tick 2000: event 32001 (1,3600,0,17,29,1).
+# tick 10000: effects removed: LEVEL_RESTRICTION (143), BATTLEFIELD (254). trigger Unstable_Displacement:
+# SPACE_SEEMS_DISTORTED (DefaultActions.lua).
+lists RiverneSiteB01/Unstable_Displacement/onTrigger RiverneSiteB01/Unstable_Displacement/onTrade RiverneSiteB01/onEventUpdate/32000 RiverneSiteB01/onEventFinish/32000 RiverneSiteB01/onEventFinish/32001
+char zone=RiverneSiteB01 pos=-611.3,1.8,693.2 job=WAR lvl=75
+item MonarchsOrb
+quest Jeuno.StormsOfFate completed
+item CloudEvoker
+login
+trigger Unstable_Displacement
+trade Unstable_Displacement CloudEvoker x1
+trade Unstable_Displacement MonarchsOrb x1
+update 32000 option=16
+update 32000 option=20
+update 32000 option=17
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+kill BAHAMUT_V2
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000
+warp -611.3,1.8,693.2 RiverneSiteB01
+trigger Unstable_Displacement

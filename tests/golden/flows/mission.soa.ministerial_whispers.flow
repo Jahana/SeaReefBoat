@@ -1,0 +1,25 @@
+# Ministerial Whispers (SoA 4-1-4, mission.soa.ministerial_whispers): a level 99 Warrior in Western Adoulin (the rival
+# lines, Ministerial Whispers current). Kipligg plays 163 on both triggers (Kipligg.lua's own 589 does not play on the
+# second). Levil plays 158, whose finish completes the mission: 500 bayld (BAYLD_OBTAINED, message 7012), A Day in the
+# Life of a Pioneer current, its Timer var 8001 (the day, 8000, + 1) and its mustZone var 256 (Western Adoulin). Levil
+# then plays A Day in the Life of a Pioneer's 164. A GM warp to Eastern Adoulin (the zone-in clears the mustZone var)
+# and back: Levil plays 164 again (the Timer still tomorrow).
+lists WesternAdoulin/Kipligg/onTrigger WesternAdoulin/Levil/onTrigger WesternAdoulin/onEventFinish/158
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa MinisterialWhispers current
+login
+trigger Kipligg                         # 163
+finish
+trigger Kipligg                         # 163 again
+finish
+trigger Levil                           # 158
+finish                                  # completed: 500 bayld, A Day's Timer 8001, mustZone 256
+trigger Levil                           # A Day's 164
+finish
+warp 100,-40.15,-50 EasternAdoulin
+warp -85,3.35,12.6 WesternAdoulin               # the mustZone cleared (in Eastern Adoulin)
+trigger Levil                           # the Timer tomorrow: 164
+finish

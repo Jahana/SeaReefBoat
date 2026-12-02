@@ -1,0 +1,59 @@
+# Nyzul Isle Investigation's free floor (pickSetPoint's 1 in 30, the entrance rune's 9 s timer), the run of the base
+# flow up to 95's first update (a level 75 Warrior with the orders, the run made, floor 1 bought at the entrance
+# Rune of Transfer). Each update of 95 from the rune handler runs pickSetPoint again, so the updates walk the world's
+# seeded script RNG: the first eight draw the layout, then randomInt(1, 30) > 1 (no free floor), the objective, the
+# gear roll (the fourth's is 5 or less: a gear objective drawn, its messageSpecial) and menuChoice; the first two
+# place the floor's two Runes of Transfer (each DISAPPEAR one set NORMAL at the point). The ninth draws
+# randomInt(1, 30) == 1 with freeFloor 0: the stage set to FREE_FLOOR (6), freeFloor 1, and the entrance rune's
+# timer(9000, freeFloorDone) armed; WELCOME_TO_FLOOR (1, 1) and no objective text. 95's finish reaches the
+# instance's onEventFinish (xi.nyzul.prepareMobs for the free floor, the pathos, the handler cleared). Then 10 s on:
+# the timer's callback reads the rune's instance and calls setProgress(15); the instance's onInstanceProgressUpdate
+# asks xi.nyzul.handleProgress, which answers true for a free floor at 15 (OBJECTIVE_COMPLETE (1), progress back to 0,
+# which calls the hook again with 0: nothing, the potential tokens set) and xi.nyzul.activateRuneOfTransfer runs (the
+# floor's NORMAL runes get animation sub 1). The floor rune then offers 201 (Rune_of_Transfer.lua); its update makes
+# the char the handler, and its finish on 1 (leave) pays the potential tokens (OBTAIN_TOKENS) and plays cutscene 1,
+# whose finish reaches the instance's onEventFinish: every char of the run set to Alzadaal Undersea Ruins (0, 0, 0),
+# the next login's zone-in.
+char zone=AlzadaalUnderseaRuins pos=125,-2,20 job=WAR lvl=75 nation=1
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+keyitem NyzulIsleAssaultOrders
+assault NYZUL_ISLE_INVESTIGATION current
+login
+trigger _20m
+update 405 option=0
+tick 1000
+update 405 option=0
+finish option=1073741824
+finish option=1
+tick 400
+login open
+update 51 option=0
+finish
+tick 3000
+effect 49
+effect 50
+effect 522
+trigger RUNE_OF_TRANSFER_ENTRANCE
+trigger RUNE_OF_TRANSFER_ENTRANCE
+finish option=1
+tick 2000
+update 95 option=0
+update 95 option=0
+update 95 option=0
+update 95 option=0
+update 95 option=0
+update 95 option=0
+update 95 option=0
+update 95 option=0
+update 95 option=0
+finish
+tick 10000
+trigger RUNE_OF_TRANSFER_OFFSET
+update 201 option=1
+finish option=1
+finish
+tick 400
+login

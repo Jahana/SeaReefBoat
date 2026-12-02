@@ -17,6 +17,10 @@ namespace XI.Script
         // after a modules/ file ran again: module_utils.lua puts its own xi.module functions back, so the host
         // installs its modifyInteractionEntry guard again (ZoneHost.InstallPatchGuard)
         public Action ModuleFileRerun { get; set; }
+        // (quest rework C5 K1) after a scripts/globals file was required again, before its module overrides: its
+        // require name (scripts/globals/campaign). A file that holds a C# port's enums (campaign.lua) makes its table
+        // anew, so the host puts the port's C# functions back (ZoneHost.ReinstallLuaGlobalPorts)
+        public Action<string> GlobalFileRerun { get; set; }
 
         // luautils::LoadLuaObjectFromFile(filename, true) for a path the watcher reported ("scripts/...",
         // "modules/...", "settings/...", relative to the server root):
@@ -99,6 +103,7 @@ namespace XI.Script
                     error_($"luautils::LoadLuaObjectFromFile: Load global error: {filename}: {e.Message}");
                     return;
                 }
+                GlobalFileRerun?.Invoke(requireName);
                 Modules?.TryApply(parts, true);
                 log_($"[FileWatcher] GLOBAL {filename} -> \"{requireName}\"");
                 return;

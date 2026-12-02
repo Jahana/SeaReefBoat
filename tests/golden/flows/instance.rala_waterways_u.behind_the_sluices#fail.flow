@@ -1,0 +1,23 @@
+# Behind the Sluices (SoA 2-7-1), the run failed before the entry (Rala Waterways [U], instance 25900): a level 99
+# Warrior in Rala Waterways (Behind the Sluices current, the crank, status 2 by a GM). The Antiquated Sluice Gate
+# (xi.instance.onTrigger) plays 5511 (258, 8); its update requests the instance; in the tick the run is made (the
+# instance's onInstanceCreatedCallback: the char set on the run, instanceEntry 4, the 0BF; onInstanceCreated). 5511
+# finished on option 0: no entry (xi.instance.onEventFinish wants 8), the char stays set on the run. The gate again:
+# xi.instance.clearInstance fails that run, so the instance's onInstanceFailure runs over no char (none is in Rala
+# Waterways [U]: no packet shows it; its setPos loop is a fake check's), then 5511 plays as before, finished on 0. The
+# failed, empty run is cleaned up in the tick.
+char zone=RalaWaterways pos=-530,-7,61 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa BehindTheSluices current
+keyitem WaterwayFacilityCrank
+login
+missionstatus Soa 2
+trigger Antiquated_Sluice_Gate
+update 5511 option=0
+tick 1000
+finish option=0
+trigger Antiquated_Sluice_Gate
+finish option=0
+tick 1000

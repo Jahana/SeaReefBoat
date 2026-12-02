@@ -822,6 +822,17 @@ internal static class Program
         Lua("player:sendPartialMissionLog(6, false) player:sendPartialMissionLog(14, false) player:sendPartialMissionLog(7, true)");
         Check("sendPartialMissionLog: CoP's MISSION, nothing for 14, the completed assaults", "2/1/1",
             $"{Of(0x056).Count}/{Port(0xFFFF)}/{Port(0xC0)}");
+        // retail, not the C++ (retailtap-20261114-105645): an ACP change sends the Crystal War offer page, its Data[4]
+        // the MISSION page's add-on word, then the MISSION page
+        int acpWas = c.MissionCurrent(9), amkWas = c.MissionCurrent(10);
+        c.SetMissionCurrent(9, 1); c.SetMissionCurrent(10, 1); // retail's word 17 (ACP 1, AMK 1)
+        s.PacketList.Clear();
+        Lua("player:sendPartialMissionLog(9, false)");
+        var acp = Of(0x056);
+        Check("sendPartialMissionLog(ACP): the Crystal War page then MISSION, both with the add-on word 17", "136/65535/17/17",
+            acp.Count == 2 ? $"{BitConverter.ToUInt16(acp[0].Buffer, 36)}/{BitConverter.ToUInt16(acp[1].Buffer, 36)}/" +
+                             $"{BitConverter.ToUInt32(acp[0].Buffer, 20)}/{BitConverter.ToUInt16(acp[1].Buffer, 24)}" : $"{acp.Count} packets");
+        c.SetMissionCurrent(9, acpWas); c.SetMissionCurrent(10, amkWas);
         Lua("player:learnMazeVoucher(3) player:learnMazeRune(500)");
         Check("the maze: voucher 3 and rune 500 learned, not their neighbours; the row", "true/false/true/false/04",
             Lua("report(tostring(player:hasMazeVoucher(3)) .. '/' .. tostring(player:hasMazeVoucher(4)) .. '/' .. tostring(player:hasMazeRune(500)) .. '/' .. tostring(player:hasMazeRune(501)))") + "/" +

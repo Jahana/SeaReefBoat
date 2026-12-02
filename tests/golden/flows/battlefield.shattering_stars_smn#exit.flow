@@ -1,0 +1,40 @@
+# Shattering Stars (SMN) (battlefield.shattering_stars_smn#exit, Balga's Dais): a level 66 Summoner at level cap 70,
+# Shattering Stars accepted with Quest[3][132]tradedTestimony 1 (GMs), one Summoner's Testimony. Entered (area 1, 113)
+# by the testimony: TESTIMONY_WEARS (3 shown, 2 left). Burning_Circle: 32003; option 0 stays; Burning_Circle again,
+# option 4: out. 10 s; a warp back to BC_Entrance; in again: TESTIMONY_WEARS (2 shown, 1 left: wear 2); Burning_Circle,
+# option 4: out. 10 s, back, in again: TESTIMONY_WEARS (1 shown, 0 left: wear 3); Burning_Circle, option 4: out. 10 s,
+# back; the fourth trade: TESTIMONY_IS_TORN 7295 with the item (worn 3 of 3, xi.battlefield.itemUses), no menu. The
+# zone's entry hooks are its first content's, Battlefield[116], Beyond Infinity (Balga's Dais), on C# (every trace's
+# `order 146/BC_Entrance/onTrade=Battlefield[116]`): the C# framework's onEntryTrade makes the worn check
+# (requiredItems:worn).
+lists BalgasDais/BC_Entrance/onTrade BalgasDais/onEventUpdate/32000 BalgasDais/onEventFinish/32000 BalgasDais/Burning_Circle/onTrigger BalgasDais/onEventFinish/32003
+char zone=BalgasDais pos=300.4,-124.1,341.3 job=SMN lvl=66
+levelcap 70
+quest Jeuno.ShatteringStars accepted
+charvar Quest[3][132]tradedTestimony 1
+item SummonersTestimony
+login
+trade BC_Entrance SummonersTestimony x1
+update 32000 option=113
+finish
+trigger Burning_Circle
+finish option=0
+trigger Burning_Circle
+finish option=4
+tick 10000
+warp 300.4,-124.1,341.3 BalgasDais
+trade BC_Entrance SummonersTestimony x1
+update 32000 option=113
+finish
+trigger Burning_Circle
+finish option=4
+tick 10000
+warp 300.4,-124.1,341.3 BalgasDais
+trade BC_Entrance SummonersTestimony x1
+update 32000 option=113
+finish
+trigger Burning_Circle
+finish option=4
+tick 10000
+warp 300.4,-124.1,341.3 BalgasDais
+trade BC_Entrance SummonersTestimony x1

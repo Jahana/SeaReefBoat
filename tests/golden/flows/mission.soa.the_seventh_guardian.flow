@@ -1,0 +1,25 @@
+# The Seventh Guardian (SoA 5-3-1, mission.soa.the_seventh_guardian): a level 99 Warrior in Western Adoulin (the rival
+# lines, The Seventh Guardian current), holding the Ash Runic Board. Levil plays 40 (256, 0, 5, 0, 0, 0, 0, 4; no
+# Levil.lua, no default action). A GM warp to Rala Waterways: no zone-in event (Watery Grave is not current). Yeggha
+# Dolashi plays 374 (258, 3642015, 1756, 0, -133697, -797, 433102, 8: the two utils.MAX_UINT32 differences read as
+# signed); its update on option 0 sends nothing, on option 1 the 05C [1,0,1756,0,-797,433102,8]; its finish completes
+# the mission (Watery Grave current). Yeggha Dolashi then plays Rala Waterways' default 319 (DefaultActions; an event):
+# Watery Grave has no handler on him.
+lists WesternAdoulin/Levil/onTrigger RalaWaterways/Yeggha_Dolashi/onTrigger RalaWaterways/onEventUpdate/374
+lists RalaWaterways/onEventFinish/374
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa TheSeventhGuardian current
+keyitem AshRunicBoard
+login
+trigger Levil                           # 40
+finish
+warp 256,-5.768,60 RalaWaterways
+trigger Yeggha_Dolashi                  # 374
+update 374 option=0                     # nothing
+update 374 option=1                     # 05C [1,0,1756,0,-797,433102,8]
+finish                                  # completed: Watery Grave current
+trigger Yeggha_Dolashi                  # Watery Grave has none: the default 319
+finish-if-event

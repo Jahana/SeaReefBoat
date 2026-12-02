@@ -1,0 +1,9 @@
+# reqs.itemID under the CATCH_FISHING_ITEM trigger: 1004 (Reel In Multiple Rusted Objects, itemID the six rusty fishing
+# items, goal 10) ticks on a rusty catch but not a non-rusty one. A CatchFishingItem of 90 (Rusty Bucket) moves 1004 by
+# 1; of 624 (Pamtam Kelp) moves nothing -- the itemID req rejects it. The trigger is fired by CatchItem
+# (ZoneHost.Fishing.cs) on an item catch in game; SUCCESSFUL_FISH (fish only) and its records (1001/1007) are untouched.
+char zone=WestRonfaure pos=0,0,0 job=WAR lvl=5
+login
+record take 1004
+record event CatchFishingItem itemid=90
+record event CatchFishingItem itemid=624

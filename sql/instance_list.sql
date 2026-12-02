@@ -147,6 +147,14 @@ INSERT INTO `instance_list` VALUES (7704,'nyzul_isle_investigation',77,72,NULL,3
 -- INSERT INTO `instance_list` VALUES (8600,'honor_under_fire',86,83,0,382,0,-191,74,NULL,NULL,NULL,NULL);
 -- INSERT INTO `instance_list` VALUES (8601,'what_price_loyalty',86,83,0,382,0,-191,74,NULL,NULL,NULL,NULL);
 -- INSERT INTO `instance_list` VALUES (8602,'doomvoid',86,84,0,382,0,-191,74,NULL,NULL,NULL,NULL);
+-- CO7 (quest rework C5): the two San d'Oria campaign instanced ops, started by the Allied Ensign (createInstance;
+-- CampaignOpsInstancedPort). The C# InstanceScripts BraveDawnI (8603) / PitSpiderI (8604) bind to these rows, so no
+-- Lua instance file is loaded; the row must exist (InstanceScript registration validates instanceid -> this
+-- instance_zone against zone_settings, zone 86 = 'Everbloom_Hollow'). entrance_zone 80 = Southern San d'Oria [S], the
+-- enlist zone the run returns to on a load fail ([A]); time_limit 30 min (C5-capture-co7 §5 [A]); start_x/y/z are the
+-- capture's per-op entry clusters (RUN1 x~420 / RUN2 x~-294) [A]; rot [A].
+INSERT INTO `instance_list` VALUES (8603,'brave_dawn_i',86,80,NULL,30,420.310,-0.840,379.570,0,NULL,NULL,NULL,NULL);
+INSERT INTO `instance_list` VALUES (8604,'pit_spider_i',86,80,NULL,30,-293.900,10.130,-98.980,0,NULL,NULL,NULL,NULL);
 
 -- RUHOTZ_SILVERMINES (zoneID: 93, starting id: 9300)
 INSERT INTO `instance_list` VALUES (9300,'light_in_the_darkness',93,90,NULL,0,-22.500,1.600,40.000,192,NULL,NULL,NULL,NULL);

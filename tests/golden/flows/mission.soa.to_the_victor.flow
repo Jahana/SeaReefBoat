@@ -1,0 +1,34 @@
+# To the Victor (SoA 3-4-1, mission.soa.to_the_victor): a level 99 Warrior in Western Adoulin (the rival lines, To the
+# Victor current, its Status var 1). Levil plays 142 (no Levil.lua, no default action). The local vars turnNumber 7 and
+# sessionScore 16 (GMs: a game in play). Masad (no Card Jailer Teodor) plays 134 (1), the game reset: a shot's update
+# sends 05C [0,1,2,0,0,3,0,128] (turn 1), the stay [0,2,0,1,0,3] (Teodor shoots: the game goes on); finished on 1:
+# nothing. Masad plays 134 (1) again; finished on 2: the Status var 2. Masad plays 134 (2); the peek sends
+# [0,1,0,2,1,0,0,4]; finished on 0: 153 (Masad's), whose finish completes the mission (the title Boomy and Busty; An
+# Extraordinary Gentleman current, the Status var cleared). Levil then plays An Extraordinary Gentleman's 135 (256)
+# (src/XI.QuestContent/Missions/Soa/AnExtraordinaryGentleman.cs), whose finish completes it (The Order's Treasures
+# current).
+lists WesternAdoulin/Levil/onTrigger WesternAdoulin/Masad/onTrigger WesternAdoulin/onEventUpdate/134
+lists WesternAdoulin/onEventFinish/134 WesternAdoulin/onEventFinish/153
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa ToTheVictor current
+charvar Mission[12][52]Status 1
+login
+trigger Levil                           # 142
+finish
+localvar turnNumber 7                   # a GM: a game in play
+localvar sessionScore 16                # a GM: a session score
+trigger Masad                           # 134 (1)
+update 134 option=0                     # a shot: turn 1
+update 134 option=1                     # a stay: the game goes on
+finish option=1                         # option 1: nothing
+trigger Masad                           # 134 (1)
+finish option=2                         # Status 2
+trigger Masad                           # 134 (2)
+update 134 option=2                     # a peek
+finish option=0                         # option 0: 153
+finish                                  # completed: Boomy and Busty, An Extraordinary Gentleman current
+trigger Levil                           # An Extraordinary Gentleman's 135
+finish

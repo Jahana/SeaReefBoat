@@ -1,0 +1,33 @@
+# Compliments to the Chef (battlefield.compliments_to_the_chef, Talacca Cove, the key item SECRET_IMPERIAL_ORDER). The
+# entry NPC's trigger and the zone's battlefield events are Breaking The Bonds Of Fate's [1091] (C#), the zone's first
+# content (the trace's order lines). The exits. A level 75 Warrior with the Secret Imperial Order: _1l0 triggered,
+# area 1 entered (the key item used up); inside, _1l1 and _1l2 each triggered (32003) and finished with 0 (still
+# inside), _1l3 triggered and finished with 4 (leaveBattlefield, out); warped back by a GM (the zone-in gives the
+# battlefield effect back), _1l0 triggered: the framework's onEntryTrigger asks checkRequirements as no registrant,
+# which wants no key item (onlyInitiator): the menu (enterExisting); in again (onBattlefieldEnter messages
+# IMPERIAL_ORDER_BREAKS again for the initiator, the key item already gone), _1l1: out. Step by step: trigger _1l0:
+# event 32000 (0,0,0,2). update 32000 option=17: IMPERIAL_ORDER_BREAKS (SECRET_IMPERIAL_ORDER);
+# ENTERING_THE_BATTLEFIELD_FOR (1); MEMBERS_OF_YOUR_PARTY (6); TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update
+# [2,1,0,1800]; the key item taken (chars.keyitems). trigger _1l1: event 32003. trigger _1l2: event 32003. trigger
+# _1l3: event 32003. warp -98.5,-9.399,-87 TalaccaCove: effects added: BATTLEFIELD (254). trigger _1l0: event 32000
+# (0,0,0,2). update 32000 option=17: IMPERIAL_ORDER_BREAKS (SECRET_IMPERIAL_ORDER); ENTERING_THE_BATTLEFIELD_FOR (1);
+# MEMBERS_OF_YOUR_PARTY (6); TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update [2,1,0,1800]. trigger _1l1: event 32003.
+lists TalaccaCove/_1l0/onTrigger TalaccaCove/_1l1/onTrigger TalaccaCove/_1l2/onTrigger TalaccaCove/_1l3/onTrigger TalaccaCove/onEventUpdate/32003 TalaccaCove/onEventFinish/32003
+char zone=TalaccaCove pos=-98.5,-9.399,-87 job=WAR lvl=75
+keyitem SecretImperialOrder
+login
+trigger _1l0
+update 32000 option=17
+finish
+trigger _1l1
+finish option=0
+trigger _1l2
+finish option=0
+trigger _1l3
+finish option=4
+warp -98.5,-9.399,-87 TalaccaCove
+trigger _1l0
+update 32000 option=17
+finish
+trigger _1l1
+finish option=4

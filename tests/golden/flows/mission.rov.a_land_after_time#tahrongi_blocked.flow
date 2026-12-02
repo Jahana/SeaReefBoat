@@ -1,0 +1,21 @@
+# A Land After Time (RoV 1-11): rank 5, no isLionGhost, a full bag, at Tahrongi Canyon's Shattered Telepoint. A level 75
+# Warrior of Bastok of rank 5 with it current, The Celestial Nexus not completed. The bag full (a GM): hasSeenEvent 0:
+# the char var Mission[13][30]wasBlocked 1 (rank under 6), 42 (117: option 6 and 7 are 0); finished: no room for the
+# cipher (its message), so the completion fails and hasSeenEvent is set 1. Again: hasSeenEvent 1: the completion fails
+# again (the message) and noAction answers. The bag freed (a GM): again: completed (the cipher, Rhapsody in Umber;
+# Fate's Call current; hasSeenEvent cleared, wasBlocked kept), noAction. Again: the telepoint's default text.
+lists TahrongiCanyon/Shattered_Telepoint/onTrigger TahrongiCanyon/onEventFinish/42
+char zone=TahrongiCanyon pos=179,35,255 job=WAR lvl=75 nation=1
+mission Rov ALandAfterTime current
+rank 5
+login
+fill-inventory                           # a GM
+trigger Shattered_Telepoint              # wasBlocked 1; 42 (117)
+finish                                   # no room: hasSeenEvent 1
+trigger Shattered_Telepoint              # hasSeenEvent 1: no room again; noAction
+finish-if-event
+free-inventory                           # a GM
+trigger Shattered_Telepoint              # completed; noAction
+finish-if-event
+trigger Shattered_Telepoint              # the default TELEPOINT_HAS_BEEN_SHATTERED
+finish-if-event

@@ -1,0 +1,43 @@
+# Drenched! It Began with a Raindrop (AMK 2), a San d'Oria char (nation 0) of level 10 with AMK 2 current, in each
+# home Mog House: Northern San d'Oria, Southern San d'Oria and Port San d'Oria. In the first, the Moogle's trigger:
+# AMK 2 has none: the Moogle's own script (xi.moghouse.moogleTrigger) answers with a release (its onTrigger false);
+# two of the three items traded: no match, AMK 2 answers nothing and the Moogle's script neither (onTrade false). Then
+# in each zone one Orcish Plate Armor, one Quadav Backscale and one Yagudo Caulk (given by the item lines, a GM's
+# before each later zone) traded: 30024 (progressEvent); its finish completes AMK 2 (Hasten! In a Jam in Jeuno?
+# current) and takes the three items. Before each later zone a GM's addMission makes AMK 2 current again (the warning
+# line: over AMK 3). The rival lines (ASA, RoV, SoA, ACP) keep the other logs' first missions quiet.
+warning: lua: addMission: overwriting current mission 2 of log 10 with 1 -- a GM's addMission over AMK 3
+lists NorthernSanDoria/Moogle/onTrade NorthernSanDoria/onEventFinish/30024 SouthernSanDoria/Moogle/onTrade SouthernSanDoria/onEventFinish/30024 PortSanDoria/Moogle/onTrade PortSanDoria/onEventFinish/30024
+char zone=NorthernSanDoria pos=128.3,-6.5,97.2 job=WAR lvl=10 nation=0
+mission Asa BurgeoningDread current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Amk DrenchedItBeganWithARaindrop current
+item OrcishPlateArmor
+item QuadavBackscale
+item YagudoCaulk
+login
+zoneline NorthernSanDoria               # into the Mog House
+trigger Moogle                          # no trigger in AMK 2
+finish-if-event
+trade Moogle OrcishPlateArmor x1 QuadavBackscale x1 # two of the three
+finish-if-event
+trade Moogle OrcishPlateArmor x1 QuadavBackscale x1 YagudoCaulk x1 # 30024
+finish                                  # AMK 2 completed, the items taken
+warp 123.7,0,92.1 SouthernSanDoria
+mission Amk DrenchedItBeganWithARaindrop current # a GM
+item OrcishPlateArmor
+item QuadavBackscale
+item YagudoCaulk
+zoneline SouthernSanDoria               # into the Mog House
+trade Moogle OrcishPlateArmor x1 QuadavBackscale x1 YagudoCaulk x1 # 30024
+finish                                  # AMK 2 completed, the items taken
+warp -17.65,-8,-129.728 PortSanDoria
+mission Amk DrenchedItBeganWithARaindrop current # a GM
+item OrcishPlateArmor
+item QuadavBackscale
+item YagudoCaulk
+zoneline PortSanDoria                   # into the Mog House
+trade Moogle OrcishPlateArmor x1 QuadavBackscale x1 YagudoCaulk x1 # 30024
+finish                                  # AMK 2 completed, the items taken

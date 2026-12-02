@@ -1,0 +1,14 @@
+# The Lightsland (SoA 4-3-8, mission.soa.the_lightsland#no_item): a level 99 Warrior in Eastern Adoulin (the rival
+# lines, The Lightsland current). Ploh Trishbahk (Option 0) plays 1529 (257, 16744959, -1024, 0, 0, 1228, 327, 0); its
+# finish on 0 looks up rewardItems[0], nil, and npcUtil.giveItem of nil gives nothing and answers true: the mission
+# completes with no item (The Light of Dawn Comes current, its Timer var 8001), then raises at the exp line
+# (xi.settings.EXP_RATE is nil: no exp).
+lists EasternAdoulin/Ploh_Trishbahk/onTrigger EasternAdoulin/onEventFinish/1529
+char zone=EasternAdoulin pos=100,-40.15,-50 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa TheLightsland current
+login
+trigger Ploh_Trishbahk                  # 1529
+finish option=0 expect-error "attempt to perform arithmetic on field 'EXP_RATE'"

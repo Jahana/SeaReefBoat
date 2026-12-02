@@ -1,0 +1,27 @@
+# Rumors from the West, the section's check: a level 99 Warrior in Lower Jeuno (the rival lines, Rumors from the West
+# current) with HQuest[newCharacterCS]notSeen 1 (a GM). With NEW_CHARACTER_CUTSCENE 1 the section is off: Darcia plays
+# her own script's 10123. NEW_CHARACTER_CUTSCENE 0 with notSeen still 1: the mission's 10117 (0, 40), finished with 0
+# (nothing). Back to 1 with notSeen 0, and ENABLE_SOA 0: Darcia.lua's 10124; Northern San d'Oria's zone-in plays
+# nothing. ENABLE_SOA 1, a warp into the same zone: 878, finished (bit 0, status 1).
+lists LowerJeuno/Darcia/onTrigger NorthernSanDoria/onZoneIn/1
+char zone=LowerJeuno pos=-36,-1,-12 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa RumorsFromTheWest current
+charvar HQuest[newCharacterCS]notSeen 1  # a GM
+login
+trigger Darcia                          # the cutscene setting 1 and notSeen 1: the section off; Darcia.lua's 10123
+finish
+setting NEW_CHARACTER_CUTSCENE 0
+trigger Darcia                          # setting 0 (notSeen 1): the mission's 10117 (0, 40)
+finish                                  # option 0: nothing
+setting NEW_CHARACTER_CUTSCENE 1
+charvar HQuest[newCharacterCS]notSeen 0  # a GM
+setting ENABLE_SOA 0
+trigger Darcia                          # ENABLE_SOA 0: the section off; Darcia.lua's 10124
+finish
+warp -240,7,57.9 NorthernSanDoria       # ENABLE_SOA 0: nothing
+setting ENABLE_SOA 1
+warp 128.3,-6.5,97.2 NorthernSanDoria open  # 878
+finish                                  # bit 0 set: status 1

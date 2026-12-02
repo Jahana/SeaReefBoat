@@ -1,0 +1,23 @@
+# A Moogle Kupo d'Etat (AMK 1, the hub), the home-nation part alone: a level 10 Bastok char with AMK 1 current. In
+# Northern San d'Oria's Mog House (another nation's) and in Upper Jeuno's (no nation's home) the Moogle gets nothing
+# from AMK 1 (the Moogle's own script (xi.moghouse.moogleTrigger) answers with a release (its onTrigger false)); in
+# Bastok Mines' Mog House: 30023, finished: AMK 1 completed, AMK 2 current. The rival lines (ASA, RoV, SoA, ACP) keep
+# the other logs' first missions quiet.
+lists NorthernSanDoria/Moogle/onTrigger UpperJeuno/Moogle/onTrigger BastokMines/Moogle/onTrigger
+char zone=NorthernSanDoria pos=128.3,-6.5,97.2 job=WAR lvl=10 nation=1
+mission Asa BurgeoningDread current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+login
+zoneline NorthernSanDoria               # another nation's Mog House
+trigger Moogle
+finish-if-event
+warp -73.5,-1.2,57.3 UpperJeuno
+zoneline UpperJeuno                     # a Jeuno Mog House
+trigger Moogle
+finish-if-event
+warp 116.9,-1.6,-72 BastokMines
+zoneline BastokMines                    # home
+trigger Moogle                          # 30023
+finish

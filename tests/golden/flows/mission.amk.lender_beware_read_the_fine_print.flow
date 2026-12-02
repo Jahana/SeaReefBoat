@@ -1,0 +1,29 @@
+# Lender Beware! Read the Fine Print (AMK 8) current, a level 75 char in Sea Serpent Grotto. Status 0: the Waterfall
+# Basin gets nothing from the mission (the zone's DefaultActions: NOTHING_OUT_OF_ORDINARY_2); the Shady Sconce plays
+# 19 (176); option 0: nothing; 19 again, option 1: status 1. Status 1: the Shady Sconce plays 22 (an event, not
+# progressEvent), finished; the Waterfall Basin plays 20, finished: status 2. Status 2: the Shady Sconce gets nothing
+# from the mission (DefaultActions: NOTHING_OUT_OF_ORDINARY). Upper Jeuno's Inconspicuous Door: 10184, finished: AMK 8
+# completed, Rescue! A Moogle's Labor of Love (AMK 9) current. The rival lines (ASA, RoV, SoA, ACP) keep the other
+# logs' first missions quiet.
+char zone=SeaSerpentGrotto pos=-176,24.093,274 job=WAR lvl=75
+mission Asa BurgeoningDread current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Amk LenderBewareReadTheFinePrint current
+login
+trigger Waterfall_Basin                 # status 0
+finish-if-event
+trigger Shady_Sconce                    # 19
+finish option=0                         # no change
+trigger Shady_Sconce                    # 19
+finish option=1                         # status 1
+trigger Shady_Sconce                    # 22
+finish
+trigger Waterfall_Basin                 # 20
+finish                                  # status 2
+trigger Shady_Sconce                    # status 2
+finish-if-event
+warp -12,0,68 UpperJeuno
+trigger Inconspicuous_Door              # 10184
+finish                                  # completed: AMK 9

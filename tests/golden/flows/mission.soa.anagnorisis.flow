@@ -1,0 +1,29 @@
+# Anagnorisis (SoA 4-5-1, mission.soa.anagnorisis): a level 99 Warrior in Western Adoulin (the rival lines, Anagnorisis
+# current), holding Adoulin's Refuge and a Flint Stone. Levil plays 40 (256, 0, 0, 0, 4063, 1999, 4480, 0; no Levil.lua,
+# no default action). A GM warp to Eastern Adoulin: Ploh Trishbahk (the Refuge held) plays 1545 (257, 23, 2964, 0, 4063,
+# 1999, 1999, 0); its finish does nothing (no handler). The Flint Stone traded: it is not the Refuge, the mission
+# answers nothing, and nothing else answers (no packet). The Refuge traded: 1544 (28376, 23, 2964, 975, 4063, 1999,
+# 1999, 4), whose finish completes the mission (Just the Thing current) and takes the Refuge. Ploh Trishbahk then
+# answers with Eastern Adoulin's default 563 (DefaultActions; Ploh Trishbahk has no npc Lua): Just the Thing has no
+# handler there.
+lists WesternAdoulin/Levil/onTrigger EasternAdoulin/Ploh_Trishbahk/onTrigger EasternAdoulin/Ploh_Trishbahk/onTrade
+lists EasternAdoulin/onEventFinish/1544
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Anagnorisis current
+item AdoulinsRefuge
+item FlintStone
+login
+trigger Levil                           # 40
+finish
+warp 100,-40.15,-50 EasternAdoulin
+trigger Ploh_Trishbahk                  # the Refuge held: 1545
+finish                                  # nothing
+trade Ploh_Trishbahk FlintStone x1      # not the Refuge: nothing
+finish-if-event
+trade Ploh_Trishbahk AdoulinsRefuge x1  # 1544
+finish                                  # completed, the Refuge taken
+trigger Ploh_Trishbahk                  # Just the Thing has none: the default 563
+finish-if-event

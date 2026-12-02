@@ -1,0 +1,45 @@
+# You Are What You Eat (battlefield.you_are_what_you_eat, Spire of Dem, the key item CENSER_OF_ANTIPATHY). The entry
+# NPC's trigger and the zone's battlefield events are Ancient Flames Beckon Spire of Dem's [800] (C#), the zone's
+# first content (the trace's order lines). A level 75 Warrior with the Censer of Antipathy: _0j0 triggered (the 32000
+# menu with the content's index bit; the menu holds the fights whose key item the char has); the updates with area 0,
+# with area 4 (past the zone's three) and with area 1 (registered and entered, the key item used up:
+# FADES_INTO_NOTHINGNESS); in the arena, the Ingester (group 1) killed: its death runs group 1's allDeath,
+# handleAllMonstersDefeated, which puts the area's armoury crate in (it shows at its trigger, the next step: the
+# harness sends no update between steps); the crate opened: handleLootRolls, one roll per loot group on the seeded RNG
+# (the picks as recorded), each item lotted to the lone char at once; WON, and at the sixth tick the cleanup 32001;
+# then the won arena's cleanup and out. Warped back by a GM, _0j0 triggered again with no key item. Step by step:
+# trigger _0j0: event 32000 (0,0,0,2). update 32000 option=16: REQS_NOT_MET ([5]). update 32000 option=20:
+# REQS_NOT_MET ([5]). update 32000 option=17: FADES_INTO_NOTHINGNESS (CENSER_OF_ANTIPATHY);
+# ENTERING_THE_BATTLEFIELD_FOR (1); MEMBERS_OF_YOUR_ALLIANCE (18); TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update
+# [2,1,0,1800]; the key item taken (chars.keyitems). tick 2000: effects added: LEVEL_RESTRICTION (143), BATTLEFIELD
+# (254). GM effects 49, 50, 522 (Perfect Dodge, Invincible, Elemental Sforzo: test setup). kill INGESTER: their battle
+# messages only. trigger Armoury_Crate: opened: the items Cluster of Bitter Memories. tick 2000: event 32001
+# (1,1800,0,19,19,1). finish-if-event: the win's experience: 3000 (a 02D, basic message 8: grantXP). tick 10000:
+# effects removed: LEVEL_RESTRICTION (143), BATTLEFIELD (254). trigger _0j0: NO_BATTLEFIELD_ENTRY; DefaultActions.lua
+# messageSpecial -1, shown as 32767.
+lists SpireOfDem/_0j0/onTrigger SpireOfDem/onEventUpdate/32000 SpireOfDem/onEventFinish/32000 SpireOfDem/onEventFinish/32001
+char zone=SpireOfDem pos=0,-3.8,240 job=WAR lvl=75 nation=0
+keyitem CenserOfAntipathy
+login
+trigger _0j0
+update 32000 option=16
+update 32000 option=20
+update 32000 option=17
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+kill INGESTER
+trigger Armoury_Crate
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000
+warp 0,-3.8,240 SpireOfDem
+trigger _0j0

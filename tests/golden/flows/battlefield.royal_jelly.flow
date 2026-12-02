@@ -1,0 +1,60 @@
+# Royal Jelly (battlefield.royal_jelly, Waughroon Shrine BCNM40, Star Orb: a plain Battlefield, index 13, 15 minutes, 3
+# players, level cap 40, the Star Orb required with A_CRACK_HAS_FORMED and ORB_IS_CRACKED, 7 loot groups, Burning_Circle
+# the exit). A level 75 Warrior with a Star Orb and a Chunk of Copper Ore. BC_Entrance's hooks and the zone's events are
+# 3, 2, 1...'s [69] (the zone's first content: the trace's order lines). BC_Entrance's trigger: the registrant brings no
+# trade, and no fight of the zone is open to a trigger here: NO_BATTLEFIELD_ENTRY. Trades: the ore alone; the orb with
+# the ore (not exactly the orb): NO_BATTLEFIELD_ENTRY. The orb alone: the 32000 menu (options 8194: index 13, and index
+# 1, The Worm's Turn, which wants the same orb). Updates 208 (area 0) and 212 (area 4, past the zone's 3): REQS_NOT_MET
+# ([5]); 209 (area 1): registered, entered: A_CRACK_HAS_FORMED (the orb's wear), ENTERING_THE_BATTLEFIELD_FOR (index
+# 13), MEMBERS_OF_YOUR_PARTY (3: the content's maxPlayers), TIME_LIMIT_FOR_THIS_BATTLE_IS (15), the level restricted to
+# 40; the orb kept (it wears: no tradeComplete). Finished: in the arena. The first tick: the effects 143 (level
+# restriction) and 254 (the battlefield). Perfect Dodge, Invincible and Elemental Sforzo (GM effects 49, 50, 522), given
+# in the arena, keep the char alive (test setup). Killed: the eight Princess Jellies (17367174-81, the second essential
+# group, one superlinked party; the first, the Queen Jelly, spawned false, stays down); the last death: the group's
+# allDeath (handleAllMonstersDefeated): arena 1's Armoury Crate (Armoury_Crate+93) put in the battlefield and shown, its
+# ON_TRIGGER listener added. The crate opened: handleLootRolls, one roll per group on the seeded RNG (the picks as
+# recorded): 5000 gil (one player: all of it, 1000 -> 6000), then 6 items by addTreasure in group order, each lotted to
+# the lone char at once: Dusky Staff, Mana Ring, Scroll of Refresh, Steel Ingot, Vial of Slime Oil, Vial of Slime Oil.
+# WON, the cutscene timer 5. At the sixth tick the cleanup: 32001 (1,900,0,82,144,13: the area, the time limit, 0, the
+# seconds inside, the zone, the index); finished: no title, no XP (the file sets neither). The two long ticks: the won
+# arena's cleanup, the level back to 75, then out: the effects removed. Warped back by BC_Entrance, the cracked orb
+# traded again: the framework's onEntryTrade (3, 2, 1...'s hook) checks the zone's contents in order and stops at the
+# first that requires the orb with a worn message; its wear spent: ORB_IS_CRACKED (this content's arm: it comes first of
+# the two fights of this orb).
+lists WaughroonShrine/BC_Entrance/onTrigger WaughroonShrine/BC_Entrance/onTrade WaughroonShrine/onEventUpdate/32000 WaughroonShrine/onEventFinish/32000 WaughroonShrine/onEventFinish/32001
+char zone=WaughroonShrine pos=-338.1,104.3,-260.3 job=WAR lvl=75
+item StarOrb
+item ChunkOfCopperOre
+login
+trigger BC_Entrance
+trade BC_Entrance ChunkOfCopperOre x1
+trade BC_Entrance StarOrb x1 ChunkOfCopperOre x1
+trade BC_Entrance StarOrb x1
+update 32000 option=208
+update 32000 option=212
+update 32000 option=209
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+kill #17367174
+kill #17367175
+kill #17367176
+kill #17367177
+kill #17367178
+kill #17367179
+kill #17367180
+kill #17367181
+trigger Armoury_Crate+93
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000
+warp -338.1,104.3,-260.3 WaughroonShrine
+trade BC_Entrance StarOrb x1

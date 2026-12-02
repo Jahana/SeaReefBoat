@@ -153,6 +153,8 @@ namespace XI.Quests.Authoring
         // OnZoneIn reply is a lambda, so registration cannot see it
         public static string ZoneInReplyProblem(QuestReply r) =>
             !QuestReply.IsEvent(r.Kind) ? $"a {r.Kind} reply is not a cutscene id"
+            // (quest rework C3 A3) the action itself (AsZoneInAction): the bridge pushes it as any handler's action
+            : r.ZoneInAction ? null
             : r.Args.Count > 0 || r.Options.Count > 0 || r.StringOptions.Count > 0
                 ? $"a cutscene id takes no arguments here ({r.Args.Count + r.Options.Count + r.StringOptions.Count} given)"
             : r.EventFields.Select(f => f.Name).FirstOrDefault(n => !ZoneInFields.Contains(n)) is { } field

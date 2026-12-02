@@ -1,7 +1,8 @@
 # The Moonlit Path (battlefield.moonlit_path): the exit. The char enters arena 1, then Moon_Spiral (arena 1's), in the battlefield:
 # 32003 (an optional cutscene, skippable); its update: nothing; finished with 0: not 4: still inside. Again, finished with
-# 4: leaveBattlefield(1) (no win, no loss event). MS_Entrance with the clearance and the bauble kept: checkRequirements as
-# no registrant fails: the handler returns nothing: the default.
+# 4: leaveBattlefield(1) (no win, no loss event). MS_Entrance triggered again with the clearance and the bauble kept:
+# checkRequirements as the non-registrant returns true (isValidEntry at the entry NPC), so the entry event plays again
+# (034) and onTrigger returns 0.
 lists FullMoonFountain/MS_Entrance/onTrigger FullMoonFountain/Moon_Spiral/onTrigger FullMoonFountain/onEventUpdate/32003 FullMoonFountain/onEventFinish/32003
 char zone=FullMoonFountain pos=-301.3,9.5,-260.0 job=WAR lvl=75
 quest Windurst.TheMoonlitPath accepted
@@ -16,4 +17,4 @@ finish option=0                         # not 4: still inside
 trigger Moon_Spiral                  # 32003
 finish option=4                         # leaveBattlefield(1): out
 warp -301.3,9.5,-260.0 FullMoonFountain
-trigger MS_Entrance                     # the clearance, the bauble kept: the default
+trigger MS_Entrance                     # the bauble kept: isValidEntry; the entry event again (034), onTrigger 0

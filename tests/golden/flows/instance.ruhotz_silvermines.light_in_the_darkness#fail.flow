@@ -1,0 +1,29 @@
+# Light in the Darkness, the run failed before the entry (Ruhotz Silvermines, instance 9300): a level 99 Warrior in
+# Pashhow Marshlands [S] by the Corroded Door (the Crystal War lines of the quest's own flows, Light in the Darkness
+# accepted, the Mine Shaft Key; GMs) at Prog 4. The Corroded Door (xi.instance.onTrigger) plays 3 (0, 0, 19); its update
+# requests the instance; in the tick the run is made (the instance's onInstanceCreatedCallback: the char set on the run,
+# instanceEntry 4; onInstanceCreated). 3 finished on option 0: no entry (xi.instance.onEventFinish wants 4), the char
+# stays set on the run. The door again: xi.instance.clearInstance fails that run, so the instance's onInstanceFailure
+# runs over no char (none is in Ruhotz Silvermines: no packet shows it; its loop is a fake check's), then 3 plays as
+# before, finished on 0. The failed, empty run is cleaned up in the tick.
+char zone=PashhowMarshlandsS pos=-383,21.97,456.359 job=WAR lvl=99
+quest CrystalWar.TheFightingFourth completed
+quest CrystalWar.BetterPartOfValor completed
+quest CrystalWar.FiresOfDiscontent completed
+mission Wotg BackToTheBeginning completed
+mission Wotg CaitSith current
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+quest CrystalWar.LightInTheDarkness accepted
+charvar Quest[7][19]Prog 4
+keyitem MineShaftKey
+login
+trigger Corroded_Door
+update 3 option=0
+tick 1000
+finish option=0
+trigger Corroded_Door
+finish option=0
+tick 1000

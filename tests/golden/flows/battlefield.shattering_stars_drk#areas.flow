@@ -1,0 +1,55 @@
+# Shattering Stars (DRK) (battlefield.shattering_stars_drk#areas, Qu'Bia Arena): four chars, each a level 66 Dark
+# Knight at level cap 70, Shattering Stars accepted with Quest[3][132]tradedTestimony 1 (GMs), one Dark Knight's
+# Testimony; one player to a battlefield. main enters area 1 (97), bob area 2 (98), cat area 3 (99), each by the
+# testimony: TESTIMONY_WEARS (3 shown, 2 left). dan's trade with all three areas taken: NO_BATTLEFIELD_ENTRY 7255, no
+# menu. bob's MAAT+4 brought to 1 HP (unkillable): in the kill step his mob script's YOU_DECIDED_TO_SHOW_UP,
+# THAT_LL_HURT_IN_THE_MORNING and YOUVE_COME_A_LONG_WAY, and 32001 (2,600,0,2,206,6: area 2, 2 s inside, index 6). bob
+# finishes it: the battlefield's onEventFinishWin (nothing shown), then the quest's 32001 (jeuno.shattering_stars, C#;
+# battlefieldWin 518): a Scroll of Instant Warp (ITEM_OBTAINED), Prog 8 (the job), maatsCap 128, the title Maat Masher
+# (454). cat's MAAT+5 brought to 1 HP (unkillable): in the kill step his mob script's YOU_DECIDED_TO_SHOW_UP,
+# THAT_LL_HURT_IN_THE_MORNING and YOUVE_COME_A_LONG_WAY, and 32001 (3,600,0,8,206,6: area 3, 8 s inside, index 6). cat
+# finishes it: the battlefield's onEventFinishWin (nothing shown), then the quest's 32001 (jeuno.shattering_stars, C#;
+# battlefieldWin 518): a Scroll of Instant Warp (ITEM_OBTAINED), Prog 8 (the job), maatsCap 128, the title Maat Masher
+# (454).
+lists QubiaArena/BC_Entrance/onTrade QubiaArena/onEventUpdate/32000 QubiaArena/onEventFinish/32000 QubiaArena/onEventFinish/32001
+char zone=QubiaArena pos=-212.2,-24.6,20.1 job=DRK lvl=66
+char bob zone=QubiaArena pos=-212.2,-24.6,20.1 job=DRK lvl=66
+char cat zone=QubiaArena pos=-212.2,-24.6,20.1 job=DRK lvl=66
+char dan zone=QubiaArena pos=-212.2,-24.6,20.1 job=DRK lvl=66
+levelcap 70
+quest Jeuno.ShatteringStars accepted
+charvar Quest[3][132]tradedTestimony 1
+item DarkKnightsTestimony
+bob: levelcap 70
+bob: quest Jeuno.ShatteringStars accepted
+bob: charvar Quest[3][132]tradedTestimony 1
+bob: item DarkKnightsTestimony
+cat: levelcap 70
+cat: quest Jeuno.ShatteringStars accepted
+cat: charvar Quest[3][132]tradedTestimony 1
+cat: item DarkKnightsTestimony
+dan: levelcap 70
+dan: quest Jeuno.ShatteringStars accepted
+dan: charvar Quest[3][132]tradedTestimony 1
+dan: item DarkKnightsTestimony
+login
+bob: login
+cat: login
+dan: login
+trade BC_Entrance DarkKnightsTestimony x1
+update 32000 option=97
+finish
+bob: trade BC_Entrance DarkKnightsTestimony x1
+bob: update 32000 option=98
+bob: finish
+cat: trade BC_Entrance DarkKnightsTestimony x1
+cat: update 32000 option=99
+cat: finish
+dan: trade BC_Entrance DarkKnightsTestimony x1
+dan: finish-if-event
+bob: kill MAAT+4
+bob: finish
+bob: finish-if-event
+cat: kill MAAT+5
+cat: finish
+cat: finish-if-event

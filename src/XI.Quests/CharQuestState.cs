@@ -134,6 +134,14 @@ namespace XI.Quests
 
         public static bool IsBattlefield(string key) => key.StartsWith("battlefield.", StringComparison.Ordinal);
 
+        // quest rework C5 P1: an instance's key, instance.<zone folder>.<instance name> in lower case (the zone folder
+        // is the zone_settings name the engine builds the script path from: Rala_Waterways_U,
+        // Maquette_Abdhaljs-Legion_B)
+        public static string Instance(string zoneFolder, string instanceName) =>
+            "instance." + zoneFolder.ToLowerInvariant() + "." + instanceName.ToLowerInvariant();
+
+        public static bool IsInstance(string key) => key.StartsWith("instance.", StringComparison.Ordinal);
+
         // roe.<topic>: a Records of Eminence flow's key. No container: the whole RoE port is one coverage key
         public const string RoeCoverage = "roe";
 

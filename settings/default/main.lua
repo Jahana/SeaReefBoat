@@ -64,6 +64,8 @@ xi.settings.main =
     -- Records of Eminence
     ENABLE_ROE            = 1, -- Enable Records of Eminence
     ENABLE_ROE_TIMED      = 1, -- Enable 4-hour timed records
+    ROE_MONTHLY_RESET_DAY = 1, -- (C# only) JST day of the month (1-28) the (M) records reset at 00:00 (retail: the monthly version update)
+    ROE_MONTHLY_ROTATION  = 1, -- (C# only) 1: an (M) record is offered only in its retail rotation months (bg-wiki groups A/B/C)
     ENABLE_EXCHANGE_LIMIT = 1, -- Enable Maximum limit of sparks spent per Week (default retail behavior: 1)
 
     WEEKLY_EXCHANGE_LIMIT = 100000, -- Maximum amount of sparks/accolades that can be spent per week (default retail value: 100000)

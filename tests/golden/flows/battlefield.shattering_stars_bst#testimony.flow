@@ -1,0 +1,26 @@
+# Shattering Stars (BST) (battlefield.shattering_stars_bst#testimony, Waughroon Shrine): a level 66 Beastmaster at
+# level cap 70, Shattering Stars accepted with Quest[3][132]tradedTestimony 1 (GMs), one Beastmaster's Testimony, with
+# modules/era/lua/globals/testimony_single_use.lua enabled by xi.pre(ABYSSEA) (RESTRICT_CONTENT 1, ENABLE_ABYSSEA 0):
+# it overrides Battlefield.onBattlefieldEnter. The testimony traded: the 32000 menu; 129 (area 1): registered, entered:
+# wear 0 -> 3 (testimony_single_use.lua:21-22 wears it to totalUses - 1 = 2, then its super at :26, the framework's
+# onBattlefieldEnter, once more) and TESTIMONY_WEARS 7296 (the item, 1 shown, 0 left), then the framework's other three
+# texts (without the module: 3 shown, 2 left, wear 1: #exit). Finished: in. Burning_Circle, option 4: out. 10 s; a warp
+# back to BC_Entrance; the testimony traded again: TESTIMONY_IS_TORN 7295 with the item, no menu.
+module modules/era/lua/globals/testimony_single_use.lua
+lists WaughroonShrine/BC_Entrance/onTrade WaughroonShrine/onEventUpdate/32000 WaughroonShrine/onEventFinish/32000 WaughroonShrine/Burning_Circle/onTrigger WaughroonShrine/onEventFinish/32003
+char zone=WaughroonShrine pos=-338.1,104.3,-260.3 job=BST lvl=66
+setting RESTRICT_CONTENT 1
+setting ENABLE_ABYSSEA 0
+levelcap 70
+quest Jeuno.ShatteringStars accepted
+charvar Quest[3][132]tradedTestimony 1
+item BeastmastersTestimony
+login
+trade BC_Entrance BeastmastersTestimony x1
+update 32000 option=129
+finish
+trigger Burning_Circle
+finish option=4
+tick 10000
+warp -338.1,104.3,-260.3 WaughroonShrine
+trade BC_Entrance BeastmastersTestimony x1

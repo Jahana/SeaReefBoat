@@ -1,0 +1,23 @@
+# The Celennia Memorial Library (SoA 2-5-1, mission.soa.the_celennia_memorial_library): a level 99 Warrior in the
+# Celennia Memorial Library (the rival lines, The Celennia Memorial Library current). Yefafa plays 1 (284) and History
+# 1003 (1), progressEvents. 1003's update on option 0 does nothing; on option 1 it sets status 1 and updates the event
+# with 284. A GM warp to Western Adoulin: Levil reads player:getMissionStatus(12, 21), which the engine refuses (the
+# expect-error: the position 21 is invalid) and answers 0, so at status 1 he plays 124 (an event), not 125. 125's
+# finish, which would complete the mission, is reached by no play (the uncovered: line).
+uncovered: 1/-/onEventFinish:125 -- only this mission's Levil arm sends 125 (no other script or container in Western Adoulin starts it), and that arm needs player:getMissionStatus(12, 21) to answer non-zero, which the engine never does: a position over 7 is refused and answers 0 (ZoneHost.Bindings.cs GetMissionStatus; the C++ lua_base_entity.cpp:8851); no statement starts an event by id. A fake check pins the finish's body
+lists CelenniaMemorialLibrary/Yefafa/onTrigger CelenniaMemorialLibrary/History/onTrigger CelenniaMemorialLibrary/onEventUpdate/1003 WesternAdoulin/Levil/onTrigger
+char zone=CelenniaMemorialLibrary pos=-115,-2.15,-93 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa TheCelenniaMemorialLibrary current
+login
+trigger Yefafa                          # 1 (284)
+finish                                  # nothing
+trigger History                         # 1003 (1)
+update 1003 option=0                    # nothing
+update 1003 option=1                    # status 1, updateEvent 284
+finish                                  # nothing
+warp -85,3.35,12.6 WesternAdoulin
+trigger Levil expect-error "position 21 is invalid"
+finish                                  # nothing

@@ -1,0 +1,45 @@
+# Assault: Seagull Grounded, a solo run (Periqia, instance 5601, scripts/assaults/Periqia/seagull_grounded.lua): a
+# level 75 Warrior by Caedarva Mire's Runic Seal (_273.lua) with the Periqia Assault Orders, the Assault Armband and the
+# assault current. Entry is Requiem's (the shared assault entrance): the first _273 trigger lazy-loads the instances and
+# falls to xi.instance.onTrigger (NOTHING_HAPPENS); the second finds this content in xi.assault.contentsByZone and plays
+# 143 (31, -4, 0, 70, 0, 1); its update on option 0 requests the instance; the tick makes the run, whose onInstanceCreated
+# (InstanceAssault's: the rune and the lockbox placed, the lockbox's listener; then Excaliace's 15-mob group and the one
+# Debaucher spawned) rolls the three side-room branches and the lower fork and arms Excaliace's 400 ms escort tick. 143's
+# finish on option 4 sends the char in. The char then walks onto Excaliace (within 10): the escort tick's first update
+# finds him WAITING, so Excaliace speaks his opening line and turns to STARTING; the next ticks path him along the escape
+# route's start points. The escort state machine -- STARTING, the flee tiers, idle-flee, the flee-redirect, complain,
+# catch, rest-entry, HandleResting, StopFleeing, the re-arm guard, and the victory and fail transitions -- is pinned by
+# the C5A1 fake checks (tests/XI.Verify.Quests/C5A1More.cs), which fire the tick directly in each state. What is waived
+# below is only the full POSITIONAL navmesh traverse (walking Excaliace the hundreds of route waypoints the harness
+# cannot drive, including the pause points reached en route) and the appraisal/rune loot completion, which is gated on
+# setProgress(1) fired at the last waypoint and so sits past that waived traverse.
+uncovered: instance:onEventUpdate -- an empty function (container.lua register()'s field): the engine looks for an instance's event hooks under scripts/zones/<zone>/instances only (ZoneHost.Events.cs, luautils.cpp), and an assault's script is under scripts/assaults (its Filename pinned), so no event reaches it (ruling D8)
+uncovered: instance:onEventFinish -- an empty function (container.lua register()'s field): the engine looks for an instance's event hooks under scripts/zones/<zone>/instances only (ZoneHost.Events.cs, luautils.cpp), and an assault's script is under scripts/assaults (its Filename pinned), so no event reaches it (ruling D8)
+uncovered: instance:onInstanceProgressUpdate -- progress rises to requiredProgress (1) only through the setProgressDone callback fired at the final escape-route waypoint; Excaliace must traverse the full navmesh route (hundreds of waypoints) to reach it, which the harness cannot drive, so progress never changes and the handler is never entered (pinned by the C5A1 completion fake check)
+uncovered: instance:onInstanceComplete -- entered only when the instance completes, which onInstanceProgressUpdate does once progress reaches 1; gated behind the full navmesh traverse and the setProgress(1) at the last waypoint, so it is unreachable in the harness (pinned by the C5A1 completion fake check)
+uncovered: callback:announceArrival -- the arrival line timer (ShowText), scheduled only at the victory point after the full navmesh traverse the harness cannot drive (pinned by the C5A1 completion fake check)
+uncovered: callback:setProgressDone -- the setProgress(1) timer, scheduled only at the victory point after the full navmesh traverse the harness cannot drive (pinned by the C5A1 completion fake check)
+lists CaedarvaMire/onZoneIn/1
+char zone=CaedarvaMire pos=-353,-3,-20 job=WAR lvl=75
+keyitem PeriqiaAssaultOrders
+keyitem AssaultArmband
+assault SEAGULL_GROUNDED current
+login
+trigger _273
+trigger _273
+update 143 option=0
+tick 1000
+update 143 option=0
+tick 1000
+tick 1000
+finish option=4
+tick 400
+login
+tick 3000
+tick 3000
+walk -320,-16.5,380
+tick 400
+tick 400
+tick 400
+tick 400
+tick 400

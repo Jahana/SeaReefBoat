@@ -274,6 +274,9 @@ internal static class Program
         VerifyMapS2cInfluenceColonization(System.IO.Path.GetDirectoryName(goldenPath),
             System.IO.Path.Combine(enumsDir, @"..\packets\s2c\0x071_influence.h"));
 
+        // Quest rework C5 CO1: 0x071 CAMPAIGN as retail sends it, rebuilt byte for byte from a RetailTap capture
+        CampaignRetailFixture.Run(Check);
+
         // Phase-3 chunk 28: 0x113 GP_SERV_COMMAND_CURRENCIES_1 -- the FIRST uint64 allocation-unit bit-field run and the
         // first pack(1) body whose MID-STRUCT uint64 alignment is COLLAPSED to 1 (contrast chunk 6's default-packed
         // uint64 forcing alignof 8 + 4 pad). plans_unit_t = five uint64_t:9 + one :19 == exactly 64 bits (intra-unit

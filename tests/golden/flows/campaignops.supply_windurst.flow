@@ -1,0 +1,18 @@
+# quest rework C5 CO6: the Windurst supply seam through the ops NPC Emhi Tchaoryo in Windurst Waters [S] -- the second
+# live nation. A level 99 Warrior of Windurst (allegiance 3), medal rank 1, one credit. Stock and Awe I (W) (op 421) is
+# an ungated rank-1 supply op whose materiel is the three logs -- a per-char draw -- so this flow proves the Windurst
+# offer, accept and abandon wiring (deterministic), and leaves the Quartermaster hand-in to the San d'Oria flow (which
+# proves the shared order/hand-in/report path on a single-item op).
+#   trigger Emhi Tchaoryo (current 0) -> the offer event 307 (credit bank 7, 1, 0, 1, ...)
+#   finish option=27590657 ((421 << 16) | 1): accept Stock and Awe I (W) -> spends the credit, current := 421, accepted
+#   trigger Emhi Tchaoryo (accepted, not yet supplied) -> ops:trigger:in_progress, the abandon event 308 (current 421)
+#   finish option=1073741824 (cancel) -> nothing (the op stays accepted, no refund)
+char zone=WindurstWatersS pos=10.577,-1.478,32.68 job=WAR lvl=99
+login
+keyitem BronzeRibbonOfService
+allegiance 3
+charvar [campaign]opCredits 1
+trigger Emhi_Tchaoryo
+finish option=27590657
+trigger Emhi_Tchaoryo
+finish option=1073741824

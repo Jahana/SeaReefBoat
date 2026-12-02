@@ -1,0 +1,26 @@
+# For Whom Do We Toil?, Wegellion and status 0: a level 99 Warrior in Eastern Adoulin (the rival lines, For Whom Do We
+# Toil? current). At status 0 Wegellion answers nothing (the mission's handler nil; no script, no default action). At
+# status 1 (a GM) he plays 1504 (257, 9, 3), whose finish sets the mission's Option var to 1; at Option 1, nothing. A GM
+# warp to Rala Waterways (status 1: no zone-in event); status 0 (a GM): Sluice Gate #6's mission handler answers nil
+# (failCount 0, the Timer 0: the status alone), DefaultActions' NOTHING_HAPPENS. A rezone at status 0: 356 (left open),
+# finished: status 1.
+lists EasternAdoulin/Wegellion/onTrigger EasternAdoulin/onEventFinish/1504 RalaWaterways/onZoneIn/1 RalaWaterways/Sluice_Gate_6/onTrigger RalaWaterways/onEventFinish/356
+char zone=EasternAdoulin pos=-94,-0.65,-49 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa ForWhomDoWeToil current
+login
+trigger Wegellion                       # status 0: nothing
+finish-if-event
+missionstatus Soa 1                     # a GM
+trigger Wegellion                       # 1504 (257, 9, 3)
+finish                                  # Option 1
+trigger Wegellion                       # Option 1: nothing
+finish-if-event
+warp -561.5,-5.768,61.5 RalaWaterways                  # status 1: no zone-in
+missionstatus Soa 0                     # a GM
+trigger Sluice_Gate_6                   # status 0
+finish-if-event
+rezone open                             # status 0: 356
+finish                                  # status 1

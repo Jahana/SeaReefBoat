@@ -46,6 +46,13 @@
 //   search=54002 expire=1 expire.days=3 expire.interval=3600 omitnohistory=0
 //                                         (search) SEARCH_PORT and search.EXPIRE_AUCTIONS / EXPIRE_DAYS / EXPIRE_INTERVAL /
 //                                         OMIT_NO_HISTORY; whitelist=a,b overrides search.ACCESS_WHITELIST; bind as above
+//   XI.Host stop [all|<mode> ...]         stop running servers as Ctrl+C does: login, map, search, profile, world
+//   XI.Host attach <mode>                 follow a detach=hidden server's output live / restore a detach=window console
+//                                         (Control.cs)
+//   detach=0 detach.wait=180              detach=hidden (or 1): relaunch without a window, stdout / stderr in
+//                                         <cwd>/<mode>.log / <mode>.err.log; detach=window: in a new minimized console;
+//                                         either way this process returns once the server is serving (Detach.cs), so
+//                                         one script can start all five (tools/start_servers.ps1)
 //
 // Defaults come from <root>/settings/default/*.lua + <root>/settings/*.lua + XI_* env vars (the C++ layout);
 // key=value flags override them.
@@ -88,9 +95,17 @@ internal static class Program
 
     private static int Main(string[] args)
     {
+        if (args.Length > 0 && args[0] == "stop") return Control.Stop(args);
+        if (args.Length > 0 && args[0] == "attach")
+        {
+            var rootFlag = args.Skip(1).Select(a => a.Split('=', 2)).LastOrDefault(kv => kv.Length == 2 && kv[0].Equals("root", StringComparison.OrdinalIgnoreCase));
+            return Control.Attach(args, rootFlag != null ? rootFlag[1] : FindRoot());
+        }
         if (args.Length == 0 || (args[0] != "login" && args[0] != "world" && args[0] != "map" && args[0] != "profile" && args[0] != "search"))
         {
-            Console.WriteLine("usage: XI.Host <login|world|map|profile|search> [key=value ...]");
+            Console.WriteLine("usage: XI.Host <login|world|map|profile|search> [key=value ...] [detach=hidden|window]");
+            Console.WriteLine("       XI.Host stop [all|<mode> ...] [wait=120] [kill=0]");
+            Console.WriteLine("       XI.Host attach <mode> [pid=N] [lines=40]");
             return 2;
         }
 
@@ -101,6 +116,9 @@ internal static class Program
             if (eq > 0) o[args[i].Substring(0, eq)] = args[i].Substring(eq + 1);
         }
         string root = o.TryGetValue("root", out var r) ? r : FindRoot();
+        // detach=hidden|window: the server runs in a relaunched process; this one waits for its ready signal
+        if (Detach.TryRun(args[0], args, o, root) is int detachedExit) return detachedExit;
+        Detach.OpenReady(o);
         var settings = XI.Common.Settings.Load(root);
         var fromSettings = new Dictionary<string, string>
         {
@@ -177,6 +195,8 @@ internal static class Program
 
         using var cts = new CancellationTokenSource();
         Console.CancelKeyPress += (_, e) => { e.Cancel = true; cts.Cancel(); };
+        // XI.Host stop: the same as Ctrl+C, from another process
+        Control.ListenForStop(args[0], cts);
         // the host's lines: info, or the warning / error logger of the C++ Show* call a line ports (ServerLog.LevelOf)
         Action<string> log = serverLog.Line;
         string endpoint = Get("ipc", "tcp://127.0.0.1:54003");
@@ -202,7 +222,7 @@ internal static class Program
         {
             Enable = get("dailytally", "0") != "0",
             Amount = int.Parse(get("dailytally.amount", "10")), Limit = int.Parse(get("dailytally.limit", "10000")),
-        }, null, log);
+        }, null, log, campaignSettings: XI.World.CampaignWorldSettings.From(settings));
         log($"world: IPC router bound at {endpoint}");
 
         HttpApiHost http = null;
@@ -212,6 +232,7 @@ internal static class Program
             http = new HttpApiHost(api, get("http.host", "127.0.0.1"), ushort.Parse(get("http.port", "8088")), log);
         }
 
+        Detach.SignalReady();
         try { engine.Run(ct); }
         finally { http?.Dispose(); }
         return 0;
@@ -269,6 +290,7 @@ internal static class Program
             $"ACCOUNT_CREATION {(lc.Auth.AccountCreation ? 1 : 0)}, CHARACTER_DELETION {(lc.View.CharacterDeletion ? 1 : 0)}, " +
             $"LOGIN_LIMIT {lc.Lobby.LoginLimit}, LOG_USER_IP {(lc.Lobby.LogUserIp ? 1 : 0)}, CLIENT_VER {lc.View.ClientVer}, VER_LOCK {lc.View.VerLock}, " +
             $"SEARCH_PORT {lc.Lobby.SearchPort}, ZONE_IP_FROM_CLIENT {(lc.Lobby.ZoneIpFromClient ? 1 : 0)}, {instanced.Count} instanced zones");
+        Detach.SignalReady();
         try { run.Wait(ct); } catch (OperationCanceledException) { }
         return 0;
     }
@@ -312,6 +334,7 @@ internal static class Program
             int.Parse(get("profile", "51220")), int.Parse(get("irc", XI.Profile.ProfileEngine.DefaultIrcPort.ToString())),
             s => log("profile: " + s));
         engine.Start();
+        Detach.SignalReady();
         try { ct.WaitHandle.WaitOne(); } catch (OperationCanceledException) { }
         return 0;
     }
@@ -330,6 +353,7 @@ internal static class Program
             s => log("search: " + s));
         engine.Start();
         log($"search: listening on {engine.Port}");
+        Detach.SignalReady();
         try { ct.WaitHandle.WaitOne(); } catch (OperationCanceledException) { }
         return 0;
     }
@@ -409,7 +433,9 @@ internal static class Program
             zone.InitializeShips();
             log($"map: {zone.TransportNames.Count} transport runs");
         }
-        // the zone loader's campaign::LoadState / LoadNations
+        // the zone loader's campaign::LoadState / LoadNations; the campaign's main.CAMPAIGN_* tunables (C# only,
+        // retail's values unless a key sets one)
+        zone.Campaign = XI.Zone.CampaignSettings.From(settings);
         zone.LoadCampaign();
         log($"map: {zone.CampaignState.Regions.Count} campaign regions");
         // MapEngine::do_init's tail: the time-of-day spawns, the expired variables, xi.server.onServerStart
@@ -472,6 +498,7 @@ internal static class Program
         var lastStats = DateTime.UtcNow;
         long datagramsIn = 0;
         var tickClock = new System.Diagnostics.Stopwatch();
+        Detach.SignalReady();
         while (!ct.IsCancellationRequested)
         {
             tickClock.Restart();
@@ -513,10 +540,14 @@ internal static class Program
             // map_socket.cpp scheduleMainDrain: an idle loop wakes for the next datagram, not a fixed sleep
             if (n == 0) socket.WaitForIngress(2);
         }
+        log("map: shutting down: the last persist sweep");
         net.DropDeferred();
+        // Ctrl+C / XI.Host stop: the positions and effects changed since the last sweep, then the write
+        zone.FlushPersist();
         sessions.Shutdown();
         zone.WaitForPersist();
         zone.DisableFileWatcher();
+        log("map: stopped");
         return 0;
     }
 }

@@ -1,0 +1,31 @@
+# The Cloister of Flames's Sugar-Coated Directive (ASA 4's fight): each entry requirement alone, answered by the
+# zone's DefaultActions PROTOCRYSTAL at FP_Entrance: ASA 4 current and var 1 with no seal; the seal (a GM) and var 2;
+# var 1 and ASA 3 current; ASA 5 current (section 2: var 1 and no win, nothing); ASA 4 current again, var 1, the seal:
+# the menu, closed. The GM addMission steps log the warnings above. The rival lines (RoV, SoA, ACP) keep the other
+# logs' first missions quiet.
+warning: lua: addMission: overwriting current mission 3 of log 11 with 2 -- a GM's addMission over ASA 4
+warning: lua: addMission: overwriting current mission 2 of log 11 with 4 -- a GM's addMission over ASA 3
+warning: lua: addMission: overwriting current mission 4 of log 11 with 3 -- a GM's addMission over ASA 5
+char zone=CloisterOfFlames pos=-720.631,-1.4,-597.955 job=WAR lvl=75
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Asa SugarCoatedDirective current
+charvar Mission[11][3]Ifrit 1
+login
+trigger FP_Entrance                             # no seal
+finish-if-event
+keyitem DominasScarletSeal                          # a GM
+charvar Mission[11][3]Ifrit 2           # a GM
+trigger FP_Entrance                             # var 2
+finish-if-event
+charvar Mission[11][3]Ifrit 1           # a GM
+mission Asa ThatWhichCurdlesBlood current # a GM
+trigger FP_Entrance                             # ASA 3
+finish-if-event
+mission Asa EnemyOfTheEmpireI current   # a GM
+trigger FP_Entrance                             # ASA 5
+finish-if-event
+mission Asa SugarCoatedDirective current # a GM
+trigger FP_Entrance                             # all held: the menu
+finish-if-event

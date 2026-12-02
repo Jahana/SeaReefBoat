@@ -324,10 +324,10 @@ end
 
 -- produce supply quest mask for the nation based on current conquest standings
 local function suppliesAvailableBitmask(player, nation)
-    local mask = 0x7F00001F
+    local mask = 0xFF00001F -- RD1 C1: bit 31 is set in retail (C# sent 0x7F00001F)
 
     if player:getCharVar('supplyQuest_started') == VanadielUniqueDay() then
-        mask = 0xFFFFFFFF -- Need to wait 1 vanadiel day
+        mask = 0x80000000 -- Need to wait 1 vanadiel day (RD1 C2: retail sends exactly 0x80000000)
     end
 
     for k, v in pairs(outposts) do
@@ -337,7 +337,7 @@ local function suppliesAvailableBitmask(player, nation)
         end
     end
 
-    if mask ~= -1 and mask ~= 0xFFFFFFFF then
+    if mask ~= -1 and mask ~= 0x80000000 then
         for i = 0, 18 do
             if
                 GetRegionOwner(i) ~= nation or
@@ -385,16 +385,12 @@ local function areSuppliesRotten(player, npc, guardType)
     return rotten
 end
 
-local function canDeliverSupplies(player, guardNation, guardEvent, guardRegion)
-    local delivered = false
-    local region    = player:getCharVar('supplyQuest_region')
+-- whether the player is carrying fresh supplies destined for this outpost's region.
+-- the delivery event itself is started by the caller (overseerOnTrigger), where getArg1/getArg6 are in scope.
+local function canDeliverSupplies(player, guardRegion)
+    local region = player:getCharVar('supplyQuest_region')
 
-    if region == guardRegion and player:hasKeyItem(outposts[region].ki) then
-        delivered = true
-        player:startEvent(guardEvent, 16, 0, 0, 0, 1, 0, 0, 255) -- 'you have brought us supplies!'
-    end
-
-    return delivered
+    return region == guardRegion and player:hasKeyItem(outposts[region].ki)
 end
 
 -----------------------------------
@@ -846,7 +842,7 @@ local function getArg1(player, guardNation, guardType)
     end
 
     if guardNation == xi.nation.OTHER then
-        output = (pNation * 16) + (3 * 256) + 1
+        output = (pNation * 16) + 1 -- RD1 C6: no 3*256 term in retail (Jeuno overseer a1 = 0x10021, not 0x10321)
     else
         output = output + 256 * signet
     end
@@ -872,6 +868,11 @@ end
 
 local function getArg6(player)
     return player:getRank(player:getNation()) + (player:getNation() * 32)
+end
+
+-- the three nations' conquest ranks packed into one value (San d'Oria low, then Bastok, then Windurst)
+local function nationRanksBits()
+    return GetNationRank(xi.nation.SANDORIA) + bit.lshift(GetNationRank(xi.nation.BASTOK), 2) + bit.lshift(GetNationRank(xi.nation.WINDURST), 4)
 end
 
 -----------------------------------
@@ -1400,24 +1401,29 @@ xi.conquest.overseerOnTrigger = function(player, npc, guardNation, guardType, gu
     elseif
         pNation == guardNation and
         guardType >= xi.conquest.guard.OUTPOST and
-        canDeliverSupplies(player, guardNation, guardEvent, guardRegion)
+        canDeliverSupplies(player, guardRegion)
     then
+        -- supplies delivered at your own nation's outpost (RD1 C4). region-influence byte kept at the 0x3F
+        -- placeholder (its retail decode is still open; see RD1 P0 carry).
+        local zilart = xi.settings.main.ENABLE_ROTZ == 1 and 0x10000 or 0
+        player:startEvent(guardEvent, getArg1(player, guardNation, guardType) + zilart, 0, nationRanksBits() + bit.lshift(0x3F, 16), 0, 1, getArg6(player), player:getCP(), 0) -- 'you have brought us supplies!'
         return
 
     -- JEUNO OVERSEERS
     elseif guardType == xi.conquest.guard.CITY and guardNation == xi.nation.OTHER then
         local a1 = getArg1(player, guardNation, guardType)
-        local a3 = GetNationRank(xi.nation.SANDORIA) + bit.lshift(GetNationRank(xi.nation.BASTOK), 2) + bit.lshift(GetNationRank(xi.nation.WINDURST), 4)
+        local a3 = nationRanksBits()
         local a6 = getArg6(player)
         local a7 = player:getCP()
 
-        player:startEvent(guardEvent, a1, 0, a3, 0, 0, a6, a7, 0)
+        -- RD1 C6: a5 is the player's outpost-teleport mask for their own nation (retail), not 0.
+        player:startEvent(guardEvent, a1, 0, a3, 0, player:getTeleport(pNation), a6, a7, 0)
 
     -- CITY AND FOREIGN OVERSEERS
     elseif guardType <= xi.conquest.guard.FOREIGN then
         local a1 = getArg1(player, guardNation, guardType)
         local a2 = getExForceAvailable(player, npc, guardNation)
-        local a3 = GetNationRank(xi.nation.SANDORIA) + bit.lshift(GetNationRank(xi.nation.BASTOK), 2) + bit.lshift(GetNationRank(xi.nation.WINDURST), 4)
+        local a3 = nationRanksBits()
         local a4 = suppliesAvailableBitmask(player, guardNation)
         local a5 = player:getTeleport(guardNation)
         local a6 = getArg6(player)
@@ -1432,7 +1438,9 @@ xi.conquest.overseerOnTrigger = function(player, npc, guardNation, guardType, gu
         if a1 == 1808 then -- non-allied nation
             player:startEvent(guardEvent, a1, 0, 0, 0, 0, player:getRank(player:getNation()), 0, 0)
         else
-            player:startEvent(guardEvent, a1, 0, 0x3F0000, 0, 0, getArg6(player), 0, 0)
+            -- RD1 C5: a1 carries the zilart bit, a3 the nation ranks (region byte 0x3F placeholder), a7 the CP.
+            local zilart = xi.settings.main.ENABLE_ROTZ == 1 and 0x10000 or 0
+            player:startEvent(guardEvent, a1 + zilart, 0, nationRanksBits() + bit.lshift(0x3F, 16), 0, 0, getArg6(player), player:getCP(), 0)
         end
     end
 end

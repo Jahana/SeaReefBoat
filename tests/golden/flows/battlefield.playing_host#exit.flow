@@ -1,0 +1,26 @@
+# Playing Host (battlefield.playing_host, Spire of Mea, the key item CENSER_OF_ANIMUS). The entry NPC's trigger and
+# the zone's battlefield events are Ancient Flames Beckon Spire of Mea's [832] (C#), the zone's first content (the
+# trace's order lines). The exits. A level 75 Warrior with the Censer of Animus: _0l0 triggered, area 1 entered (the
+# key item used up); inside, _0l1 and _0l2 each triggered (32003) and finished with 0 (still inside), _0l3 triggered
+# and finished with 4 (leaveBattlefield, out); warped back by a GM (the zone-in gives the battlefield effect back),
+# _0l0 triggered: the framework's onEntryTrigger asks checkRequirements as no registrant, which wants every member's
+# key item, used up: no menu. Step by step: trigger _0l0: event 32000 (0,0,0,2). update 32000 option=17:
+# FADES_INTO_NOTHINGNESS (CENSER_OF_ANIMUS); ENTERING_THE_BATTLEFIELD_FOR (1); MEMBERS_OF_YOUR_ALLIANCE (18);
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update [2,1,0,1800]; the key item taken (chars.keyitems). trigger _0l1:
+# event 32003. trigger _0l2: event 32003. trigger _0l3: event 32003. warp 0,-3.8,240 SpireOfMea: effects added:
+# BATTLEFIELD (254). trigger _0l0: DefaultActions.lua messageSpecial -1, shown as 32767.
+lists SpireOfMea/_0l0/onTrigger SpireOfMea/_0l1/onTrigger SpireOfMea/_0l2/onTrigger SpireOfMea/_0l3/onTrigger SpireOfMea/onEventUpdate/32003 SpireOfMea/onEventFinish/32003
+char zone=SpireOfMea pos=0,-3.8,240 job=WAR lvl=75 nation=0
+keyitem CenserOfAnimus
+login
+trigger _0l0
+update 32000 option=17
+finish
+trigger _0l1
+finish option=0
+trigger _0l2
+finish option=0
+trigger _0l3
+finish option=4
+warp 0,-3.8,240 SpireOfMea
+trigger _0l0

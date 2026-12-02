@@ -1,0 +1,45 @@
+# Beloved of the Atlantes (battlefield.beloved_of_the_atlantes, Monarch Linn, the key item MONARCH_BEARD). The entry
+# NPC's trigger and the zone's battlefield events are Ancient Vows' [960] (C#), the zone's first content (the trace's
+# order lines). A level 75 Warrior with the Monarch Beard: SD_Entrance triggered (the 32000 menu with the content's
+# index bit; the menu holds the fights whose key item the char has); the updates with area 0, with area 4 (past the
+# zone's three) and with area 1 (registered and entered, the key item used up: TORN_FROM_YOUR_HANDS); in the arena,
+# the Watch Hippogryph (group 1) killed: its death runs group 1's allDeath, handleAllMonstersDefeated, which puts the
+# area's armoury crate in (it shows at its trigger, the next step: the harness sends no update between steps); the
+# crate opened: handleLootRolls, one roll per loot group on the seeded RNG (the picks as recorded), each item lotted
+# to the lone char at once; WON, and at the sixth tick the cleanup 32001; then the won arena's cleanup and out. Warped
+# back by a GM, SD_Entrance triggered again with no key item. Step by step: trigger SD_Entrance: event 32000
+# (0,0,0,52). update 32000 option=80: REQS_NOT_MET ([5]). update 32000 option=84: REQS_NOT_MET ([5]). update 32000
+# option=81: TORN_FROM_YOUR_HANDS (MONARCH_BEARD); ENTERING_THE_BATTLEFIELD_FOR (5); MEMBERS_OF_YOUR_ALLIANCE (18);
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update [2,5,0,1800]; the key item taken (chars.keyitems). tick 2000: effects
+# added: LEVEL_RESTRICTION (143), BATTLEFIELD (254). GM effects 49, 50, 522 (Perfect Dodge, Invincible, Elemental
+# Sforzo: test setup). kill WATCH_HIPPOGRYPH: their battle messages only. trigger Armoury_Crate+13: opened: the items
+# Chunk of Aluminum Ore, Chunk of Aluminum Ore, Chunk of Aluminum Ore, Chunk of Aluminum Ore, Kshama Ring No 6. tick
+# 2000: event 32001 (1,1800,0,19,31,5). finish-if-event: the win's experience: 2500 (a 02D, basic message 8: grantXP).
+# tick 10000: effects removed: LEVEL_RESTRICTION (143), BATTLEFIELD (254). trigger SD_Entrance: GLOWING_MIST
+# (DefaultActions.lua).
+lists MonarchLinn/SD_Entrance/onTrigger MonarchLinn/onEventUpdate/32000 MonarchLinn/onEventFinish/32000 MonarchLinn/onEventFinish/32001
+char zone=MonarchLinn pos=-37.6,-3.35,-540 job=WAR lvl=75
+keyitem MonarchBeard
+login
+trigger SD_Entrance
+update 32000 option=80
+update 32000 option=84
+update 32000 option=81
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+kill WATCH_HIPPOGRYPH
+trigger Armoury_Crate+13
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000
+warp -37.6,-3.35,-540 MonarchLinn
+trigger SD_Entrance

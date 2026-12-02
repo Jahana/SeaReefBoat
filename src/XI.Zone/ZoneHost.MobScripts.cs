@@ -210,6 +210,7 @@ namespace XI.Zone
         // with no player
         private void OnMobDeath(MobEntity m, CharData killer)
         {
+            CampaignBattleMobKilled(m); // CO3: a live campaign battle tracks its mobs' deaths
             if (lua_ == null) return;
             string file = MobScriptFile(m);
             int top = lua_.Top;

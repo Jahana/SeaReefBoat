@@ -1,0 +1,60 @@
+# The Cloister of Tides's Sugar-Coated Directive (ASA 4's fight), area 1: a level 75 Warrior with ASA 4 (Sugar-Coated
+# Directive) current, the Domina's Cerulean Seal and Mission[11][3]Leviathan 1. The char logs in at the Cloister of
+# Frost and warps here: of the six primes' scripts only Shiva_Prime_ASA.lua requires asa/helpers.lua, whose
+# xi.asa.helpers the other primes' onMobFight reads (the Lua's bug: without the Cloister of Frost loaded, their fight
+# raises). WP_Entrance's 32000 menu (the mission's entrance answers nothing: var 1, no win); option 49 (index 3, area
+# 1): entered, the seal kept. The first tick spawns LEVIATHAN_PRIME_ASA; the GM effects keep the char up. The first
+# kill leaves the prime at 1 HP (unkillable until its fifth Astral Flow, asa/helpers.lua); after the ticks, in which
+# it acts on the char, the second kill: its group's allDeath: WON, 32001 (BattlefieldMission's win: battlefieldWin
+# set, the mission current). Its finish: 400 experience and Battlefield[611]XP, the next JST midnight. The cleanup
+# ticks take the char out. WP_Entrance again: the mission's 2 (the seal and this fight's win); its finish does nothing
+# (the Lua's NPC-level finish is never dispatched): the seal stays, no counterseal. The rival lines (RoV, SoA, ACP)
+# keep the other logs' first missions quiet.
+lists CloisterOfTides/WP_Entrance/onTrigger CloisterOfTides/onEventUpdate/32000 CloisterOfTides/onEventFinish/32000 CloisterOfTides/onEventFinish/32001 CloisterOfTides/onEventFinish/2
+char zone=CloisterOfFrost pos=558.5,-0.8,600.0 job=WAR lvl=75
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Asa SugarCoatedDirective current
+keyitem DominasCeruleanSeal
+charvar Mission[11][3]Leviathan 1
+login
+warp 557.5,35.1,563.0 CloisterOfTides  # from Cloister of Frost
+trigger WP_Entrance                             # the 32000 menu
+update 32000 option=49                  # area 1
+finish
+tick 2000                               # the first tick: the group spawns
+effect 49                               # a GM: Perfect Dodge
+effect 50                               # a GM: Invincible
+effect 522                              # a GM: Elemental Sforzo
+kill LEVIATHAN_PRIME_ASA                                # unkillable: 1 HP
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+kill LEVIATHAN_PRIME_ASA                                # allDeath: WON
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event                         # 32001
+tick 11000
+tick 10000
+trigger WP_Entrance                             # battlefieldWin: the mission's 2
+finish

@@ -1,0 +1,64 @@
+# Path of Darkness (ToAU 42), the instance run with a party, failed by time (Nyzul Isle, instance 7700, 30 minutes):
+# main (Path of Darkness current, status 1 by a GM, the route) and bob (Shades of Vengeance current), level 75 Warriors
+# by the Runic Seal; main invites bob, bob accepts. The Runic Seal's own script (_20m.lua: xi.instance.onTrigger, the
+# lookup asking rows 7700, 7701 and 7702 in turn) plays 405 (58, ...) for main; its update asks the instance's
+# entryRequirements of bob: an earlier mission, refused: MEMBER_NO_REQS (Alzadaal's text), and _20m's own 405 update (3
+# x 7); the cancelled finish ends it. Bob's Shades of Vengeance completed and Path of Darkness current (GM lines): the
+# seal again, bob allowed; the run made: xi.instance's callback releases bob and plays him 411 (5), the instance's own
+# 405 update for each in the entrance zone. 116's finish on option 1 sends both to Nyzul Isle (each login's fade-in 51
+# answered). The registrations: TIME_TO_COMPLETE 30 for each, main's route fades and is taken, the fireflies for each.
+# GM effects keep both alive (test setup). The clock moved on: xi.instance.updateInstanceTime shows
+# TIME_REMAINING_MINUTES 10 and 5, TIME_REMAINING_SECONDS 60, 30 and 10, to both; past the limit the run fails: the
+# instance's onInstanceFailure plays MISSION_FAILED (10, 10) and 1 for each. Each 1 finished (Nyzul Isle's Zone.lua):
+# both sent to Alzadaal Undersea Ruins; the logins' zone-ins play nothing.
+char zone=AlzadaalUnderseaRuins pos=125,-2,20 job=WAR lvl=75 nation=1
+char bob zone=AlzadaalUnderseaRuins pos=125,-2,22 job=WAR lvl=75 nation=1
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Toau PathOfDarkness current
+keyitem NyzulIsleRoute
+bob: mission Asa BurgeoningDread current
+bob: mission Acp ACrystallineProphecyFin current
+bob: mission Rov ARhapsodyForTheAges current
+bob: mission Soa Abomination current
+bob: mission Toau ShadesOfVengeance current
+login
+bob: login
+missionstatus Toau 1
+invite bob
+bob: accept
+trigger _20m
+update 405 option=0
+finish option=1073741824
+bob: mission Toau ShadesOfVengeance completed
+bob: mission Toau PathOfDarkness current
+trigger _20m
+update 405 option=0
+finish option=1073741824
+tick 1000
+finish option=1
+tick 400
+login
+bob: login
+tick 3000
+effect 49
+effect 50
+effect 522
+bob: effect 49
+bob: effect 50
+bob: effect 522
+tick 1200000
+tick 300000
+tick 240000
+tick 25000
+tick 20000
+tick 10000
+tick 2000
+tick 2000
+finish
+bob: finish
+tick 400
+login
+bob: login

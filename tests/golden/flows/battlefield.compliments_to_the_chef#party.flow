@@ -1,0 +1,27 @@
+# Compliments to the Chef (battlefield.compliments_to_the_chef, Talacca Cove, the key item SECRET_IMPERIAL_ORDER). The
+# entry NPC's trigger and the zone's battlefield events are Breaking The Bonds Of Fate's [1091] (C#), the zone's first
+# content (the trace's order lines). onlyInitiator. main holds the Secret Imperial Order, bob none: bob alone triggers
+# _1l0 (no menu: the battlefield's refusal and the door's default); main invites bob, main enters area 1
+# (IMPERIAL_ORDER_BREAKS: main's key item used up); bob, in main's party, triggers _1l0: the menu, and enters the same
+# area with no key item and no IMPERIAL_ORDER_BREAKS (the key item is the initiator's alone). Step by step: bob:
+# trigger _1l0: NO_BATTLEFIELD_ENTRY; DefaultActions.lua messageSpecial -1, shown as 32767. trigger _1l0: event 32000
+# (0,0,0,2). update 32000 option=17: IMPERIAL_ORDER_BREAKS (SECRET_IMPERIAL_ORDER); ENTERING_THE_BATTLEFIELD_FOR (1);
+# MEMBERS_OF_YOUR_PARTY (6); TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update [2,1,0,1800]; the key item taken
+# (chars.keyitems). bob: trigger _1l0: event 32000 (0,0,0,2). bob: update 32000 option=17:
+# ENTERING_THE_BATTLEFIELD_FOR (1); MEMBERS_OF_YOUR_PARTY (6); TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update
+# [2,1,0,1800].
+lists TalaccaCove/_1l0/onTrigger TalaccaCove/onEventUpdate/32000 TalaccaCove/onEventFinish/32000 TalaccaCove/onEventFinish/32001
+char zone=TalaccaCove pos=-98.5,-9.399,-87 job=WAR lvl=75
+char bob zone=TalaccaCove pos=-98.5,-9.399,-87 job=WAR lvl=75
+keyitem SecretImperialOrder
+login
+bob: login
+bob: trigger _1l0
+invite bob
+bob: accept
+trigger _1l0
+update 32000 option=17
+finish
+bob: trigger _1l0
+bob: update 32000 option=17
+bob: finish

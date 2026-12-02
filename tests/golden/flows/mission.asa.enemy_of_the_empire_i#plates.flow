@@ -1,0 +1,47 @@
+# ASA 5 current, the plates traded set by a GM: with one plate (each of the three mobs at 99 in turn) 238 (2) and
+# option 6's names of the other two; with two (each pair at 99) 238 (1) and the third's name (each option 6 then, the
+# pick-up time passed, 0, the two items and the gil); with three the mission answers nothing: Andrause's
+# DefaultActions event 239. The rival lines (RoV, SoA, ACP) keep the other logs' first missions quiet.
+char zone=Norg pos=21,-5.1,18.5 job=WAR lvl=75
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Asa EnemyOfTheEmpireI current
+charvar Mission[11][4]MobOne 99
+charvar Mission[11][4]MobTwo 5
+charvar Mission[11][4]MobThree 7
+charvar Mission[11][4]Plates 1
+login
+trigger Andrause                        # 238 (2)
+update 238 option=6                     # two names
+finish
+charvar Mission[11][4]MobOne 3          # a GM
+charvar Mission[11][4]MobTwo 99         # a GM
+trigger Andrause                        # 238 (2)
+update 238 option=6                     # two names
+finish
+charvar Mission[11][4]MobTwo 5          # a GM
+charvar Mission[11][4]MobThree 99       # a GM
+trigger Andrause                        # 238 (2)
+update 238 option=6                     # two names
+finish
+charvar Mission[11][4]Plates 2          # a GM
+charvar Mission[11][4]MobOne 99         # a GM
+charvar Mission[11][4]MobTwo 99         # a GM
+charvar Mission[11][4]MobThree 7        # a GM
+trigger Andrause                        # 238 (1)
+update 238 option=6                     # one name
+finish
+charvar Mission[11][4]MobTwo 5          # a GM
+charvar Mission[11][4]MobThree 99       # a GM
+trigger Andrause                        # 238 (1)
+update 238 option=6                     # one name
+finish
+charvar Mission[11][4]MobOne 3          # a GM
+charvar Mission[11][4]MobTwo 99         # a GM
+trigger Andrause                        # 238 (1)
+update 238 option=6                     # one name
+finish
+charvar Mission[11][4]Plates 3          # a GM
+trigger Andrause                        # three plates: nothing
+finish-if-event

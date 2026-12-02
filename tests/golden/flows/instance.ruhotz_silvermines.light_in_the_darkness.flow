@@ -1,0 +1,54 @@
+# Light in the Darkness (Crystal War quest), the instance run (Ruhotz Silvermines, instance 9300,
+# scripts/zones/Ruhotz_Silvermines/instances/light_in_the_darkness.lua): a level 99 Warrior in Pashhow Marshlands [S] by
+# the Corroded Door (the Crystal War lines of the quest's own flows, Light in the Darkness accepted, the Mine Shaft Key;
+# GMs) at Prog 4. The Corroded Door's own script (xi.instance.onTrigger: row 9300, this instance's registryRequirements,
+# holds on the key) plays 3 (0, 0, 19); its updates request the instance; in the tick the run is made
+# (xi.instance.onInstanceCreatedCallback; onInstanceCreated: the ten Quadav). 3's finish on option 4 sends the char into
+# Ruhotz Silvermines (the zone's onInstanceZoneIn: the entry position). The registration (afterInstanceRegister): the
+# key taken, then 4 (accepted at Prog 4), finished (the zone's: nothing). GM effects keep the char alive (test setup).
+# Seven Quadav killed (their drops: gil and items); in the seventh kill's step the instance's onInstanceTimeUpdate
+# counts seven dead: onInstanceComplete sets Prog 5 and plays 10000, and each second after completes again: 10000
+# refused while open (the kill's and the tick's expect-error, the kept quirk). 10000 finished (Ruhotz Silvermines'
+# Zone.lua): the char sent to Pashhow Marshlands [S]; the login's zone-in plays the quest's 902, answered by the login:
+# Prog 6.
+lists PashhowMarshlandsS/onZoneIn/1
+uncovered: instance:onInstanceProgressUpdate -- an empty function only the GM !setprogress command reaches (scripts/commands/setprogress.lua:28; GM ruling 2026-11-12): no Ruhotz Silvermines mob, NPC or zone script, nor xi.instance or the instance itself, sets this run's progress
+char zone=PashhowMarshlandsS pos=-383,21.97,456.359 job=WAR lvl=99
+quest CrystalWar.TheFightingFourth completed
+quest CrystalWar.BetterPartOfValor completed
+quest CrystalWar.FiresOfDiscontent completed
+mission Wotg BackToTheBeginning completed
+mission Wotg CaitSith current
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+quest CrystalWar.LightInTheDarkness accepted
+charvar Quest[7][19]Prog 4
+keyitem MineShaftKey
+login
+trigger Corroded_Door
+update 3 option=0
+tick 1000
+update 3 option=0
+tick 1000
+tick 1000
+finish option=4
+tick 400
+login
+tick 3000
+finish
+effect 49
+effect 50
+effect 522
+kill #17158192
+kill #17158193
+kill #17158194
+kill #17158195
+kill #17158196
+kill #17158197
+kill #17158198 expect-error "tried to start event 10000 while already in it"
+tick 1000 expect-error "tried to start event 10000 while already in it"
+finish
+tick 400
+login

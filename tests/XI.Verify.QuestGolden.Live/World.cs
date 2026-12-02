@@ -317,4 +317,5 @@ internal sealed class WorldTablesDatabase : IDatabase
     public string Version => Inner.Version;
     public string DriverVersion => Inner.DriverVersion;
     public bool Transaction(Fn transactionFn) => Inner.Transaction(transactionFn);
+    public bool TransactionReadCommitted(Fn transactionFn) => Inner.TransactionReadCommitted(transactionFn);
 }

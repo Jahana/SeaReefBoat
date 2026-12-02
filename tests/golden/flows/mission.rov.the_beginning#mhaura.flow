@@ -1,0 +1,18 @@
+# The Beginning (RoV 1-5): Mhaura's Tonasav (his script starts 371 from Flames of Prayer on; default 372). A level 75
+# Warrior of Bastok with it current in Mhaura. Status 1 (a GM): the trigger's test fails and his script starts nothing:
+# the default 372. Status 2 (a GM): the progress event 371; finished with 0: nothing; again, finished with 1: set down
+# at (0, 0, 0) in Norg (the mission's finish, and his script's, which sets the same); the login there.
+lists Mhaura/Tonasav/onTrigger Mhaura/onEventFinish/371
+char zone=Mhaura pos=-15,-8,28.4 job=WAR lvl=75 nation=1
+mission Rov TheBeginning current
+login
+missionstatus Rov 1                      # a GM: the Selbina path
+trigger Tonasav                          # status 1: the default 372
+finish-if-event
+missionstatus Rov 2                      # a GM: the Mhaura path
+trigger Tonasav                          # 371
+finish option=0                          # nothing
+trigger Tonasav                          # 371
+finish option=1                          # set down in Norg
+tick 400                                 # the zone change
+login                                    # in Norg

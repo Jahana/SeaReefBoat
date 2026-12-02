@@ -1,0 +1,62 @@
+# Qu'Bia Arena's Those Who Lurk in Shadows (battlefield 532) with two helpers in the leader's party, each with the
+# Mark of Seed: main has ACP 7 current at status 0 and holds the Ivory Key; eve has ACP 7 completed and Remember Me in
+# Your Dreams (ACP 8) current; bob has ACP 7 completed and, after the completed line, ACP 1 current. Each takes the
+# menu and enters area 1 (eve and bob as non-registrants, by the completed mission). WON plays 32001 to all three
+# (eve's and bob's with the skip flag 1). main's finish: ACP 7 completed, ACP 8 current, no key (main holds it);
+# eve's: not current, but ACP 8 is past it and she has no key: LastIvoryKey and the Ivory Key; bob's: ACP 1 is before
+# it: nothing.
+char zone=QubiaArena pos=-212.2,-24.6,20.1 job=WAR lvl=75
+char eve zone=QubiaArena pos=-212.2,-24.6,20.1 job=WAR lvl=75
+char bob zone=QubiaArena pos=-212.2,-24.6,20.1 job=WAR lvl=75
+mission Asa BurgeoningDread current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ThoseWhoLurkInShadowsIii current
+keyitem MarkOfSeed
+keyitem IvoryKey
+eve: mission Asa BurgeoningDread current
+eve: mission Rov ARhapsodyForTheAges current
+eve: mission Soa Abomination current
+eve: mission Acp ThoseWhoLurkInShadowsIii completed
+eve: mission Acp RememberMeInYourDreams current
+eve: keyitem MarkOfSeed
+bob: mission Asa BurgeoningDread current
+bob: mission Rov ARhapsodyForTheAges current
+bob: mission Soa Abomination current
+bob: mission Acp ThoseWhoLurkInShadowsIii completed
+bob: keyitem MarkOfSeed
+login
+eve: login
+bob: login
+invite eve
+eve: accept
+invite bob
+bob: accept
+trigger BC_Entrance                     # the 32000 menu
+update 32000 option=321                 # index 20, area 1: entered
+finish
+eve: trigger BC_Entrance                     # the 32000 menu
+eve: update 32000 option=321                 # index 20, area 1: entered
+eve: finish
+bob: trigger BC_Entrance                     # the 32000 menu
+bob: update 32000 option=321                 # index 20, area 1: entered
+bob: finish
+tick 2000
+effect 49                               # a GM: Perfect Dodge
+effect 50                               # a GM: Invincible
+effect 522                              # a GM: Elemental Sforzo
+kill SEED_ORC
+kill SEED_ORC+1
+kill SEED_ORC+2
+kill SEED_ORC+3
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event                         # 32001, main: ACP 7 completed, ACP 8 current, no key
+eve: finish-if-event                    # 32001, eve: LastIvoryKey and the Ivory Key
+bob: finish-if-event                    # 32001, bob: nothing
+tick 11000
+tick 10000

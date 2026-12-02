@@ -1,0 +1,30 @@
+# ASA 4 current in the Cloister of Storms, section 1's LP_Entrance: no seal, var 0: nothing from the mission (the
+# fight refuses too): the zone's DefaultActions PROTOCRYSTAL. The Domina's Violet Seal (a GM), var 0:
+# Mission[11][3]Ramuh set to 1 and the zone's POWER_STYMIES (the seal). Var 1, no win: nothing from the mission: the
+# fight's 32000 menu, closed. battlefieldWin 611 (a GM: the Cloister of Tides's fight): the menu, closed.
+# battlefieldWin 452 (a GM: this fight's): 2; its finish does nothing (the Lua's NPC-level finish is never
+# dispatched). The seal taken (a GM), the win kept: PROTOCRYSTAL. The rival lines (RoV, SoA, ACP) keep the other logs'
+# first missions quiet.
+lists CloisterOfStorms/LP_Entrance/onTrigger CloisterOfStorms/onEventUpdate/32000 CloisterOfStorms/onEventFinish/32000 CloisterOfStorms/onEventFinish/32001 CloisterOfStorms/onEventFinish/2
+char zone=CloisterOfStorms pos=536.6,-14.9,493.0 job=WAR lvl=75
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Asa SugarCoatedDirective current
+login
+trigger LP_Entrance                             # no seal, var 0
+finish-if-event
+keyitem DominasVioletSeal                          # a GM
+trigger LP_Entrance                             # the seal, var 0: POWER_STYMIES
+finish-if-event
+trigger LP_Entrance                             # var 1, no win: the menu
+finish-if-event
+localvar battlefieldWin 611         # a GM: another fight's win
+trigger LP_Entrance                             # the menu
+finish-if-event
+localvar battlefieldWin 452           # a GM: this fight's win
+trigger LP_Entrance                             # 2
+finish                                  # nothing: the NPC-level finish is never dispatched
+delkeyitem DominasVioletSeal                       # a GM
+trigger LP_Entrance                             # no seal, the win
+finish-if-event

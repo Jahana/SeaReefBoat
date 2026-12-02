@@ -7,12 +7,14 @@ namespace XI.Quests
     public enum RoeFlags : byte
     {
         None = 0, Repeat = 1, Retro = 2, Unity = 4, Timed = 8, Daily = 16, Weekly = 32, Hidden = 64,
+        // the (M) records (C# only, the C++ has none): reset on the month's reset day, offered in their rotation months
+        Monthly = 128,
     }
 
     // the record's check: Master runs reqs; the others are the 16 records' own functions, one form each
     public enum RoeCheckForm : byte
     {
-        Master, MainLevel, Sparks, ItemLevel, QuestEither, ProgressDmg, ProgressHeal, ProgressExp,
+        Master, MainLevel, Sparks, ItemLevel, QuestEither, ProgressDmg, ProgressHeal, ProgressExp, FameLevel,
     }
 
     // a test's own check (XI.Verify.Roe.Live, XI.Verify.Capacity.Live): true when the record's check passes
@@ -44,6 +46,9 @@ namespace XI.Quests
         public int[] MobSpecies { get; init; }
         public int[] MobFamily { get; init; }
         public int[] MobSystem { get; init; }
+        // the Trust Ascension Slot records (1093/1094): the defeated mob's level must be at least this. Reads
+        // IRoeMob.Level (the killed mob's MLvl)
+        public int? MobLevel { get; init; }
         public int? DmgMin { get; init; }
         public int? DmgMax { get; init; }
         public int? AtkType { get; init; }
@@ -58,6 +63,21 @@ namespace XI.Quests
         public int? UnityLeader { get; init; }
         public int? SkillType { get; init; }
         public bool Monipulator { get; init; }
+        // the fishing records (trigger SUCCESSFUL_FISH): the xi.region the catch must be in, and the rod that must be
+        // equipped (Lu Shang's). region reads IRoeFacts.RegionId, rodID reads IRoeFacts.EquippedRod
+        public int? Region { get; init; }
+        public int? RodId { get; init; }
+        // the small/big (1002/1003) and salt/fresh (1008/1009) catch records: the landed fish's size (big = not
+        // FISHINGSIZETYPE_SMALL) and water_type (0 fresh, 1 salt), both per-catch on the SUCCESSFUL_FISH payload.
+        // FishBig reads RoeParams.FishBig, FishWater reads RoeParams.FishWater (fishing_fish.water_type, as C++ loads it)
+        public bool? FishBig { get; init; }
+        public int? FishWater { get; init; }
+        // the "Vanquish Multiple Enemies (UC)" records (3002/3011/3020/3029/3038/3047): the kill counts only while the
+        // player's own Unity-leader (UC) trust is summoned. Reads IRoeFacts.UnityTrustActive (the live PTrusts list)
+        public bool UnityTrust { get; init; }
+        // the Trust Ascension Slot records (1093/1094): the player must have at least this many alter egos (summoned
+        // trusts) in the party. Reads IRoeFacts.AlterEgoCount (the live PTrusts count)
+        public int? AlterEgo { get; init; }
         // read by a check form, never by masterCheck, which has no such check and fails on them
         public int? MJobLvl { get; init; }
         public int? CollectSparks { get; init; }
@@ -72,6 +92,11 @@ namespace XI.Quests
         public int? Exp { get; init; }
         public int? Accolades { get; init; }
         public int? Capacity { get; init; }
+        // a one-time guild-points reward: (guild id, points). The fishing Region records (1023-1037) award
+        // (Guild.Fishing, 2500). Applied by CompleteRecord via AddPoints to the guild's char_points column.
+        public (int Guild, int Amount)? GuildPoints { get; init; }
+        // deeds of heroism (char_points.deeds, the A.M.A.N. Validator's currency): the monthly records' 10 (C# only)
+        public int? Deeds { get; init; }
     }
 
     public sealed class RoeRecord
@@ -87,6 +112,8 @@ namespace XI.Quests
         public RoeCheckForm Check { get; init; }
         // the two quests of RoeCheckForm.QuestEither: (log, id) each
         public (int Log, int First, int Second) EitherQuest { get; init; }
+        // the fame area and the rank it must reach, for RoeCheckForm.FameLevel
+        public (int Area, int Rank) FameReq { get; init; }
         public RoeReqs Reqs { get; init; } = new RoeReqs();
         public RoeReward Reward { get; init; } = new RoeReward();
         // test only: runs in place of Check

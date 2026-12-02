@@ -1,0 +1,70 @@
+# Assault: Leujaoam Cleansing, the lockbox's two timers apart (Leujaoam Sanctum, instance 6900): the base flow's run,
+# every step the same up to the Ancient Lockbox's trigger (the unappraised item, the 'open' animation, the bonus loot to
+# the treasure pool, the lockbox's timers armed: npc:timer 15000, the 'kesu' animation, and 16000, STATUS_DISAPPEAR,
+# through the bridge's CSharpQuests.assaultTimer). Then the clock in steps (14, 15, 16 and 17 s after the trigger: the
+# 'kesu' lands in the 16 s step, the harness's timers firing on the tick after their time), and the lockbox triggered
+# again at 17 s, after its status timer (its update shows it gone; the event released) and at 22 s; the base flow's one
+# 16 s tick holds both timers and nothing sees the status. The rune's 100 and the exit as the base flow's.
+lists CaedarvaMire/onZoneIn/1
+char zone=CaedarvaMire pos=486,-23,-500 job=WAR lvl=75
+keyitem LeujaoamAssaultOrders
+keyitem AssaultArmband
+assault LEUJAOAM_CLEANSING current
+login
+trigger _272
+update 140 option=0
+tick 1000
+update 140 option=0
+tick 1000
+tick 1000
+finish option=4
+tick 400
+login
+tick 3000
+effect 49
+effect 50
+effect 522
+kill #17059841
+tick 5000
+kill #17059842
+tick 5000
+kill #17059843
+tick 5000
+kill #17059844
+tick 5000
+kill #17059845
+tick 5000
+kill #17059846
+tick 5000
+kill #17059847
+tick 5000
+kill #17059848
+tick 5000
+kill #17059849
+tick 5000
+kill #17059850
+tick 5000
+kill #17059851
+tick 5000
+kill #17059852
+tick 5000
+kill #17059853
+tick 5000
+kill #17059854
+tick 5000
+kill #17059855
+tick 5000
+trigger ANCIENT_LOCKBOX
+tick 14000
+tick 1000
+tick 1000
+tick 1000
+trigger ANCIENT_LOCKBOX
+tick 5000
+trigger ANCIENT_LOCKBOX
+tick 1000
+trigger RUNE_OF_RELEASE
+finish option=1
+finish
+tick 400
+login

@@ -1,0 +1,29 @@
+# Behind the Sluices, the two sections at status 0: a level 99 Warrior in Rala Waterways (the rival lines, Behind the
+# Sluices current, status 0) with the Waterway Facility Crank. Sluice Gate #6 holds two progressEvents of one priority
+# (sections 2 and 3), and the lookup takes them in turn: 359 (258, 102), finished: status 1; status 0 again (a GM): 361,
+# finished on option 0: nothing; status 0 (a GM): 359 again, finished: status 1. The crank taken and status 1 (GMs):
+# section 1 is off by its status alone: the gate shows DefaultActions' NOTHING_HAPPENS and the Storage Container (a GM
+# warp) answers nothing.
+lists RalaWaterways/Sluice_Gate_6/onTrigger RalaWaterways/Storage_Container/onTrigger RalaWaterways/onEventFinish/359 RalaWaterways/onEventFinish/361
+char zone=RalaWaterways pos=-561.5,-5.768,61.5 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa BehindTheSluices current
+keyitem WaterwayFacilityCrank
+login
+trigger Sluice_Gate_6                   # A
+finish option=0
+missionstatus Soa 0                     # a GM
+trigger Sluice_Gate_6                   # B
+finish option=0
+missionstatus Soa 0                     # a GM
+trigger Sluice_Gate_6                   # A
+finish option=0
+delkeyitem WaterwayFacilityCrank        # a GM
+missionstatus Soa 1                     # a GM
+trigger Sluice_Gate_6                   # status 1, no crank
+finish-if-event
+warp -150,-7.1,30 RalaWaterways
+trigger Storage_Container               # status 1
+finish-if-event

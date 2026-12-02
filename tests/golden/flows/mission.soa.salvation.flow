@@ -1,0 +1,29 @@
+# Salvation (SoA 3-6-4, mission.soa.salvation): a level 99 Warrior in Western Adoulin (the rival lines, Salvation
+# current) with the Soul Siphon. Levil plays 152 (no Levil.lua, no default action). A GM warp to Kamihr Drifts: the
+# Crawling Cave plays 33; its updates send nothing on 0, the 05C [1] on 1, [4,1] on 2, [3] on 3; finished on 1:
+# nothing. 33 again, finished on 3: the Soul Siphon taken (LOST_KEYITEM), Glimmer of Portent's Timer var 8001
+# (tomorrow), the mission completed (Glimmer of Portent current). A GM warp to Western Adoulin: Levil plays Glimmer of
+# Portent's 152 (src/XI.QuestContent/Missions/Soa/GlimmerOfPortent.cs: the Timer tomorrow).
+lists WesternAdoulin/Levil/onTrigger KamihrDrifts/Crawling_Cave/onTrigger KamihrDrifts/onEventUpdate/33
+lists KamihrDrifts/onEventFinish/33
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Salvation current
+keyitem SoulSiphon
+login
+trigger Levil                           # 152
+finish
+warp -347.3,40.3,-379.8 KamihrDrifts
+trigger Crawling_Cave                   # 33
+update 33 option=0                      # nothing
+update 33 option=1                      # (1, 0, 0, 0)
+update 33 option=2                      # (4, 1, 0, 0)
+update 33 option=3                      # (3, 0, 0, 0)
+finish option=1                         # nothing
+trigger Crawling_Cave                   # 33
+finish option=3                         # the Soul Siphon taken, Glimmer's Timer 8001, completed
+warp -85,3.35,12.6 WesternAdoulin
+trigger Levil                           # Glimmer of Portent's 152 (the Timer tomorrow)
+finish

@@ -199,6 +199,22 @@ local gobbieJunk =
     xi.item.GOBLIN_PIE,
 }
 
+-- RoE 3779 Gobbie Mystery Box (M): a special dial spin (tally points or an SP Gobbie Key) counts once its item is
+-- received; retail ticks the record with the item, not with the spin's result (capture 20261130-141917)
+local function giveHeldItem(player, itemID)
+    if not npcUtil.giveItem(player, itemID) then
+        return false
+    end
+
+    player:setCharVar('gobbieBoxHoldingItem', 0)
+    if player:getCharVar('gobbieBoxSpecialHeld') == 1 then
+        player:setCharVar('gobbieBoxSpecialHeld', 0)
+        player:triggerRoeEvent(xi.roeTrigger.GOBBIE_SPECIAL_DIAL)
+    end
+
+    return true
+end
+
 xi.gobbieMysteryBox.onTrade = function(player, npc, trade, events)
     if trade:getItemCount() == 1 then
         local tradeID = trade:getItemId(0)
@@ -290,10 +306,14 @@ xi.gobbieMysteryBox.onEventUpdate = function(player, csid, option, events)
 
             player:setCharVar('gobbieBoxHoldingItem', itemID)
             player:tradeComplete()
+            -- RoE 3779 Gobbie Mystery Box (M): an SP Gobbie Key spins the special dial; it counts with the item. Set
+            -- with every held item, so a mark never outlives the item it was for
+            player:setCharVar('gobbieBoxSpecialHeld', (keyToDial[keyID] == 6 and itemID > 0) and 1 or 0)
+
             player:updateEvent(itemID, keyToDial[keyID], 3)
         elseif option == 2 then
-            if holdingItem > 0 and npcUtil.giveItem(player, holdingItem) then
-                player:setCharVar('gobbieBoxHoldingItem', 0)
+            if holdingItem > 0 then
+                giveHeldItem(player, holdingItem)
             end
 
             player:updateEvent(itemID, 0)
@@ -326,6 +346,10 @@ xi.gobbieMysteryBox.onEventUpdate = function(player, csid, option, events)
                             player:setCharVar('gobbieBoxUsed', utils.mask.setBit(gobbieBoxUsed, dialMask, true))
                         end
 
+                        -- RoE 3779 Gobbie Mystery Box (M): only the special dial counts, with its item (set with
+                        -- every held item, so a mark never outlives the item it was for)
+                        player:setCharVar('gobbieBoxSpecialHeld', (dial == 6 and itemID > 0) and 1 or 0)
+
                         player:updateEvent(itemID, dial, 0)
                     else
                         player:updateEvent(1, dial, 1) -- not enough points
@@ -340,8 +364,8 @@ xi.gobbieMysteryBox.onEventUpdate = function(player, csid, option, events)
                 end,
 
                 [5] = function()
-                    if holdingItem > 0 and npcUtil.giveItem(player, holdingItem) then
-                        player:setCharVar('gobbieBoxHoldingItem', 0)
+                    if holdingItem > 0 then
+                        giveHeldItem(player, holdingItem)
                     end
 
                     player:updateEvent(specialDialUsed, adoulinDialUsed, pictlogicaDialUsed, wantedDialUsed, 0, 0, hideOptionFlags, dailyTallyPoints)
@@ -358,8 +382,8 @@ xi.gobbieMysteryBox.onEventFinish = function(player, csid, option, events)
     elseif csid == event.HOLDING_ITEM then
         if player:getFreeSlotsCount() == 0 then
             player:messageSpecial(zones[player:getZoneID()].text.ITEM_CANNOT_BE_OBTAINED + 2) -- generic 'Cannot obtain the item.'
-        elseif npcUtil.giveItem(player, player:getCharVar('gobbieBoxHoldingItem')) then
-            player:setCharVar('gobbieBoxHoldingItem', 0)
+        else
+            giveHeldItem(player, player:getCharVar('gobbieBoxHoldingItem'))
         end
     end
 end

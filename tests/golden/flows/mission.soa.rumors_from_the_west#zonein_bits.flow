@@ -1,0 +1,31 @@
+# Rumors from the West, each zone-in reads its own bit of the status: a level 99 Warrior in Lower Jeuno (the rival
+# lines, Rumors from the West current). At status 6 (a GM: bits 1 and 2) Northern San d'Oria plays 878 (status 7);
+# again at 6, Bastok Markets and Windurst Woods play nothing. At 5 (bits 0 and 2) Bastok Markets plays 22 (status 7);
+# again at 5, Northern San d'Oria and Windurst Woods nothing. At 3 (bits 0 and 1) Windurst Woods plays 839 (status
+# 7); again at 3, the other two nothing.
+lists NorthernSanDoria/onZoneIn/1 NorthernSanDoria/onEventFinish/878 BastokMarkets/onZoneIn/1
+lists BastokMarkets/onEventFinish/22 WindurstWoods/onZoneIn/1 WindurstWoods/onEventFinish/839
+char zone=LowerJeuno pos=-36,-1,-12 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa RumorsFromTheWest current
+login
+missionstatus Soa 6                     # a GM: bits 1 and 2
+warp -240,7,57.9 NorthernSanDoria open  # bit 0 clear: 878
+finish                                  # bit 0 set: status 7
+missionstatus Soa 6                     # a GM
+warp -6,0,-50 BastokMarkets             # bit 1 set: nothing
+warp 66.5,-4.75,239.6 WindurstWoods     # bit 2 set: nothing
+missionstatus Soa 5                     # a GM: bits 0 and 2
+warp -6,0,-50 BastokMarkets open        # bit 1 clear: 22
+finish                                  # bit 1 set: status 7
+missionstatus Soa 5                     # a GM
+warp -240,7,57.9 NorthernSanDoria       # bit 0 set: nothing
+warp 66.5,-4.75,239.6 WindurstWoods     # bit 2 set: nothing
+missionstatus Soa 3                     # a GM: bits 0 and 1
+warp 66.5,-4.75,239.6 WindurstWoods open  # bit 2 clear: 839
+finish                                  # bit 2 set: status 7
+missionstatus Soa 3                     # a GM
+warp -240,7,57.9 NorthernSanDoria       # bit 0 set: nothing
+warp -6,0,-50 BastokMarkets             # bit 1 set: nothing

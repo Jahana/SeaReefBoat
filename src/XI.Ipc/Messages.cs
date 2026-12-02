@@ -1345,7 +1345,18 @@ namespace XI.Ipc
         M2W_AddPlayerHomepoints = 8,
     }
     public enum BesiegedMessage : byte { }
-    public enum CampaignMessage : byte { }
+    // The world campaign system's IPC sub-types (quest rework C5 CO2). W2M carries the whole campaign map/nation state
+    // the world has just changed (a tally, a battle start or end); the map replaces its cache and refreshes chars.
+    // M2W_GM_Tally is the GM / harness "run the weekly tally now" path, like conquest's M2W_GM_WeeklyUpdate.
+    public enum CampaignMessage : byte
+    {
+        W2M_BroadcastState = 0,
+        M2W_GM_Tally = 1,
+        // M2W (quest rework C5 CO3): a map reports its live battle in a Past zone. Payload is two bytes
+        // [regionId, status] where status is XI.World.CampaignBattleStatus (Live=1, AlliedWin=2, BeastmenWin=3).
+        // A Live claim makes the world yield the region's phantom timer; a win/loss drives EndBattle(region, win).
+        M2W_BattleResolved = 2,
+    }
     public enum ColonizationMessage : byte { }
 
     // struct ConquestEvent { ConquestMessage type; std::vector<uint8> payload; }

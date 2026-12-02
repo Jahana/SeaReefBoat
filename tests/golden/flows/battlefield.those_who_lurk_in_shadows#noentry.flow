@@ -1,0 +1,31 @@
+# Qu'Bia Arena's Those Who Lurk in Shadows (battlefield 532): each entry requirement alone. With ACP 7 current at
+# status 0: no Mark of Seed: BC_Entrance gives no menu (NO_BATTLEFIELD_ENTRY, no other content of the arena open); the
+# key item (a GM) and status 1: none; status 0 and ACP 6 current: none; ACP 8 current (a later mission, not
+# completed): none; ACP 7 current at status 0 with the key item: the menu (bit 20), closed. The GM addMission steps
+# log the warnings above.
+warning: lua: addMission: overwriting current mission 6 of log 9 with 5 -- a GM's addMission over ACP 7 (id 6)
+warning: lua: addMission: overwriting current mission 5 of log 9 with 7 -- a GM's addMission over ACP 6 (id 5)
+warning: lua: addMission: overwriting current mission 7 of log 9 with 6 -- a GM's addMission over ACP 8 (id 7)
+char zone=QubiaArena pos=-212.2,-24.6,20.1 job=WAR lvl=75
+mission Asa BurgeoningDread current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ThoseWhoLurkInShadowsIii current
+login
+trigger BC_Entrance                     # no Mark of Seed: NO_BATTLEFIELD_ENTRY
+finish-if-event
+keyitem MarkOfSeed
+missionstatus Acp 1
+trigger BC_Entrance                     # status 1: NO_BATTLEFIELD_ENTRY
+finish-if-event
+missionstatus Acp 0
+mission Acp ThoseWhoLurkInShadowsIi current
+trigger BC_Entrance                     # ACP 6 current: NO_BATTLEFIELD_ENTRY
+finish-if-event
+mission Acp RememberMeInYourDreams current
+trigger BC_Entrance                     # ACP 8 current: NO_BATTLEFIELD_ENTRY
+finish-if-event
+mission Acp ThoseWhoLurkInShadowsIii current
+missionstatus Acp 0
+trigger BC_Entrance                     # all held: the menu, bit 20
+finish-if-event

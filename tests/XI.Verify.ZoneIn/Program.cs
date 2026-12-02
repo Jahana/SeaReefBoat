@@ -588,7 +588,7 @@ namespace XI.Verify.ZoneIn
                     foreach (var v in p) parts.Add(Convert.ToString(v.Value, CultureInfo.InvariantCulture));
                     Writes.Add(string.Join("|", parts));
                 }
-                foreach (var name in new[] { "item_equipment", "item_weapon", "item_mods", "item_basic", "item_usable", "skill_caps", "skill_ranks", "exp_base", "conquest_system", "synth_recipes", "augments" })
+                foreach (var name in new[] { "item_equipment", "item_weapon", "item_mods", "item_basic", "item_usable", "skill_caps", "skill_ranks", "exp_base", "conquest_system", "synth_recipes", "augments", "campaign_map", "campaign_nation" })
                 {
                     if (!(query + " ").Contains("FROM " + name + " ")) continue;
                     var (tcols, trows) = Table(name);
@@ -746,6 +746,14 @@ namespace XI.Verify.ZoneIn
                 if (line.StartsWith("zone: Invalid") || line.StartsWith("zone: Bad") || line.Contains("needs the stat tables")) { fail_++; Console.WriteLine("  FAIL " + line); }
         }
 
+        // XI.Verify.Map's CampaignRetailFixture.Half0: the retail 0x071 CAMPAIGN half 0 of 2026-11-22 13:31:20 Central
+        private const string RetailCampaignHalf0 =
+            "716604000200C4000100000000000000A594050002067FC5DAED7EC54126FFAE4A0E7FC546FE92C9420E93C949DE92C9" +
+            "C2D24600FA0000002CB13400C306130FE30000258990118023091909FA00000D969011805907190CFA00005496901180" +
+            "C286170BFA00001296901100C8D23600000000FA2C6D33002288130AFA0000048E9011009411060000FA00002C913100" +
+            "9587140900ED0016949011806549200600FA0000960412805B47211200F500678714128015C9180700FA000096901180" +
+            "CA524500000000FA2C553400";
+
         // C2S 0x05A REQCONQUEST of the login batch (C2S datagram 2) gets 0x05E CONQUEST and 0x071 INFLUENCE (S2C datagram
         // 10). conquest_system is sql/'s fresh table: every region neutral, no influence. The formulas the capture leaves
         // at their all-equal case are checked on their own.
@@ -768,7 +776,33 @@ namespace XI.Verify.ZoneIn
             foreach (var p in capture.FindAll(d => d.Dir == "C>S")[2].Packets)
                 if (Opcode(p) == 0x05A) zone.Dispatch(s, 0x05A, new BasicPacket(p));
 
-            var replies = new List<BasicPacket>(s.PacketList);
+            // the capture is the C++ server's, which leaves the campaign map out; retail sends its first half between the
+            // two (quest rework C5 CO1, RetailTap R1) and its second half a second later, so the halves are checked apart
+            var all = new List<BasicPacket>(s.PacketList);
+            bool IsCampaign(BasicPacket p) => p.GetOpcode() == 0x071 && p.Buffer[4] == 2;
+            Check("CAMPAIGN half 0 second, between 0x05E and the colonization (retail's order)",
+                $"{all.FindAll(IsCampaign).Count}/{all.FindIndex(IsCampaign)}/{all.Find(IsCampaign)?.Buffer[9] ?? 255}", "1/1/0");
+            // the stub reads campaign_map / campaign_nation from sql/, the retail snapshot of 2026-11-22 13:31 Central
+            // with the battles off (C5 CO1, ruling Q1), so the half built from it must be that capture's half 0
+            // (XI.Verify.Map's CampaignRetailFixture.Half0, retailtap-20261122-113841.jsonl line 89451) once the 13
+            // regions' battle bits (bit 0 of word 1, bit 31 of word 2) are cleared: sql/ -> LoadCampaignState -> wire
+            var half0 = all.Find(IsCampaign);
+            if (half0 != null)
+            {
+                byte[] want0 = Convert.FromHexString(RetailCampaignHalf0), got0 = half0.Buffer.AsSpan(0, want0.Length).ToArray();
+                for (int i = 0; i < 13; i++)
+                {
+                    want0[4 + 44 + 12 * i] &= 0xFE;
+                    want0[4 + 44 + 12 * i + 11] &= 0x7F;
+                }
+                var diffs = new List<string>();
+                for (int i = 0; i < want0.Length; i++)
+                    if (i is not (2 or 3) && got0[i] != want0[i]) diffs.Add($"@{i}:{got0[i]:X2}!={want0[i]:X2}");
+                Check("CAMPAIGN half 0 from sql/'s seed is retail's 13:31 half 0, battles off (bytes 2-3 aside)",
+                    diffs.Count == 0 ? "0 differences" : $"{diffs.Count} differences {string.Join(" ", diffs.GetRange(0, Math.Min(24, diffs.Count)))}",
+                    "0 differences");
+            }
+            var replies = all.FindAll(p => !IsCampaign(p));
             var want = s2c[10].Packets.FindAll(p => Opcode(p) is 0x05E or 0x071);
             Check("reply count", replies.Count, want.Count);
             for (int i = 0; i < Math.Min(replies.Count, want.Count); i++)

@@ -77,7 +77,7 @@ internal static class Program
     private static int Main(string[] argv)
     {
         int dbPort = argv.Length > 0 ? int.Parse(argv[0]) : 3307;
-        var settings = new NetworkSettings { SqlHost = "127.0.0.1", SqlPort = dbPort, SqlLogin = "root", SqlPassword = "root", SqlDatabase = "xidb" };
+        var settings = new NetworkSettings { SqlHost = "127.0.0.1", SqlPort = dbPort, SqlLogin = "root", SqlPassword = "root", SqlDatabase = argv.Length > 1 ? argv[1] : "xidb" };
         using var db = new MySqlDatabase(settings);
 
         try

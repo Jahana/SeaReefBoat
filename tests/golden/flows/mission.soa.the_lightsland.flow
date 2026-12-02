@@ -1,0 +1,40 @@
+# The Lightsland (SoA 4-3-8, mission.soa.the_lightsland): a level 99 Warrior in Western Adoulin (the rival lines, The
+# Lightsland current). Levil plays 166 (no Levil.lua, no default action). A GM warp to Leafallia: the Heroic Footprints
+# play 5 (281, 0, 1756, 0, 58029558, 583232, 4095, 131184). A GM warp to Eastern Adoulin; the bag filled (a GM). Ploh
+# Trishbahk (Option 0) plays 1529 (257, 16744959, -1024, 0, 0, 1228, 327, 0); its update on 4 sends the 05C
+# [257,0,5,-1415568508, -964509702,201326591,3,4], on 2 the 05C [2]; its finish on 1 cannot give Adoulin's Refuge
+# (ITEM_CANNOT_BE_OBTAINED), so sets the Option var 1, then raises at the exp line (xi.settings.EXP_RATE is nil: no
+# exp). Ploh Trishbahk (Option 1) plays 1531 (257, 23, 2964, 0, 0, 1999, 1999, 0), finished on 1 with the bag full:
+# ITEM_CANNOT_BE_OBTAINED, nothing else. The bag emptied (a GM); 1531 again; its update on 4 sends the 05C
+# [257,1,2,0,0,1999,1999,4], on 0 a 05C of zeros (updateEvent(0)); its finish on 2 gives Ygnas's Resolve (ITEM_OBTAINED)
+# and completes the mission (The Light of Dawn Comes current, its Timer var 8001: the day, 8000, + 1; the Option var
+# cleared). Ploh Trishbahk then plays the zone's default 563 (The Light of Dawn Comes has no Ploh Trishbahk handler).
+lists WesternAdoulin/Levil/onTrigger Leafallia/Heroic_Footprints/onTrigger EasternAdoulin/Ploh_Trishbahk/onTrigger
+lists EasternAdoulin/onEventUpdate/1529 EasternAdoulin/onEventUpdate/1531 EasternAdoulin/onEventFinish/1529
+lists EasternAdoulin/onEventFinish/1531
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa TheLightsland current
+login
+trigger Levil                           # 166
+finish
+warp -17.9,-0.4,17.5 Leafallia
+trigger Heroic_Footprints               # 5
+finish
+warp 100,-40.15,-50 EasternAdoulin
+fill-inventory
+trigger Ploh_Trishbahk                  # Option 0: 1529
+update 1529 option=4                    # 05C [257,0,5,-1415568508,-964509702,201326591,3,4]
+update 1529 option=2                    # 05C [2]
+finish option=1 expect-error "attempt to perform arithmetic on field 'EXP_RATE'"
+trigger Ploh_Trishbahk                  # Option 1: 1531
+finish option=1                         # the bag full: ITEM_CANNOT_BE_OBTAINED
+free-inventory
+trigger Ploh_Trishbahk                  # 1531
+update 1531 option=4                    # 05C [257,1,2,0,0,1999,1999,4]
+update 1531 option=0                    # a 05C of zeros
+finish option=2                         # Ygnas's Resolve, completed, the Timer
+trigger Ploh_Trishbahk                  # 563 (DefaultActions)
+finish

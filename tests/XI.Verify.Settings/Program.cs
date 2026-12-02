@@ -101,7 +101,7 @@ internal static class Program
               {
                   "Invalid entity type calling function (x).", "lua: Invalid entity type calling function (x).",
                   "Attempting to set variable", "Attempt to save Char XP", "luautils::callGlobalFunction: x",
-                  "Failed to load x", "persist: char 1: writing its char_effects rows failed (rolled back)",
+                  "Failed to load x", "persist: char 1: writing its char_effects rows failed (rolled back: MySQL 1213 Deadlock found)",
                   "Query Failed: SELECT 1", "map: UDP 54230", "persist: char 1 retried its char_effects write",
               }.Select(ServerLog.LevelOf)));
         var lc = new StringWriter();

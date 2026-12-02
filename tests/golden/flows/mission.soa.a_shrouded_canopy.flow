@@ -1,0 +1,24 @@
+# A Shrouded Canopy (SoA 4-3-5, mission.soa.a_shrouded_canopy): a level 99 Warrior in Western Adoulin (the rival lines,
+# A Shrouded Canopy current). Levil plays 166 (no Levil.lua, no default action). A GM warp to Kamihr Drifts: the
+# Blockaded Path plays its own script's 57 (its status read: the current SoA mission is A Shrouded Canopy or later),
+# finished on 1: its script sends the char to Leafallia (a setPos; the login is the zone-in): the zone-in plays 2, whose
+# finish completes the mission (Leafallia current). A GM warp by the Aged Stump: no zone-in event; the Aged Stump plays
+# Leafallia's 4, whose finish completes that mission too (Rosulatia's Promise current).
+lists WesternAdoulin/Levil/onTrigger Leafallia/onZoneIn/1 Leafallia/onEventFinish/2
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa AShroudedCanopy current
+login
+trigger Levil                           # 166
+finish
+warp -221.3,40.6,-410.5 KamihrDrifts
+trigger Blockaded_Path                  # 57 (Blockaded_Path.lua)
+finish option=1                         # setPos to Leafallia
+tick 400
+login open                              # 2
+finish                                  # completed: Leafallia current
+warp -25.7,-2,33.5 Leafallia                  # no zone-in event
+trigger Aged_Stump                      # Leafallia's 4
+finish                                  # Leafallia completed

@@ -106,6 +106,9 @@ namespace XI.Script
 
         public double ToNumber(int idx) => lua_tonumber(L, idx);
         public bool ToBoolean(int idx) => lua_toboolean(L, idx) != 0;
+        // lua_topointer: the identity of a table (and of a function, thread or userdata); the cycle guard passes
+        // only tables. Not zero for every other type: this LuaJIT build also returns a pointer for a string
+        public IntPtr ToPointer(int idx) => lua_topointer(L, idx);
 
         public string ToStringValue(int idx)
         {

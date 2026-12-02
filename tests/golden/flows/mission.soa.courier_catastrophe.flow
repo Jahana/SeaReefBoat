@@ -1,0 +1,35 @@
+# Courier Catastrophe (SoA 4-1-2, mission.soa.courier_catastrophe): a level 99 Warrior in Western Adoulin (the rival
+# lines, Courier Catastrophe current), the mission's Option var 2 (the locks of manticore hair), 4 locks of manticore
+# hair and 5 eft skins. Levil plays 161 (no Levil.lua, no default action). Kipligg plays 162 (256), finished: nothing.
+# The Port Storage sends TASKED_WITH_PROCURING (message 9097: 0, 1163, 4) on both triggers (the zone's default,
+# BY_ALL_APPEARANCES, does not play). A trade of the 5 eft skins, then one of 3 locks: no reply. A trade of the 4
+# locks: 167 (8, 0, 5); its finish completes the mission (the locks taken, the Option var cleared, Done and Delivered
+# current). Kipligg then plays Done and Delivered's 157 (256, 99, 3), whose finish completes it (Ministerial Whispers
+# current).
+lists WesternAdoulin/Kipligg/onTrigger WesternAdoulin/Levil/onTrigger WesternAdoulin/Port_Storage/onTrigger
+lists WesternAdoulin/Port_Storage/onTrade WesternAdoulin/onEventFinish/167
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa CourierCatastrophe current
+charvar Mission[12][73]Option 2
+item LockOfManticoreHair x4
+item EftSkin x5
+login
+trigger Levil                           # 161
+finish
+trigger Kipligg                         # 162 (256)
+finish                                  # nothing
+trigger Port_Storage                    # TASKED_WITH_PROCURING (0, 4 locks of manticore hair)
+finish-if-event
+trigger Port_Storage                    # TASKED_WITH_PROCURING again
+finish-if-event
+trade Port_Storage EftSkin x5           # not the items: no reply
+finish-if-event
+trade Port_Storage LockOfManticoreHair x3   # short: no reply
+finish-if-event
+trade Port_Storage LockOfManticoreHair x4   # 167 (8, 0, 5)
+finish                                  # completed, the hair taken: Done and Delivered current
+trigger Kipligg                         # Done and Delivered's 157, then completed
+finish

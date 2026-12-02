@@ -1,5 +1,11 @@
 # 'repeat': 129 (Spoils - Silver Name Tag, repeat) done twice: ROE_REPEAT_OR_CANCEL (691) each time, and the record
 # stays on the log with its flags in the blob (the repeat bit), progress 0.
+#
+# Waivers come first (uncovered: is a header verb, so it precedes the login). The monthly (M) records are C# only (the
+# C++ has none, user ruling 2026-11-30): the reset on main.ROE_MONTHLY_RESET_DAY and the rotation gate are checked by
+# XI.Verify.Roe.Live (login across a reset, the JST hourly tick on the reset day, a take out of rotation).
+uncovered: flag:monthly -- C#-only monthly reset; XI.Verify.Roe.Live drives it through onCharLoad and the hourly tick
+uncovered: flag:monthly:rotation -- C#-only rotation gate; XI.Verify.Roe.Live takes a record out of its months
 char zone=WestRonfaure pos=0,0,0 job=WAR lvl=30
 login
 record take 129

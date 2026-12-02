@@ -459,6 +459,9 @@ namespace XI.Zone
                 case ConquestEvent m:
                     ConquestHandleMessage(m);
                     break;
+                case CampaignEvent m:
+                    CampaignHandleMessage(m);
+                    break;
                 case CharVarUpdate m:
                 {
                     // CCharEntity::updateCharVarCache; the sender wrote char_vars, a Quest[..] / Mission[..] var's row

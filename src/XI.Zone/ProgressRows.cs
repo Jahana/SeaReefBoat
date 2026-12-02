@@ -105,23 +105,24 @@ namespace XI.Zone
                 {
                     Must(QuestStateStore.Rekey(db_, rekeyed));
                     Must(QuestStateStore.Apply(db_, pruned));
-                }, Retried(c.Id)))
+                }, Retried(c.Id), out string failure))
             {
                 if (rekeyed.Count > 0) Log($"progress: char {c.Id} re-keyed {rekeyed.Count} quests");
                 return loaded;
             }
-            Log($"progress: char {c.Id}: writing its pruned or re-keyed rows failed; the legacy state is used");
+            Log($"progress: char {c.Id}: writing its pruned or re-keyed rows failed ({failure}); the legacy state is used");
             return null;
         }
 
-        // the load's writes are retried on a lock conflict (TransactionRetry): two chars logging in at once from two
-        // processes can deadlock on the gap locks of their DELETEs (REPEATABLE READ), and the loser's write would otherwise
-        // be lost for the session. Both write a state computed before the transaction, so a second run writes the same rows
+        // the load's writes run at READ COMMITTED and are retried on a lock conflict (TransactionRetry): under REPEATABLE
+        // READ two chars logging in at once from two processes deadlocked on the gap locks of their DELETEs, and the loser's
+        // write was lost for the session; READ COMMITTED takes far fewer gap locks, and the retry is the backstop for the
+        // conflicts left. Both write a state computed before the transaction, so a second run writes the same rows
         private CharProgress Replace(CharProgress state, string line)
         {
-            if (!db_.TransactionRetrying(() => Must(QuestStateStore.ReplaceAll(db_, state)), Retried(state.CharId)))
+            if (!db_.TransactionRetrying(() => Must(QuestStateStore.ReplaceAll(db_, state)), Retried(state.CharId), out string failure))
             {
-                Log($"progress: char {state.CharId}: writing its rows failed; the legacy state is used");
+                Log($"progress: char {state.CharId}: writing its rows failed ({failure}); the legacy state is used");
                 return null;
             }
             Log(line);

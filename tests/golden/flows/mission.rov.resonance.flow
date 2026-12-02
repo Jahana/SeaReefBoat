@@ -1,0 +1,21 @@
+# Resonance (RoV 1-2, mission.rov.resonance): its one section (current, status 0) plays 176 on the Selbina zone-in and
+# 368 on the Mhaura zone-in; each finish completes it (reward nextMission Emissary from the Seas; the status reset to 0;
+# cleanup) and then sets the path status, 1 for Selbina and 2 for Mhaura. A level 75 Warrior of Bastok with it current
+# logs in in Selbina: 176, finished with 0: completed, status 1 (Emissary from the Seas current). A GM makes it current
+# again, the status still 1: the warp into Mhaura plays no zone-in event (the status alone fails the check). Status 0 (a
+# GM), out and back in place: 368, finished with option 1 (no option is read): completed, status 2. Status 0 again (a
+# GM), Emissary from the Seas current: the warp into Selbina plays no zone-in event (Resonance is not current: that part
+# alone fails the check; Emissary from the Seas has no zone-in).
+lists Selbina/onZoneIn/1 Selbina/onEventFinish/176 Mhaura/onZoneIn/1 Mhaura/onEventFinish/368
+warning: lua: addMission: overwriting current mission 3 of log 13 with 2 -- a GM's addMission of Resonance over Emissary from the Seas, the current mission the completion left (ZoneHost.Progress.cs, as C++ ShowWarning)
+char zone=Selbina pos=-50.6,-11.3,-13.1 job=WAR lvl=75 nation=1
+mission Rov Resonance current
+login open                               # 176 left open
+finish                                   # completed (Emissary from the Seas current), status 1
+mission Rov Resonance current            # a GM: the status stays 1
+warp 18.9,-16,88.8 Mhaura                # status 1: no zone-in event
+missionstatus Rov 0                      # a GM
+rezone open                              # status 0: 368 left open
+finish option=1                          # completed, status 2
+missionstatus Rov 0                      # a GM (Emissary from the Seas current)
+warp -50.6,-11.3,-13.1 Selbina           # Resonance not current: no zone-in event

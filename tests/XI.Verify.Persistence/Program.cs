@@ -40,6 +40,7 @@ internal static class Program
         CheckBlobGolden();
         CheckBlowfishKeyBlob();
         CheckPrefetch();
+        CheckTransactionRetryFailure();
 
         Console.WriteLine($"RESULT: {_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
@@ -309,6 +310,42 @@ xi.settings.network =
         public string Version => "";
         public string DriverVersion => "";
         public bool Transaction(Fn transactionFn) { transactionFn(); return true; }
+    }
+
+    // a database whose transaction rolls back on a throw and returns false, as MySqlDatabase's does; it has no isolation
+    // levels, so TransactionReadCommitted is the interface's default (its own Transaction)
+    private sealed class RollbackDb : IDatabase
+    {
+        public int Transactions;
+        public ResultSet Execute(string query, IReadOnlyList<BoundValue> parameters) => null;
+        public ResultSet ExecuteBulk(string query, IReadOnlyList<BoundValue> parameters) => null;
+        public string Schema => "fake";
+        public string Version => "";
+        public string DriverVersion => "";
+        public bool Transaction(Fn transactionFn)
+        {
+            Transactions++;
+            try { transactionFn(); return true; }
+            catch { return false; }
+        }
+    }
+
+    // TransactionRetrying's failure text: the cause of the last attempt, which the transaction itself swallows
+    private static void CheckTransactionRetryFailure()
+    {
+        CheckEq("TransactionRetry.Describe: no exception", TransactionRetry.Describe(null, 1),
+                "no exception (the transaction could not start or commit)");
+        CheckEq("TransactionRetry.Describe: a plain exception, its type and message", TransactionRetry.Describe(new InvalidOperationException("x"), 1),
+                "InvalidOperationException: x");
+        CheckEq("TransactionRetry.Describe: the attempt past the first", TransactionRetry.Describe(new Exception("outer", new InvalidOperationException("in")), 4),
+                "Exception: outer, attempt 4");
+
+        var db = new RollbackDb();
+        bool ok = db.TransactionRetrying(() => throw new InvalidOperationException("a row statement failed"), null, out string failure);
+        CheckEq("TransactionRetrying: a non-conflict throw fails at once with its cause, through TransactionReadCommitted's default",
+                $"{ok}/{db.Transactions}/{failure}", "False/1/InvalidOperationException: a row statement failed");
+        ok = db.TransactionRetrying(() => { }, null, out failure);
+        CheckEq("TransactionRetrying: success, no failure", $"{ok}/{failure ?? "null"}", "True/null");
     }
 
     // PrefetchDatabase: a read set answers its char's SELECTs where the text and the bound values match, as often as

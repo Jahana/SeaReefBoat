@@ -1,0 +1,44 @@
+# Assault: Seagull Grounded failed by time (Periqia, instance 5601, 30 minutes): the entry as the base flow (the seal's
+# first trigger NOTHING_HAPPENS while the instances load, the second's 143, its update on option 0, the run made, 143's
+# finish on option 4 into Periqia, the registration: assaultEntered, points, ASSAULT_START_OFFSET, TIME_TO_COMPLETE 30).
+# The char stays at the entry point (far from Excaliace), so the escort tick keeps finding him WAITING and does nothing
+# (no movement, no RNG). GM effects keep the char alive (test setup). The clock then runs on: the instance's
+# onInstanceTimeUpdate (xi.instance.updateInstanceTime with Periqia's texts) shows TIME_REMAINING_MINUTES 10 and 5, then
+# TIME_REMAINING_SECONDS 60, 30 and 10; past the limit the run fails and the instance's onInstanceFailure (the content's
+# onAssaultFail, xi.assault.onInstanceFailure) despawns the mobs, MISSION_FAILED, assaultEntered 0, AssaultFailed. The
+# fail event's finish (Periqia's Zone.lua) sends the char to Caedarva Mire (a setPos). At the seal again AssaultFailed
+# fails the content's requirements, and the seal says NOTHING_HAPPENS. This covers onInstanceFailure through the generic
+# timeout (the escort fail-at-waypoint-1 path is waived); seagull has no kill-progress step, so unlike Requiem's #timeout
+# there is no undead kill.
+lists CaedarvaMire/onZoneIn/1
+char zone=CaedarvaMire pos=-353,-3,-20 job=WAR lvl=75
+keyitem PeriqiaAssaultOrders
+keyitem AssaultArmband
+assault SEAGULL_GROUNDED current
+login
+trigger _273
+trigger _273
+update 143 option=0
+tick 1000
+update 143 option=0
+tick 1000
+tick 1000
+finish option=4
+tick 400
+login
+tick 3000
+effect 49
+effect 50
+effect 522
+tick 1000
+tick 1200000
+tick 300000
+tick 240000
+tick 25000
+tick 20000
+tick 10000
+tick 2000
+finish
+tick 400
+login
+trigger _273

@@ -67,6 +67,8 @@ internal static partial class Program
         [HiddenFixtureLuaFile] = HiddenFixtureSourceFile,
         [SampleLuaFile] = SampleSourceFile,
         [CopSampleLuaFile] = CopSampleSourceFile,
+        [BfFixtureLuaFile] = BfFixtureSourceFile,
+        [BalgaFixtureLuaFile] = BalgaFixtureSourceFile,
     };
     // PlatformP10's other quest key (P10ForeignQuest, P10DoubleExportQuest): free as the fixture's is (TestKeysFree),
     // after the fixture's in key order (the registration's order for test quests with no LegacyPath)
@@ -130,6 +132,22 @@ internal static partial class Program
         }
         // --c3-pr2 (quest rework C3 PR2's mutant runs): after the setup, only the PR2 live checks (C3Callbacks.cs)
         bool pr2Only = args.Remove("--c3-pr2");
+        // --c3-b0 (quest rework C3 B0's mutant runs): after the setup, only the checks on the Lua battlefield fixtures
+        // (the container order, the test keys, C2Battlefields.cs, C3Prep.cs's battlefield parts, C3Testimony.cs,
+        // C3Callbacks.cs, C3FinaleF2.cs), then the closing "no script errors" check
+        bool b0Only = args.Remove("--c3-b0");
+        // --c3-b1 (quest rework C3 B1's seam mutant runs): after the setup, only C3Testimony.cs's checks, then the
+        // closing "no script errors" check
+        bool b1Only = args.Remove("--c3-b1");
+        // --c3-b2 (quest rework C3 B2's mutant runs): after the setup, only C3B2Overrides.cs's checks, then the closing
+        // "no script errors" check
+        bool b2Only = args.Remove("--c3-b2");
+        // --c5-p1 (quest rework C5 P1's mutant runs): after the setup, only C5Instances.cs's checks, then the closing
+        // "no script errors" check
+        bool c5p1Only = args.Remove("--c5-p1");
+        // --c5-k1 (quest rework C5 K1): after the setup, only C5K1Seam.cs's checks, then the closing "no script errors"
+        // check
+        bool k1Only = args.Remove("--c5-k1");
         int dbPort = args.Count > 0 ? int.Parse(args[0]) : 3307;
         var settings = new NetworkSettings { SqlHost = "127.0.0.1", SqlPort = dbPort, SqlLogin = "root", SqlPassword = "root", SqlDatabase = dbName };
         using var database = new MySqlDatabase(settings);
@@ -151,6 +169,56 @@ internal static partial class Program
             if (pr2Only)
             {
                 RunC3PR2Live();
+                Console.WriteLine($"{_pass} passed, {_fail} failed");
+                return _fail == 0 ? 0 : 1;
+            }
+            if (b1Only)
+            {
+                RunC3Testimony();
+                RunC3B1Seam();
+                Check("no script errors", "", string.Join(" | ", ScriptErrors()));
+                Console.WriteLine($"{_pass} passed, {_fail} failed");
+                return _fail == 0 ? 0 : 1;
+            }
+            if (c5p1Only)
+            {
+                NewWorld();
+                RunC5Instances();
+                RunC5I2Live();
+                Check("no script errors", "", string.Join(" | ", ScriptErrors()));
+                Console.WriteLine($"{_pass} passed, {_fail} failed");
+                return _fail == 0 ? 0 : 1;
+            }
+            if (k1Only)
+            {
+                RunC5K1Seam();
+                Check("no script errors", "", string.Join(" | ", ScriptErrors()));
+                Console.WriteLine($"{_pass} passed, {_fail} failed");
+                return _fail == 0 ? 0 : 1;
+            }
+            if (b2Only)
+            {
+                RunC3B2Overrides();
+                Check("no script errors", "", string.Join(" | ", ScriptErrors()));
+                Console.WriteLine($"{_pass} passed, {_fail} failed");
+                return _fail == 0 ? 0 : 1;
+            }
+            if (b0Only)
+            {
+                RunOrder();
+                NewWorld();
+                RunTestKeysFree();
+                RunC2Battlefields();
+                RunC3Texts();
+                RunC3Groups();
+                RunC3Proxy();
+                RunC3Reloads();
+                RunC3Loot();
+                RunC3Testimony();
+                RunC3B1Seam();
+                RunC3PR2Live();
+                RunC3FinaleF2();
+                Check("no script errors", "", string.Join(" | ", ScriptErrors()));
                 Console.WriteLine($"{_pass} passed, {_fail} failed");
                 return _fail == 0 ? 0 : 1;
             }
@@ -201,6 +269,8 @@ internal static partial class Program
             RunC2();
             RunEngineInfra1();
             RunEngineSmall2();
+            // quest rework C5 K1: the Lua global port seam (C5K1Seam.cs)
+            RunC5K1Seam();
             Check("no script errors in the last sections", "", string.Join(" | ", log.Skip(mark).Where(l => ScriptErrors().Contains(l))));
         }
         catch (Exception ex)
@@ -475,10 +545,32 @@ internal static partial class Program
     // the containers list keeps the order of the Lua files' load whether the Lua files are there or not (Task 3 of B3a):
     // a C# quest takes its slot from its LegacyPath. The six B2 quests' Lua files are really gone (Task 6), so the list is
     // checked against the recorded order as it is (the fixtures' containers, which only these worlds list, left out);
-    // ScriptEngine.HiddenContainerFiles is proved on a Lua file that exists (the first mission file) and on the fixture
+    // ScriptEngine.HiddenContainerFiles is proved on a Lua file on disk (the DiskRoot fixture's) and on the fixture
     private static List<string> WithoutFixtures(IEnumerable<string> ids) =>
         ids.Where(id => id != FixtureContainer && id != HiddenFixtureContainer && id != SampleContainer &&
-                        id != CopSampleContainer).ToList();
+                        id != CopSampleContainer && id != BfFixtureContainer && id != BalgaFixtureContainer).ToList();
+
+    // the (e) disk fixture: Fixtures/DiskRoot holds scripts/missions/qsl_disk/QSL_Disk_{A,B,C}.lua; B is the one hidden
+    private const string DiskFixturePrefix = "scripts/missions/qsl_disk/";
+    private const string DiskFixtureHidden = DiskFixturePrefix + "QSL_Disk_B";
+
+    // GetContainerFilenamesList of the current world with Fixtures/DiskRoot as the working directory for the call
+    private static List<string> ListDiskRoot()
+    {
+        string diskRoot = Path.Combine(Path.GetDirectoryName(dataDir_), "tests", "XI.Verify.QuestScripts.Live",
+                                       "Fixtures", "DiskRoot");
+        string cwd = Directory.GetCurrentDirectory();
+        try
+        {
+            Directory.SetCurrentDirectory(diskRoot);
+            return Lua("report(table.concat(GetContainerFilenamesList(), ','))")
+                .Split(',', StringSplitOptions.RemoveEmptyEntries).ToList();
+        }
+        finally
+        {
+            Directory.SetCurrentDirectory(cwd);
+        }
+    }
 
     private static void RunOrder()
     {
@@ -506,21 +598,21 @@ internal static partial class Program
         Check("  no container has its id", "false", zone.ContainerOrder(lua).Contains("Quest[1][13]").ToString().ToLowerInvariant());
         zone.TestQuestScripts.Clear();
 
-        // (e) is what proves ScriptEngine.HiddenContainerFiles: a Lua file that exists, hidden: its container is not in the
-        // list, the rest keep their order (the first mission file, a Lua container for long); the Lua fixture the same
+        // (e) is what proves ScriptEngine.HiddenContainerFiles: a Lua file on disk under scripts/, hidden, leaves
+        // GetContainerFilenamesList, the rest keep their order; the Lua fixture (an extra file) hidden: its container
+        // leaves the containers list. The disk files are the test's own (Fixtures/DiskRoot), listed with that folder as
+        // the working directory for the one call (the engine lists scripts/... relative to it), since quest rework C3
+        // part 2 deletes the last Lua mission file (until C3 B0 this took the first one)
         NewWorld();
-        string root = Path.GetDirectoryName(dataDir_);
-        string mission = Directory.EnumerateFiles(Path.Combine(root, "scripts", "missions"), "*.lua", SearchOption.AllDirectories)
-            .Select(f => Path.GetRelativePath(root, f).Replace('\\', '/'))
-            .Where(f => f.Count(c => c == '/') == 3 && !f.EndsWith("/helpers.lua", StringComparison.Ordinal))
-            .OrderBy(f => f, Comparer<string>.Create(XI.Script.ScriptEngine.PathCompare))
-            .Select(f => f.Substring(0, f.Length - 4)).First();
-        string missionId = Lua($"report(tostring(package.loaded['{mission}'] and package.loaded['{mission}'].id))");
-        Check($"(e) {mission}: a Lua container of the recorded list", "True", golden.Split('\n').Contains(missionId).ToString());
-        var full = zone.ContainerOrder(lua);
-        NewWorld(new[] { mission }, false);
-        Check("  hidden: its container leaves the list, the rest keep their order",
-              string.Join("\n", full.Where(id => id != missionId)), string.Join("\n", zone.ContainerOrder(lua)));
+        var full = ListDiskRoot();
+        Check("(e) a Lua file on disk under scripts/ is listed: the DiskRoot fixture's three, in path order",
+              $"{DiskFixturePrefix}QSL_Disk_A,{DiskFixturePrefix}QSL_Disk_B,{DiskFixturePrefix}QSL_Disk_C",
+              string.Join(",", full.Where(n => n.StartsWith(DiskFixturePrefix, StringComparison.Ordinal))));
+        NewWorld(new[] { DiskFixtureHidden }, false);
+        Check("  hidden: it leaves the list, the rest keep their order",
+              string.Join("\n", full.Where(n => n != DiskFixtureHidden)), string.Join("\n", ListDiskRoot()));
+        NewWorld();
+        full = zone.ContainerOrder(lua);
         NewWorld(new[] { FixtureLuaFile }, false);
         Check("(e) the Lua fixture hidden: its container leaves the list, the rest keep their order",
               string.Join("\n", full.Where(id => id != FixtureContainer)), string.Join("\n", zone.ContainerOrder(lua)));
@@ -555,10 +647,18 @@ internal static partial class Program
             .Where(m => m.Key == SampleKey || m.Key == CopSampleKey)
             .Select(m => m.GetType().Name).ToList();
         Check("test keys: no C# mission has a sample mission's key", "", string.Join(",", takenMissions));
+        var takenBattlefields = typeof(XI.QuestContent.Zone).Assembly.GetTypes()
+            .Where(t => t.IsClass && !t.IsAbstract && typeof(BattlefieldScript).IsAssignableFrom(t) &&
+                        t.GetConstructor(Type.EmptyTypes) != null)
+            .Select(t => (BattlefieldScript)Activator.CreateInstance(t))
+            .Where(b => b.Key == BfFixtureKey || b.Key == BalgaFixtureKey)
+            .Select(b => b.GetType().Name).ToList();
+        Check("test keys: no C# battlefield has a battlefield fixture's key", "", string.Join(",", takenBattlefields));
         string root = Path.GetDirectoryName(dataDir_);
         string[] names = { $"xi.quest.id.jeuno.{FixtureConst}", $"xi.quest.id.jeuno.{P10OtherConst}", $"'{HiddenFixtureName}'",
                            $"\"{HiddenFixtureName}\"", "xi.mission.id.rov.THE_ENDLESS_SKY",
-                           "xi.mission.id.cop.DESCENDANTS_OF_A_LINE_LOST" };
+                           "xi.mission.id.cop.DESCENDANTS_OF_A_LINE_LOST", $"xi.battlefield.id.{BfFixtureConst}",
+                           $"xi.battlefield.id.{BalgaFixtureConst}" };
         var luaFiles = new[] { "scripts", "modules" }
             .SelectMany(d => new[] { "*.lua", "*.lua.todo" }
                 .SelectMany(p => Directory.EnumerateFiles(Path.Combine(root, d), p, SearchOption.AllDirectories)))
@@ -572,6 +672,10 @@ internal static partial class Program
               $"{order.Count(id => id == P10OtherContainer)}");
         Check("test keys: the containers list holds each sample mission's Lua container once", "1|1",
               $"{order.Count(id => id == SampleContainer)}|{order.Count(id => id == CopSampleContainer)}");
+        Check("test keys: the containers list holds each battlefield fixture's container once, its file's",
+              $"1|1|{BfFixtureLuaFile}|{BalgaFixtureLuaFile}",
+              $"{order.Count(id => id == BfFixtureContainer)}|{order.Count(id => id == BalgaFixtureContainer)}|" +
+              $"{ContainerFile(BfFixtureContainer)}|{ContainerFile(BalgaFixtureContainer)}");
         Check("  the fixtures' containers are their files' (Lua quests, not C#)", $"{FixtureLuaFile}|{HiddenFixtureLuaFile}",
               Lua($"report(tostring(InteractionGlobal.lookup.containers['{FixtureContainer}'] and package.loaded['{FixtureLuaFile}'].filename) .. '|' .. " +
                   $"tostring(package.loaded['{HiddenFixtureLuaFile}'] and package.loaded['{HiddenFixtureLuaFile}'].filename))"));

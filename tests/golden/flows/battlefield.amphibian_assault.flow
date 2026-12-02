@@ -1,0 +1,54 @@
+# Amphibian Assault (battlefield.amphibian_assault, Sacrificial Chamber, the Moon Orb). The zone's entry hooks and
+# events are this content's [130] (the zone's first content: the trace's order lines; Lua when recorded, C# since B6). A
+# level 75 Warrior with a Moon Orb and a Chunk of Copper Ore: the entry NPC triggered with no trade, the ore alone and
+# the orb with the ore traded, then the orb alone (the 32000 menu with the content's index bit); the updates with area 0
+# and area 4 (past the zone's three) are refused, area 1 is registered and entered; in the arena, the four Sahagins
+# killed (group 1; the wyvern, spawned false, is not up): the last death runs group 1's allDeath, the file's
+# handleDeath, which finds none of the five alive and puts the area's armoury crate in (it shows at its trigger, the
+# next step: the harness sends no update between steps); the crate opened: handleLootRolls, one roll per loot group on
+# the seeded RNG (the picks as recorded), the gil to the lone char and each item lotted to it at once; WON, and at the
+# sixth tick the cleanup 32001; then the won arena's cleanup and out. Warped back by a GM, the cracked orb traded again:
+# the framework's onEntryTrade checks the zone's contents in order and stops at the first that requires the orb with a
+# worn message. Step by step: trigger _4j0: NO_BATTLEFIELD_ENTRY; DefaultActions.lua messageSpecial -1, shown as 32767.
+# trade _4j0 ChunkOfCopperOre x1: NO_BATTLEFIELD_ENTRY. trade _4j0 MoonOrb x1 ChunkOfCopperOre x1: NO_BATTLEFIELD_ENTRY.
+# trade _4j0 MoonOrb x1: event 32000 (0,0,0,6). update 32000 option=32: REQS_NOT_MET ([5]). update 32000 option=36:
+# REQS_NOT_MET ([5]). update 32000 option=33: A_CRACK_HAS_FORMED (Moon Orb); ENTERING_THE_BATTLEFIELD_FOR (2);
+# MEMBERS_OF_YOUR_PARTY (6); TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update [2,2,0,1800]. tick 2000: effects added:
+# LEVEL_RESTRICTION (143), BATTLEFIELD (254). GM effects 49, 50, 522 (Perfect Dodge, Invincible, Elemental Sforzo: test
+# setup). kill #17444901, kill #17444902, kill #17444903, kill #17444904: their battle messages only. trigger
+# Armoury_Crate+21: opened: gil 1000 -> 19000; the items Enfeebling Torque, Platinum Beastcoin, Chunk of Fire Ore,
+# Evasion Torque, Zircon, Fluorite. tick 2000: event 32001 (1,1800,0,46,163,2). tick 10000: effects removed:
+# LEVEL_RESTRICTION (143), BATTLEFIELD (254). trade _4j0 MoonOrb x1: ORB_IS_CRACKED (Moon Orb).
+lists SacrificialChamber/_4j0/onTrigger SacrificialChamber/_4j0/onTrade SacrificialChamber/onEventUpdate/32000 SacrificialChamber/onEventFinish/32000 SacrificialChamber/onEventFinish/32001
+char zone=SacrificialChamber pos=300,-1.85,351 job=WAR lvl=75
+item MoonOrb
+item ChunkOfCopperOre
+login
+trigger _4j0
+trade _4j0 ChunkOfCopperOre x1
+trade _4j0 MoonOrb x1 ChunkOfCopperOre x1
+trade _4j0 MoonOrb x1
+update 32000 option=32
+update 32000 option=36
+update 32000 option=33
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+kill #17444901
+kill #17444902
+kill #17444903
+kill #17444904
+trigger Armoury_Crate+21
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000
+warp 300,-1.85,351 SacrificialChamber
+trade _4j0 MoonOrb x1

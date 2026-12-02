@@ -5,7 +5,7 @@ using XI.Quests;
 using XI.Zone;
 
 // XI.Verify.QuestState.Live -- live gate for quest rework piece A (docs/superpowers/specs/2026-10-20-quest-storage-design.md):
-// the char_quest_state / char_mission_state rows on the real MariaDB (xidb, or --db <name>), chars 996131-996143. The store's round trip
+// the char_quest_state / char_mission_state rows on the real MariaDB (xidb, or --db <name>), chars 996131-996159. The store's round trip
 // (QuestStateStore), the char's load (ProgressRows: the first import, the drift check and its re-import, the prune of
 // expired vars, the switch) and its writes (addQuest / completeQuest / delQuest, the missions, the Quest / Mission
 // char vars through setCharVar, incrementCharVar, clearVarsWithPrefix and ClearCharVarFromAll), each landing in the
@@ -17,7 +17,7 @@ internal static partial class Program
     private static int _pass, _fail;
 
     private const uint StoreChar = 996131;
-    private static readonly uint[] CharIds = { 996131, 996132, 996133, 996134, 996135, 996136, 996137, 996138, 996139, 996140, 996141, 996142, 996143, 996144, 996145, 996146, 996147, 996148 };
+    private static readonly uint[] CharIds = { 996131, 996132, 996133, 996134, 996135, 996136, 996137, 996138, 996139, 996140, 996141, 996142, 996143, 996144, 996145, 996146, 996147, 996148, 996150, 996151, 996152, 996153, 996154, 996155, 996158, 996159 };
 
     private static void Check(string name, object expected, object actual)
     {

@@ -1,0 +1,16 @@
+# Rumors from the West, paying to skip ahead: a level 99 Warrior in Lower Jeuno with 1000000 gil (the rival lines).
+# Darcia plays 10117 (0, 40); its update answers 1 (1000000 gil or more); option 2: the mission completed (The
+# Geomagnetron added), 1000000 gil taken (0 left), the Adoulinian Charter Permit (KEYITEM_OBTAINED 6398), The
+# Geomagnetron completed by player:completeMission and Onward to Adoulin added (current 3, both bits set). Darcia then
+# plays her own script's 10123 (no mission of hers is current).
+lists LowerJeuno/Darcia/onTrigger LowerJeuno/onEventUpdate/10117 LowerJeuno/onEventFinish/10117
+char zone=LowerJeuno pos=-36,-1,-12 job=WAR lvl=99 gil=1000000
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa RumorsFromTheWest current
+login
+trigger Darcia                          # 10117 (0, 40)
+update 10117 option=0                   # 1000000 gil: updateEvent(1)
+finish option=2                         # completed, the gil taken, the permit, The Geomagnetron completed, Onward added
+trigger Darcia                          # Onward to Adoulin current: Darcia.lua's 10123

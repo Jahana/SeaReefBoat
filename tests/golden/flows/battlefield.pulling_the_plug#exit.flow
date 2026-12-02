@@ -1,0 +1,26 @@
+# Pulling the Plug (battlefield.pulling_the_plug, Spire of Vahzl, the key item CENSER_OF_ACRIMONY). The entry NPC's
+# trigger and the zone's battlefield events are Desires of Emptiness' [864] (C#), the zone's first content (the
+# trace's order lines). The exits. A level 75 Warrior with the Censer of Acrimony: _0n0 triggered, area 1 entered (the
+# key item used up); inside, _0n1 and _0n2 each triggered (32003) and finished with 0 (still inside), _0n3 triggered
+# and finished with 4 (leaveBattlefield, out); warped back by a GM (the zone-in gives the battlefield effect back),
+# _0n0 triggered: the framework's onEntryTrigger asks checkRequirements as no registrant, which wants every member's
+# key item, used up: no menu. Step by step: trigger _0n0: event 32000 (0,0,0,2). update 32000 option=17:
+# FADES_INTO_NOTHINGNESS (CENSER_OF_ACRIMONY); ENTERING_THE_BATTLEFIELD_FOR (1); MEMBERS_OF_YOUR_ALLIANCE (18);
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update [2,1,0,1800]; the key item taken (chars.keyitems). trigger _0n1:
+# event 32003. trigger _0n2: event 32003. trigger _0n3: event 32003. warp 0,0,0 SpireOfVahzl: effects added:
+# BATTLEFIELD (254). trigger _0n0: DefaultActions.lua messageSpecial -1, shown as 32767.
+lists SpireOfVahzl/_0n0/onTrigger SpireOfVahzl/_0n1/onTrigger SpireOfVahzl/_0n2/onTrigger SpireOfVahzl/_0n3/onTrigger SpireOfVahzl/onEventUpdate/32003 SpireOfVahzl/onEventFinish/32003
+char zone=SpireOfVahzl pos=0,0,0 job=WAR lvl=75 nation=0
+keyitem CenserOfAcrimony
+login
+trigger _0n0
+update 32000 option=17
+finish
+trigger _0n1
+finish option=0
+trigger _0n2
+finish option=0
+trigger _0n3
+finish option=4
+warp 0,0,0 SpireOfVahzl
+trigger _0n0

@@ -1,0 +1,35 @@
+# Enemy of the Empire I (ASA 5) current, 1000 gil, Norg's Andrause. A trade with no mobs chosen: nothing. The trigger
+# picks three mobs (2, 20, 4) and plays 237; its updates: option 1 the names (updateEventString), 4 the Soultrapper,
+# the Blank Soul Plate and 2477, 6 0, the two items and the gil, 5 AndrauseBuy; its finish takes 800 gil, gives the
+# Soultrapper (18721, ITEM_OBTAINED 6417; the flat { SOULTRAPPER, 12 } gives nothing more) and sets the pick-up time
+# (Soulplate). Then 238 (3): option 6 the names, not ready (no item update), 4 the two items, 5 AndrauseBuy; the
+# finish with 200 gil clears AndrauseBuy only. A trade of a Soul Plate or a Pebble with mobs chosen raises in
+# npcUtil.tradeMatches (the flat { SOUL_PLATE, 1 }, expect-error): no event. The rival lines (RoV, SoA, ACP) keep the
+# other logs' first missions quiet.
+uncovered: 1/-/onEventUpdate:241 -- 241 is played only by Andrause's trade once the mobs are chosen, whose npcUtil.tradeMatches(trade, { SOUL_PLATE, 1 }) raises on the flat table's first entry for every trade (npc_util.lua:964, this flow's last two trades), and no other script plays 241 in Norg; only a GM's !cs plays it otherwise (GM-only, ruled unreachable 2026-11-12)
+uncovered: 1/-/onEventFinish:241 -- 241 never plays (the update's waiver above); only a GM's !cs plays it otherwise (GM-only, ruled unreachable 2026-11-12)
+char zone=Norg pos=21,-5.1,18.5 job=WAR lvl=75 gil=1000
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Asa EnemyOfTheEmpireI current
+item SoulPlate
+item Pebble
+login
+trade Andrause SoulPlate x1             # no mobs chosen: nothing
+finish-if-event
+trigger Andrause                        # mobs chosen: 237
+update 237 option=1                     # the names
+update 237 option=4                     # the camera
+update 237 option=6                     # the price
+update 237 option=5                     # bought
+finish                                  # 800 gil: the soultrappers
+trigger Andrause                        # three plates to go: 238 (3)
+update 238 option=6                     # the names, not ready
+update 238 option=4
+update 238 option=5                     # bought
+finish                                  # 200 gil: not bought
+trade Andrause SoulPlate x1 expect-error "attempt to index local 'entry' (a number value)" # a plate
+finish-if-event
+trade Andrause Pebble x1 expect-error "attempt to index local 'entry' (a number value)" # not a plate
+finish-if-event

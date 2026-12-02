@@ -1,0 +1,23 @@
+# Assault: Leujaoam Cleansing refused at Caedarva Mire's Runic Seal (_272.lua, xi.assault.onRunicTrigger, Lua): a
+# level 75 Warrior with the assault current. No orders: the content does not qualify, so onRunicTrigger falls to
+# xi.instance.onTrigger (lookup row 6900, instance.lua:123), whose registryRequirements (the instance's) is false:
+# NOTHING_HAPPENS. With the orders and no Assault Armband: MISSING_KEY_ITEM (the armband). With the armband and each
+# requirement failed alone, NOTHING_HAPPENS by the same fall: assaultEntered 1; AssaultFailed 1; another assault
+# current (Orichalcum Survey). With every requirement met the seal plays 140 (1, -4, 0, 50, 0, 1), left open.
+char zone=CaedarvaMire pos=486,-23,-500 job=WAR lvl=75
+assault LEUJAOAM_CLEANSING current
+login
+trigger _272
+keyitem LeujaoamAssaultOrders
+trigger _272
+charvar assaultEntered 1
+keyitem AssaultArmband
+trigger _272
+charvar assaultEntered 0
+charvar AssaultFailed 1
+trigger _272
+charvar AssaultFailed 0
+assault ORICHALCUM_SURVEY current
+trigger _272
+assault LEUJAOAM_CLEANSING current
+trigger _272

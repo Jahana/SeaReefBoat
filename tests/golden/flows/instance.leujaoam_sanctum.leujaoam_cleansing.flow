@@ -1,0 +1,81 @@
+# Assault: Leujaoam Cleansing, a solo run (Leujaoam Sanctum, instance 6900,
+# scripts/assaults/Leujaoam_Sanctum/leujaoam_cleansing.lua): a level 75 Warrior by Caedarva Mire's Runic Seal with the
+# Leujaoam Assault Orders, the Assault Armband and the assault current (the assault statement). The seal's script
+# (_272.lua: xi.assault.onRunicTrigger, Lua) finds this content in xi.assault.contentsByZone (its requirements hold:
+# orders, assault current, assaultEntered and AssaultFailed 0, level 50) and plays 140 (1, -4, 0, 50, 0, 1). Its
+# update on option 0 (xi.assault.onAssaultUpdate: no level cap; then xi.instance.onEventUpdate) requests the instance;
+# in the tick the run is made: the instance's onInstanceCreatedCallback (the cap, Assault_Armband 1, the armband taken,
+# then xi.instance.onInstanceCreatedCallback with the entrance: the char set on the run, instanceEntry 4, the 0BF) and
+# onInstanceCreated (the Rune of Release and the Ancient Lockbox placed, the 15 Leujaoam Worms spawned, the lockbox's
+# ON_TRIGGER listener). 140's finish on option 4 (xi.assault.onEventFinish, the confirm event 140/4) sends the char
+# into the sanctum (a setPos; the login is the zone-in at the entry position). The registration (afterInstanceRegister):
+# assaultEntered 1, 100 Leujaoam assault points, ASSAULT_START_OFFSET + 1 and TIME_TO_COMPLETE 30 (no fireflies: the
+# entrance has an entry event). Perfect Dodge, Invincible and Elemental Sforzo (GM effects) keep the char alive (test
+# setup). The 15 worms killed by the char, five seconds after each: each death adds 1 progress (Leujaoam_Worm.lua), and
+# the fifteenth reaches 15 (onInstanceProgressUpdate): the instance's onInstanceComplete shows the rune and the lockbox
+# (setStatus) and RUNE_UNLOCKED_POS (8, 8). The lockbox (its listener: xi.assault.onLockboxTrigger, Lua, calls the
+# content's onLockboxOpen, C#): no cap, so the unappraised item is rolled (the Unappraised Ring) and given with the
+# assault's appraisal, PLAYER_OBTAINS_ITEM; the 'open' animation, then the bonus loot to the treasure pool (a Remedy, a
+# Hi-Potion +3); in the next 16 s the lockbox's first timer's 'kesu' animation (its second sends nothing here). The
+# rune plays 100; its finish on option 1 (xi.assault.runeReleaseFinish, Lua: awardCompletionPoints) gives 1650
+# points (1000, the leader's 1.1, the first time's 1.5; 100 were given on entry), ASSAULT_POINTS_OBTAINED 1650,
+# AssaultPromotion 5 and AssaultComplete 1, and plays 102; 102's finish (the rune's script, runeReleaseFinish with
+# Caedarva Mire) sends the char out (a setPos); the login is Caedarva Mire's zone-in.
+uncovered: instance:onEventUpdate -- an empty function (container.lua:125-126, register()'s field): the engine looks for an instance's event hooks under scripts/zones/<zone>/instances only (ZoneHost.Events.cs:528-533, luautils.cpp:5849-5876) and an assault's script is under scripts/assaults (its Filename pinned), so no event reaches it (ruling D8)
+uncovered: instance:onEventFinish -- an empty function (container.lua:128-129, register()'s field): the engine looks for an instance's event hooks under scripts/zones/<zone>/instances only (ZoneHost.Events.cs:528-533, luautils.cpp:5849-5876) and an assault's script is under scripts/assaults (its Filename pinned), so no event reaches it (ruling D8)
+lists CaedarvaMire/onZoneIn/1
+char zone=CaedarvaMire pos=486,-23,-500 job=WAR lvl=75
+keyitem LeujaoamAssaultOrders
+keyitem AssaultArmband
+assault LEUJAOAM_CLEANSING current
+login
+trigger _272
+update 140 option=0
+tick 1000
+update 140 option=0
+tick 1000
+tick 1000
+finish option=4
+tick 400
+login
+tick 3000
+effect 49
+effect 50
+effect 522
+kill #17059841
+tick 5000
+kill #17059842
+tick 5000
+kill #17059843
+tick 5000
+kill #17059844
+tick 5000
+kill #17059845
+tick 5000
+kill #17059846
+tick 5000
+kill #17059847
+tick 5000
+kill #17059848
+tick 5000
+kill #17059849
+tick 5000
+kill #17059850
+tick 5000
+kill #17059851
+tick 5000
+kill #17059852
+tick 5000
+kill #17059853
+tick 5000
+kill #17059854
+tick 5000
+kill #17059855
+tick 5000
+trigger ANCIENT_LOCKBOX
+tick 16000
+trigger RUNE_OF_RELEASE
+finish option=1
+finish
+tick 400
+login

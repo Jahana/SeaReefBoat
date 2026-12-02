@@ -1,0 +1,30 @@
+# The Cloister of Storms's Sugar-Coated Directive (ASA 4's fight): entered as the main flow (area 1), no kill. The
+# char logs in at the Cloister of Frost and warps here: of the six primes' scripts only Shiva_Prime_ASA.lua requires
+# asa/helpers.lua, whose xi.asa.helpers the other primes' onMobFight reads (the Lua's bug: without the Cloister of
+# Frost loaded, their fight raises). The GM effects keep the char up. At 30 minutes the zone's
+# TIME_IN_THE_BATTLEFIELD_IS_UP and 32002 (lost); no mission change. The rival lines (RoV, SoA, ACP) keep the other
+# logs' first missions quiet.
+char zone=CloisterOfFrost pos=558.5,-0.8,600.0 job=WAR lvl=75
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Asa SugarCoatedDirective current
+keyitem DominasVioletSeal
+charvar Mission[11][3]Ramuh 1
+login
+warp 536.6,-14.9,493.0 CloisterOfStorms  # from Cloister of Frost
+trigger LP_Entrance                             # the 32000 menu
+update 32000 option=65
+finish
+tick 2000
+effect 49                               # a GM: Perfect Dodge
+effect 50                               # a GM: Invincible
+effect 522                              # a GM: Elemental Sforzo
+tick 600000
+tick 600000
+tick 540000
+tick 30000
+tick 20000
+tick 10000
+finish-if-event                         # 32002: lost
+tick 10000

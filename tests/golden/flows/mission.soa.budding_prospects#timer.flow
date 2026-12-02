@@ -1,0 +1,21 @@
+# Budding Prospects, Masad's timer arm: a level 99 Warrior in Western Adoulin (the rival lines, Budding Prospects
+# current), Flavors of Our Lives accepted at Prog 1, the mission's Timer 7999, before today (Vana'diel day 8000). At
+# Prog 1 the mission's handler answers nil and Masad plays Flavors of Our Lives' 104 (an event once per zone: the
+# quest's own Timer 0 has come). Prog 2 (a GM, read through xi.quest.getVar): the mission's 8, whose finish completes
+# it (The Light Shining in Your Eyes current; the Timer var cleared). adoulin.flavors_of_our_lives#budding takes the
+# Timer's other arms (to come, 0, today).
+lists WesternAdoulin/Masad/onTrigger WesternAdoulin/onEventFinish/8
+char zone=WesternAdoulin pos=-26.682,-0.65,-91.991 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa BuddingProspects current
+quest Adoulin.FlavorsOfOurLives accepted
+charvar Quest[9][46]Prog 1
+charvar Mission[12][11]Timer 7999
+login
+trigger Masad                           # Prog 1: the mission nil; the quest's 104
+finish-if-event                         # nothing
+charvar Quest[9][46]Prog 2              # a GM
+trigger Masad                           # Timer 7999 <= 8000, Prog 2: 8
+finish                                  # completed, the Timer cleared

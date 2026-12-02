@@ -1,0 +1,19 @@
+# The Watergarden Coliseum (SoA 2-4-1, mission.soa.the_watergarden_coliseum): a level 99 Warrior in Rala Waterways (the
+# rival lines, The Watergarden Coliseum current). At status 1 (a GM) the section is off: Yeggha Dolashi plays
+# DefaultActions' 319. At status 0 (a GM) she plays 0, whose finish completes the mission (Friction and Fissures
+# current) and sets Friction and Fissures' Timer var to 8001 (tomorrow). Then 319 again.
+lists RalaWaterways/Yeggha_Dolashi/onTrigger RalaWaterways/onEventFinish/0
+char zone=RalaWaterways pos=258,-5.768,60 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa TheWatergardenColiseum current
+login
+missionstatus Soa 1                     # a GM
+trigger Yeggha_Dolashi                  # status 1: the section off
+finish-if-event
+missionstatus Soa 0                     # a GM
+trigger Yeggha_Dolashi                  # 0
+finish                                  # completed, Friction and Fissures' Timer 8001
+trigger Yeggha_Dolashi                  # Friction and Fissures current
+finish-if-event

@@ -164,8 +164,27 @@ namespace XI.Script
             return string.Join(" ", parts);
         }
 
-        // lua_to_string_depth
-        internal static string ToStringDepth(LuaState l, int idx, int depth)
+        // lua_to_string_depth, with a cycle guard and a depth cap the C++ lacks: a deliberate deviation from the C++,
+        // ruled by the user 2026-11-22. The C++ (common/lua.cpp lua_to_string_depth) recurses into every table value,
+        // so tostring/print/fmt of a table that holds itself (a class table with C.__index = C: Container, Battlefield,
+        // HiddenQuest, the action classes) recurses until the stack overflows; in .NET that cannot be caught and kills
+        // the process. Here a table already on the current recursion path (an ancestor of the value, compared by
+        // lua_topointer) prints CycleMarker instead of recursing. Only ancestors count, not every table seen, so a
+        // table shared twice in a structure with no cycle still prints in full both times, as before: every output of
+        // a table with no cycle and less than MaxDepth levels is byte-identical to the C++ form. MaxDepth is a backstop
+        // for a finite but absurdly deep chain.
+        internal const string CycleMarker = "<cycle>";
+        internal const string TooDeepMarker = "<too deep>";
+        // 64 levels: the deepest table literal in scripts/, settings/ and modules/ nests 8 levels, the whole _G after
+        // the global load 9 (measured 2026-11-22), no golden trace holds a printed table at all, and a printed table at
+        // depth 64 already indents its lines by 256 spaces. A table at depth MaxDepth prints TooDeepMarker in place of
+        // its body.
+        internal const int MaxDepth = 64;
+
+        internal static string ToStringDepth(LuaState l, int idx, int depth) => ToStringDepth(l, idx, depth, null);
+
+        // path: the tables the callers of this frame are printing (its ancestors); null until the first table
+        private static string ToStringDepth(LuaState l, int idx, int depth, HashSet<IntPtr> path)
         {
             if (idx < 0 && idx > LUA_REGISTRYINDEX) idx = l.Top + idx + 1;
             switch (l.Type(idx))
@@ -197,6 +216,11 @@ namespace XI.Script
                     return "lightuserdata";
                 case LUA_TTABLE:
                 {
+                    IntPtr self = l.ToPointer(idx);
+                    path ??= new HashSet<IntPtr>();
+                    if (path.Contains(self)) return CycleMarker;
+                    if (depth >= MaxDepth) return TooDeepMarker;
+                    path.Add(self);
                     string indent = new string(' ', 4 * (depth + 1));
                     string unindent = indent.Substring(4);
                     var items = new List<string>();
@@ -205,11 +229,12 @@ namespace XI.Script
                     {
                         // key at -2, value at -1
                         if (l.Type(-2) == LUA_TSTRING)
-                            items.Add($"{indent}{ToStringDepth(l, -2, 0)}: {ToStringDepth(l, -1, depth + 1)}");
+                            items.Add($"{indent}{ToStringDepth(l, -2, 0)}: {ToStringDepth(l, -1, depth + 1, path)}");
                         else
-                            items.Add($"{indent}{ToStringDepth(l, -1, depth + 1)}");
+                            items.Add($"{indent}{ToStringDepth(l, -1, depth + 1, path)}");
                         l.Pop(1);
                     }
+                    path.Remove(self);
                     return "\n" + unindent + "{" + (items.Count == 0 ? "" : "\n") + string.Join(",\n", items) +
                            (items.Count == 0 ? "" : "\n") + unindent + "}";
                 }
@@ -580,6 +605,22 @@ namespace XI.Script
                 globalsParts_.Add(LuaModules.ScriptParts(file));
             }
 
+            // test only: the extra global files, once each, before the commands and the modules (none in the shipped
+            // server). A file that fails to load is a load error, as a global's; it is not counted among the scripts
+            foreach (var extra in ExtraGlobalFiles)
+            {
+                string full = Path.GetFullPath(Path.Combine(Root, extra)).Replace('\\', '/');
+                try
+                {
+                    Lua.DoFile(full, "@" + extra);
+                }
+                catch (LuaException e)
+                {
+                    LoadErrors++;
+                    error_(e.Message);
+                }
+            }
+
             // sorted_directory_iterator<directory_iterator>: the folder itself, not below it
             foreach (var file in SortedRecursive("./scripts/commands"))
             {
@@ -634,6 +675,23 @@ namespace XI.Script
 
         // test only: require names GetContainerFilenamesList skips, a stand-in for a deleted Lua file
         internal HashSet<string> HiddenContainerFiles { get; set; } = new HashSet<string>(StringComparer.Ordinal);
+
+        // test only: Lua files run after scripts/globals (LoadGlobalScripts), relative to Root or absolute, each with
+        // its path as given for its chunk name: the Lua battlefield class frozen when quest rework C3 Finale F2 took
+        // it out of scripts/globals/battlefield.lua (tests/XI.Verify.QuestScripts.Live/Fixtures/
+        // LuaBattlefieldClass.lua), for the worlds of QuestScripts.Live and the golden startup gate's GateB2 fixtures
+        // that build test-only Lua battlefields with it. Empty in the shipped server
+        internal IReadOnlyList<string> ExtraGlobalFiles { get; set; } = Array.Empty<string>();
+
+        // test only (quest rework C5 I2): Lua object files kept outside scripts/, found and loaded as if they were
+        // there: the file name the engine asks for (./scripts/zones/<zone>/instances/<name>.lua, as LoadInstances
+        // builds it) -> the file, relative to Root or absolute. LoadLuaObjectFromFile runs it with the asked name as
+        // its chunk name; ScriptFileExists answers true for it. QuestScripts.Live's Lua instance beside a C# twin
+        // (Fixtures/C5Extermination.lua, once the zone's own file was ported). Empty in the shipped server
+        internal IReadOnlyDictionary<string, string> FileFixtures { get; set; } = new Dictionary<string, string>();
+
+        // whether a Lua object file is there: on disk, or a test fixture (FileFixtures)
+        public bool ScriptFileExists(string filename) => FileFixtures.ContainsKey(filename) || File.Exists(filename);
 
         // test only: Lua container files kept outside scripts/, listed as if they were there (QuestScripts.Live's
         // fixture quests): require name (scripts/quests/<dir>/<file>) -> the file, relative to Root or absolute.
@@ -951,12 +1009,15 @@ namespace XI.Script
                 error_($"luautils::LoadLuaObjectFromFile: Invalid filename: {filename}");
                 return;
             }
-            if (!File.Exists(filename)) return;
+            if (!ScriptFileExists(filename)) return;
 
             int top = Lua.Top;
             try
             {
-                Lua.DoFile(filename, "@" + filename, 1);
+                string physical = FileFixtures.TryGetValue(filename, out var fixture)
+                    ? Path.GetFullPath(Path.Combine(Root, fixture))
+                    : filename;
+                Lua.DoFile(physical, "@" + filename, 1);
             }
             catch (LuaException e)
             {

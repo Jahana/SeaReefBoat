@@ -1,0 +1,55 @@
+# Shattering Stars (THF) (battlefield.shattering_stars_thf#areas, Waughroon Shrine): four chars, each a level 66 Thief
+# at level cap 70, Shattering Stars accepted with Quest[3][132]tradedTestimony 1 (GMs), one Thief's Testimony; one
+# player to a battlefield. main enters area 1 (113), bob area 2 (114), cat area 3 (115), each by the testimony:
+# TESTIMONY_WEARS (3 shown, 2 left). dan's trade with all three areas taken: NO_BATTLEFIELD_ENTRY 7251, no menu. bob's
+# MAAT+4 brought to 1 HP (unkillable): in the kill step his mob script's YOU_DECIDED_TO_SHOW_UP,
+# THAT_LL_HURT_IN_THE_MORNING and YOUVE_COME_A_LONG_WAY, and 32001 (2,600,0,2,144,7: area 2, 2 s inside, index 7). bob
+# finishes it: the battlefield's onEventFinishWin (nothing shown), then the quest's 32001 (jeuno.shattering_stars, C#;
+# battlefieldWin 71): a Scroll of Instant Warp (ITEM_OBTAINED), Prog 6 (the job), maatsCap 32, the title Maat Masher
+# (454). cat's MAAT+5 brought to 1 HP (unkillable): in the kill step his mob script's YOU_DECIDED_TO_SHOW_UP,
+# THAT_LL_HURT_IN_THE_MORNING and YOUVE_COME_A_LONG_WAY, and 32001 (3,600,0,8,144,7: area 3, 8 s inside, index 7). cat
+# finishes it: the battlefield's onEventFinishWin (nothing shown), then the quest's 32001 (jeuno.shattering_stars, C#;
+# battlefieldWin 71): a Scroll of Instant Warp (ITEM_OBTAINED), Prog 6 (the job), maatsCap 32, the title Maat Masher
+# (454).
+lists WaughroonShrine/BC_Entrance/onTrade WaughroonShrine/onEventUpdate/32000 WaughroonShrine/onEventFinish/32000 WaughroonShrine/onEventFinish/32001
+char zone=WaughroonShrine pos=-338.1,104.3,-260.3 job=THF lvl=66
+char bob zone=WaughroonShrine pos=-338.1,104.3,-260.3 job=THF lvl=66
+char cat zone=WaughroonShrine pos=-338.1,104.3,-260.3 job=THF lvl=66
+char dan zone=WaughroonShrine pos=-338.1,104.3,-260.3 job=THF lvl=66
+levelcap 70
+quest Jeuno.ShatteringStars accepted
+charvar Quest[3][132]tradedTestimony 1
+item ThiefsTestimony
+bob: levelcap 70
+bob: quest Jeuno.ShatteringStars accepted
+bob: charvar Quest[3][132]tradedTestimony 1
+bob: item ThiefsTestimony
+cat: levelcap 70
+cat: quest Jeuno.ShatteringStars accepted
+cat: charvar Quest[3][132]tradedTestimony 1
+cat: item ThiefsTestimony
+dan: levelcap 70
+dan: quest Jeuno.ShatteringStars accepted
+dan: charvar Quest[3][132]tradedTestimony 1
+dan: item ThiefsTestimony
+login
+bob: login
+cat: login
+dan: login
+trade BC_Entrance ThiefsTestimony x1
+update 32000 option=113
+finish
+bob: trade BC_Entrance ThiefsTestimony x1
+bob: update 32000 option=114
+bob: finish
+cat: trade BC_Entrance ThiefsTestimony x1
+cat: update 32000 option=115
+cat: finish
+dan: trade BC_Entrance ThiefsTestimony x1
+dan: finish-if-event
+bob: kill MAAT+4
+bob: finish
+bob: finish-if-event
+cat: kill MAAT+5
+cat: finish
+cat: finish-if-event

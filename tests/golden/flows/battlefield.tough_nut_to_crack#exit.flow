@@ -1,0 +1,34 @@
+# Tough Nut to Crack (battlefield.tough_nut_to_crack, Navukgo Execution Chamber, the key item
+# CONFIDENTIAL_IMPERIAL_ORDER). The entry NPC's trigger and the zone's battlefield events are Achieving True Power's
+# [1123] (C#), the zone's first content (the trace's order lines). The exits. A level 75 Warrior with the Confidential
+# Imperial Order: _1s0 triggered, area 1 entered (the key item used up); inside, _1s1 and _1s2 each triggered (32003)
+# and finished with 0 (still inside), _1s3 triggered and finished with 4 (leaveBattlefield, out); warped back by a GM
+# (the zone-in gives the battlefield effect back), _1s0 triggered: the framework's onEntryTrigger asks
+# checkRequirements as no registrant, which wants no key item (onlyInitiator): the menu (enterExisting); in again
+# (onBattlefieldEnter messages IMPERIAL_ORDER_BREAKS again for the initiator, the key item already gone), _1s1: out.
+# Step by step: trigger _1s0: event 32000 (0,0,0,1). update 32000 option=1: IMPERIAL_ORDER_BREAKS
+# (CONFIDENTIAL_IMPERIAL_ORDER); ENTERING_THE_BATTLEFIELD_FOR; MEMBERS_OF_YOUR_PARTY (6);
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update [2,0,0,1800]; the key item taken (chars.keyitems). trigger _1s1:
+# event 32003. trigger _1s2: event 32003. trigger _1s3: event 32003. warp -598.5,8,-100 NavukgoExecutionChamber:
+# effects added: BATTLEFIELD (254). trigger _1s0: event 32000 (0,0,0,1). update 32000 option=1: IMPERIAL_ORDER_BREAKS
+# (CONFIDENTIAL_IMPERIAL_ORDER); ENTERING_THE_BATTLEFIELD_FOR; MEMBERS_OF_YOUR_PARTY (6);
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update [2,0,0,1800]. trigger _1s1: event 32003.
+lists NavukgoExecutionChamber/_1s0/onTrigger NavukgoExecutionChamber/_1s1/onTrigger NavukgoExecutionChamber/_1s2/onTrigger NavukgoExecutionChamber/_1s3/onTrigger NavukgoExecutionChamber/onEventUpdate/32003 NavukgoExecutionChamber/onEventFinish/32003
+char zone=NavukgoExecutionChamber pos=-598.5,8,-100 job=WAR lvl=75
+keyitem ConfidentialImperialOrder
+login
+trigger _1s0
+update 32000 option=1
+finish
+trigger _1s1
+finish option=0
+trigger _1s2
+finish option=0
+trigger _1s3
+finish option=4
+warp -598.5,8,-100 NavukgoExecutionChamber
+trigger _1s0
+update 32000 option=1
+finish
+trigger _1s1
+finish option=4

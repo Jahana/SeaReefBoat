@@ -1,0 +1,31 @@
+# Shadows of the Mind (battlefield.shadows_of_the_mind, Jade Sepulcher, the key item SECRET_IMPERIAL_ORDER). The
+# zone's entry hooks and events are this content's [1153] (the zone's first content: the trace's order lines; Lua when
+# recorded, C# since B6). The exits _1v1 to _1v3. A level 75 Warrior with the Secret Imperial Order: area 1 entered,
+# each exit NPC triggered inside (32003; 0: still inside; 4: out, the clearance kept), warped back by a GM, _1v0
+# triggered with the clearance (the menu), in again (onBattlefieldEnter runs again for the initiator:
+# IMPERIAL_ORDER_BREAKS again, the key item already gone), _1v1: out. Step by step: trigger _1v0: event 32000
+# (0,0,0,2). update 32000 option=17: IMPERIAL_ORDER_BREAKS (SECRET_IMPERIAL_ORDER); ENTERING_THE_BATTLEFIELD_FOR (1);
+# MEMBERS_OF_YOUR_PARTY (6); TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update [2,1,0,1800]; the key item taken
+# (chars.keyitems). trigger _1v1: event 32003. trigger _1v2: event 32003. trigger _1v3: event 32003. warp
+# 300,-2.517,-198.5 JadeSepulcher: effects added: BATTLEFIELD (254). trigger _1v0: event 32000 (0,0,0,2). update 32000
+# option=17: IMPERIAL_ORDER_BREAKS (SECRET_IMPERIAL_ORDER); ENTERING_THE_BATTLEFIELD_FOR (1); MEMBERS_OF_YOUR_PARTY
+# (6); TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update [2,1,0,1800]. trigger _1v1: event 32003.
+lists JadeSepulcher/_1v0/onTrigger JadeSepulcher/_1v1/onTrigger JadeSepulcher/_1v2/onTrigger JadeSepulcher/_1v3/onTrigger JadeSepulcher/onEventUpdate/32003 JadeSepulcher/onEventFinish/32003
+char zone=JadeSepulcher pos=300,-2.517,-198.5 job=WAR lvl=75
+keyitem SecretImperialOrder
+login
+trigger _1v0
+update 32000 option=17
+finish
+trigger _1v1
+finish option=0
+trigger _1v2
+finish option=0
+trigger _1v3
+finish option=4
+warp 300,-2.517,-198.5 JadeSepulcher
+trigger _1v0
+update 32000 option=17
+finish
+trigger _1v1
+finish option=4

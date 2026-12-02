@@ -1,0 +1,25 @@
+# AMK 13 current, the Mega Bonanza Kupon, progress 4: no part answers _4l1, the battlefield framework's
+# NO_BATTLEFIELD_ENTRY (7254) and its DefaultActions text (32767, messageSpecial -1). Progress 5 (a GM) without the
+# kupon: the same. With the kupon and AMK 14 current (a GM's addMission over AMK 13): part 6's check is AMK 13 current,
+# so _4l1 plays the battlefield's menu 32000 (the battlefield framework). The rival lines (ASA, RoV, SoA, ACP) keep the
+# other logs' first missions quiet.
+warning: lua: addMission: overwriting current mission 12 of log 10 with 13 -- a GM's addMission over AMK 13
+char zone=ThroneRoom pos=-108,-6,0 job=WAR lvl=75
+mission Asa BurgeoningDread current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Amk AChallengeYouCouldBeAWinner current
+charvar Mission[10][12]progress 4
+keyitem MegaBonanzaKupon
+login
+trigger _4l1                            # progress 4
+finish-if-event
+charvar Mission[10][12]progress 5       # a GM
+delkeyitem MegaBonanzaKupon             # a GM
+trigger _4l1                            # no kupon
+finish-if-event
+keyitem MegaBonanzaKupon                # a GM
+mission Amk SmashAMalevolentMenace current # a GM
+trigger _4l1                            # AMK 14 current: the fight's menu
+finish-if-event

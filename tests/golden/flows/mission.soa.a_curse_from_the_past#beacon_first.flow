@@ -1,0 +1,30 @@
+# A Curse from the Past (SoA 3-1-2), the beacon first (mission.soa.a_curse_from_the_past#beacon_first): a level 99
+# Warrior in Western Adoulin (the rival lines, A Curse from the Past current, status 0). Sunrise Beacon and Fontis
+# Xanira at status 0: NOTHING_OUT_OF_ORDINARY (Western Adoulin's DefaultActions). Status 1 (a GM): Sunrise Beacon (no
+# stone, no vial) gives the Piece of a Stone Wall (KEYITEM_OBTAINED, status still 1); again (the stone, status 1):
+# NOTHING_OUT_OF_ORDINARY. Fontis Xanira (no vial, the stone) sets status 2 and gives the Vial of Untainted Holy Water;
+# again (the vial, status 2): NOTHING_OUT_OF_ORDINARY. The vial taken (a GM): Fontis Xanira (no vial, status 2):
+# NOTHING_OUT_OF_ORDINARY.
+lists WesternAdoulin/Fontis_Xanira/onTrigger WesternAdoulin/Sunrise_Beacon/onTrigger
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa ACurseFromThePast current
+login
+trigger Sunrise_Beacon                  # status 0: NOTHING_OUT_OF_ORDINARY
+finish-if-event
+trigger Fontis_Xanira                   # status 0: NOTHING_OUT_OF_ORDINARY
+finish-if-event
+missionstatus Soa 1                     # a GM
+trigger Sunrise_Beacon                  # status 1, no stone, no vial: the stone (status 1)
+finish-if-event
+trigger Sunrise_Beacon                  # the stone, status 1: NOTHING_OUT_OF_ORDINARY
+finish-if-event
+trigger Fontis_Xanira                   # status 1, no vial, the stone: status 2, the vial
+finish-if-event
+trigger Fontis_Xanira                   # the vial, status 2: NOTHING_OUT_OF_ORDINARY
+finish-if-event
+delkeyitem VialOfUntaintedHolyWater     # a GM
+trigger Fontis_Xanira                   # no vial, status 2: NOTHING_OUT_OF_ORDINARY
+finish-if-event

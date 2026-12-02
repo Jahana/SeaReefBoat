@@ -1,0 +1,55 @@
+# Let Sleeping Dogs Die (battlefield.let_sleeping_dogs_die#respawn): a dog brought back. A level 75 Warrior with a Sky
+# Orb. BC_Entrance's hooks and the zone's events are An Awful Autopsy's [527] (the zone's first content: the trace's
+# order lines). The orb traded: the menu; 161 (area 1): registered, entered: A_CRACK_HAS_FORMED (the orb's wear),
+# ENTERING_THE_BATTLEFIELD_FOR (index 10), MEMBERS_OF_YOUR_PARTY (6: the content's maxPlayers),
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (30). Finished: in the arena. The first tick: the effects 143 (level restriction) and
+# 254 (the battlefield). Perfect Dodge, Invincible and Elemental Sforzo (GM effects 49, 50, 522), given in the arena,
+# keep the char alive (test setup). Claimed: Freybug (17621078). Killed: Capelthwaite (17621077): his mob script sets
+# his deathTime (GetSystemTime). A tick (not 30 s on: GetSystemTime does not move without a wait). The wall clock a day
+# on (wait jst=1). Then the ticks: the tick override (after the base tick) finds him dead 30 s or more: his place kept
+# in the battlefield's local vars, respawnOffset 1, his deathTime 0, despawned; a later tick spawns him at the kept
+# place on the first other living dog's target (Freybug's: the claim); no packet shows the vars, the place or the enmity
+# (the c3 B5 checks pin them): he shows as his second kill. Killed: Capelthwaite again, Freybug, Rongeur Dos, Guytrash
+# (17621077-80): the last death, the essential group's allDeath (handleAllMonstersDefeated); then a tick, in which the
+# override counts the four dead (none 30 s: their deathTimes are of this day) and calls it a second time (no packet
+# tells the two calls apart; the c3 B5 checks pin it). Arena 1's Armoury Crate (Armoury_Crate+13) triggered. The crate
+# opened: handleLootRolls, one roll per group on the seeded RNG (the picks as recorded): 4000 gil (one player: all of
+# it, 1000 -> 5000), then 7 items by addTreasure in group order, each lotted to the lone char at once: Wolf Hide,
+# Warlocks Shield, Wyvern Mantle, Chestnut Log, Revival Tree Root, Scroll of Magic Finale, Mannequin Hands. WON, the
+# cutscene timer 5. At the sixth tick the cleanup: 32001 (1,1800,0,69,206,10: the area, the time limit, 0, the seconds
+# inside, the zone, the index); finished: no title, no XP (the file sets neither). The two long ticks: the won arena's
+# cleanup, the level back to 75, then out: the effects removed.
+lists QubiaArena/BC_Entrance/onTrigger QubiaArena/BC_Entrance/onTrade QubiaArena/onEventUpdate/32000 QubiaArena/onEventFinish/32000 QubiaArena/onEventFinish/32001
+char zone=QubiaArena pos=-212.2,-24.6,20.1 job=WAR lvl=75
+item SkyOrb
+login
+trade BC_Entrance SkyOrb x1
+update 32000 option=161
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+claim #17621078
+kill #17621077
+tick 2000
+wait jst=1
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+kill #17621077
+kill #17621078
+kill #17621079
+kill #17621080
+tick 2000
+trigger Armoury_Crate+13
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000

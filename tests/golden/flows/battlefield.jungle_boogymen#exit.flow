@@ -1,0 +1,33 @@
+# Jungle Boogymen (battlefield.jungle_boogymen, Sacrificial Chamber, the Moon Orb). The zone's entry hooks and events
+# are Amphibian Assault's [130] (the zone's first content, Lua when recorded, C# since B6: the trace's order lines).
+# The exits and the clearance kept. A level 75 Warrior with a Moon Orb: the orb traded, area 1 entered; inside, each
+# exit NPC triggered (32003; finished with 0: still inside; with 4: leaveBattlefield, out, the clearance kept); warped
+# back by a GM (the zone-in gives the clearance back: the char registered, the battlefield not in progress), the orb
+# traded with the clearance (WAIT_LONGER), the entry NPC triggered (the menu: enterExisting), in again (the orb's wear
+# message again), the first exit NPC: out. Step by step: trade _4j0 MoonOrb x1: event 32000 (0,0,0,6). update 32000
+# option=17: A_CRACK_HAS_FORMED (Moon Orb); ENTERING_THE_BATTLEFIELD_FOR (1); MEMBERS_OF_YOUR_PARTY (6);
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update [2,1,0,1800]. trigger _4j2: event 32003. trigger _4j3: event 32003.
+# trigger _4j4: event 32003. warp 300,-1.85,351 SacrificialChamber: effects added: BATTLEFIELD (254). trade _4j0
+# MoonOrb x1: WAIT_LONGER (a basic message). trigger _4j0: event 32000 (0,0,0,2). update 32000 option=17:
+# A_CRACK_HAS_FORMED (Moon Orb); ENTERING_THE_BATTLEFIELD_FOR (1); MEMBERS_OF_YOUR_PARTY (6);
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update [2,1,0,1800]. trigger _4j2: event 32003.
+lists SacrificialChamber/_4j0/onTrigger SacrificialChamber/_4j0/onTrade SacrificialChamber/_4j2/onTrigger SacrificialChamber/_4j3/onTrigger SacrificialChamber/_4j4/onTrigger SacrificialChamber/onEventUpdate/32003 SacrificialChamber/onEventFinish/32003
+char zone=SacrificialChamber pos=300,-1.85,351 job=WAR lvl=75
+item MoonOrb
+login
+trade _4j0 MoonOrb x1
+update 32000 option=17
+finish
+trigger _4j2
+finish option=0
+trigger _4j3
+finish option=0
+trigger _4j4
+finish option=4
+warp 300,-1.85,351 SacrificialChamber
+trade _4j0 MoonOrb x1
+trigger _4j0
+update 32000 option=17
+finish
+trigger _4j2
+finish option=4

@@ -1,0 +1,47 @@
+# Assault: Imperial Agent Rescue failed by time (Mamool Ja Training Grounds, instance 6600, 30 minutes): a level 75
+# Warrior with the Mamool Ja Assault Orders, the Assault Armband and the assault current. The harness world loads the
+# instances on their first lookup (ZoneHost.InstanceDataOf, lazy): no assault's content is in xi.assault.contentsByZone
+# until then, and Mamool Ja Training Grounds has no xi.instance.lookup row, so the char starts by Mount Zhayolm's Runic
+# Seal (_1p3.lua): its trigger falls to instance.lua's row 6300, which loads the instances and is refused (no Lebros
+# orders): NOTHING_HAPPENS. Warped to Bhaflau Thickets' Runic Seal (_1g2.lua): xi.assault.onRunicTrigger (Lua) finds
+# this content (its requirements hold) and plays 505 (11, -4, 0, 60, 0, 1); the run made, 505's finish on option 4
+# inside, the registration (assaultEntered 11, 100 points, ASSAULT_START_OFFSET + 11, TIME_TO_COMPLETE 30). GM effects
+# keep the char alive (test setup). No hatch opened; the clock runs on: the instance's onInstanceTimeUpdate
+# (xi.instance.updateInstanceTime with the Mamool Ja Training Grounds's texts) shows TIME_REMAINING_MINUTES 10 and 5,
+# then TIME_REMAINING_SECONDS 60, 30 and 10; past the limit the run fails and the instance's onInstanceFailure (the
+# content's onAssaultFail, xi.assault.onInstanceFailure) despawns the mobs, MISSION_FAILED (10, 10), assaultEntered 0,
+# AssaultFailed 1 and 102. 102's finish (Mamool Ja Training Grounds's Zone.lua) sends the char to Bhaflau Thickets (a
+# setPos). At the seal again AssaultFailed 1 fails the content's requirements, and the seal says NOTHING_HAPPENS.
+lists BhaflauThickets/onZoneIn/1
+char zone=MountZhayolm pos=703,-18,382 job=WAR lvl=75
+keyitem MamoolJaAssaultOrders
+keyitem AssaultArmband
+assault IMPERIAL_AGENT_RESCUE current
+login
+trigger _1p3
+warp -180,-6.8,-833 BhaflauThickets
+trigger _1g2
+update 505 option=0
+tick 1000
+update 505 option=0
+tick 1000
+tick 1000
+finish option=4
+tick 400
+login
+tick 3000
+effect 49
+effect 50
+effect 522
+tick 1000
+tick 1200000
+tick 300000
+tick 240000
+tick 25000
+tick 20000
+tick 10000
+tick 2000
+finish
+tick 400
+login
+trigger _1g2

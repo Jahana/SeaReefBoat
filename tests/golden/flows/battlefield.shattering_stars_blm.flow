@@ -1,0 +1,35 @@
+# Shattering Stars (BLM) (battlefield.shattering_stars_blm, Horlais Peak): a level 66 Black Mage at level cap 70,
+# Shattering Stars accepted with Quest[3][132]tradedTestimony 1 (GMs), one Black Mage's Testimony. The testimony traded
+# to BC_Entrance: the 32000 menu (0,0,0,64: index 6). Updates: 0 ignored; 96 (area 0) and 100 (area 4): REQS_NOT_MET
+# (5); 97 (area 1): registered, entered: TESTIMONY_WEARS 7296 (the item, 3 shown, 2 left: its wear 0 -> 1),
+# ENTERING_THE_BATTLEFIELD_FOR 7610 (index 6), MEMBERS_OF_YOUR_PARTY (1), TIME_LIMIT_FOR_THIS_BATTLE_IS (10); the
+# testimony kept. Finished: in the arena. MAAT+3 brought to 1 HP (unkillable): in the kill step his mob script's
+# YOU_DECIDED_TO_SHOW_UP and THAT_LL_HURT_IN_THE_MORNING; at the fifth 1 s tick YOUVE_COME_A_LONG_WAY and 32001
+# (1,600,0,8,139,6: area 1, 8 s inside, index 6). Finished: the battlefield's onEventFinishWin (nothing shown), then
+# the quest's 32001 (jeuno.shattering_stars, C#; battlefieldWin 6): a Scroll of Instant Warp (ITEM_OBTAINED), Prog 4
+# (the job), maatsCap 8, the title Maat Masher (454). 11 s, then 10 s: the effects 143 and 254 (the battlefield's)
+# removed.
+uncovered: group:1:allDeath -- Maat is unkillable (Maat_blm.lua:32, setUnkillable(true) in onMobSpawn): the kill step leaves him at 1 HP in every win of this key's flows, and his mob script wins the fight with battlefield:win() (Maat_blm.lua:135, onMobFight below 20%); the allDeath is pinned by the c3 B1 groups check
+lists HorlaisPeak/BC_Entrance/onTrade HorlaisPeak/onEventUpdate/32000 HorlaisPeak/onEventFinish/32000 HorlaisPeak/onEventFinish/32001
+char zone=HorlaisPeak pos=-501.5,158.3,-212.6 job=BLM lvl=66
+levelcap 70
+quest Jeuno.ShatteringStars accepted
+charvar Quest[3][132]tradedTestimony 1
+item BlackMagesTestimony
+login
+trade BC_Entrance BlackMagesTestimony x1
+update 32000 option=0
+update 32000 option=96
+update 32000 option=100
+update 32000 option=97
+finish
+kill MAAT+3
+tick 1000
+tick 1000
+tick 1000
+tick 1000
+tick 1000
+finish
+finish-if-event
+tick 11000
+tick 10000

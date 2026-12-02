@@ -1,0 +1,57 @@
+# An Errand! The Professor's Price (AMK 6) current, a level 75 char with 6000 gil, the orbs a GM's (the Cardians drop
+# them in play). Windurst Walls' Shantotto: 508. Outer Horutoto Ruins' qm1 without an orb: IF_HAD_ORBS with the four
+# orbs; with the four: 100; option 0: no fight; 100 again, option 1: the fight: the four orbs taken, five Custom
+# Cardians (CUSTOM_CARDIAN_OFFSET +0 to +4) popped at qm1 under the confrontation (their mods are pinned by a fake
+# check); the GM effects keep the char up. The first kill also shows message 8304 (no AMK script sends it). The fifth
+# kill wins the confrontation: onWin for the char: the first Cardian speaks INITIATING_TRANSMISSION (036), then the
+# Ripe Starfruit and the Peach Coral Key (KEYITEM_OBTAINED each). The Cardians gone and the qm back (the ticks), qm1:
+# CANNOT_ENTER_BATTLEFIELD with the starfruit. Shantotto: 507 (0, 6000, 0); option 0: needToZone; Shantotto again: no
+# AMK 6 section holds, Curses, Foiled Again!'s offer 171 answers. Out to Windurst Waters and back: 507; option 1: 5000
+# gil taken (1000 left), the starfruit taken, status 1. Shantotto: 509. Upper Jeuno's Inconspicuous Door: 10182 with
+# the digging zone's cutscene (the zone rolled and saved in Mission[10][6]diggingZone); finished: AMK 6 completed,
+# Shock! Arrant Abuse of Authority (AMK 7) current. The rival lines (ASA, RoV, SoA, ACP) keep the other logs' first
+# missions quiet.
+char zone=WindurstWalls pos=122.6,-3,112.1 job=WAR lvl=75 gil=6000
+mission Asa BurgeoningDread current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Amk AnErrandTheProfessorsPrice current
+login
+trigger Shantotto                       # 508
+finish-if-event
+warp 420,-11.5,742 OuterHorutotoRuins
+trigger qm1                             # no orb: IF_HAD_ORBS
+keyitem OrbOfSwords                     # a GM
+keyitem OrbOfCups                       # a GM
+keyitem OrbOfBatons                     # a GM
+keyitem OrbOfCoins                      # a GM
+trigger qm1                             # 100
+finish option=0                         # no fight
+trigger qm1                             # 100
+finish option=1                         # the fight
+effect 49                               # a GM: Perfect Dodge
+effect 50                               # a GM: Invincible
+effect 522                              # a GM: Elemental Sforzo
+kill CUSTOM_CARDIAN_OFFSET
+kill CUSTOM_CARDIAN_OFFSET+1
+kill CUSTOM_CARDIAN_OFFSET+2
+kill CUSTOM_CARDIAN_OFFSET+3
+kill CUSTOM_CARDIAN_OFFSET+4
+tick 20000                              # the Cardians despawn
+tick 2000                               # the qm back
+trigger qm1                             # the starfruit: CANNOT_ENTER_BATTLEFIELD
+warp 122.6,-3,112.1 WindurstWalls
+trigger Shantotto                       # 507
+finish option=0                         # no pay: needToZone
+trigger Shantotto                       # needToZone
+finish-if-event
+warp -50.9,-6.25,109.3 WindurstWaters
+warp 122.6,-3,112.1 WindurstWalls
+trigger Shantotto                       # 507
+finish option=1                         # paid: status 1
+trigger Shantotto                       # 509
+finish-if-event
+warp -12,0,68 UpperJeuno
+trigger Inconspicuous_Door              # 10182
+finish                                  # AMK 6 completed

@@ -1,0 +1,47 @@
+# Pioneer Registration (SoA 1-5, mission.soa.pioneer_registration): a level 99 Warrior in Western Adoulin (the rival
+# lines, Pioneer Registration current, A Certain Substitute Patrolman completed so that its Rising Solstice offer
+# stays out). Brenton plays 3, whose finish completes the mission: the Map of Adoulin (KEYITEM_OBTAINED 6398), 1000
+# bayld (BAYLD_OBTAINED 7012), Life on the Frontier current, then the Pioneer's Badge added with no message. Section 2
+# (completed): the ten NPCs play the mission's events, each replacing its default (Berstrogus 587, Chanteillie 588,
+# Clemmar 570, Dangueubert 546 (0, 1), Nikkhail 584, Nylene 562, Quam_Jitahr 573, Rising_Solstice 580, Ruth 590,
+# Shipilolo 535); Berstrogus again 587. Dangueubert's 546: option 0 does nothing; option 1 sends the char to the Mog
+# Garden (pos_zone 280 at the next tick), where it logs in.
+lists WesternAdoulin/Brenton/onTrigger WesternAdoulin/onEventFinish/3 WesternAdoulin/onEventFinish/546
+lists WesternAdoulin/Berstrogus/onTrigger WesternAdoulin/Chanteillie/onTrigger WesternAdoulin/Clemmar/onTrigger WesternAdoulin/Dangueubert/onTrigger WesternAdoulin/Nikkhail/onTrigger WesternAdoulin/Nylene/onTrigger WesternAdoulin/Quam_Jitahr/onTrigger WesternAdoulin/Rising_Solstice/onTrigger WesternAdoulin/Ruth/onTrigger WesternAdoulin/Shipilolo/onTrigger
+char zone=WesternAdoulin pos=-84,3.35,18 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa PioneerRegistration current
+quest Adoulin.ACertainSubstitutePatrolman completed
+login
+trigger Brenton                         # current: 3
+finish                                  # completed: 1000 bayld, the Map of Adoulin, the Pioneer's Badge; Life on the Frontier current
+trigger Berstrogus                      # completed: the mission's 587
+finish-if-event
+trigger Chanteillie                     # completed: the mission's 588
+finish-if-event
+trigger Clemmar                         # completed: the mission's 570
+finish-if-event
+trigger Dangueubert                     # completed: the mission's 546 (0, 1)
+finish-if-event
+trigger Nikkhail                        # completed: the mission's 584
+finish-if-event
+trigger Nylene                          # completed: the mission's 562
+finish-if-event
+trigger Quam_Jitahr                     # completed: the mission's 573
+finish-if-event
+trigger Rising_Solstice                 # completed: the mission's 580
+finish-if-event
+trigger Ruth                            # completed: the mission's 590
+finish-if-event
+trigger Shipilolo                       # completed: the mission's 535
+finish-if-event
+trigger Berstrogus                      # again: 587
+finish-if-event
+trigger Dangueubert                     # again: 546 (0, 1)
+finish option=0                         # option 0: nothing
+trigger Dangueubert                     # 546 (0, 1)
+finish option=1                         # setPos to the Mog Garden
+tick 400                                # the zone change
+login                                   # the Mog Garden

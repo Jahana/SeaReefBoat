@@ -1,0 +1,28 @@
+# A New Force Arises (SoA 4-3-2, mission.soa.a_new_force_arises#three_scales): a level 99 Warrior in Western Adoulin
+# (the rival lines, A New Force Arises current) with the three scales, the Option var 0. A GM warp to the Celennia
+# Memorial Library (three scales): no zone-in event. A GM warp to Kamihr Drifts: the Alpine Trail (three scales, bit 1
+# clear) plays 56 (267, 80, 6, 3, 0, 1, 5, 0), finished on 0: nothing. A GM warp to Mount Kamihr: the zone-in (three
+# scales) plays 5 (left open); its update on 0 sends nothing; its finish takes the three scales (LOST_KEYITEM each),
+# completes the mission (the World Tree Sapling, KEYITEM_OBTAINED; The Sacred Sapling current) and sends the char to
+# Kamihr Drifts (the login, no event).
+lists KamihrDrifts/Alpine_Trail/onTrigger KamihrDrifts/onEventFinish/56 CelenniaMemorialLibrary/onZoneIn/1
+lists MountKamihr/onZoneIn/1 MountKamihr/onEventUpdate/5 MountKamihr/onEventFinish/5
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa ANewForceArises current
+keyitem SunkissedScale
+keyitem MoontouchedScale
+keyitem StarblessedScale
+login
+warp -115,-2.15,-93 CelenniaMemorialLibrary open # three scales: nothing
+finish-if-event
+warp -12,-1.05,488.86 KamihrDrifts
+trigger Alpine_Trail                    # three scales, bit 1 clear: 56
+finish option=0                         # nothing
+warp 306.42,-0.051,-24.974 MountKamihr open              # three scales: 5
+update 5 option=0                       # nothing
+finish                                  # the scales taken, completed, setPos to Kamihr Drifts
+tick 400
+login                                   # Kamihr Drifts

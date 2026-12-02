@@ -189,7 +189,7 @@ namespace XI.Zone
         // QuestOffer / QuestComplete ports, indexed by QuestLog
         private static readonly ushort[] QuestOfferPort = { 0x50, 0x58, 0x60, 0x68, 0x70, 0x78, 0x80, 0x88, 0xE0, 0xF0, 0x100 };
         private static readonly ushort[] QuestCompletePort = { 0x90, 0x98, 0xA0, 0xA8, 0xB0, 0xB8, 0xC0, 0xC8, 0xE8, 0xF8, 0x108 };
-        private const int QuestAhtUrghan = 6;
+        private const int QuestAhtUrghan = 6, QuestCrystalWar = 7;
         private const int MissionToAU = 4, MissionWoTG = 5, MissionCoP = 6, MissionZilart = 3;
         private const int MissionACP = 9, MissionAMK = 10, MissionASA = 11, MissionSoA = 12, MissionRoV = 13;
 
@@ -208,7 +208,7 @@ namespace XI.Zone
             return d;
         }
 
-        public static BasicPacket QuestOffer(CharData c, int log)
+        public static BasicPacket QuestOffer(CharData c, int log, long unixNow)
         {
             var d = Words(c.QuestLog, log * CharData.QuestLogSize);
             if (log == QuestAhtUrghan)
@@ -218,6 +218,16 @@ namespace XI.Zone
                 d[5] = c.MissionCurrent(MissionToAU);
                 d[6] = c.MissionCurrent(MissionWoTG);
                 d[7] = c.CampaignCurrent;
+            }
+            else if (log == QuestCrystalWar)
+            {
+                // RETAIL, not the C++: retail's Crystal War offer page carries the MISSION page's add-on word (ACP,
+                // AMK, ASA current) in Data[4]; LSB copies the quest log there. Seen in all four RetailTap captures
+                // (retailtap/processed/retailtap-2026111*): 16 at every login (AMK 1), 17 once ACP 1 began
+                // (retailtap-20261114-105645, 12:18:13), each time equal to the 0xFFFF page's word at 24. Crystal War
+                // quest ids stop at 98, so no quest bit lives there. The Tales' Beginning half (0xFFFF's 26) is left
+                // out: no capture had a declined expansion, so whether retail mirrors it is unknown.
+                d[4] = AddonsWord(c, unixNow);
             }
             return MissionOther(QuestOfferPort[log], d);
         }
@@ -262,10 +272,18 @@ namespace XI.Zone
         }
 
         // MISSION: the current nation and expansion missions; a declined "Tales Beginning" zeroes its expansion
+        private static bool Declined(CharData c, string exp, long unixNow) => c.GetCharVar($"[{exp}]TalesBeginning", unixNow) > 0;
+
+        // the MISSION page's add-on word: ACP, AMK and ASA current, a nibble each; a declined one is 0
+        private static ushort AddonsWord(CharData c, long unixNow) =>
+            (ushort)((Declined(c, "ACP", unixNow) ? 0 : c.MissionCurrent(MissionACP) & 0xF)
+                   | (Declined(c, "AMK", unixNow) ? 0 : c.MissionCurrent(MissionAMK) & 0xF) << 4
+                   | (Declined(c, "ASA", unixNow) ? 0 : c.MissionCurrent(MissionASA) & 0xF) << 8);
+
         public static BasicPacket Mission(CharData c, long unixNow)
         {
-            bool Declined(string exp) => c.GetCharVar($"[{exp}]TalesBeginning", unixNow) > 0;
-            bool roz = Declined("ROZ"), cop = Declined("COP"), acp = Declined("ACP"), amk = Declined("AMK"),
+            bool Declined(string exp) => GameOkPackets.Declined(c, exp, unixNow);
+            bool roz = Declined("ROZ"), cop = Declined("COP"), acp = Declined("ACP"),
                 asa = Declined("ASA"), soa = Declined("SOA"), rov = Declined("ROV");
 
             var w = new PacketWriter(0x056, 40);
@@ -274,10 +292,7 @@ namespace XI.Zone
             w.U32(12, roz ? 0u : c.MissionCurrent(MissionZilart));
             w.U32(16, cop ? 0u : c.MissionCurrent(MissionCoP));
             w.U32(20, (uint)c.MissionStatusUpper(MissionCoP) << 16 | c.MissionStatusLower(MissionCoP));
-            int addons = (acp ? 0 : c.MissionCurrent(MissionACP) & 0xF)
-                       | (amk ? 0 : c.MissionCurrent(MissionAMK) & 0xF) << 4
-                       | (asa ? 0 : c.MissionCurrent(MissionASA) & 0xF) << 8;
-            w.U16(24, addons);
+            w.U16(24, AddonsWord(c, unixNow));
             int tales = (roz ? 1 : 0) | (acp ? 2 : 0) | (asa ? 4 : 0) | (cop ? 8 : 0) | (soa ? 0x20 : 0) | (rov ? 0x40 : 0);
             w.U16(26, tales);
             w.U32(28, soa ? 0u : (uint)(c.MissionCurrent(MissionSoA) * 2 + 0x6E));
@@ -297,7 +312,7 @@ namespace XI.Zone
         // charutils::SendQuestMissionLog, in its retail order
         public static void AddQuestMissionLog(List<BasicPacket> list, CharData c, long unixNow)
         {
-            for (int log = 0; log <= 7; log++) list.Add(QuestOffer(c, log));
+            for (int log = 0; log <= 7; log++) list.Add(QuestOffer(c, log, unixNow));
             for (int log = 0; log <= 7; log++) list.Add(QuestComplete(c, log));
             list.Add(NationsComplete(c));
             list.Add(ToAUWoTGComplete(c));
@@ -305,7 +320,7 @@ namespace XI.Zone
             list.Add(CampaignComplete(c, 1));
             for (int log = 8; log <= 10; log++)
             {
-                list.Add(QuestOffer(c, log));
+                list.Add(QuestOffer(c, log, unixNow));
                 list.Add(QuestComplete(c, log));
             }
             list.Add(Mission(c, unixNow));

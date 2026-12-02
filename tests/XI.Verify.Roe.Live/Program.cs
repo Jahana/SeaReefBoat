@@ -10,6 +10,8 @@ using XI.Zone;
 // 0x10E ROE_CLAIM; roeutils' parse, onCharLoad resets, the JST hourly cycles, onRecordTrigger; the RoE / currency /
 // exp bindings) against the real MariaDB (xidb) with the real xi.roe global (C#) and the C# records.
 //
+// usage: XI.Verify.Roe.Live [port=3307] [database=xidb]  (a lane database keeps the run off the live one)
+//
 // Exit codes: 0 = all checks passed; 1 = a check failed; 3 = DB not reachable (prerequisite).
 internal static class Program
 {
@@ -69,7 +71,8 @@ internal static class Program
     private static int Main(string[] argv)
     {
         int dbPort = argv.Length > 0 ? int.Parse(argv[0]) : 3307;
-        var settings = new NetworkSettings { SqlHost = "127.0.0.1", SqlPort = dbPort, SqlLogin = "root", SqlPassword = "root", SqlDatabase = "xidb" };
+        string dbName = argv.Length > 1 ? argv[1] : "xidb";
+        var settings = new NetworkSettings { SqlHost = "127.0.0.1", SqlPort = dbPort, SqlLogin = "root", SqlPassword = "root", SqlDatabase = dbName };
         using var db = new MySqlDatabase(settings);
 
         try
@@ -357,13 +360,20 @@ internal static class Program
         Check("char_exp merits / limits", "1/100", Q1(db, "SELECT CONCAT(merits, '/', limits) FROM char_exp WHERE charid = ?"));
         Check("MERITS sent", true, Of(0x063).Count > 0);
         Clear();
+        // no capacity points below 99 (user ruling 2026-11-30): at 75 nothing, then the job at 99
         Lua("player:addCapacityPoints(100)");
-        Check("CAPACITY_POINTS_GAINED (718)", true, Msgs2().Contains("718:100"));
+        Check("below 99: no capacity points, no CAPACITY_POINTS_GAINED", "False/-", $"{Msgs2().Exists(m => m.StartsWith("718:"))}/" +
+              Q1(db, "SELECT capacity_points FROM char_job_points WHERE charid = ? AND jobid = 1 AND capacity_points > 0"));
+        c.JobLevels[1] = 99; c.MLvl = 99;
+        Clear();
+        Lua("player:addCapacityPoints(100)");
+        Check("at 99: CAPACITY_POINTS_GAINED (718)", true, Msgs2().Contains("718:100"));
         Check("char_job_points capacity", "100/0", Q1(db, "SELECT CONCAT(capacity_points, '/', job_points) FROM char_job_points WHERE charid = ? AND jobid = 1"));
         Clear();
         Lua("player:addCapacityPoints(30000)");
         Check("a job point: JOB_POINT_GAINED (719)", true, Msgs2().Contains("719:1"));
         Check("char_job_points: the remainder and the point", "100/1", Q1(db, "SELECT CONCAT(capacity_points, '/', job_points) FROM char_job_points WHERE charid = ? AND jobid = 1"));
+        c.JobLevels[1] = 75; c.MLvl = 75;
 
         Console.WriteLine("hourly cycles:");
         zone.Tick(); // the first tick only schedules the next JST hour
@@ -400,5 +410,114 @@ internal static class Program
         Clear();
         Roe(0x10E, 3998);
         Check("rank 3: 5% a rank", true, Msgs().Exists(m => m.StartsWith($"{M("ROE_RECEIVED_ACCOLADES")}:330:")));
+
+        // the monthly (M) records (C# only, user ruling 2026-11-30): reset at 00:00 JST on main.ROE_MONTHLY_RESET_DAY (the
+        // 1st), and under main.ROE_MONTHLY_ROTATION a record listed in RoeRecords.MonthlyRotation is only offered in its
+        // months. 3779 (Gobbie Mystery Box) is group B (Feb/May/Aug/Nov); 3997 is monthly and in no rotation.
+        Console.WriteLine("monthly:");
+        zone.AddRoeRecordForTest(new XI.Quests.RoeRecord(3997) { Goal = 5, Flags = XI.Quests.RoeFlags.Monthly });
+        Clear();
+        Roe(0x10C, 3779);
+        Check("October: 3779 (group B) out of rotation, ROE_UNABLE (742)", "False/742:3779:0",
+              $"{Lua("report(tostring(player:hasEminenceRecord(3779)))") == "true"}/{string.Join(",", Msgs())}");
+        Roe(0x10C, 3997);
+        Lua("player:setEminenceProgress(3997, 2)");
+        Check("3997 (no rotation) taken in October, progress 2", "2", Lua("report(player:getEminenceProgress(3997))"));
+        now = new DateTimeOffset(2026, 10, 20, 15, 0, 5, TimeSpan.Zero).ToUnixTimeSeconds(); // Wednesday 21st 00:00 JST
+        zone.Tick();
+        Check("a midnight that is not the 1st: monthly progress kept", "2", Lua("report(player:getEminenceProgress(3997))"));
+        now = new DateTimeOffset(2026, 10, 31, 15, 0, 5, TimeSpan.Zero).ToUnixTimeSeconds(); // November 1st 00:00 JST
+        zone.Tick();
+        Check("November 1st: monthly progress cleared, the record kept", "true/0",
+              Lua("report(tostring(player:hasEminenceRecord(3997))) report(player:getEminenceProgress(3997))").Replace("|", "/"));
+        Clear();
+        Roe(0x10C, 3779);
+        Check("November: 3779 in rotation, taken (ROE_START 704)", "true/True",
+              $"{Lua("report(tostring(player:hasEminenceRecord(3779)))")}/{Msgs().Contains("704:3779:0")}");
+
+        // 3779: only the special dial counts, spun with tally points or an SP Gobbie Key (user, from retail 2026-11-30),
+        // and it counts once the spin's item is received (capture 20261130-141917: 697/698 come with the item)
+        string Gobbie(string code) => Lua("local events = { INTRO = 1, DEFAULT = 2, KEY_TRADE = 3, HOLDING_ITEM = 4, FULL_INV = 5 }\n" +
+                                          code + "\nreport(player:getEminenceProgress(3779))");
+        Lua("player:setCurrency('daily_tally', 500) player:setCharVar('gobbieBoxUsed', 0) player:setCharVar('gobbieBoxHoldingItem', 0) " +
+            "player:setCharVar('gobbieBoxSpecialHeld', 0)");
+        Check("3779: the Materials dial (1) spun and its item taken: no count", "0",
+              Gobbie("xi.gobbieMysteryBox.onEventUpdate(player, events.DEFAULT, 1 * 8 + 1, events) " +
+                     "xi.gobbieMysteryBox.onEventUpdate(player, events.DEFAULT, 1 * 8 + 5, events)"));
+        Check("3779: the special dial (6) spun for 50 tally points: not yet, the item still held", "0",
+              Gobbie("xi.gobbieMysteryBox.onEventUpdate(player, events.DEFAULT, 6 * 8 + 1, events)"));
+        Check("3779: ... its item received: counts", "1",
+              Gobbie("xi.gobbieMysteryBox.onEventUpdate(player, events.DEFAULT, 6 * 8 + 5, events)"));
+        Check("3779: the special dial again the same day: already used, no count", "1",
+              Gobbie("xi.gobbieMysteryBox.onEventUpdate(player, events.DEFAULT, 6 * 8 + 1, events) " +
+                     "xi.gobbieMysteryBox.onEventUpdate(player, events.DEFAULT, 6 * 8 + 5, events)"));
+        Check("3779: an Abjuration key (9217) spun and taken: no count", "1",
+              Gobbie("player:setLocalVar('gobbieBoxKey', 9217) xi.gobbieMysteryBox.onEventUpdate(player, events.KEY_TRADE, 1, events) " +
+                     "xi.gobbieMysteryBox.onEventUpdate(player, events.KEY_TRADE, 2, events)"));
+        Check("3779: an SP Gobbie Key (8973) spun: not yet", "1",
+              Gobbie("player:setLocalVar('gobbieBoxKey', 8973) xi.gobbieMysteryBox.onEventUpdate(player, events.KEY_TRADE, 1, events)"));
+        Check("3779: ... its item taken later, at the box's held-item event: counts", "2",
+              Gobbie("xi.gobbieMysteryBox.onEventFinish(player, events.HOLDING_ITEM, 0, events)"));
+        Check("3779: a special spin's item replaced by a Fortune key's (9218) before it is taken: no count", "2",
+              Gobbie("player:setCharVar('gobbieBoxUsed', 0) xi.gobbieMysteryBox.onEventUpdate(player, events.DEFAULT, 6 * 8 + 1, events) " +
+                     "player:setLocalVar('gobbieBoxKey', 9218) xi.gobbieMysteryBox.onEventUpdate(player, events.KEY_TRADE, 1, events) " +
+                     "xi.gobbieMysteryBox.onEventUpdate(player, events.KEY_TRADE, 2, events)"));
+        Lua("player:setCharVar('gobbieBoxHoldingItem', 0)");
+        Lua("player:setEminenceProgress(3779, 3)");
+        string deedsBefore = Q1(db, "SELECT deeds FROM char_points WHERE charid = ?");
+        Roe(0x10E, 3779);
+        Check("3779 claimed at its goal: complete", true, Complete(c.EminenceLog, 3779));
+        Check("3779: 10 deeds", $"{deedsBefore}+10", $"{deedsBefore}+{int.Parse(Q1(db, "SELECT deeds FROM char_points WHERE charid = ?")) - int.Parse(deedsBefore)}");
+
+        Clear();
+        Roe(0x10C, 3779);
+        Check("completed and not repeatable: refused until the reset", true, log.Exists(l => l.Contains("Cannot start a completed record")));
+
+        // 3782: a race counts when its cutscene starts for a player in the grandstand (user, from retail 2026-11-30)
+        Clear();
+        Roe(0x10C, 3782);
+        Check("November: 3782 taken", true, Msgs().Contains("704:3782:0"));
+        const uint testRace = 4000000000;
+        Sql(db, "DELETE FROM chocobo_race_results WHERE race_no = ? AND ? > 0", BoundValue.Of(testRace), BoundValue.Of(CharId));
+        string Race(string pos) => Lua($"player:setPos({pos}) xi.chocoboRacing.runRace({testRace}) " +
+                                       $"xi.chocoboRacing.broadcastRace({{ player }}, {testRace}) report(tostring(player:isInEvent()))");
+        Check("3782: a race run with the char outside the grandstand: no cutscene", "false", Race("-325, 0, -486"));
+        Check("3782: ... and no count", "true/False", $"{Lua("report(tostring(player:hasEminenceRecord(3782)))")}/{Complete(c.EminenceLog, 3782)}");
+        deedsBefore = Q1(db, "SELECT deeds FROM char_points WHERE charid = ?");
+        Clear();
+        Check("3782: in the grandstand the race cutscene starts", "true", Race("-59, -14, -124"));
+        Check("3782: counted at once: complete (goal 1, ROE_COMPLETE 690) and off the log", "True/True/false",
+              $"{Complete(c.EminenceLog, 3782)}/{Msgs().Contains("690:3782:0")}/{Lua("report(tostring(player:hasEminenceRecord(3782)))")}");
+        // retail's order (capture 20261130-141917): 690, the first-time sparks (707, 3 x 100), the deeds (795), ..., the
+        // Trust Primer (693, 6716)
+        var roeMsgs = Msgs().FindAll(m => m.StartsWith("690:") || m.StartsWith("707:") || m.StartsWith("795:") || m.StartsWith("693:"))
+                            .ConvertAll(m => string.Join(":", m.Split(':')[0], m.Split(':')[1]));
+        Check("3782: 690, 707 300 sparks, 795 10 deeds, 693 the Trust Primer, in that order", "690:3782,707:300,795:10,693:6716",
+              string.Join(",", roeMsgs));
+        Check("3782: 10 deeds", "10", (int.Parse(Q1(db, "SELECT deeds FROM char_points WHERE charid = ?")) - int.Parse(deedsBefore)).ToString());
+        Sql(db, "DELETE FROM chocobo_race_results WHERE race_no = ? AND ? > 0", BoundValue.Of(testRace), BoundValue.Of(CharId));
+
+        // onCharLoad across a reset: the log as saved in November (3779 and 3997 active, 3779 complete), back in December
+        // (group C): 3779 out of rotation leaves the log, 3997 is cleared and kept, 3779's completion cleared, 1 kept
+        int Slot(byte[] l, int id) { for (int i = 0; i < 30; i++) if (Active(l, i) == id) return i; return -1; }
+        Check("claimed and not repeatable: 3779 left the log", -1, Slot(c.EminenceLog, 3779));
+        long november = now;
+        var saved = (byte[])c.EminenceLog.Clone();
+        // and a second 3779 still under way in a free slot, as if taken again before the claim: rotation removes it
+        int free = Slot(saved, 0);
+        BitConverter.GetBytes((ushort)3779).CopyTo(saved, 2 * free);
+        BitConverter.GetBytes(1u).CopyTo(saved, 64 + 4 * free);
+        Sql(db, "UPDATE chars SET eminence = ?, lastupdate = FROM_UNIXTIME(?) WHERE charid = ?",
+            BoundValue.Of(saved), BoundValue.Of((uint)november), BoundValue.Of(CharId));
+        now = new DateTimeOffset(2026, 12, 2, 3, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds(); // December 2nd 12:00 JST
+        var s2 = new MapSession { CharId = CharId, AccountId = CharId };
+        zone.OnLogin(s2);
+        var c2 = (CharData)s2.Char;
+        Check("December login: 3779 (group B, under way) off the log", -1, Slot(c2.EminenceLog, 3779));
+        int s3997 = Slot(c2.EminenceLog, 3997);
+        Check("December login: 3997 kept, progress 0", "True/0", $"{s3997 >= 0}/{(s3997 >= 0 ? Progress(c2.EminenceLog, s3997) : 99)}");
+        Check("December login: 3779's completion cleared, First Step Forward kept", "False/True",
+              $"{Complete(c2.EminenceLog, 3779)}/{Complete(c2.EminenceLog, 1)}");
+        Check("December login: saved", Convert.ToHexString(c2.EminenceLog), Q1(db, "SELECT HEX(eminence) FROM chars WHERE charid = ?"));
     }
 }

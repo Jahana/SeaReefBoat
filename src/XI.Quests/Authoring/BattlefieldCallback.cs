@@ -67,6 +67,8 @@ namespace XI.Quests.Authoring
         {
             null or int or double => true,
             IBattlefieldView or IBattlefieldEntity => true,
+            // quest rework C5 I1: an instance (the_black_coffin.lua's Gessho timer closes over it)
+            IInstanceRun => true,
             _ => false,
         };
     }
@@ -88,6 +90,8 @@ namespace XI.Quests.Authoring
         IBattlefieldView CapturedBattlefield(int index);
         IBattlefieldMob CapturedEntity(int index);
         int CapturedInt(int index);
+        // quest rework C5 I1: the captured instance at index; null for nil
+        IInstanceRun CapturedInstance(int index);
     }
 
     // an entity kept past the call that read it (IBattlefieldEngine.Keep): the engine's own entity, not a facet; read

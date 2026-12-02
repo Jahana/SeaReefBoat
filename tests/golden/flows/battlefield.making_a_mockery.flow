@@ -1,0 +1,42 @@
+# Making a Mockery (battlefield.making_a_mockery, Jade Sepulcher, the key item CONFIDENTIAL_IMPERIAL_ORDER). The
+# zone's entry hooks and events are Shadows of the Mind's [1153] (the zone's first content, Lua when recorded, C#
+# since B6: the trace's order lines). A level 75 Warrior with the Confidential Imperial Order: _1v0 triggered (the
+# 32000 menu with the content's index bit; the menu holds the fights whose key item the char has), the update with
+# option 0 (index 0, area 0) answered with nothing, the one with area 4 refused, area 1 registered and entered (the
+# key item used up: IMPERIAL_ORDER_BREAKS; requiredKeyItems), the fight won, the crate, the 32001 cleanup, out; warped
+# back by a GM, _1v0 triggered again with no key item: the battlefield's refusal and the door's default. Step by step:
+# trigger _1v0: event 32000 (0,0,0,1). update 32000 option=0: nothing. update 32000 option=4: REQS_NOT_MET ([5]).
+# update 32000 option=1: IMPERIAL_ORDER_BREAKS (CONFIDENTIAL_IMPERIAL_ORDER); ENTERING_THE_BATTLEFIELD_FOR;
+# MEMBERS_OF_YOUR_PARTY (6); TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update [2,0,0,1800]; the key item taken
+# (chars.keyitems). tick 2000: effects added: LEVEL_RESTRICTION (143), BATTLEFIELD (254). GM effects 49, 50, 522
+# (Perfect Dodge, Invincible, Elemental Sforzo: test setup). kill #17051649: their battle messages only. trigger
+# Armoury_Crate: opened: gil 1000 -> 9000; the items Agility Potion, Bundle of Homunculus Nerves, Scroll of Flare,
+# Chocobo Egg a Little Warm, Colibri Feather, Iyo Scale, Leech Scimitar, Demon Horn. tick 2000: event 32001
+# (1,1800,0,19,67). tick 10000: effects removed: LEVEL_RESTRICTION (143), BATTLEFIELD (254). trigger _1v0:
+# NO_BATTLEFIELD_ENTRY; DefaultActions.lua messageSpecial -1, shown as 32767.
+lists JadeSepulcher/_1v0/onTrigger JadeSepulcher/onEventUpdate/32000 JadeSepulcher/onEventFinish/32000 JadeSepulcher/onEventFinish/32001
+char zone=JadeSepulcher pos=300,-2.517,-198.5 job=WAR lvl=75
+keyitem ConfidentialImperialOrder
+login
+trigger _1v0
+update 32000 option=0
+update 32000 option=4
+update 32000 option=1
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+kill #17051649
+trigger Armoury_Crate
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000
+warp 300,-2.517,-198.5 JadeSepulcher
+trigger _1v0

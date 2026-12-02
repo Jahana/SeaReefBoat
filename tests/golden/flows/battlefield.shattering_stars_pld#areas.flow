@@ -1,0 +1,58 @@
+# Shattering Stars (PLD) (battlefield.shattering_stars_pld#areas, Qu'Bia Arena): four chars, each a level 66 Paladin at
+# level cap 70, Shattering Stars accepted with Quest[3][132]tradedTestimony 1 (GMs), one Paladin's Testimony; one
+# player to a battlefield. main enters area 1 (81), bob area 2 (82), cat area 3 (83), each by the testimony:
+# TESTIMONY_WEARS (3 shown, 2 left). dan's trade with all three areas taken: NO_BATTLEFIELD_ENTRY 7255, no menu. bob's
+# MAAT+1 brought to 1 HP (unkillable): in the kill step his mob script's YOU_DECIDED_TO_SHOW_UP and
+# THAT_LL_HURT_IN_THE_MORNING; at the third 1 s tick YOUVE_COME_A_LONG_WAY and 32001 (2,600,0,6,206,5: area 2, 6 s
+# inside, index 5). bob finishes it: the battlefield's onEventFinishWin (nothing shown), then the quest's 32001
+# (jeuno.shattering_stars, C#; battlefieldWin 517): a Scroll of Instant Warp (ITEM_OBTAINED), Prog 7 (the job),
+# maatsCap 64, the title Maat Masher (454). cat's MAAT+2 brought to 1 HP (unkillable): in the kill step his mob
+# script's YOU_DECIDED_TO_SHOW_UP, THAT_LL_HURT_IN_THE_MORNING and YOUVE_COME_A_LONG_WAY, and 32001 (3,600,0,10,206,5:
+# area 3, 10 s inside, index 5). cat finishes it: the battlefield's onEventFinishWin (nothing shown), then the quest's
+# 32001 (jeuno.shattering_stars, C#; battlefieldWin 517): a Scroll of Instant Warp (ITEM_OBTAINED), Prog 7 (the job),
+# maatsCap 64, the title Maat Masher (454).
+lists QubiaArena/BC_Entrance/onTrade QubiaArena/onEventUpdate/32000 QubiaArena/onEventFinish/32000 QubiaArena/onEventFinish/32001
+char zone=QubiaArena pos=-212.2,-24.6,20.1 job=PLD lvl=66
+char bob zone=QubiaArena pos=-212.2,-24.6,20.1 job=PLD lvl=66
+char cat zone=QubiaArena pos=-212.2,-24.6,20.1 job=PLD lvl=66
+char dan zone=QubiaArena pos=-212.2,-24.6,20.1 job=PLD lvl=66
+levelcap 70
+quest Jeuno.ShatteringStars accepted
+charvar Quest[3][132]tradedTestimony 1
+item PaladinsTestimony
+bob: levelcap 70
+bob: quest Jeuno.ShatteringStars accepted
+bob: charvar Quest[3][132]tradedTestimony 1
+bob: item PaladinsTestimony
+cat: levelcap 70
+cat: quest Jeuno.ShatteringStars accepted
+cat: charvar Quest[3][132]tradedTestimony 1
+cat: item PaladinsTestimony
+dan: levelcap 70
+dan: quest Jeuno.ShatteringStars accepted
+dan: charvar Quest[3][132]tradedTestimony 1
+dan: item PaladinsTestimony
+login
+bob: login
+cat: login
+dan: login
+trade BC_Entrance PaladinsTestimony x1
+update 32000 option=81
+finish
+bob: trade BC_Entrance PaladinsTestimony x1
+bob: update 32000 option=82
+bob: finish
+cat: trade BC_Entrance PaladinsTestimony x1
+cat: update 32000 option=83
+cat: finish
+dan: trade BC_Entrance PaladinsTestimony x1
+dan: finish-if-event
+bob: kill MAAT+1
+tick 1000
+tick 1000
+tick 1000
+bob: finish
+bob: finish-if-event
+cat: kill MAAT+2
+cat: finish
+cat: finish-if-event

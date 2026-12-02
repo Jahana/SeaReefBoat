@@ -19,8 +19,10 @@ using XI.Zone;
 // default; the map's ConquestData cache (conquest::GetConquestData) kept in step by XI.World.ConquestSystem's broadcasts;
 // xi.conquest's guards driven through their events (a city guard's signet, CP shop and supply run, an outpost
 // teleporter, the outpost guard taking the supplies, an outpost vendor's shop and home warp) and CLuaItem isType /
-// getCurrentCharges. West Ronfaure (Ronfaure, region 0) with a Hume Bastokan, Northern San d'Oria with a San d'Orian;
-// conquest_system is set for the run and restored.
+// getCurrentCharges; the campaign state and handlers, and 0x05A's reply with the campaign map as retail sends it (quest
+// rework C5 CO1: 0x05E, CAMPAIGN half 0, COLONIZATION, CAMPAIGN half 13 after CAMPAIGN_0071_HALF13_DELAY_MS). West
+// Ronfaure (Ronfaure, region 0) with a Hume Bastokan, Northern San d'Oria with a San d'Orian; conquest_system and the
+// campaign rows touched are set for the run and restored.
 // (XI.Verify.Conquest.Live is the world side's suite.)
 //
 // Exit codes: 0 = all checks passed; 1 = a check failed; 3 = DB not reachable (prerequisite).
@@ -387,7 +389,7 @@ internal static class Program
         Check("the real xi.conquest.onConquestUpdate messages the char", true, s.PacketList.Count > before);
         Check("no script errors in the conquest hooks", "", string.Join(" | ", ScriptErrors()));
 
-        Console.WriteLine("the campaign: campaign_system and campaign_handler");
+        Console.WriteLine("the campaign: campaign_system and campaign_handler, the map as retail sends it (C5 CO1)");
         string Scalar(string q, params BoundValue[] a)
         {
             var r = Sql(db, q, a);
@@ -395,26 +397,44 @@ internal static class Program
         }
         const string NationCols = "reconnaissance, morale, prosperity";
         const string MapCols = "heroism, influence_sandoria, influence_bastok, current_fortifications, max_fortifications";
+        const string RonfaureCols = "isbattle, nation";
         string nationWas = Scalar($"SELECT CONCAT_WS(',', {NationCols}) FROM campaign_nation WHERE id = 1");
         string mapWas = Scalar($"SELECT CONCAT_WS(',', {MapCols}) FROM campaign_map WHERE zoneid = 80");
+        string ronfaureWas = Scalar($"SELECT CONCAT_WS(',', {RonfaureCols}) FROM campaign_map WHERE zoneid = 81");
         try
         {
             Sql(db, "UPDATE campaign_nation SET reconnaissance = 3, morale = 40, prosperity = 55 WHERE id = 1");
             Sql(db, "UPDATE campaign_map SET heroism = 17, influence_bastok = 30, current_fortifications = 100, max_fortifications = 500 WHERE zoneid = 80");
+            // East Ronfaure [S] (region 1) the beastmen's, a battle on
+            Sql(db, "UPDATE campaign_map SET isbattle = 1, nation = 8 WHERE zoneid = 81");
             zone.LoadCampaign();
             var state = zone.CampaignState;
-            int zones = int.Parse(Scalar("SELECT COUNT(*) FROM zone_settings"));
             Check("LoadNations: the seven armies, Bastok's standing", "7/3/40/55",
                 $"{state.Nations.Count}/{zone.CampaignReconnaissance(CampaignArmy.Bastok)}/{zone.CampaignMorale(CampaignArmy.Bastok)}/{zone.CampaignProsperity(CampaignArmy.Bastok)}");
-            // the C++ counts in uint8s: San d'Oria's (every zone without a campaign_map row is nation 0) wraps past 255
-            string Tally(int mask) => ((byte)state.Regions.Count(x => mask == 8 ? x.NationControl is not (2 or 4 or 6) : x.NationControl == mask)).ToString();
-            Check("LoadState: a region for every zone served, each counted to its side in a byte", $"{zones}/{Tally(2)}/{Tally(4)}/{Tally(6)}/{Tally(8)}",
-                $"{state.Regions.Count}/{state.ControlSandoria}/{state.ControlBastok}/{state.ControlWindurst}/{state.ControlBeastman}");
+            // G4: the C++ took every zone the process serves (a zone without a row San d'Oria's) and counted in bytes
+            Check("LoadState: campaign_map's 26 regions in id order, not every zone served", $"26/{string.Join(",", Enumerable.Range(0, 26))}",
+                $"{state.Regions.Count}/{string.Join(",", state.Regions.Select(x => x.Id))}");
+            // counted by the database from the nation column (xi.campaign.control), apart from the owner mapping
+            string sqlAreas = Scalar("SELECT CONCAT_WS('/', SUM(nation = 2), SUM(nation = 4), SUM(nation = 6), " +
+                                     "SUM(nation NOT IN (2, 4, 6))) FROM campaign_map");
+            Check("the areas each side holds: campaign_map's nation column counted by SQL, summing to 26 (R10)",
+                $"{sqlAreas}/26",
+                $"{state.ControlSandoria}/{state.ControlBastok}/{state.ControlWindurst}/{state.ControlBeastman}/" +
+                $"{state.ControlSandoria + state.ControlBastok + state.ControlWindurst + state.ControlBeastman}");
+            Sql(db, "UPDATE campaign_map SET nation = 2 WHERE zoneid = 81");
+            zone.LoadCampaign();
+            Check("  East Ronfaure [S] back to San d'Oria (nation 2): one area more for San d'Oria, one less for the beastmen",
+                $"{int.Parse(sqlAreas.Split('/')[0]) + 1}/{int.Parse(sqlAreas.Split('/')[3]) - 1}",
+                $"{state.ControlSandoria}/{state.ControlBeastman}");
+            Sql(db, "UPDATE campaign_map SET nation = 8 WHERE zoneid = 81");
+            zone.LoadCampaign();
+            var sandoria = state.Regions[0];
+            var ronfaure = state.Regions[1];
+            Check("owner army + 1 (R3): Southern San d'Oria [S] (nation 2) 1, East Ronfaure [S] (nation 8) the Orcs 4; its battle on (R4)",
+                "1/4/True/False", $"{sandoria.Owner}/{ronfaure.Owner}/{ronfaure.Battle}/{sandoria.Battle}");
             var southern = zone.CampaignHandlerOf(80);
-            Check("Southern San d'Oria [S]'s handler: campaign id 0, nation 2 (Windurst's mask 6 in the state), heroism 17",
+            Check("Southern San d'Oria [S]'s handler: campaign id 0, nation 2, heroism 17",
                 "0/2/17/30/100/500", $"{southern.CampaignId}/{southern.ZoneControl}/{southern.Heroism}/{southern.GetInfluence(CampaignArmy.Bastok)}/{southern.Fortification}/{southern.MaxFortification}");
-            Check("the regions in campaign id order, the last map region 25", "True/25",
-                $"{state.Regions.Zip(state.Regions.Skip(1)).All(p => p.First.CampaignId <= p.Second.CampaignId)}/{state.Regions[^1].CampaignId}");
             Check("a beastmen influence read for any of the four", "True",
                 $"{southern.GetInfluence(CampaignArmy.Orcish) == southern.GetInfluence(CampaignArmy.Kindred)}");
 
@@ -428,11 +448,53 @@ internal static class Program
             if (halves.Count == 2)
             {
                 byte[] b0 = halves[0].Buffer.AsSpan(4).ToArray(), b1 = halves[1].Buffer.AsSpan(4).ToArray();
-                Check("mode 2, length 0xC4, regions from 0 and 13, the allied notes", "Campaign/196/0/13/1234",
-                    $"{S2cInfluenceCampaign.GetMode(b0)}/{S2cInfluenceCampaign.GetLength(b0)}/{S2cInfluenceCampaign.GetZoneOffset(b0)}/{S2cInfluenceCampaign.GetZoneOffset(b1)}/{S2cInfluenceCampaign.GetAlliedNotes(b0)}");
+                Check("mode 2, length 0xC4, byte 4 1 (retail), regions from 0 and 13, the allied notes", "Campaign/196/1/0/13/1234",
+                    $"{S2cInfluenceCampaign.GetMode(b0)}/{S2cInfluenceCampaign.GetLength(b0)}/{S2cInfluenceCampaign.GetPadding07(b0)}/{S2cInfluenceCampaign.GetZoneOffset(b0)}/{S2cInfluenceCampaign.GetZoneOffset(b1)}/{S2cInfluenceCampaign.GetAlliedNotes(b0)}");
                 Check("Bastok's standing and the areas each side holds", $"3/40/55/{state.ControlSandoria}/{state.ControlBeastman}",
                     $"{S2cInfluenceCampaign.GetNationReconnaissance(b0, 1)}/{S2cInfluenceCampaign.GetNationMorale(b0, 1)}/{S2cInfluenceCampaign.GetNationProsperity(b0, 1)}/{S2cInfluenceCampaign.GetCASandoria(b0)}/{S2cInfluenceCampaign.GetCABeastman(b0)}");
+                Check("the owners on the wire: Southern San d'Oria [S] 1, East Ronfaure [S] 4 (not the C++'s control mask)", "1/4",
+                    $"{S2cInfluenceCampaign.GetZoneOwner(b0, 0)}/{S2cInfluenceCampaign.GetZoneOwner(b0, 1)}");
+                Check("East Ronfaure [S]'s battle on the wire: bit 0 of the first word, the top bit of the second; none in the city", "1/True/0/False",
+                    $"{S2cInfluenceCampaign.GetZoneBattle(b0, 1)}/{S2cInfluenceCampaign.GetZoneUnused01(b0, 1) >= ZoneEntry.Unused01BattleMask}/" +
+                    $"{S2cInfluenceCampaign.GetZoneBattle(b0, 0)}/{S2cInfluenceCampaign.GetZoneUnused01(b0, 0) >= ZoneEntry.Unused01BattleMask}");
             }
+
+            // R1: 0x05A answers 0x05E, CAMPAIGN half 0, COLONIZATION, then half 13 after CAMPAIGN_0071_HALF13_DELAY_MS
+            string Kinds(IEnumerable<BasicPacket> list) => string.Join(",", list.Where(p => Opcode(p) is 0x05E or 0x071).Select(p =>
+                Opcode(p) == 0x05E ? "05E" : p.Buffer[4] == 2 ? $"CAMPAIGN{p.Buffer[9]}" : p.Buffer[4] == 3 ? "COLONIZATION" : "071?"));
+            Check("CampaignSettings: CAMPAIGN_0071_HALF13_DELAY_MS 1000 by default (R1), main.* overrides it", "1000/250/1000",
+                $"{zone.Campaign.Half13DelayMs}/{CampaignSettings.From(Settings.Parse("xi.settings.main.CAMPAIGN_0071_HALF13_DELAY_MS = 250")).Half13DelayMs}/" +
+                $"{CampaignSettings.From(Settings.Parse("xi.settings.main.OTHER = 1")).Half13DelayMs}");
+            Check("  how an operator sets it (Settings.Load): settings/main.lua's block or line without a default key; " +
+                  "XI_MAIN_ alone ignored; XI_MAIN_ over a default key", "500/500/1000/250", OperatorDelays());
+            s.PacketList.Clear();
+            Send(0x05A, 4);
+            Check("0x05A: 0x05E, CAMPAIGN half 0, COLONIZATION at once (R1)", "05E,CAMPAIGN0,COLONIZATION", Kinds(s.PacketList));
+            // the request at the conquest checks (above) is due at the same time as this one
+            now += zone.Campaign.Half13DelayMs - 1;
+            zone.Tick();
+            Check("  half 13 not yet, a millisecond before the delay", "05E,CAMPAIGN0,COLONIZATION", Kinds(s.PacketList));
+            now += 1;
+            zone.Tick();
+            Check("  at the delay: CAMPAIGN half 13 last (this request's, and the earlier conquest check's)",
+                "05E,CAMPAIGN0,COLONIZATION,CAMPAIGN13,CAMPAIGN13", Kinds(s.PacketList));
+            var half13 = s.PacketList.Last(p => Opcode(p) == 0x071).Buffer.AsSpan(4).ToArray();
+            Check("  half 13 holds regions 13-25 and the char's notes", "13/1234",
+                $"{S2cInfluenceCampaign.GetZoneOffset(half13)}/{S2cInfluenceCampaign.GetAlliedNotes(half13)}");
+            zone.Campaign = new CampaignSettings { Half13DelayMs = 0 };
+            s.PacketList.Clear();
+            Send(0x05A, 4);
+            Check("CAMPAIGN_0071_HALF13_DELAY_MS 0: all four at once, in retail's order", "05E,CAMPAIGN0,COLONIZATION,CAMPAIGN13", Kinds(s.PacketList));
+            zone.Campaign = new CampaignSettings();
+            s.PacketList.Clear();
+            Send(0x05A, 4);
+            s.InZone = false;
+            now += zone.Campaign.Half13DelayMs;
+            zone.Tick();
+            s.InZone = true;
+            now += zone.Campaign.Half13DelayMs;
+            zone.Tick();
+            Check("  a half 13 whose char is out of the zone when it is due is dropped", "05E,CAMPAIGN0,COLONIZATION", Kinds(s.PacketList));
 
             zone.SetCampaignMorale(CampaignArmy.Bastok, 120);
             zone.SetCampaignReconnaissance(CampaignArmy.Bastok, 50);
@@ -442,11 +504,12 @@ internal static class Program
             southern.SetFortification(800);
             southern.SetInfluence(CampaignArmy.Bastok, 999);
             Check("the handler's setters: heroism capped at 200, fortifications at the max, influence at 250, written",
-                "200/500/250/200,0,250,500,500", $"{southern.Heroism}/{southern.Fortification}/{southern.InfluenceBastok}/{Scalar($"SELECT CONCAT_WS(',', {MapCols}) FROM campaign_map WHERE zoneid = 80")}");
+                $"200/500/250/200,{southern.InfluenceSandoria},250,500,500", $"{southern.Heroism}/{southern.Fortification}/{southern.InfluenceBastok}/{Scalar($"SELECT CONCAT_WS(',', {MapCols}) FROM campaign_map WHERE zoneid = 80")}");
             log.Clear();
             southern.SetInfluence(CampaignArmy.Sandoria, 5);
-            Check("San d'Oria's influence never changes (the C++'s statement fails), the error logged", "0/True",
-                $"{southern.InfluenceSandoria}/{log.Contains("Unable to update influence.")}");
+            // G5: the C++'s statement has a stray %d and fails, so San d'Oria's influence never changed there
+            Check("San d'Oria's influence written like the others (the C++ bug fixed), no error", "5/5/False",
+                $"{southern.InfluenceSandoria}/{Scalar("SELECT influence_sandoria FROM campaign_map WHERE zoneid = 80")}/{log.Contains("Unable to update influence.")}");
         }
         finally
         {
@@ -456,9 +519,45 @@ internal static class Program
             var m = mapWas.Split(',');
             Sql(db, "UPDATE campaign_map SET heroism = ?, influence_sandoria = ?, influence_bastok = ?, current_fortifications = ?, max_fortifications = ? WHERE zoneid = 80",
                 BoundValue.Of(int.Parse(m[0])), BoundValue.Of(int.Parse(m[1])), BoundValue.Of(int.Parse(m[2])), BoundValue.Of(int.Parse(m[3])), BoundValue.Of(int.Parse(m[4])));
+            var rf = ronfaureWas.Split(',');
+            Sql(db, "UPDATE campaign_map SET isbattle = ?, nation = ? WHERE zoneid = 81", BoundValue.Of(int.Parse(rf[0])), BoundValue.Of(int.Parse(rf[1])));
+            zone.Campaign = new CampaignSettings();
         }
-
         Guards(db, zone, s, log, Lua, () => now += 1000);
+    }
+
+    // CAMPAIGN_0071_HALF13_DELAY_MS through Settings.Load as XI.Host reads it, on scratch settings trees: the local
+    // settings/main.lua (its xi.settings.main block, then a single-key line) with settings/default lacking the key; the
+    // XI_MAIN_ variable with the key in no file; the variable over a key settings/default/main.lua has. The suites run
+    // with XI_SETTINGS_DEFAULTS_ONLY=1, which skips settings/main.lua, so it is cleared for the loads and put back.
+    private static string OperatorDelays()
+    {
+        string root = Path.Combine(Path.GetTempPath(), $"zoneconquest-settings-{Environment.ProcessId}");
+        string defaultsOnly = Environment.GetEnvironmentVariable("XI_SETTINGS_DEFAULTS_ONLY");
+        try
+        {
+            Environment.SetEnvironmentVariable("XI_SETTINGS_DEFAULTS_ONLY", null);
+            int Load(string defaults, string local, string envValue)
+            {
+                if (Directory.Exists(root)) Directory.Delete(root, true);
+                Directory.CreateDirectory(Path.Combine(root, "settings", "default"));
+                File.WriteAllText(Path.Combine(root, "settings", "default", "main.lua"), defaults);
+                if (local != null) File.WriteAllText(Path.Combine(root, "settings", "main.lua"), local);
+                Func<string, string> env = k => k == "XI_MAIN_CAMPAIGN_0071_HALF13_DELAY_MS" ? envValue : null;
+                return CampaignSettings.From(Settings.Load(root, env)).Half13DelayMs;
+            }
+            const string NoKey = "xi.settings.main =\n{\n    SERVER_NAME = 'x',\n}\n";
+            return string.Join("/",
+                Load(NoKey, "xi.settings.main =\n{\n    CAMPAIGN_0071_HALF13_DELAY_MS = 500,\n}\n", null),
+                Load(NoKey, "xi.settings.main.CAMPAIGN_0071_HALF13_DELAY_MS = 500\n", null),
+                Load(NoKey, null, "250"),
+                Load("xi.settings.main =\n{\n    CAMPAIGN_0071_HALF13_DELAY_MS = 1000,\n}\n", null, "250"));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("XI_SETTINGS_DEFAULTS_ONLY", defaultsOnly);
+            if (Directory.Exists(root)) Directory.Delete(root, true);
+        }
     }
 
     // xi.conquest's NPCs driven through their events: a city guard's signet and conquest point shop (overseerOnTrigger /
@@ -529,6 +628,17 @@ internal static class Program
         Talk(s, achantere);
         Check("Achantere: overseerOnTrigger's event 32762, a3 the nation ranks 57, a7 the CP 5000", "32762 57 5000",
               $"{c.CurrentEvent.EventId} {Param(c, 2)} {Param(c, 6)}");
+        // RD1 C1: the supply mask (a4) has bit 31 set in retail (0xFF…, not the 0x7F… C# sent)
+        Check("Achantere: the supply mask a4 has bit 31 set (RD1 C1)", true, (Param(c, 3) & 0x80000000u) != 0);
+        // RD1 C2: within a Vana'diel day of starting a supply run, the whole mask is exactly 0x80000000 (not 0xFFFFFFFF).
+        // Detour: close the trigger (option 0 is a no-op), stamp supplyQuest_started to today, re-trigger, then restore.
+        Event(s, 32762, 0, 0);
+        Lua($"{Me} p:setCharVar('supplyQuest_started', VanadielUniqueDay())");
+        Talk(s, achantere);
+        Check("Achantere: a day after a supply run, the supply mask a4 is exactly 0x80000000 (RD1 C2)", 0x80000000u, Param(c, 3));
+        Event(s, 32762, 0, 0);
+        Lua($"{Me} p:setCharVar('supplyQuest_started', 0)");
+        Talk(s, achantere); // reopen the trigger for the rest of the flow
         int talk = s.PacketList.Count(p => Opcode(p) == 0x02A);
         Event(s, 32762, 1, 0);
         Check("option 1, the signet: SIGNET for (rank 3 + nation rank 1 + 3) hours, 'You've received your nation's Signet!'",
@@ -574,7 +684,11 @@ internal static class Program
         if (c.IsInEvent) Event(s, (ushort)c.CurrentEvent.EventId, 0, 0);
         var quanteilleron = zone.ZoneInfoOf(ValkurmDunes).Npcs.First(n => n.Name == "Quanteilleron_RK");
         Talk(s, quanteilleron);
-        Check("Quanteilleron: the supplies delivered (event 32763, 16)", "32763 16", $"{c.CurrentEvent.EventId} {Param(c, 0)}");
+        // RD1 C4: the full retail delivery start params. a1 carries the zilart bit (getArg1 San d'Oria outpost = 0,
+        // + 0x10000 with RotZ on); a3 is the packed nation ranks with the 0x3F region-influence placeholder (its real
+        // decode is carried); a5 1; a6 getArg6 (rank 3 + nation 0); a7 the CP (4990, pre the +30 of option 2).
+        Check("Quanteilleron: the supplies delivered (event 32763), retail start params",
+              $"32763 {0x10000} 0 {57 + (0x3F << 16)} 0 1 3 4990 0", $"{c.CurrentEvent.EventId} {Params(c)}");
         Event(s, 32763, 2, 0);
         Check("option 2: the key item taken, 30 CP, the run's vars cleared", "false,5020,0",
               Lua($"{Me} report(p:hasKeyItem(xi.keyItem.ZULKHEIM_SUPPLIES)) report(p:getCP()) report(p:getCharVar('supplyQuest_region'))"));

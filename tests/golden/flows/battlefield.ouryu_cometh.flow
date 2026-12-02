@@ -1,0 +1,48 @@
+# Ouryu Cometh (battlefield.ouryu_cometh, Riverne Site #A01, the item CLOUD_EVOKER traded). The entry NPC's trigger
+# and the zone's battlefield events are this content's [928] (Lua when recorded, C# since B8), the zone's first
+# content (the trace's order lines). A level 75 Warrior with a Cloud Evoker and a Monarch's Orb: Unstable_Displacement
+# triggered with no trade (no content's requirement met: the framework's NO_BATTLEFIELD_ENTRY), the orb traded
+# (Wyrmking Descends' item, of the other site: the same text), the Cloud Evoker traded (the 32000 menu, index 0); the
+# update with option 0 (no area: only the release), with area 4 (registered in the fixed area 1 and entered, the
+# evoker used up: requiredItems has no keep, and battlefieldEntry heals the char, which shows nothing at full HP: a
+# fake check pins it) and with area 1 (already registered: update [1]); in the arena, Ouryu (group 1, no callback)
+# killed: Ouryu.lua's onMobDeath gives the Ouryu Overwhelmer title and sets WON (no armoury crate, no loot; Ouryu's
+# own drops lotted at his death), and at the next tick the cleanup 32001; then the won arena's cleanup and out. Warped
+# back by a GM, Unstable_Displacement triggered again with no item. Step by step: trigger Unstable_Displacement:
+# NO_BATTLEFIELD_ENTRY. trade Unstable_Displacement MonarchsOrb x1: NO_BATTLEFIELD_ENTRY. trade Unstable_Displacement
+# CloudEvoker x1: event 32000 (0,0,0,1). update 32000 option=0: nothing. update 32000 option=4:
+# ENTERING_THE_BATTLEFIELD_FOR; MEMBERS_OF_YOUR_ALLIANCE (18); TIME_LIMIT_FOR_THIS_BATTLE_IS (60); the update
+# [2,0,0,3600]; the traded item used up: Cloud Evoker. update 32000 option=1: the update [1]. tick 2000: effects
+# added: LEVEL_RESTRICTION (143), BATTLEFIELD (254). GM effects 49, 50, 522 (Perfect Dodge, Invincible, Elemental
+# Sforzo: test setup). kill OURYU: the mob's own drops lotted at its death: Chunk of Kunwu Ore, Chunk of Kunwu Ore,
+# Chunk of Kunwu Ore, item 1816, item 17658; the title OURYU_OVERWHELMER (the mob script). tick 2000: event 32001
+# (1,3600,0,9,30). tick 11000: effects removed: LEVEL_RESTRICTION (143), BATTLEFIELD (254). trigger
+# Unstable_Displacement: NO_BATTLEFIELD_ENTRY.
+lists RiverneSiteA01/Unstable_Displacement/onTrigger RiverneSiteA01/Unstable_Displacement/onTrade RiverneSiteA01/onEventUpdate/32000 RiverneSiteA01/onEventFinish/32000 RiverneSiteA01/onEventFinish/32001
+char zone=RiverneSiteA01 pos=183.39,-3.25,341.55 job=WAR lvl=75
+item CloudEvoker
+item MonarchsOrb
+login
+trigger Unstable_Displacement
+trade Unstable_Displacement MonarchsOrb x1
+trade Unstable_Displacement CloudEvoker x1
+update 32000 option=0
+update 32000 option=4
+update 32000 option=1
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+kill OURYU
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000
+warp 183.39,-3.25,341.55 RiverneSiteA01
+trigger Unstable_Displacement

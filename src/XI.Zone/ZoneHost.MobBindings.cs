@@ -576,8 +576,8 @@ namespace XI.Zone
                     log_($"Attempting to update enmity for invalid entity type ({NameOf(Entity(l))}).");
                     return 0;
                 }
-                // PAI->Engage; only chars are ported as targets
-                if (l.ToObject(2) is CharData target && mob.IsAlive && !mob.IsDead) MobEngage(mob, target, NowMs());
+                // PAI->Engage on any non-NPC target (lua_base_entity.cpp:13952 gates on TYPE != NPC), not only chars
+                if (l.ToObject(2) is BattleEntity target && mob.IsAlive && !mob.IsDead) MobEngage(mob, target, NowMs());
                 return 0;
             };
             m["updateClaim"] = l =>

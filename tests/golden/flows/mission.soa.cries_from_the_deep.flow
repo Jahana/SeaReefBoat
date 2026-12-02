@@ -1,0 +1,26 @@
+# Cries from the Deep (SoA 4-4-0, mission.soa.cries_from_the_deep): a level 99 Warrior in Western Adoulin (the rival
+# lines, Cries from the Deep current). Levil plays 180 (no Levil.lua, no default action). A GM warp to Eastern Adoulin,
+# outside trigger area 1 (the cuboid 7 yalms around Ploh Trishbahk) at Status 0: no zone-in event; 3 s for the ZoningIn
+# timer. Walking into area 1 plays 1532 (0, 15827327, -704, 579, 89, 207, 1998, 4), whose finish sets the Status var 1
+# and sends the char to Eastern Adoulin (a setPos: the next tick zones it out; the login is the zone-in): the zone-in
+# plays 1550, whose finish completes the mission (Seeds of Doubt current, the Status var cleared). Ploh Trishbahk then
+# plays Seeds of Doubt's 1540.
+lists WesternAdoulin/Levil/onTrigger EasternAdoulin/onTriggerAreaEnter/1 EasternAdoulin/onZoneIn/1
+lists EasternAdoulin/onEventFinish/1532 EasternAdoulin/onEventFinish/1550
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa CriesFromTheDeep current
+login
+trigger Levil                           # 180
+finish
+warp 100,-40.15,-50 EasternAdoulin               # Status 0: nothing
+tick 3000                               # ZoningIn cleared
+walk 100,-40.15,-62                     # into area 1: 1532
+finish                                  # Status 1, setPos
+tick 400
+login open                              # 1550
+finish                                  # completed: Seeds of Doubt current
+trigger Ploh_Trishbahk                  # Seeds of Doubt's 1540
+finish

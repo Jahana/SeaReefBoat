@@ -1,0 +1,15 @@
+# Doomvoid (Everbloom Hollow, scripts/zones/Everbloom_Hollow/instances/doomvoid.lua), quest rework C5 I2 (ruling D2:
+# ported, every hook waived). This flow carries the waivers (the coverage gate wants a flow of each instance key): the
+# char logs in in BatalliaDownsS, the run's entrance zone, and nothing more. It has no instance_list row
+# (sql/instance_list.sql:149, row 8602, is a comment), so the engine never loads the file, not even for the GM
+# !instance command. Every hook of the C# port is waived below, and the fake checks (tests/XI.Verify.Quests/C5I2.cs)
+# pin each hook's body.
+uncovered: instance:onInstanceCreated -- no instance_list row (sql/instance_list.sql:149 is a comment): the engine never loads the file, so no run of it exists
+uncovered: instance:onInstanceCreatedCallback -- no instance_list row (sql/instance_list.sql:149 is a comment): the engine never loads the file, so no run of it exists
+uncovered: instance:afterInstanceRegister -- no instance_list row (sql/instance_list.sql:149 is a comment): the engine never loads the file, so no run of it exists
+uncovered: instance:onInstanceTimeUpdate -- no instance_list row (sql/instance_list.sql:149 is a comment): the engine never loads the file, so no run of it exists
+uncovered: instance:onInstanceFailure -- no instance_list row (sql/instance_list.sql:149 is a comment): the engine never loads the file, so no run of it exists
+uncovered: instance:onInstanceProgressUpdate -- no instance_list row (sql/instance_list.sql:149 is a comment): the engine never loads the file, so no run of it exists
+uncovered: instance:onInstanceComplete -- no instance_list row (sql/instance_list.sql:149 is a comment): the engine never loads the file, so no run of it exists
+char zone=BatalliaDownsS pos=-60,0,-200 job=WAR lvl=75 nation=1
+login

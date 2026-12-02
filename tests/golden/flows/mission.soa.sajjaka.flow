@@ -1,0 +1,24 @@
+# Sajj'aka (SoA 4-2-1, mission.soa.sajjaka): a level 99 Warrior in Western Adoulin (the rival lines, Sajj'aka current).
+# Levil plays 165 (no Levil.lua, no default action). A GM warp into the Celennia Memorial Library: the zone-in plays 5
+# (left open); its update on 0 sends nothing, on 1 the 05C [0,2339983,1756], on 4 the 05C [3,0,1756], on 2 nothing;
+# its finish completes the mission (Studying Up current). A GM warp to Western Adoulin, then into the library again:
+# no zone-in event.
+lists WesternAdoulin/Levil/onTrigger CelenniaMemorialLibrary/onZoneIn/1 CelenniaMemorialLibrary/onEventUpdate/5
+lists CelenniaMemorialLibrary/onEventFinish/5
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Sajjaka current
+login
+trigger Levil                           # 165
+finish
+warp -115,-2.15,-93 CelenniaMemorialLibrary open # 5
+update 5 option=0                       # nothing
+update 5 option=1                       # 05C [0,2339983,1756]
+update 5 option=4                       # 05C [3,0,1756]
+update 5 option=2                       # nothing
+finish                                  # completed: Studying Up current
+warp -85,3.35,12.6 WesternAdoulin
+warp -115,-2.15,-93 CelenniaMemorialLibrary open # nothing
+finish-if-event

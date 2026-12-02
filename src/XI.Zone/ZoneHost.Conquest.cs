@@ -117,7 +117,8 @@ namespace XI.Zone
             string column = ConquestPointsColumn(c);
             if (column == null) log_("Invalid nation received, returning nothing.");
             AddPoints(c, column ?? "", cp);
-            ConquestPushPacket(c, GetConquestData());
+            if (InActiveEvent(c)) c.DeferredLog.Conquest = true; // folded after the event's 0x052 (0x071 is request-reply only)
+            else ConquestPushPacket(c, GetConquestData());
         }
 
         // GP_SERV_COMMAND_CONQUEST for the char's region

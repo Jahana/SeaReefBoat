@@ -1,0 +1,38 @@
+# Morimar (SoA 4-3-1, mission.soa.morimar): a level 99 Warrior in Western Adoulin (the rival lines, Morimar current).
+# Levil plays 165 (no Levil.lua, no default action). A GM warp to Mount Kamihr, then one to Kamihr Drifts (Status 0): no
+# zone-in event. The Alpine Trail plays 46 (the zone's default, PATH_SEEMS_TO_LEAD, does not play), finished on 0:
+# nothing; 46 again, finished on 1: the Status var 1 and the char sent to Mount Kamihr (a setPos: the next tick zones it
+# out; the login is the zone-in): the zone-in plays 3 (left open); its update on 0 sends nothing, on 1 the 05C
+# [0,2848833,1756,0,0,1]; its finish completes the mission (Sajj'aka's Protective Ward, KEYITEM_OBTAINED; A New Force
+# Arises current, the Status var cleared) and sends the char to Kamihr Drifts (a setPos; the login is the zone-in, no
+# event). The Alpine Trail then answers with Kamihr Drifts' default PATH_SEEMS_TO_LEAD (A New Force Arises, no scale
+# held, answers nothing). A GM warp to Western Adoulin: Levil plays A New Force Arises' 165.
+lists WesternAdoulin/Levil/onTrigger KamihrDrifts/Alpine_Trail/onTrigger KamihrDrifts/onEventFinish/46
+lists MountKamihr/onZoneIn/1 MountKamihr/onEventUpdate/3 MountKamihr/onEventFinish/3
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Morimar current
+login
+trigger Levil                           # 165
+finish
+warp 306.42,-0.051,-24.974 MountKamihr open              # Status 0: nothing
+finish-if-event
+warp -12,-1.05,488.86 KamihrDrifts
+trigger Alpine_Trail                    # 46
+finish option=0                         # nothing
+trigger Alpine_Trail                    # 46
+finish option=1                         # Status 1, setPos to Mount Kamihr
+tick 400
+login open                              # 3
+update 3 option=0                       # nothing
+update 3 option=1                       # 05C [0,2848833,1756,0,0,1]
+finish                                  # completed: the ward, setPos to Kamihr Drifts
+tick 400
+login                                   # Kamihr Drifts
+trigger Alpine_Trail                    # no scale: PATH_SEEMS_TO_LEAD (DefaultActions)
+finish-if-event
+warp -85,3.35,12.6 WesternAdoulin
+trigger Levil                           # A New Force Arises' 165
+finish

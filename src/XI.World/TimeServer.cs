@@ -21,6 +21,8 @@ namespace XI.World
         private readonly DailyTallySettings _dailyTally;
         private readonly Func<long> _unixMs;
         private readonly Action<string> _log;
+        private readonly CampaignSystem _campaign;              // quest rework C5 CO2; null in callers without one
+        private readonly CampaignWorldSettings _campaignSettings;
 
         private int _tickNum;
         private bool _started;
@@ -28,13 +30,16 @@ namespace XI.World
         private long _nextVHourlyUpdate;    // vana ticks
         private Totd _prevTotd;
 
-        public TimeServer(ConquestSystem conquest, IDatabase db, DailyTallySettings dailyTally, Func<long> unixMs = null, Action<string> log = null)
+        public TimeServer(ConquestSystem conquest, IDatabase db, DailyTallySettings dailyTally, Func<long> unixMs = null,
+                          Action<string> log = null, CampaignSystem campaign = null, CampaignWorldSettings campaignSettings = null)
         {
             _conquest = conquest;
             _db = db;
             _dailyTally = dailyTally;
             _unixMs = unixMs ?? (() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
             _log = log ?? (_ => { });
+            _campaign = campaign;
+            _campaignSettings = campaignSettings ?? new CampaignWorldSettings();
         }
 
         private static long FloorDiv(long a, long b)
@@ -85,10 +90,18 @@ namespace XI.World
                         _conquest.UpdateHourlyConquest();
                     }
                     DailyTally.UpdateDailyTallyPoints(_db, _dailyTally, _log);
+                    _campaign?.DriftArmies(); // C5 CO2 (a no-op at ArmyDriftStep 0)
                 }
                 else
                 {
                     _conquest.UpdateHourlyConquest();
+                }
+
+                // C5 CO2: the campaign's weekly tally, at its own JST weekday/hour (default Monday 00:00, as conquest's)
+                if (_campaign != null && jstHour == _campaignSettings.TallyHour && jstWeekday == _campaignSettings.TallyWeekday)
+                {
+                    _log($"Campaign weekly tally... (current tick: {_tickNum})");
+                    _campaign.UpdateWeekCampaign();
                 }
 
                 if (jstHour % 2 == 0)
@@ -122,6 +135,9 @@ namespace XI.World
 
                 _nextVHourlyUpdate = CeilDiv(vanaTime, VanaTime.HOUR) * VanaTime.HOUR;
             }
+
+            // C5 CO2: the campaign battle scheduler runs every world tick (it compares against the elapsed wall time).
+            _campaign?.ScheduleTick(jstTime);
         }
     }
 }

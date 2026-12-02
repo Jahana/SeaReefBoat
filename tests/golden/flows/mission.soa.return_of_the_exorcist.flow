@@ -1,0 +1,26 @@
+# Return of the Exorcist (SoA 3-1-0, mission.soa.return_of_the_exorcist): a level 99 Warrior in Western Adoulin (the
+# rival lines, Return of the Exorcist current). Levil plays 138 (no Levil.lua, no default action). A GM warp within
+# Western Adoulin, outside trigger area 1 (the Approaching Airship Docks cuboid of the zone's onInitialize); 3 s for
+# xi.player.onGameIn's ZoningIn timer. Walking into area 1 plays 130 (256, 23, 2964), whose finish completes the
+# mission (The Merciless One current). Out and in again: nothing. Andrival plays 552 (Western Adoulin's
+# DefaultActions), then on the second trigger 139 (Andrival.lua, which reads The Merciless One current).
+lists WesternAdoulin/Levil/onTrigger WesternAdoulin/onTriggerAreaEnter/1 WesternAdoulin/onEventFinish/130
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa ReturnOfTheExorcist current
+login
+trigger Levil                           # 138
+finish                                  # nothing
+warp 20,0,110 WesternAdoulin            # outside area 1
+tick 3000                               # ZoningIn cleared
+walk 20,0,150                           # into area 1: 130 (256, 23, 2964)
+finish                                  # completed: The Merciless One current
+walk 20,0,110                           # out
+walk 20,0,150                           # in again: nothing
+finish-if-event
+trigger Andrival                        # 552 (Western Adoulin's DefaultActions)
+finish
+trigger Andrival                        # The Merciless One current: 139 (Andrival.lua)
+finish

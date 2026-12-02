@@ -1,0 +1,33 @@
+# Kindred Spirits (battlefield.kindred_spirits, Throne Room, the Moon Orb). The zone's entry hooks and events are this
+# content's [162] (the zone's first content: the trace's order lines; Lua when recorded, C# since B6). The exits and
+# the clearance kept. A level 75 Warrior with a Moon Orb: the orb traded, area 1 entered; inside, each exit NPC
+# triggered (32003; finished with 0: still inside; with 4: leaveBattlefield, out, the clearance kept); warped back by
+# a GM (the zone-in gives the clearance back: the char registered, the battlefield not in progress), the orb traded
+# with the clearance (WAIT_LONGER), the entry NPC triggered (the menu: enterExisting), in again (the orb's wear
+# message again), the first exit NPC: out. Step by step: trade _4l1 MoonOrb x1: event 32000 (0,0,0,4). update 32000
+# option=33: A_CRACK_HAS_FORMED (Moon Orb); ENTERING_THE_BATTLEFIELD_FOR (2); MEMBERS_OF_YOUR_PARTY (6);
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update [2,2,0,1800]. trigger _4l2: event 32003. trigger _4l3: event 32003.
+# trigger _4l4: event 32003. warp -112,-8.657,0 ThroneRoom: effects added: BATTLEFIELD (254). trade _4l1 MoonOrb x1:
+# WAIT_LONGER (a basic message). trigger _4l1: event 32000 (0,0,0,4). update 32000 option=33: A_CRACK_HAS_FORMED (Moon
+# Orb); ENTERING_THE_BATTLEFIELD_FOR (2); MEMBERS_OF_YOUR_PARTY (6); TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update
+# [2,2,0,1800]. trigger _4l2: event 32003.
+lists ThroneRoom/_4l1/onTrigger ThroneRoom/_4l1/onTrade ThroneRoom/_4l2/onTrigger ThroneRoom/_4l3/onTrigger ThroneRoom/_4l4/onTrigger ThroneRoom/onEventUpdate/32003 ThroneRoom/onEventFinish/32003
+char zone=ThroneRoom pos=-112,-8.657,0 job=WAR lvl=75
+item MoonOrb
+login
+trade _4l1 MoonOrb x1
+update 32000 option=33
+finish
+trigger _4l2
+finish option=0
+trigger _4l3
+finish option=0
+trigger _4l4
+finish option=4
+warp -112,-8.657,0 ThroneRoom
+trade _4l1 MoonOrb x1
+trigger _4l1
+update 32000 option=33
+finish
+trigger _4l2
+finish option=4

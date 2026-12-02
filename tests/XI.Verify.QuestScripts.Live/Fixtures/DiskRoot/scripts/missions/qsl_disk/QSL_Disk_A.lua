@@ -1,0 +1,2 @@
+-- QuestScripts.Live listing fixture (test only, never loaded): a Lua container file on disk in a scripts/ tree.
+-- RunOrder's (e) lists it through GetContainerFilenamesList with Fixtures/DiskRoot as the working directory.

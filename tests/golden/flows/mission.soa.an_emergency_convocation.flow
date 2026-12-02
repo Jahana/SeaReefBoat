@@ -1,0 +1,38 @@
+# An Emergency Convocation (SoA 4-4-4, mission.soa.an_emergency_convocation): a level 99 Warrior in Eastern Adoulin (the
+# rival lines, An Emergency Convocation current), its mustZone var 257 (Eastern Adoulin: the login keeps it). Ploh
+# Trishbahk (mustZone set) plays 1542 (257, 0, 5, 0, 4061, 1999, 1999, 0). A GM warp to Western Adoulin clears the
+# mustZone var (globals/player.lua's zone-in): Levil plays 40 (256, 0, 5, 975, 3551, 1487, 975, 4; no Levil.lua, no
+# default action). A GM warp to Eastern Adoulin at Status 0: no zone-in event. Ploh Trishbahk (no mustZone) plays 1535
+# (0, 16744959, -2, 0, 4063, 1999, 1985, 0), whose finish sets the Status var 1 and sends the char to Eastern Adoulin (a
+# setPos; the login is the zone-in): the zone-in plays 1551 (left open); its update on 0 sends nothing, on 1 the 05C
+# [0,0,1,975,4063,1999,1999,4]; its finish sets Status 2 and sends the char to Eastern Adoulin again: the zone-in plays
+# 1552, whose finish completes the mission (Balamor the Deathborne Xol current, its Timer var 8001, the Status var
+# cleared). Ploh Trishbahk then plays Balamor the Deathborne Xol's 1543 (its Timer tomorrow).
+lists WesternAdoulin/Levil/onTrigger EasternAdoulin/Ploh_Trishbahk/onTrigger EasternAdoulin/onZoneIn/1
+lists EasternAdoulin/onEventUpdate/1551 EasternAdoulin/onEventFinish/1535 EasternAdoulin/onEventFinish/1551
+lists EasternAdoulin/onEventFinish/1552
+char zone=EasternAdoulin pos=100,-40.15,-50 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa AnEmergencyConvocation current
+charvar Mission[12][98]mustZone 257
+login
+trigger Ploh_Trishbahk                  # mustZone: 1542
+finish
+warp -85,3.35,12.6 WesternAdoulin               # the mustZone cleared
+trigger Levil                           # 40
+finish
+warp 100,-40.15,-50 EasternAdoulin               # Status 0: nothing
+trigger Ploh_Trishbahk                  # 1535
+finish                                  # Status 1, setPos
+tick 400
+login open                              # 1551
+update 1551 option=0                    # nothing
+update 1551 option=1                    # 05C [0,0,1,975,4063,1999,1999,4]
+finish                                  # Status 2, setPos
+tick 400
+login open                              # 1552
+finish                                  # completed: Balamor's Timer
+trigger Ploh_Trishbahk                  # Balamor the Deathborne Xol's 1543 (the Timer tomorrow)
+finish-if-event

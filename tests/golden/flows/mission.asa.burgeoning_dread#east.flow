@@ -1,0 +1,17 @@
+# ASA 2 current: East Sarutabaruta from Windurst Woods returns mission:event(71), the action itself, from the zone-in:
+# luautils::OnZoneIn reads the table's [1], so no cutscene plays (onZoneIn answers a table, no event). Mounted (a GM's
+# effect 252) the zone-in answers nothing. The rival lines (RoV, SoA, ACP) keep the other logs' first missions quiet.
+uncovered: 1/-/onEventUpdate:71 -- East Sarutabaruta's zone-in returns mission:event(71), the action, not its cutscene id: luautils::OnZoneIn reads the table's [1] (nil), so 71 never plays, and the lookup returns the action before East Sarutabaruta's own Zone.lua cs 71 (this flow); no other script plays 71 there; only a GM's !cs plays it otherwise (GM-only, ruled unreachable 2026-11-12)
+uncovered: 1/-/onEventFinish:71 -- 71 never plays (the update's waiver above); only a GM's !cs plays it otherwise (GM-only, ruled unreachable 2026-11-12)
+char zone=WindurstWoods pos=-1.0,-4.75,-21.0 job=WAR lvl=75
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Asa BurgeoningDread current
+login
+warp 91.9,-6.0,-346.5 EastSarutabaruta open # from Windurst Woods
+finish-if-event
+warp -1.0,-4.75,-21.0 WindurstWoods
+effect 252                              # a GM: mounted
+warp 91.9,-6.0,-346.5 EastSarutabaruta open # mounted
+finish-if-event

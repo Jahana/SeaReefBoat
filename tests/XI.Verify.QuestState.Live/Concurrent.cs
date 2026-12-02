@@ -13,12 +13,15 @@ using XI.Zone;
 // INSERT then waits for the other's: a deadlock (1213), the loser rolled back. A gate holds each thread's first INSERT
 // until both have run their DELETEs, so the interleaving is the same every run. Each scenario takes a pair of ids that
 // has had no rows in this run: a deleted row stays in the index (delete-marked) until the purge, and one between or
-// next to the pair changes which gaps the DELETEs lock (the deadlock then comes and goes, as in the golden flake)
+// next to the pair changes which gaps the DELETEs lock (the deadlock then comes and goes, as in the golden flake).
+// TransactionRetrying runs at READ COMMITTED since 2026-12-02 (no gap locks), so only the plain transaction deadlocks
 internal static partial class Program
 {
-    // scenario n's pair: 996136 + 2n, 996137 + 2n (CharIds lists them for the cleanup)
+    // scenario n's pair: 996136 + 2n, 996137 + 2n for n 0-3, 996158-996159 for n 4 (996144-996148 are C1's chars); CharIds
+    // lists them for the cleanup
     private static uint[] PairIds = { 996136, 996137 };
-    private static void UsePair(int n) => PairIds = new[] { 996136u + 2u * (uint)n, 996137u + 2u * (uint)n };
+    private static void UsePair(int n) =>
+        PairIds = n == 4 ? new uint[] { 996158, 996159 } : new[] { 996136u + 2u * (uint)n, 996137u + 2u * (uint)n };
 
     // the real database, each thread's first statement matching Gated held until both threads reach it
     private sealed class GateDatabase : IDatabase
@@ -28,6 +31,8 @@ internal static partial class Program
         private readonly ThreadLocal<bool> passed_ = new();
         public Func<string, bool> Gated = q => q.StartsWith("INSERT INTO char_", StringComparison.Ordinal);
         public int TimedOut;
+        // TransactionReadCommitted run as a plain REPEATABLE READ transaction: the retry path under a real deadlock
+        public bool ForceRepeatableRead;
 
         public GateDatabase(IDatabase db) { db_ = db; }
 
@@ -55,6 +60,8 @@ internal static partial class Program
         public string Version => db_.Version;
         public string DriverVersion => db_.DriverVersion;
         public bool Transaction(Fn transactionFn) => db_.Transaction(transactionFn);
+        public bool TransactionReadCommitted(Fn transactionFn) =>
+            ForceRepeatableRead ? db_.Transaction(transactionFn) : db_.TransactionReadCommitted(transactionFn);
     }
 
     private static void ClearPair(IDatabase db)
@@ -128,14 +135,28 @@ internal static partial class Program
         Check("the plain transaction: one commits, the other is rolled back on a deadlock (1213)", "1/1213/0",
               $"{plain.Count(ok => ok)}/{Codes(errors)}/{gate.TimedOut}");
 
-        // the same with the retrying transaction: the loser runs again once the winner committed, and both chars' rows land
+        // the same with the retrying transaction, which runs at READ COMMITTED: the DELETEs take no gap lock, so the same
+        // interleaving no longer deadlocks (no retry) and both chars' rows land
         UsePair(1);
         gate = new GateDatabase(db);
         int retries = 0;
         var retried = RunPair(i => gate.TransactionRetrying(() => MustOk(QuestStateStore.ReplaceAll(gate, FreshState(PairIds[i]))),
                                                             (attempt, e) => Interlocked.Increment(ref retries)));
-        Check("the retrying transaction: both commit, one retry, each char has its quest row and 15 mission rows", "True/True/1/0/1-15/1-15",
+        Check("the retrying transaction: both commit, no retry (no deadlock), each char has its quest row and 15 mission rows", "True/True/0/0/1-15/1-15",
               $"{retried[0]}/{retried[1]}/{retries}/{gate.TimedOut}/{PairCount(db, "char_quest_state", PairIds[0])}-{PairCount(db, "char_mission_state", PairIds[0])}" +
+              $"/{PairCount(db, "char_quest_state", PairIds[1])}-{PairCount(db, "char_mission_state", PairIds[1])}");
+
+        // the retry path itself, kept under a real deadlock: the same at REPEATABLE READ (ForceRepeatableRead), where the
+        // loser runs again once the winner committed and both chars' rows land
+        UsePair(4);
+        gate = new GateDatabase(db) { ForceRepeatableRead = true };
+        retries = 0;
+        string[] failures = new string[2];
+        retried = RunPair(i => gate.TransactionRetrying(() => MustOk(QuestStateStore.ReplaceAll(gate, FreshState(PairIds[i]))),
+                                                        (attempt, e) => Interlocked.Increment(ref retries), out failures[i]));
+        Check("  at REPEATABLE READ: both commit after one retry on the deadlock, no failure text", "True/True/1/0/null/null/1-15/1-15",
+              $"{retried[0]}/{retried[1]}/{retries}/{gate.TimedOut}/{failures[0] ?? "null"}/{failures[1] ?? "null"}" +
+              $"/{PairCount(db, "char_quest_state", PairIds[0])}-{PairCount(db, "char_mission_state", PairIds[0])}" +
               $"/{PairCount(db, "char_quest_state", PairIds[1])}-{PairCount(db, "char_mission_state", PairIds[1])}");
 
         // the login itself (ProgressRows.Load on two fresh chars at once): both chars get their rows, nothing fails
@@ -153,9 +174,9 @@ internal static partial class Program
             return c.Progress != null;
         });
         lines.Sort(StringComparer.Ordinal);
-        Check("ProgressRows.Load on both at once: both imported after one retry, no failure line",
-              $"True/True/1/progress: char {PairIds[0]} imported | progress: char {PairIds[1]} imported",
-              $"{loaded[0]}/{loaded[1]}/{lines.Count(l => l.Contains(" retried its rows write (attempt 2) after a lock conflict (MySQL 1213)"))}" +
+        Check("ProgressRows.Load on both at once: both imported with no retry, no failure line",
+              $"True/True/0/progress: char {PairIds[0]} imported | progress: char {PairIds[1]} imported",
+              $"{loaded[0]}/{loaded[1]}/{lines.Count(l => l.Contains(" retried its rows write"))}" +
               $"/{string.Join(" | ", lines.Where(l => !l.Contains(" retried ")))}");
         Check("  the gate never timed out, each char has its quest row and 15 mission rows", "0/1-15/1-15",
               $"{gate.TimedOut}/{PairCount(db, "char_quest_state", PairIds[0])}-{PairCount(db, "char_mission_state", PairIds[0])}" +
@@ -178,10 +199,60 @@ internal static partial class Program
         }
         Console.WriteLine($"INFO {pairs} ungated pairs: the plain transaction lost {plainLost} writes, the retrying one {retryLost}");
         Check($"{pairs} ungated pairs with the retrying transaction: no write lost", "0", retryLost);
-        for (int n = 0; n <= 3; n++)
+        for (int n = 0; n <= 4; n++)
         {
             UsePair(n);
             ClearPair(db);
         }
+        RunConcurrentSixLogins(db);
+    }
+
+    // six fresh chars with adjacent ids (996150-996155) writing their first rows at once, as six golden replay jobs
+    // (replay --jobs 6) log their chars in (TODO "Golden replay all --jobs: a quest row write can fail"): no write is lost,
+    // and a lost one is reported with the cause TransactionRetrying gives
+    private static readonly uint[] SixIds = { 996150, 996151, 996152, 996153, 996154, 996155 };
+
+    private static void RunConcurrentSixLogins(IDatabase db)
+    {
+        Console.WriteLine("six fresh chars with adjacent ids write their first rows at once");
+        const int rounds = 30;
+        var lost = new List<string>();
+        int retries = 0;
+        for (int n = 0; n < rounds; n++)
+        {
+            ClearIds(db, SixIds);
+            var start = new Barrier(SixIds.Length);
+            var threads = SixIds.Select(id => new Thread(() =>
+            {
+                start.SignalAndWait();
+                bool ok;
+                string failure;
+                try
+                {
+                    ok = db.TransactionRetrying(() => MustOk(QuestStateStore.ReplaceAll(db, FreshState(id))),
+                                                (attempt, e) => Interlocked.Increment(ref retries), out failure);
+                }
+                catch (Exception e)
+                {
+                    ok = false;
+                    failure = $"threw {e.GetType().Name}: {e.Message}";
+                }
+                if (!ok) lock (lost) lost.Add($"round {n} char {id}: {failure}");
+            })).ToList();
+            foreach (var t in threads) t.Start();
+            foreach (var t in threads) t.Join();
+        }
+        Console.WriteLine($"INFO {rounds} rounds of six: {retries} retries, {lost.Count} writes lost");
+        Check($"{rounds} rounds of six at once with the retrying transaction: no write lost", "0",
+              lost.Count == 0 ? "0" : $"{lost.Count}: {string.Join(" | ", lost.Take(5))}");
+        ClearIds(db, SixIds);
+    }
+
+    private static void ClearIds(IDatabase db, uint[] ids)
+    {
+        var saved = PairIds;
+        PairIds = ids;
+        ClearPair(db);
+        PairIds = saved;
     }
 }

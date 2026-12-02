@@ -1,0 +1,30 @@
+# ASA 4 current in the Cloister of Tides, section 1's WP_Entrance: no seal, var 0: nothing from the mission (the fight
+# refuses too): the zone's DefaultActions PROTOCRYSTAL. The Domina's Cerulean Seal (a GM), var 0:
+# Mission[11][3]Leviathan set to 1 and the zone's POWER_STYMIES (the seal). Var 1, no win: nothing from the mission:
+# the fight's 32000 menu, closed. battlefieldWin 580 (a GM: the Cloister of Tremors's fight): the menu, closed.
+# battlefieldWin 611 (a GM: this fight's): 2; its finish does nothing (the Lua's NPC-level finish is never
+# dispatched). The seal taken (a GM), the win kept: PROTOCRYSTAL. The rival lines (RoV, SoA, ACP) keep the other logs'
+# first missions quiet.
+lists CloisterOfTides/WP_Entrance/onTrigger CloisterOfTides/onEventUpdate/32000 CloisterOfTides/onEventFinish/32000 CloisterOfTides/onEventFinish/32001 CloisterOfTides/onEventFinish/2
+char zone=CloisterOfTides pos=557.5,35.1,563.0 job=WAR lvl=75
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Asa SugarCoatedDirective current
+login
+trigger WP_Entrance                             # no seal, var 0
+finish-if-event
+keyitem DominasCeruleanSeal                          # a GM
+trigger WP_Entrance                             # the seal, var 0: POWER_STYMIES
+finish-if-event
+trigger WP_Entrance                             # var 1, no win: the menu
+finish-if-event
+localvar battlefieldWin 580         # a GM: another fight's win
+trigger WP_Entrance                             # the menu
+finish-if-event
+localvar battlefieldWin 611           # a GM: this fight's win
+trigger WP_Entrance                             # 2
+finish                                  # nothing: the NPC-level finish is never dispatched
+delkeyitem DominasCeruleanSeal                       # a GM
+trigger WP_Entrance                             # no seal, the win
+finish-if-event

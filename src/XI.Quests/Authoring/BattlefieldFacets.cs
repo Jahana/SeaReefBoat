@@ -106,9 +106,7 @@ namespace XI.Quests.Authoring
         IBattlefieldMob Pet();
         // player:getTargID() (quest rework C6, celestial_nexus.lua's phase two engages it)
         int TargId { get; }
-        // player:getMaxHP(), player:getMaxMP()
-        int MaxHP { get; }
-        int MaxMP { get; }
+        // player:getMaxHP(), player:getMaxMP(): IQuestPlayerView's (quest rework C3 A3)
         // player:setTP(value): an int16 in the engine
         void SetTP(int value);
         // player:isDead()
@@ -164,6 +162,8 @@ namespace XI.Quests.Authoring
         void SetMobLevel(int level);
         // mob:pathThrough(points, flags)
         void PathThrough(double[] points, int flags);
+        // mob:pathTo(x, y, z) (quest rework C3 B8, pulling_the_plug.lua:180): the default flags, RUN | SCRIPT
+        void PathTo(double x, double y, double z);
         // mob:messageText(mob, textId): the mob's own line (head_wind.lua:267); an id read with q.Text.Id and an offset
         void MessageText(int textId);
 
@@ -186,6 +186,12 @@ namespace XI.Quests.Authoring
         void SetPos(double x, double y, double z, int? rot = null);
         // mob:getPos(): the table { x, y, z, rot } (the key is rot, not rotation)
         (double X, double Y, double Z, int Rot) GetPos();
+        // mob:getXPos(), mob:getYPos(), mob:getZPos(), mob:getRotPos() (quest rework C3 B5,
+        // let_sleeping_dogs_die.lua:52-55)
+        double XPos { get; }
+        double YPos { get; }
+        double ZPos { get; }
+        int RotPos { get; }
         // mob:lookAt(x, y, z), mob:lookAt(pos): a position, not an entity
         void LookAt(double x, double y, double z);
         // mob:getHP(), mob:setHP(value) (hp to 0, then addHP), mob:getHPP(), mob:getMaxHP(), mob:getMaxMP()
@@ -211,6 +217,12 @@ namespace XI.Quests.Authoring
         void AddEnmity(IBattlefieldEntity entity, int ce, int ve);
         // mob:resetEnmity(entity): LowerEnmityByPercent(entity, 100)
         void ResetEnmity(IBattlefieldEntity entity);
+        // mob:updateTarget() (quest rework C5 P1, behind_the_sluices.lua:94): the battle target from the enmity list
+        void UpdateTarget();
+        // mob:checkDistance(entity): the distance to it (behind_the_sluices.lua:103); a null entity is nil, which the
+        // binding logs ("lua: checkDistance : invalid inputs.") and answers 0 (ZoneHost.Progress CheckDistance, the
+        // C++'s ShowError then 0.0f)
+        double CheckDistance(IBattlefieldEntity entity);
         // mob:getEnmityList(): empty for nil (a non-mob)
         IReadOnlyList<BattlefieldEnmityEntry> GetEnmityList();
         // mob:useMobAbility(), mob:useMobAbility(skill), mob:useMobAbility(skill, target)
@@ -254,6 +266,30 @@ namespace XI.Quests.Authoring
         void AddListener(string evt, string identifier, BattlefieldCallback callback, params object[] captures);
         // mob:removeListener(identifier)
         void RemoveListener(string identifier);
+        // quest rework C5 I1: mob:timer(ms, fn) with fn a closure over one of an instance script's callbacks
+        // (InstanceScript.Callbacks) and the captured values (an instance, an entity, a number, null for nil); armed
+        // only in a call of that instance script and only on a mob (a char's entity throws; an NPC arms through
+        // IInstanceNpc.Timer, C5 I2): the callback's call has no player and no instance (read the entity through
+        // a.Entity, the instance through a capture)
+        void Timer(int ms, InstanceCallback callback, params object[] captures);
+
+        // ---- quest rework C5 I1 (the_black_coffin.lua), each the binding of its name ----
+        // mob:hideName(bool)
+        void HideName(bool value);
+        // mob:stun(ms)
+        void Stun(int ms);
+        // mob:showText(entity, textId): the mob's line, the entity the Lua's first argument (m:showText(m, ...))
+        void ShowText(IBattlefieldEntity entity, int textId);
+        // mob:entityAnimationPacket(animation): an xi.animationString (a four-letter string: 'jmp0')
+        void EntityAnimationPacket(string animation);
+
+        // ---- quest rework C5 A1 (seagull_grounded.lua), each the binding of its name ----
+        // mob:clearPath(): the pathfind cleared (ZoneHost.MobRoam.cs clearPath)
+        void ClearPath();
+        // mob:setBaseSpeed(speed) (ZoneHost.MobBindings.cs setBaseSpeed)
+        void SetBaseSpeed(int speed);
+        // mob:atPoint(x, y, z): within 0.01 of the point (ZoneHost.MobRoam.cs atPoint)
+        bool AtPoint(double x, double y, double z);
     }
 
     // the CLuaBattlefield bindings, one to one
@@ -317,6 +353,12 @@ namespace XI.Quests.Authoring
         int? ArmouryCrate(int area);
         // content.loot (self.loot)
         BattlefieldLootTable Loot { get; }
+        // self.groups = groups (quest rework C3 B7, automaton_assault.lua:103 in its onBattlefieldInitialize): the
+        // content's groups table replaced by a new one of these groups, in their order, for the framework's
+        // onBattlefieldInitialize to add (battlefield.lua:1001). A C# battlefield's own content, in its own hook only.
+        // A group's callbacks are labelled by its place in the new table (group:<n>:allDeath), which no coverage list
+        // names
+        void SetGroups(IReadOnlyList<BattlefieldGroup> groups);
         // content:checkRequirements(player, npc, isRegistrant, trade): q's player, npc and trade
         bool CheckRequirements(IBattlefieldContext q, bool isRegistrant, bool passTrade);
         // content:onEntryEventUpdate(player, csid, option, npc)
@@ -388,6 +430,12 @@ namespace XI.Quests.Authoring
         int RandomInt(int lower, int upper);
         // utils.shuffle(values): the values in the order the script RNG shuffles them to
         IReadOnlyList<int> Shuffle(IReadOnlyList<int> values);
+        // utils.randomEntry(values) over the values as a Lua array: the entry the script RNG picks (quest rework C3 B7,
+        // pulling_the_strings.lua:161,167)
+        int RandomEntry(IReadOnlyList<int> values);
+        // utils.permgen(maxVal): the numbers 1 to maxVal in the order the script RNG shuffles them to (quest rework C3
+        // B8, sheep_in_antlions_clothing.lua:120)
+        IReadOnlyList<int> Permgen(int maxVal);
         // xi.combat.behavior.isEntityBusy(mob)
         bool IsEntityBusy(IBattlefieldMob mob);
         // Battlefield.<method>(self, player, battlefield) as the Lua modules' overrides left it (module_utils.lua's

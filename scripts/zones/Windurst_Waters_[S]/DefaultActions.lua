@@ -14,7 +14,8 @@ return {
     ['Dhea_Prandoleh']  = { event = 136 },
     ['Eih_Lhogotan']    = { event = 407 },
     ['Ekki-Mokki']      = { event = 409 },
-    ['Emhi_Tchaoryo']   = { event = 307 },
+    -- Emhi_Tchaoryo: the C5 CO6 campaign-ops NPC (Windurst). No DefaultActions entry -- its stub drives the port
+    -- (CampaignOpsPort) as the sole handler; see the Southern San d'Oria [S] note. Logic lives in C# (ruling C).
     ['Gevarg']          = { event = 0 },
     ['Khea_Mhyyih']     = { event = 428 },
     ['Kleh_Engyumoh']   = { event = 431 },
@@ -39,7 +40,8 @@ return {
     ['Pogigi']          = { event = 330 },
     ['Ponono']          = { event = 193 },
     ['Prucco-Lurucco']  = { event = 420 },
-    ['Quartermaster']   = { event = 201 },
+    -- Quartermaster: the C5 CO6 supply NPC (Windurst). No DefaultActions entry -- its stub drives CampaignOpsPort as the
+    -- sole handler; see the Southern San d'Oria [S] note. Logic lives in C# (ruling C).
     ['Ragyaya']         = { event = 406 },
     ['Rakh_Mhappyoh']   = { event = 411 },
     ['Rakih_Lyhall']    = { event = 429 },

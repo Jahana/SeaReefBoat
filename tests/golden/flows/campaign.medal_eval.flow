@@ -1,0 +1,47 @@
+# quest rework C5 CO4: the Campaign Evaluation Official Alfred in Southern San d'Oria [S] (menu cs 315, result cs 314,
+# nation 1). The wall clock is fixed (unix 1_800_000_000), so the seal/evaluation epochs set as char vars drive every
+# branch deterministically. A level 99 Warrior, allegiance 1, holding the Bronze Ribbon (a GM) = rank 1:
+#   - evalEpoch in the future, points 0: trigger -> 315 (1, rank 1, 30-day validity, 1,0,0,0,1); finish 1 -> the result
+#     preview 314 with the seal's days left; confirming the result (314 option 1) is too soon -> nothing.
+#   - evalEpoch 0 (due), points 10000: hold (10000 is below the rank-2 threshold 20000 but not below rank 1's 10000) ->
+#     the seal re-set, no medal change.
+#   - points 20000: promote -> the Brass Ribbon granted, points spent to 0, the seal re-set (now rank 2).
+#   - rank 2, points 0, due: demote -> the Brass Ribbon removed, the seal re-set (back to rank 1).
+#   - a cancel, and the result preview with another option: each does nothing (no medal, no re-seal).
+#   - a final fresh trigger with option 2 on the menu (315) itself, before the preview opens: the menu's own "other
+#     option" arm (does nothing). The engine skips every other re-open of an identical event (the 0x032 number:0 the
+#     trace shows), so this arm needs a menu event the engine does not skip -- a fresh (even-numbered) trigger.
+char zone=SouthernSanDoriaS pos=94,1,-58 job=WAR lvl=99
+login
+allegiance 1
+keyitem BronzeRibbonOfService
+charvar [campaign]sealEpoch 0
+charvar [campaign]evalEpoch 1900000000
+charvar [campaign]points 0
+trigger Alfred
+finish option=1
+finish option=1
+charvar [campaign]evalEpoch 0
+charvar [campaign]points 10000
+trigger Alfred
+finish option=1
+finish option=1
+charvar [campaign]evalEpoch 0
+charvar [campaign]points 20000
+trigger Alfred
+finish option=1
+finish option=1
+charvar [campaign]evalEpoch 0
+charvar [campaign]points 0
+trigger Alfred
+finish option=1
+finish option=1
+trigger Alfred
+finish option=2
+trigger Alfred
+finish option=1073741824
+trigger Alfred
+finish option=1
+finish option=2
+trigger Alfred
+finish option=2

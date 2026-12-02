@@ -1,0 +1,45 @@
+# quest rework C5 CO7 (campaign-ops-instanced): the full win lifecycle of Brave Dawn I (S) -- op 61, instance_list 8603,
+# the first must-do San d'Oria instanced op. A level 99 Warrior of San d'Oria (allegiance 1), medal rank 5 (the first
+# five medals of service, so rank 1 clears the accept gate), one op credit. The op is accepted at the ops NPC
+# (Rasdinice, CampaignOpsPort), started at the Allied Ensign (CampaignOpsInstancedPort), run in Everbloom Hollow, and
+# reported back -- end to end:
+#   trigger Rasdinice (current 0) -> the offer event 307
+#   finish option=3997697 ((61 << 16) | 1): accept Brave Dawn I -> spends the one credit, current := 61, step accepted
+#   walk to, trigger the Allied Ensign (the op is accepted) -> ensign:trigger:offer, cs 200 num0 = 61
+#   finish option=0 -> ensign:finish:enter, the stub calls player:createInstance(8603) (the request queue, decision D6)
+#   tick -> the queue is pumped: the run is made, onInstanceCreatedCallback places the char into zone 86 and grants the
+#           Map Of Everbloom Hollow (KI 1880); login is the zone-in at the run's entry (420.31, -0.84, 379.57)
+#   the clock runs past ObjectiveSeconds (300): onInstanceTimeUpdate completes the run; onInstanceComplete plays the char
+#           the cs 10000 result (to self: 500, 146932096, 384) and flips the run step to supplied
+#   finish -> onEventFinish (cs 10000): out of the instance, the map dropped, a setPos to San d'Oria [S] by Rasdinice
+#   login (the zone-in back at zone 80), trigger Rasdinice (step supplied) -> the report event 310
+#   finish option=1 (report confirm) -> pays 620 Allied Notes + 110 EXP (the instanced report pays the EXP a supply op
+#           gets at the Quartermaster hand-in), sets the first-clear bit for op 61, current := 0
+# onInstanceFailure is waived: the objective is the ObjectiveSeconds time-gate (an entity-less stand-in, C5-capture-co7
+# §5), which always completes before the run's 30-minute limit, and the engine never auto-fails a run (the content must
+# call instance:fail(), which this win path does not) -- so no trace of this key reaches the failure hook. Its body (each
+# char sent out to the Rasdinice plaza, the map dropped) is pinned by the VQ C5CO7 CO7InstanceHooks check.
+uncovered: instance:onInstanceFailure -- the run completes on the ObjectiveSeconds time-gate before its 30-min limit and nothing calls instance:fail(), so no trace fails; the hook body is pinned by the VQ C5CO7 CO7InstanceHooks check
+char zone=SouthernSanDoriaS pos=-8.029,1.2,-34.919 job=WAR lvl=99
+login
+keyitem BronzeRibbonOfService
+keyitem BrassRibbonOfService
+keyitem AlliedRibbonOfBravery
+keyitem AlliedRibbonOfGlory
+keyitem BronzeStar
+allegiance 1
+charvar [campaign]opCredits 1
+trigger Rasdinice
+finish option=3997697
+walk -10.482,1.2,-33.918
+trigger Allied_Ensign
+finish option=0
+tick 1000
+login
+tick 3000
+tick 310000
+finish
+tick 400
+login
+trigger Rasdinice
+finish option=1

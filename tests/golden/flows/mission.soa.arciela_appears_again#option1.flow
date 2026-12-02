@@ -1,0 +1,16 @@
+# Arciela Appears Again, 6 accepted at once: a level 99 Warrior in Western Adoulin with 325 Adoulin fame (the rival
+# lines, Arciela Appears Again current). Levil plays 6; its finish on option 1 completes the mission (Budding
+# Prospects current), then completes it again: the engine warns that 9 is not current, and the second complete's
+# addMission warns that 11 is current already (the warning: lines).
+warning: lua: completeMission: 9 on log 12 is not the current mission -- 6's finish on option 1 completes the mission, then its second mission:complete (after the if/else, a kept Lua bug) finds it no longer current
+warning: lua: addMission: overwriting current mission 11 of log 12 with 11 -- that second complete still adds its nextMission, Budding Prospects, already current
+lists WesternAdoulin/Levil/onTrigger WesternAdoulin/onEventFinish/6
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa ArcielaAppearsAgain current
+fame Adoulin 325
+login
+trigger Levil                           # 6
+finish option=1                         # completed, then completed again: two warnings

@@ -56,6 +56,7 @@ CREATE TRIGGER char_delete
 BEGIN
     DELETE FROM `char_assault_state`            WHERE `charid` = OLD.charid;
     DELETE FROM `char_blacklist`                WHERE `charid_owner` = OLD.charid;
+    DELETE FROM `char_campaign_ops`             WHERE `charid` = OLD.charid;
     DELETE FROM `char_campaign_state`           WHERE `charid` = OLD.charid;
     DELETE FROM `char_chocobos`                 WHERE `charid` = OLD.charid;
     DELETE FROM `char_effects`                  WHERE `charid` = OLD.charid;

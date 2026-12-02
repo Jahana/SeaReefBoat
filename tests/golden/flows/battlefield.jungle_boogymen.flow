@@ -1,0 +1,60 @@
+# Jungle Boogymen (battlefield.jungle_boogymen, Sacrificial Chamber, the Moon Orb). The zone's entry hooks and events
+# are Amphibian Assault's [130] (the zone's first content, Lua when recorded, C# since B6: the trace's order lines). A
+# level 75 Warrior with a Moon Orb and a Chunk of Copper Ore: the entry NPC triggered with no trade, the ore alone and
+# the orb with the ore traded, then the orb alone (the 32000 menu with the content's index bit); the updates with area 0
+# and area 4 (past the zone's three) are refused, area 1 is registered and entered; in the arena, the four Tonberries
+# killed (group 1, superlinked): the last death runs the group's allDeath (handleAllMonstersDefeated), which puts the
+# area's armoury crate in (it shows at its trigger, the next step: the harness sends no update between steps); the crate
+# opened: handleLootRolls, one roll per loot group on the seeded RNG (the picks as recorded), the gil to the lone char
+# and each item lotted to it at once; WON, and at the sixth tick the cleanup 32001; then the won arena's cleanup and
+# out. Warped back by a GM, the cracked orb traded again: the framework's onEntryTrade checks the zone's contents in
+# order and stops at the first that requires the orb with a worn message (Amphibian Assault, the same Moon Orb, comes
+# first in the zone's order: the ORB_IS_CRACKED shown is its arm, the same text; this content's own worn arm is waived
+# and pinned by the c3 B6 checks). Step by step: trigger _4j0: NO_BATTLEFIELD_ENTRY; DefaultActions.lua messageSpecial
+# -1, shown as 32767. trade _4j0 ChunkOfCopperOre x1: NO_BATTLEFIELD_ENTRY. trade _4j0 MoonOrb x1 ChunkOfCopperOre x1:
+# NO_BATTLEFIELD_ENTRY. trade _4j0 MoonOrb x1: event 32000 (0,0,0,6). update 32000 option=16: REQS_NOT_MET ([5]). update
+# 32000 option=20: REQS_NOT_MET ([5]). update 32000 option=17: A_CRACK_HAS_FORMED (Moon Orb);
+# ENTERING_THE_BATTLEFIELD_FOR (1); MEMBERS_OF_YOUR_PARTY (6); TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update
+# [2,1,0,1800]. tick 2000: effects added: LEVEL_RESTRICTION (143), BATTLEFIELD (254). GM effects 49, 50, 522 (Perfect
+# Dodge, Invincible, Elemental Sforzo: test setup). kill #17444880: char var EVERYONES_GRUDGE_KILLS 1 (the tonberry
+# family mixin, scripts/mixins/families/tonberry.lua:14). kill #17444881: char var EVERYONES_GRUDGE_KILLS 2 (the
+# tonberry family mixin, scripts/mixins/families/tonberry.lua:14). kill #17444882: char var EVERYONES_GRUDGE_KILLS 3
+# (the tonberry family mixin, scripts/mixins/families/tonberry.lua:14). kill #17444883: char var EVERYONES_GRUDGE_KILLS
+# 4 (the tonberry family mixin, scripts/mixins/families/tonberry.lua:14). trigger Armoury_Crate: opened: gil 1000 ->
+# 19000; the items Elemental Torque, Platinum Beastcoin, Chunk of Fire Ore, Evasion Torque, Zircon, Fluorite. tick 2000:
+# event 32001 (1,1800,0,46,163,1). tick 10000: effects removed: LEVEL_RESTRICTION (143), BATTLEFIELD (254). trade _4j0
+# MoonOrb x1: ORB_IS_CRACKED (Moon Orb).
+uncovered: requiredItems:worn -- the C# framework's onEntryTrade (_4j0's hook, Amphibian Assault [130], the zone's first content) checks the zone's contents in contentsByZone order and returns at the first that requires the same items with a worn message: Amphibian Assault [130] comes before this content with the Moon Orb alone, so no trade reaches this content's worn check (the cracked orb's ORB_IS_CRACKED here is Amphibian Assault's arm, the same text). The field is pinned by the c3 B6 data check, this content's arm alone in its zone by the c3 B6 onEntryTrade check, and the shadowing by the c3 B6 pair check
+lists SacrificialChamber/_4j0/onTrigger SacrificialChamber/_4j0/onTrade SacrificialChamber/onEventUpdate/32000 SacrificialChamber/onEventFinish/32000 SacrificialChamber/onEventFinish/32001
+char zone=SacrificialChamber pos=300,-1.85,351 job=WAR lvl=75
+item MoonOrb
+item ChunkOfCopperOre
+login
+trigger _4j0
+trade _4j0 ChunkOfCopperOre x1
+trade _4j0 MoonOrb x1 ChunkOfCopperOre x1
+trade _4j0 MoonOrb x1
+update 32000 option=16
+update 32000 option=20
+update 32000 option=17
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+kill #17444880
+kill #17444881
+kill #17444882
+kill #17444883
+trigger Armoury_Crate
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000
+warp 300,-1.85,351 SacrificialChamber
+trade _4j0 MoonOrb x1

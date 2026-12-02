@@ -1,0 +1,18 @@
+# Eddies of Despair (I) (RoV 1-10, mission.rov.eddies_of_despair_i): Qufim Island's Undulating Confluence (its script
+# starts 65 from Set Free on), then Escha - Zi'Tah. A level 75 Warrior of Bastok with it current, The Celestial Nexus
+# not completed. A GM sets the lookup's UseFallback local var, so an Event-rank reply would give way to the script's 65:
+# 64 (priority 1005, no arguments) plays all the same; finished: xi.teleport.to ESCHA_ZITAH (the zone change at the next
+# tick). In Escha - Zi'Tah (login, left open): 1; its update on option 1: (0, 0, 0, 0, 0, 0, 0, 0) (isLionGhost 0);
+# finished: completed (A Land After Time current). Out and back in place: no zone-in event.
+lists QufimIsland/Undulating_Confluence/onTrigger QufimIsland/onEventFinish/64 EschaZitah/onZoneIn/1 EschaZitah/onEventUpdate/1 EschaZitah/onEventFinish/1
+char zone=QufimIsland pos=-200,-20,75 job=WAR lvl=75 nation=1
+mission Rov EddiesOfDespairI current
+login
+localvar [Action][Undulating_Confluence][onTrigger]UseFallback 1 # a GM: the script's turn next
+trigger Undulating_Confluence            # 64 (no arguments) at 1005
+finish                                   # the teleport
+tick 400                                 # the zone change
+login open                               # Escha - Zi'Tah: 1 left open
+update 1 option=1                        # (0, 0, 0, 0, 0, 0, 0, 0)
+finish                                   # completed (A Land After Time current)
+rezone                                   # no zone-in event

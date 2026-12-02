@@ -1,0 +1,64 @@
+# Nyzul Isle Investigation (Assault 51, instance 7704), a party of two at the Runic Seal (_20m): both level 75 Warriors
+# in Alzadaal Undersea Ruins with the assault current, main with the Nyzul Isle Assault Orders, bob (invited, accepted)
+# without. The seal plays 405; its update (xi.instance.onEventUpdate) checks bob against the instance's
+# entryRequirements, which refuses (no orders): MEMBER_NO_REQS by the seal, instanceEntry 1, and the seal's own update
+# answers 405 with seven 3s; 405 finished as cancelled does nothing more. A GM gives bob the orders. The seal again:
+# 405, its update now passes bob (entryRequirements: the orders) and requests the instance; in the tick the run is
+# made: the instance's onInstanceCreatedCallback (xi.instance's: main set on the run, instanceEntry 4; bob released,
+# set on the run and given 411 (5); then 405 updated with seven 3s for each char of the party in the entrance zone, bob
+# too) and onInstanceCreated. 405 finished as cancelled plays 116 (2), 116 finished on 1 sends both into Nyzul Isle;
+# bob finishes 411. The two logins are the zone-ins (51 each, finished at once: the instance's onEventFinish, nothing).
+# The registrations (afterInstanceRegister) for both: COMMENCE, TIME_TO_COMPLETE, the fireflies, the var, the orders
+# taken. GM effects keep both alive (test setup). Bob talks to the entrance Rune of Transfer first (the Runic Disc),
+# main twice (the disc, then 94); 94 finished on 1 (floor 1): 95 starts for each char. Bob's update and finish of 95
+# reach the instance's onEventUpdate and onEventFinish, but bob is not the rune handler: nothing. Main's update sets
+# the floor up (pickSetPoint: WELCOME_TO_FLOOR and the objective's text for both chars) and main's finish spawns it.
+char zone=AlzadaalUnderseaRuins pos=125,-2,20 job=WAR lvl=75 nation=1
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+char bob zone=AlzadaalUnderseaRuins pos=125,-2,22 job=WAR lvl=75 nation=1
+keyitem NyzulIsleAssaultOrders
+assault NYZUL_ISLE_INVESTIGATION current
+bob: mission Asa BurgeoningDread current
+bob: mission Acp ACrystallineProphecyFin current
+bob: mission Rov ARhapsodyForTheAges current
+bob: mission Soa Abomination current
+bob: assault NYZUL_ISLE_INVESTIGATION current
+login
+bob: login
+invite bob
+bob: accept
+trigger _20m
+update 405 option=0
+finish option=1073741824
+bob: keyitem NyzulIsleAssaultOrders
+trigger _20m
+update 405 option=0
+tick 1000
+update 405 option=0
+finish option=1073741824
+finish option=1
+tick 400
+bob: finish
+tick 400
+login
+bob: login
+tick 3000
+effect 49
+effect 50
+effect 522
+bob: effect 49
+bob: effect 50
+bob: effect 522
+bob: trigger RUNE_OF_TRANSFER_ENTRANCE
+trigger RUNE_OF_TRANSFER_ENTRANCE
+trigger RUNE_OF_TRANSFER_ENTRANCE
+finish option=1
+tick 2000
+bob: update 95 option=0
+bob: finish
+update 95 option=0
+finish
+tick 1000

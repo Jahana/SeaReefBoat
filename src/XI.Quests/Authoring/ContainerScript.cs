@@ -1,9 +1,11 @@
 // XI.Quests -- quest rework C2 (docs/superpowers/specs/2026-11-05-quest-rework-c2-mission-platform-design.md,
 // section 3.1): the kind-neutral base of the C# containers. A quest, a mission and a battlefield are each a container
-// of the Lua interaction framework; this is what the three share. Nothing here touches the engine.
+// of the Lua interaction framework; this is what the three share. Quest rework C5 P1: an instance script
+// (InstanceScript) is the fourth kind, no container of the framework (the engine calls it by its path). Nothing here
+// touches the engine.
 namespace XI.Quests.Authoring
 {
-    public enum ContainerKind : byte { Quest, Mission, Battlefield }
+    public enum ContainerKind : byte { Quest, Mission, Battlefield, Instance }
 
     // What every C# container shares: its kind, its key and the Lua file it replaces.
     public abstract class ContainerScript

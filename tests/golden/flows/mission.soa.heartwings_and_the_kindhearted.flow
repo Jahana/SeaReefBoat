@@ -1,0 +1,19 @@
+# Heartwings and the Kindhearted (SoA 1-4, mission.soa.heartwings_and_the_kindhearted): a level 99 Warrior in Ceizak
+# Battlegrounds (the rival lines, Heartwings and the Kindhearted current). The Western Adoulin zone-in plays the
+# mission's 2 (Zone.lua's onZoneIn runs beside it as the lookup's fallback and returns 2 too; the mission's answer
+# wins), left open. The finish: the mission's handler completes it (Pioneer Registration current), then Zone.lua's
+# csid 2 branch completes and adds them again, and the engine warns twice (the warning: lines). A second zone-in plays
+# nothing.
+warning: lua: completeMission: 5 on log 12 is not the current mission -- Zone.lua's csid 2 finish runs after the mission's own handler, which completed it: the mission has moved on
+warning: lua: addMission: overwriting current mission 6 of log 12 with 6 -- the same Zone.lua finish's addMission of Pioneer Registration, already current
+lists WesternAdoulin/onZoneIn/1 WesternAdoulin/onEventFinish/2
+char zone=CeizakBattlegrounds pos=330,0,-250 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa HeartwingsAndTheKindhearted current
+login
+warp -6.5,0,-100 WesternAdoulin open    # current: 2
+finish                                  # completed; Zone.lua's completeMission and addMission warn
+warp 63.5,32,123 WesternAdoulin open    # Pioneer Registration current: nothing
+finish-if-event                         # nothing open

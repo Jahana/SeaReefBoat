@@ -1,0 +1,60 @@
+# Yggdrasil Beckons (SoA 5-2, mission.soa.yggdrasil_beckons): a level 99 Warrior in Western Adoulin (the rival lines,
+# Yggdrasil Beckons current), holding no pome and no sigil. Levil plays 40 (256, 0, 256; no Levil.lua, no default
+# action). A GM warp to Leafallia: no zone-in event. The Aged Stump (neither pome nor sigil held) gives the Sky-Blue
+# Pome and the Sun-Yellow Pome (KEYITEM_OBTAINED each) and answers noAction (a release; the zone's default
+# RINGS_TOO_NUMEROUS does not play); again, both pomes held: noAction only. A GM warp to Yorcia Weald at Status 0: no
+# zone-in event. The Wavering Flux (bit 0 unset) plays 3 (263, 0, 200, 100, 379558, 1978, 544958), whose finish sets bit
+# 0 (Status 1); again, bit 0 set: an event release only: the Wavering Flux has no npc Lua and no default action. The
+# Status var 3 (a GM: bit 1, what Yorcia Weald [U]'s 1000 would write; the uncovered: lines); a GM warp into Yorcia
+# Weald: the zone-in plays 4 (left open), whose finish gives Ashrakk's Blood Sigil (KEYITEM_OBTAINED) and, Dhokmak's not
+# held, does not complete. A GM warp into Yorcia Weald again, the sigil held: no zone-in event. The Sky-Blue Pome taken
+# (a GM); a GM warp to Leafallia: the Aged Stump gives nothing (the sky pome lacking but Ashrakk's sigil held; the sun
+# pome held) and answers noAction. A GM warp to Cirdas Caverns at bit 3 unset: no zone-in event. The Wavering Flux (bit
+# 2 unset) plays 34 (270, 0, 20, 100), whose finish sets bit 2 (Status 7); again, bit 2 set: an event release only: the
+# Wavering Flux has no npc Lua and no default action. The Status var 15 (a GM: bit 3, what Cirdas Caverns [U]'s 1000
+# would write); a GM warp into Cirdas Caverns: the zone-in plays 36 (left open), whose finish gives Dhokmak's Blood
+# Sigil (KEYITEM_OBTAINED) and, Ashrakk's held, completes the mission (Returning to the Trees current, the Status var
+# cleared). A GM warp to Western Adoulin: Levil plays Returning to the Trees' 40 (256, 0, 5, 0, 0, 0, 0, 4).
+lists WesternAdoulin/Levil/onTrigger Leafallia/Aged_Stump/onTrigger YorciaWeald/Wavering_Flux/onTrigger
+lists YorciaWeald/onZoneIn/1 YorciaWeald/onEventFinish/3 YorciaWeald/onEventFinish/4
+lists CirdasCaverns/Wavering_Flux/onTrigger CirdasCaverns/onZoneIn/1 CirdasCaverns/onEventFinish/34
+lists CirdasCaverns/onEventFinish/36
+uncovered: 1/-/onEventFinish:1000@CirdasCavernsU -- no script starts 1000 in Cirdas Caverns [U]: scripts/zones/Cirdas_Caverns_U holds only IDs.lua and a Zone.lua that starts no event, xi.instance's registry for the zone is empty (scripts/globals/instance.lua:263-266; the two Yggdrasil Beckons entries are commented out under Rala Waterways [U] at :244-245), no battlefield is in the zone (no C# battlefield names it; scripts/battlefields is gone), no C# content and no module names the zone, and the C++ queues an event only from the Lua binding (CCharEntity::queueEvent, called from lua_base_entity.cpp:1288 alone); no statement starts an event by id. The finish's body (bit 3, the setPos to Cirdas Caverns) is pinned by the fake check c3 S8 yggdrasil: the two 1000 finishes in tests/XI.Verify.Quests/C3SoaS8.cs
+uncovered: 1/-/onEventFinish:1000@YorciaWealdU -- no script starts 1000 in Yorcia Weald [U]: scripts/zones/Yorcia_Weald_U holds only IDs.lua and a Zone.lua that starts no event, xi.instance's registry for the zone is empty (scripts/globals/instance.lua:258-261; the two Yggdrasil Beckons entries are commented out under Rala Waterways [U] at :244-245), no battlefield is in the zone (no C# battlefield names it; scripts/battlefields is gone), no C# content and no module names the zone, and the C++ queues an event only from the Lua binding (CCharEntity::queueEvent, called from lua_base_entity.cpp:1288 alone); no statement starts an event by id. The finish's body (bit 1, the setPos to Yorcia Weald) is pinned by the fake check c3 S8 yggdrasil: the two 1000 finishes in tests/XI.Verify.Quests/C3SoaS8.cs
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa YggdrasilBeckons current
+login
+trigger Levil                           # 40
+finish
+warp -25.7,-2,33.5 Leafallia
+trigger Aged_Stump                      # neither pome nor sigil: both pomes given, noAction
+finish-if-event
+trigger Aged_Stump                      # both pomes held: noAction
+finish-if-event
+warp 42.8,-0.26,370 YorciaWeald                  # Status 0: nothing
+trigger Wavering_Flux                   # bit 0 unset: 3
+finish                                  # bit 0 set
+trigger Wavering_Flux                   # bit 0 set: a release only
+finish-if-event
+charvar Mission[12][112]Status 3        # a GM: bit 1, what Yorcia Weald [U]'s 1000 writes
+warp 42.8,-0.26,370 YorciaWeald open             # bit 1, no Ashrakk's sigil: 4
+finish                                  # Ashrakk's sigil; Dhokmak's not held: not completed
+warp 42.8,-0.26,370 YorciaWeald                  # Ashrakk's sigil held: nothing
+delkeyitem SkyBluePome                  # a GM
+warp -25.7,-2,33.5 Leafallia
+trigger Aged_Stump                      # the sky pome gone, Ashrakk's sigil held: none given
+finish-if-event
+warp 300,28.65,-65 CirdasCaverns                # bit 3 unset: nothing
+trigger Wavering_Flux                   # bit 2 unset: 34
+finish                                  # bit 2 set
+trigger Wavering_Flux                   # bit 2 set: a release only
+finish-if-event
+charvar Mission[12][112]Status 15       # a GM: bit 3, what Cirdas Caverns [U]'s 1000 writes
+warp 300,28.65,-65 CirdasCaverns open           # bit 3, no Dhokmak's sigil: 36
+finish                                  # Dhokmak's sigil; Ashrakk's held: completed
+warp -85,3.35,12.6 WesternAdoulin
+trigger Levil                           # Returning to the Trees' 40
+finish

@@ -1,0 +1,28 @@
+# Beauty and the Beast (SoA 3-5-0, mission.soa.beauty_and_the_beast): a level 99 Warrior in Western Adoulin (the rival
+# lines, Beauty and the Beast current). Levil plays 143 (no Levil.lua, no default action). A GM warp to Eastern
+# Adoulin: Ploh Trishbahk plays 5063; on the second trigger 563 (Eastern Adoulin's DefaultActions); on the third 5063
+# again. A GM warp to Ceizak Battlegrounds: the Signs of a Struggle play 21, whose finish completes the mission (the
+# Pristine Hair Ribbon, KEYITEM_OBTAINED; Wildcat with a Gold Pelt current); then nothing (an event release; no npc
+# Lua, and Ceizak Battlegrounds has no DefaultActions.lua).
+lists WesternAdoulin/Levil/onTrigger EasternAdoulin/Ploh_Trishbahk/onTrigger
+lists CeizakBattlegrounds/Signs_of_a_Struggle/onTrigger CeizakBattlegrounds/onEventFinish/21
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa BeautyAndTheBeast current
+login
+trigger Levil                           # 143
+finish
+warp 100,-40.15,-50 EasternAdoulin
+trigger Ploh_Trishbahk                  # 5063
+finish
+trigger Ploh_Trishbahk                  # 563 (DefaultActions)
+finish-if-event
+trigger Ploh_Trishbahk                  # 5063
+finish-if-event
+warp 330,0,-250 CeizakBattlegrounds
+trigger Signs_of_a_Struggle             # 21
+finish                                  # completed: the Pristine Hair Ribbon, Wildcat with a Gold Pelt current
+trigger Signs_of_a_Struggle             # nothing
+finish-if-event

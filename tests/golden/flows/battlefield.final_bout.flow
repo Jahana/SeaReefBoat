@@ -1,0 +1,55 @@
+# The Final Bout (battlefield.final_bout, Waughroon Shrine BCNM50, Comet Orb: a plain Battlefield, index 14, 3 minutes,
+# 3 players, level cap 50, the Comet Orb required with A_CRACK_HAS_FORMED and ORB_IS_CRACKED, 6 loot groups,
+# Burning_Circle the exit). A level 75 Warrior with a Comet Orb and a Chunk of Copper Ore. BC_Entrance's hooks and the
+# zone's events are 3, 2, 1...'s [69] (the zone's first content: the trace's order lines). BC_Entrance's trigger: the
+# registrant brings no trade, and no fight of the zone is open to a trigger here: NO_BATTLEFIELD_ENTRY. Trades: the ore
+# alone; the orb with the ore (not exactly the orb): NO_BATTLEFIELD_ENTRY. The orb alone: the 32000 menu (options 16416:
+# index 14, and index 5, 3, 2, 1..., which wants the same orb). Updates 224 (area 0) and 228 (area 4, past the zone's
+# 3): REQS_NOT_MET ([5]); 225 (area 1): registered, entered: A_CRACK_HAS_FORMED (the orb's wear),
+# ENTERING_THE_BATTLEFIELD_FOR (index 14), MEMBERS_OF_YOUR_PARTY (3: the content's maxPlayers),
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (3), the level restricted to 50; the orb kept (it wears: no tradeComplete). Finished: in
+# the arena. The first tick: the effects 143 (level restriction) and 254 (the battlefield). Perfect Dodge, Invincible
+# and Elemental Sforzo (GM effects 49, 50, 522), given in the arena, keep the char alive (test setup). Killed: The
+# Waughroon Kid (17367236, the essential group); the last death: the group's allDeath (handleAllMonstersDefeated): arena
+# 1's Armoury Crate (Armoury_Crate+148) put in the battlefield and shown, its ON_TRIGGER listener added. The crate
+# opened: handleLootRolls, one roll per group on the seeded RNG (the picks as recorded): 8000 gil (one player: all of
+# it, 1000 -> 9000), then 7 items by addTreasure in group order, each lotted to the lone char at once: Bag of Tree
+# Cuttings, Bag of Tree Cuttings, Bag of Tree Cuttings, Clump of Boyahda Moss, Spiked Finger Gauntlets, Benign Necklace,
+# Handful of Wyvern Scales. WON, the cutscene timer 5. At the sixth tick the cleanup: 32001 (1,180,0,19,144,14: the
+# area, the time limit, 0, the seconds inside, the zone, the index); finished: no title, no XP (the file sets neither).
+# The two long ticks: the won arena's cleanup, the level back to 75, then out: the effects removed. Warped back by
+# BC_Entrance, the cracked orb traded again: the framework's onEntryTrade (3, 2, 1...'s hook) checks the zone's contents
+# in order and stops at the first that requires the orb with a worn message; its wear spent: ORB_IS_CRACKED (the same
+# text as 3, 2, 1...'s, which comes first in the zone's order and answers for both: this content's own worn arm is not
+# reached, see its coverage waiver).
+uncovered: requiredItems:worn -- the C# framework's onEntryTrade (BC_Entrance's hook, 3, 2, 1... [69], the zone's first content) checks the zone's contents in contentsByZone order and returns at the first that requires the same items with a worn message: 3, 2, 1... [69] comes before this content with the Comet Orb alone, so no trade reaches this content's worn check (the cracked orb's ORB_IS_CRACKED here is 3, 2, 1...'s arm, the same text). The field is pinned by the c3 B4 data check, this content's arm alone in its zone by the c3 B4 onEntryTrade check, and the shadowing by the c3 B4 pair check
+lists WaughroonShrine/BC_Entrance/onTrigger WaughroonShrine/BC_Entrance/onTrade WaughroonShrine/onEventUpdate/32000 WaughroonShrine/onEventFinish/32000 WaughroonShrine/onEventFinish/32001
+char zone=WaughroonShrine pos=-338.1,104.3,-260.3 job=WAR lvl=75
+item CometOrb
+item ChunkOfCopperOre
+login
+trigger BC_Entrance
+trade BC_Entrance ChunkOfCopperOre x1
+trade BC_Entrance CometOrb x1 ChunkOfCopperOre x1
+trade BC_Entrance CometOrb x1
+update 32000 option=224
+update 32000 option=228
+update 32000 option=225
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+kill #17367236
+trigger Armoury_Crate+148
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000
+warp -338.1,104.3,-260.3 WaughroonShrine
+trade BC_Entrance CometOrb x1

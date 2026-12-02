@@ -1,0 +1,64 @@
+# The Light Within (SoA 5-5-1, mission.soa.the_light_within): a level 99 Warrior in Ceizak Battlegrounds (the rival
+# lines, The Light Within current), the Status var 1 and the Timer var 8001 (what Undying Light's 1549 writes), holding
+# the Pristine Hair Ribbon. The login, the Timer tomorrow: no zone-in event. The Timer var 8000 (a GM: today); a rezone:
+# the zone-in plays 30 (left open); its update on option 0 sends nothing, on 2 the 05C [10,0,100,100,-68383,80,629273]
+# (utils.MAX_UINT32 - 68382 read as signed), on 9 the 05C [0,300,200,100,65955,80,629609]; its finish sets Status 2,
+# takes the ribbon (KEYITEM_LOST), gives Arciela's Skirt (KEYITEM_OBTAINED) and sends the char to Leafallia (a setPos:
+# the next tick zones it out). The login is the zone-in: at Status 2 it plays 13 (left open); its update on option 1
+# sends nothing, on 0 the 05C [281,3899944,1,0,6815078,4654893,4095,393328]; its finish sets Status 3 and sends the char
+# to Ceizak Battlegrounds (a setPos). The login there at Status 3: no zone-in event; a GM warp to Leafallia at Status 3:
+# none. A GM warp to Eastern Adoulin: Ploh Trishbahk (Status 3) plays 1555 (257, 23, 2964, 0, 1, 7719, 4095: the repeat
+# parameter Status - 2); its updates: option 0 nothing, 1 and 12 the 05C [option,0,2,4000,1,0,0,4], 13 the 05C
+# [14,6,0,0,1,0,4480,12190], 19 the 05C [19,23,2964,2,2,200,2537,8449], 20 nothing; its finish on 19 sets Status 4. Ploh
+# Trishbahk (Status 4) plays 1555 with the repeat parameter 2; its finish on 13 does nothing. The bag full: 1555 again,
+# its finish on 5 cannot give the Renaye Ring (ITEM_CANNOT_BE_OBTAINED; nothing given, Status 4 kept). The bag freed:
+# 1555 again, its finish on 12 gives the Orvail Ring, the Councilor's Garb and the Councilor's Cuffs (ITEM_OBTAINED
+# each) and clears the Status var (0). Ploh Trishbahk at Status 0: the mission answers nothing, so Eastern Adoulin's
+# default 563 (DefaultActions; Ploh Trishbahk has no npc Lua) plays. A GM warp to Ceizak Battlegrounds at Status 0: no
+# zone-in event.
+lists CeizakBattlegrounds/onZoneIn/1 CeizakBattlegrounds/onEventUpdate/30 CeizakBattlegrounds/onEventFinish/30
+lists Leafallia/onZoneIn/1 Leafallia/onEventUpdate/13 Leafallia/onEventFinish/13
+lists EasternAdoulin/Ploh_Trishbahk/onTrigger EasternAdoulin/onEventUpdate/1555 EasternAdoulin/onEventFinish/1555
+char zone=CeizakBattlegrounds pos=273.43,0.071,-233.61 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa TheLightWithin current
+charvar Mission[12][129]Status 1
+charvar Mission[12][129]Timer 8001
+keyitem PristineHairRibbon
+login                                   # the Timer tomorrow: nothing
+charvar Mission[12][129]Timer 8000      # a GM: today
+rezone open                             # Status 1, the Timer come: 30
+update 30 option=0                      # nothing
+update 30 option=2                      # 05C [10,0,100,100,-68383,80,629273]
+update 30 option=9                      # 05C [0,300,200,100,65955,80,629609]
+finish                                  # Status 2, the ribbon taken, the skirt given, setPos to Leafallia
+tick 400
+login open                              # Status 2: 13
+update 13 option=1                      # nothing
+update 13 option=0                      # 05C [281,3899944,1,0,6815078,4654893,4095,393328]
+finish                                  # Status 3, setPos to Ceizak Battlegrounds
+tick 400
+login                                   # Status 3: nothing
+warp 5.54,0.42,-6.55 Leafallia                   # Status 3: nothing
+warp 100,-40.15,-50 EasternAdoulin
+trigger Ploh_Trishbahk                  # Status 3: 1555 (repeat 1)
+update 1555 option=0                    # nothing
+update 1555 option=1                    # updateEvent(1, ...)
+update 1555 option=12                   # updateEvent(12, ...)
+update 1555 option=13                   # the option 13 update
+update 1555 option=19                   # the option 19 update
+update 1555 option=20                   # nothing
+finish option=19                        # Status 4
+trigger Ploh_Trishbahk                  # Status 4: 1555 (repeat 2)
+finish option=13                        # nothing
+fill-inventory
+trigger Ploh_Trishbahk                  # 1555
+finish option=5                         # the bag full: nothing given, Status 4 kept
+free-inventory
+trigger Ploh_Trishbahk                  # 1555
+finish option=12                        # the Orvail Ring, the garb and the cuffs; Status 0
+trigger Ploh_Trishbahk                  # Status 0: the default 563
+finish-if-event
+warp 273.43,0.071,-233.61 CeizakBattlegrounds           # Status 0: nothing

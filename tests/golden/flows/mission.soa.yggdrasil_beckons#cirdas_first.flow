@@ -1,0 +1,30 @@
+# Yggdrasil Beckons (SoA 5-2, mission.soa.yggdrasil_beckons#cirdas_first): a level 99 Warrior in Cirdas Caverns (the
+# rival lines, Yggdrasil Beckons current), the Status var 8 (bit 3 alone: what Cirdas Caverns [U]'s 1000 would write),
+# holding the Sky-Blue Pome. The login's zone-in plays 36 (left open), whose finish gives Dhokmak's Blood Sigil
+# (KEYITEM_OBTAINED) and, Ashrakk's not held, does not complete. A rezone, the sigil held: no zone-in event. A GM warp
+# to Leafallia: the Aged Stump gives nothing (the sky pome held; the sun pome lacking but Dhokmak's sigil held) and
+# answers noAction (a release). The Sky-Blue Pome taken (a GM): the Aged Stump gives it back (KEYITEM_OBTAINED; neither
+# it nor Ashrakk's sigil held) and answers noAction. The Status var 10 (a GM: bits 1 and 3); a GM warp to Yorcia Weald:
+# the zone-in plays 4 (left open), whose finish gives Ashrakk's Blood Sigil (KEYITEM_OBTAINED) and, Dhokmak's held,
+# completes the mission (Returning to the Trees current).
+lists Leafallia/Aged_Stump/onTrigger YorciaWeald/onZoneIn/1 YorciaWeald/onEventFinish/4
+lists CirdasCaverns/onZoneIn/1 CirdasCaverns/onEventFinish/36
+char zone=CirdasCaverns pos=300,28.65,-65 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa YggdrasilBeckons current
+charvar Mission[12][112]Status 8
+keyitem SkyBluePome
+login open                              # bit 3, no Dhokmak's sigil: 36
+finish                                  # Dhokmak's sigil; Ashrakk's not held: not completed
+rezone                                  # Dhokmak's sigil held: nothing
+warp -25.7,-2,33.5 Leafallia
+trigger Aged_Stump                      # the sky pome held, the sun pome not, Dhokmak's sigil held: none given
+finish-if-event
+delkeyitem SkyBluePome                  # a GM
+trigger Aged_Stump                      # neither the sky pome nor Ashrakk's sigil: the sky pome given
+finish-if-event
+charvar Mission[12][112]Status 10       # a GM: bit 1
+warp 42.8,-0.26,370 YorciaWeald open             # bit 1, no Ashrakk's sigil: 4
+finish                                  # Ashrakk's sigil; Dhokmak's held: completed

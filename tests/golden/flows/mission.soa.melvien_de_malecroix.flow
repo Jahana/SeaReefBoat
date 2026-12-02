@@ -1,0 +1,22 @@
+# Melvien de Malecroix (SoA 4-1-1, mission.soa.melvien_de_malecroix): a level 99 Warrior in Western Adoulin (the rival
+# lines, Melvien de Malecroix current). Levil plays 161 (no Levil.lua, no default action). Kipligg plays 162 (256, 1,
+# 256), finished: nothing. The Port Storage draws a set (math.randomInt(1, 5): 2 on the seeded RNG, the locks of
+# manticore hair), sets Courier Catastrophe's Option var to 2 and plays 156 (1623, 1163, 1615, 1117, 1629, 1163, 4);
+# its finish completes the mission (Courier Catastrophe current, the Option var kept). The Port Storage then sends
+# Courier Catastrophe's TASKED_WITH_PROCURING (message 9097: 0, 1163, 4).
+lists WesternAdoulin/Kipligg/onTrigger WesternAdoulin/Levil/onTrigger WesternAdoulin/Port_Storage/onTrigger
+lists WesternAdoulin/onEventFinish/156
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa MelvienDeMalecroix current
+login
+trigger Levil                           # 161
+finish
+trigger Kipligg                         # 162 (256, 1, 256)
+finish                                  # nothing
+trigger Port_Storage                    # the roll (2): Courier's Option 2, 156
+finish                                  # completed: Courier Catastrophe current
+trigger Port_Storage                    # Courier's TASKED_WITH_PROCURING
+finish-if-event

@@ -1,0 +1,65 @@
+# Light in the Darkness, the instance run with a party (Ruhotz Silvermines, instance 9300): main, a level 99 Warrior in
+# Pashhow Marshlands [S] by the Corroded Door (the Crystal War lines of the quest's own flows, Light in the Darkness
+# accepted, the Mine Shaft Key; GMs) at Prog 4, and bob (a level 99 Warrior with no quest and no key); main invites bob,
+# bob accepts. The Corroded Door plays 3 for main; its update asks the instance's entryRequirements of bob: no key,
+# refused; xi.instance then raises at instance.lua:395 (Pashhow Marshlands [S]'s IDs have no MEMBER_NO_REQS: the step's
+# expect-error, a Lua bug kept), 3 finished on 0. Bob given the key (a GM): the door again, bob allowed; the run made:
+# bob released and played the member event 4 (1), set on the run. 3's finish on option 4 sends both in. The
+# registrations: each key taken; 4 for main only (bob has no quest), finished. GM effects keep both alive (test setup).
+# Seven Quadav killed by main: the run completes: Prog 5 for main, 10000 for both, then again each second (10000
+# refused: the expect-errors). Both finished: sent to Pashhow Marshlands [S]; main's login plays 902 (Prog 6), bob's
+# nothing.
+lists PashhowMarshlandsS/onZoneIn/1
+char zone=PashhowMarshlandsS pos=-383,21.97,456.359 job=WAR lvl=99
+char bob zone=PashhowMarshlandsS pos=-383,21.97,458.359 job=WAR lvl=99
+quest CrystalWar.TheFightingFourth completed
+quest CrystalWar.BetterPartOfValor completed
+quest CrystalWar.FiresOfDiscontent completed
+mission Wotg BackToTheBeginning completed
+mission Wotg CaitSith current
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+quest CrystalWar.LightInTheDarkness accepted
+charvar Quest[7][19]Prog 4
+keyitem MineShaftKey
+login
+bob: login
+invite bob
+bob: accept
+trigger Corroded_Door
+update 3 option=0 expect-error "instance.lua:395"
+finish option=0
+bob: keyitem MineShaftKey
+trigger Corroded_Door
+update 3 option=0
+tick 1000
+update 3 option=0
+tick 1000
+tick 1000
+finish option=4
+tick 400
+login
+bob: login
+tick 3000
+finish
+effect 49
+effect 50
+effect 522
+bob: effect 49
+bob: effect 50
+bob: effect 522
+kill #17158192
+kill #17158193
+kill #17158194
+kill #17158195
+kill #17158196
+kill #17158197
+kill #17158198 expect-error "tried to start event 10000 while already in it"
+tick 1000 expect-error "tried to start event 10000 while already in it"
+finish
+bob: finish
+tick 400
+login
+bob: login

@@ -1,0 +1,40 @@
+# Heroes, Unite! (SoA 5-1-2, mission.soa.heroes_unite): a level 99 Warrior in Western Adoulin (the rival lines, Heroes
+# Unite current). Levil plays 40 (no parameters; no Levil.lua, no default action). A GM warp to Mount Kamihr, then one
+# to Kamihr Drifts (Status 0): no zone-in event and no completion. The Alpine Trail plays 60 (267, 300, 200, 100, 4063,
+# 1999, 1999, 0; the zone's default PATH_SEEMS_TO_LEAD does not play), finished on 0: nothing; 60 again, finished on 1:
+# the Status var 1 and the char sent to Mount Kamihr (setPos 306.42 -0.073 -24.974, rotation 199: the next tick zones it
+# out; the login is the zone-in): the zone-in plays 6 (left open); its update on 0 sends nothing, on 1 the 05C
+# [10,23,1756,0,0,1]; its finish sets the Status var 2 and sends the char to Kamihr Drifts (setPos -8.495 0.454 487.467,
+# rotation 12). The login's zone-in (Status 2) completes the mission (A Portent Most Ominous current, the Status var
+# cleared) and plays no event. The Alpine Trail then answers with Kamihr Drifts' default PATH_SEEMS_TO_LEAD (A Portent
+# Most Ominous has no handler there). A GM warp to Western Adoulin: Levil plays A Portent Most Ominous' 40 (256, 0,
+# 256).
+lists WesternAdoulin/Levil/onTrigger KamihrDrifts/Alpine_Trail/onTrigger KamihrDrifts/onEventFinish/60
+lists KamihrDrifts/onZoneIn/1 MountKamihr/onZoneIn/1 MountKamihr/onEventUpdate/6 MountKamihr/onEventFinish/6
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa HeroesUnite current
+login
+trigger Levil                           # 40
+finish
+warp 306.42,-0.051,-24.974 MountKamihr open              # Status 0: nothing
+finish-if-event
+warp -12,-1.05,488.86 KamihrDrifts                  # Status 0: nothing
+trigger Alpine_Trail                    # 60
+finish option=0                         # nothing
+trigger Alpine_Trail                    # 60
+finish option=1                         # Status 1, setPos to Mount Kamihr
+tick 400
+login open                              # 6
+update 6 option=0                       # nothing
+update 6 option=1                       # 05C [10,23,1756,0,0,1]
+finish                                  # Status 2, setPos to Kamihr Drifts
+tick 400
+login                                   # Status 2: completed
+trigger Alpine_Trail                    # A Portent Most Ominous has none: PATH_SEEMS_TO_LEAD
+finish-if-event
+warp -85,3.35,12.6 WesternAdoulin
+trigger Levil                           # A Portent Most Ominous' 40
+finish

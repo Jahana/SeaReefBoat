@@ -1,0 +1,47 @@
+# Shattering Stars (RDM) (battlefield.shattering_stars_rdm#helper, Waughroon Shrine): a party at BC_Entrance: main (a
+# level 66 Red Mage at level cap 70, Shattering Stars accepted with Quest[3][132]tradedTestimony 1 (GMs), one Red
+# Mage's Testimony) enters area 1 (97) by the testimony: TESTIMONY_WEARS (3 shown, 2 left). The members by the trigger,
+# no trade: bob (completed, tradedTestimony 0) and cat (accepted, tradedTestimony 1) each get the 32000 menu
+# (0,0,0,64): entryRequirement holds a member to it too; each update 97: REQS_NOT_MET (5); finished: not entered (one
+# player to a battlefield). dan (accepted, tradedTestimony 0) gets only the release, no menu and no message; his update
+# and finish-if-event find no event.
+lists WaughroonShrine/BC_Entrance/onTrade WaughroonShrine/BC_Entrance/onTrigger WaughroonShrine/onEventUpdate/32000 WaughroonShrine/onEventFinish/32000 WaughroonShrine/onEventFinish/32001
+char zone=WaughroonShrine pos=-338.1,104.3,-260.3 job=RDM lvl=66
+char bob zone=WaughroonShrine pos=-338.1,104.3,-260.3 job=RDM lvl=66
+char cat zone=WaughroonShrine pos=-338.1,104.3,-260.3 job=RDM lvl=66
+char dan zone=WaughroonShrine pos=-338.1,104.3,-260.3 job=RDM lvl=66
+levelcap 70
+quest Jeuno.ShatteringStars accepted
+charvar Quest[3][132]tradedTestimony 1
+item RedMagesTestimony
+bob: levelcap 70
+bob: quest Jeuno.ShatteringStars completed
+bob: charvar Quest[3][132]tradedTestimony 0
+cat: levelcap 70
+cat: quest Jeuno.ShatteringStars accepted
+cat: charvar Quest[3][132]tradedTestimony 1
+dan: levelcap 70
+dan: quest Jeuno.ShatteringStars accepted
+dan: charvar Quest[3][132]tradedTestimony 0
+login
+bob: login
+invite bob
+bob: accept
+cat: login
+invite cat
+cat: accept
+dan: login
+invite dan
+dan: accept
+trade BC_Entrance RedMagesTestimony x1
+update 32000 option=97
+finish
+bob: trigger BC_Entrance
+bob: update 32000 option=97
+bob: finish-if-event
+cat: trigger BC_Entrance
+cat: update 32000 option=97
+cat: finish-if-event
+dan: trigger BC_Entrance
+dan: update 32000 option=97
+dan: finish-if-event

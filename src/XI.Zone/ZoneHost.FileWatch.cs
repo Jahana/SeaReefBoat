@@ -27,13 +27,19 @@ namespace XI.Zone
             }, log_);
             // a module_utils.lua run again puts its own modifyInteractionEntry back: the guard goes on again
             scripts_.ModuleFileRerun = InstallPatchGuard;
+            // a scripts/globals file run again that held a C# port's functions: they go back (quest rework C5 K1)
+            scripts_.GlobalFileRerun = ReinstallLuaGlobalPorts;
         }
 
         public void DisableFileWatcher()
         {
             FileWatcher?.Dispose();
             FileWatcher = null;
-            if (scripts_ != null) scripts_.ModuleFileRerun = null;
+            if (scripts_ != null)
+            {
+                scripts_.ModuleFileRerun = null;
+                scripts_.GlobalFileRerun = null;
+            }
         }
 
         // luautils::TryReloadFilewatchList: the changes since the last tick; nothing to do without any. The caches go

@@ -1,0 +1,32 @@
+# Watery Grave (SoA 5-3-2, mission.soa.watery_grave): a level 99 Warrior in Western Adoulin (the rival lines, Watery
+# Grave current), holding the Blank Ash Runic Board. A GM warp to Rala Waterways at Status 0: no zone-in event; the
+# afterZoneIn (4 s on: the tick), the Ash Runic Board lacking, Status 0 and the Timer var 0: the blank board taken (no
+# message) and the Ash Runic Board given (KEYITEM_OBTAINED). A rezone, the board held: the afterZoneIn gives nothing.
+# The board taken and the Timer var 8001 (a GM: tomorrow); a rezone: the afterZoneIn gives nothing. The Timer var 8000
+# (today), the Status var 1 (a GM: what Rala Waterways [U]'s 1000 writes) and the blank board given back (a GM); a
+# rezone: the zone-in plays 375 (left open), whose finish completes the mission (Blood for Blood current, the vars
+# cleared) and then takes the blank board (KEYITEM_LOST), gives the Aged Undying Naakual Crest and Teodor's Blood Sigil
+# (KEYITEM_OBTAINED each), sends THREE_BLOOD_SIGILS_PULSE and gives the Crystallized Psyche (KEYITEM_OBTAINED). The
+# afterZoneIn of that rezone: Watery Grave no longer current, nothing.
+lists RalaWaterways/onZoneIn/1 RalaWaterways/afterZoneIn/1 RalaWaterways/onEventFinish/375
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa WateryGrave current
+keyitem BlankAshRunicBoard
+login
+warp 256,-5.768,60 RalaWaterways                 # Status 0: no event
+tick 5000                               # afterZoneIn: the blank board taken, the Ash Runic Board given
+rezone
+tick 5000                               # the board held: nothing
+delkeyitem AshRunicBoard                # a GM
+charvar Mission[12][118]Timer 8001      # a GM: tomorrow
+rezone
+tick 5000                               # the Timer tomorrow: nothing
+charvar Mission[12][118]Timer 8000      # a GM: today
+charvar Mission[12][118]Status 1        # a GM: what Rala Waterways [U]'s 1000 writes
+keyitem BlankAshRunicBoard              # a GM
+rezone open                             # Status 1: 375
+finish                                  # completed: the blank board taken, the crest, sigil and psyche given
+tick 5000                               # Status 1 (Blood for Blood current): nothing

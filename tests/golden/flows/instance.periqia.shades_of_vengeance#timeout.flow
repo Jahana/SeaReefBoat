@@ -1,0 +1,40 @@
+# Shades of Vengeance (ToAU 31), the instance run failed by time (Periqia, instance 5600, 30 minutes): the entry as the
+# base flow (the seal's 143, its updates, the run made, 143's finish on option 4 into Periqia, the registration: the
+# permit fades, the fireflies, TIME_TO_COMPLETE 30). GM effects keep the char alive (test setup). Then the clock moved
+# on with no kill: the instance's onInstanceTimeUpdate (xi.instance.updateInstanceTime) shows TIME_REMAINING_MINUTES 10
+# and 5, then TIME_REMAINING_SECONDS 60, 30 and 10; past the limit the run fails (instance:fail) and the instance's
+# onInstanceFailure runs: the mission current, so the mission's Timer var (VanadielUniqueDay + 1), MISSION_FAILED (10,
+# 10) and 102. 102's finish (Periqia's Zone.lua) sends the char to Caedarva Mire (a setPos); the login's zone-in plays
+# nothing (status 0).
+lists CaedarvaMire/onZoneIn/1
+char zone=CaedarvaMire pos=-352,-3,-20 job=WAR lvl=75 nation=1
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Toau ShadesOfVengeance current
+keyitem PeriqiaAssaultAreaEntryPermit
+login
+trigger _273
+update 143 option=0
+tick 1000
+update 143 option=0
+tick 1000
+tick 1000
+finish option=4
+tick 400
+login
+tick 3000
+effect 49
+effect 50
+effect 522
+tick 1200000
+tick 300000
+tick 240000
+tick 25000
+tick 20000
+tick 10000
+tick 2000
+finish
+tick 400
+login

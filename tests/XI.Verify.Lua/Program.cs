@@ -18,6 +18,26 @@ internal static class Program
         Console.WriteLine($"{(ok ? "PASS" : "FAIL")} {what}");
     }
 
+    // "" when git ls-files tracks no file under path in root; else "<path>: <n> files in git", or git's error.
+    // The public snapshot (SeaReefBoat; its SNAPSHOT file is written by the publish script) is a whole export, not a
+    // partial checkout, and may be copied without .git: it counts as tracking nothing, as XI.Verify.Quests skips there.
+    private static string GitTracked(string root, string path)
+    {
+        if (System.IO.File.Exists(System.IO.Path.Combine(root, "SNAPSHOT"))) return "";
+        var psi = new System.Diagnostics.ProcessStartInfo("git", $"ls-files -- {path}")
+        {
+            WorkingDirectory = root, RedirectStandardOutput = true, RedirectStandardError = true,
+            UseShellExecute = false,
+        };
+        using var p = System.Diagnostics.Process.Start(psi);
+        var stdout = p.StandardOutput.ReadToEndAsync();
+        var stderr = p.StandardError.ReadToEndAsync();
+        p.WaitForExit();
+        if (p.ExitCode != 0) return $"{path}: git ls-files failed: {stderr.Result.Trim()}";
+        int n = stdout.Result.Split('\n', StringSplitOptions.RemoveEmptyEntries).Length;
+        return n == 0 ? "" : $"{path}: {n} files in git";
+    }
+
     // the csharp folder (settings/, scripts/, data/ ... copied from the C++ server), found above the test's bin folder
     private static string FindServerRoot()
     {
@@ -167,6 +187,7 @@ internal static class Program
         Check(Eval(lua, "fmt('{:02}:{:02}', 5, 12)") == "05:12", "fmt {:02}");
         Check(Eval(lua, "fmt('{} {} {}', 'a', 1.5, 3)") == "a 1.5 3", "fmt {}");
         Check(Eval(lua, "type(bit.band)") == "function", "bit is loaded");
+        CheckToStringCycles(engine, lua);
 
         // ---- settings + luautils::init ----
         engine.SettingsInit();
@@ -187,15 +208,29 @@ internal static class Program
         Check(Eval(lua, "type(package.loaded['scripts/zones/Port_Windurst/IDs'])") == "table", "Port_Windurst IDs published");
         Check(Eval(lua, "tostring(zones[xi.zone.PORT_WINDURST].npc ~= nil)") == "true", "Port_Windurst IDs has npc ids");
         Check(Eval(lua, "type(InteractionGlobal)") == "table", "InteractionGlobal loaded");
+        Check(Eval(lua, "type(Container)") == "table" &&
+              Eval(lua, "tostring(Container)").Contains("\n    __index: <cycle>"),
+              "tostring of the real Container class (Container.__index = Container) prints <cycle>");
         Check(engine.LoadErrors == 0, "no global script load errors");
 
         // InteractionGlobal.initZones + one zone's NPC objects (luautils::OnEntityLoad)
         sw.Restart();
         Check(engine.InitInteractionGlobal(Zones(root)), "InteractionGlobal.initZones");
         Console.WriteLine($"interaction containers loaded in {sw.ElapsedMilliseconds} ms, {lua.MemoryKb} KB");
-        // every scripts/{battlefields,missions,quests}/<dir>/<file>.lua but helpers.lua (the count falls as quests move to C#)
+        // every scripts/{battlefields,missions,quests}/<dir>/<file>.lua but helpers.lua (the count falls as quests
+        // move to C#; a folder with no file left is gone from git's tree, as scripts/battlefields at the end of quest
+        // rework C3 part 2: a missing folder counts none only when git tracks no file there, so a partial checkout
+        // does not pass with 0 = 0)
+        var missing = new[] { "battlefields", "missions", "quests" }
+            .Where(sub => !Directory.Exists(Path.Combine(root, "scripts", sub))).ToList();
+        string trackedInMissing = string.Join(" ", missing.Select(sub => GitTracked(root, $"scripts/{sub}"))
+            .Where(s => s.Length > 0));
+        Check(trackedInMissing.Length == 0,
+              $"a missing container folder ({(missing.Count == 0 ? "none" : string.Join(", ", missing))}) has no " +
+              $"file in git{(trackedInMissing.Length == 0 ? "" : ": " + trackedInMissing)}");
         int containerFiles = new[] { "battlefields", "missions", "quests" }
-            .SelectMany(sub => Directory.GetDirectories(Path.Combine(root, "scripts", sub)))
+            .Select(sub => Path.Combine(root, "scripts", sub)).Where(Directory.Exists)
+            .SelectMany(Directory.GetDirectories)
             .SelectMany(dir => Directory.GetFiles(dir, "*.lua"))
             .Count(f => !Path.GetFileName(f).Equals("helpers.lua", StringComparison.Ordinal));
         string listed = Eval(lua, "#GetContainerFilenamesList()");
@@ -310,6 +345,61 @@ internal static class Program
         foreach (var m in lua.MissingBindings) Console.WriteLine("  " + m);
         Console.WriteLine(failures_ == 0 ? "ALL PASS" : $"{failures_} FAILED");
         return failures_ == 0 ? 0 : 1;
+    }
+
+    // tostring/print/fmt of a table that holds itself: the C++ lua_to_string_depth recurses until the stack overflows
+    // (a .NET stack overflow kills the process); the C# prints "<cycle>" for a table already on the recursion path
+    // and "<too deep>" for a table 64 levels down (user ruling 2026-11-22). Output with no cycle is unchanged.
+    private static void CheckToStringCycles(ScriptEngine engine, LuaState lua)
+    {
+        Check(Eval(lua, "tostring({ a = { 'x', 2 } })") == "\n{\n    a: \n    {\n        \"x\",\n        2\n    }\n}",
+              "tostring of a nested table is unchanged");
+        Check(Eval(lua, "(function() local s = { 1 } return tostring({ s, s }) end)()") ==
+              "\n{\n    \n    {\n        1\n    },\n    \n    {\n        1\n    }\n}",
+              "a subtable shared twice with no cycle prints in full both times");
+        Check(Eval(lua, "(function() local t = {} t.self = t return tostring(t) end)()") == "\n{\n    self: <cycle>\n}",
+              "tostring of a table that holds itself prints <cycle>");
+        Check(Eval(lua, "(function() local a, b = {}, {} a.b = b b.a = a return tostring(a) end)()") ==
+              "\n{\n    b: \n    {\n        a: <cycle>\n    }\n}",
+              "a two-table cycle prints <cycle> where it closes");
+        Check(Eval(lua, "(function() local a, b = {}, {} a.b = b b.b = b return tostring(a) end)()") ==
+              "\n{\n    b: \n    {\n        b: <cycle>\n    }\n}",
+              "a cycle back to a nested table, not the root, prints <cycle>");
+        Check(Eval(lua, "(function() local C = {} C.__index = C return tostring(C) end)()") ==
+              "\n{\n    __index: <cycle>\n}",
+              "a class table (C.__index = C) prints <cycle>");
+        Check(Eval(lua, "(function() local t = {} t.self = t return fmt('t={}', t) end)()") ==
+              "t=\n{\n    self: <cycle>\n}",
+              "fmt of a cyclic table prints <cycle>");
+        // only string keys are printed (as the C++): a table used as a key is never walked
+        Check(Eval(lua, "(function() local t = {} t[t] = 1 return tostring(t) end)()") == "\n{\n    1\n}",
+              "a table used as its own key prints only the value");
+        var printed = new List<string>();
+        engine.LuaPrint = printed.Add;
+        string ran = Eval(lua, "(function() local t = {} t[1] = t print('x', t) return 'ok' end)()");
+        engine.LuaPrint = null;
+        Check(ran == "ok" && printed.Count == 1 && printed[0] == "x \n{\n    <cycle>\n}",
+              "print of a cyclic table prints <cycle>: " +
+              (printed.Count == 1 ? printed[0].Replace("\n", "\\n") : ran));
+        // a chain whose innermost table is 63 levels down prints in full; one 64 levels down prints <too deep>
+        const string chain = "(function(n) local root = {} local t = root " +
+                             "for i = 1, n do t.n = {} t = t.n end return tostring(root) end)";
+        Check(Eval(lua, chain + "(63)") == Chain(63, Pad(63) + "{" + Pad(63) + "}"),
+              "a table 63 levels down prints in full");
+        Check(Eval(lua, chain + "(64)") == Chain(64, "<too deep>"),
+              "a table 64 levels down prints <too deep>, the levels above unchanged");
+    }
+
+    private static string Pad(int depth) => new string(' ', 4 * depth);
+
+    // lua_to_string_depth's form of a chain root.n.n...: each table at depth d one "n" key; at depth n, innermost
+    // ("\n" + its padding, unless a marker). An empty table below the top prints its padding between the braces.
+    private static string Chain(int n, string innermost)
+    {
+        string v = innermost.StartsWith("<") ? innermost : "\n" + innermost;
+        for (int d = n - 1; d >= 0; d--)
+            v = "\n" + Pad(d) + "{\n" + Pad(d + 1) + "n: " + v + "\n" + Pad(d) + "}";
+        return v;
     }
 
     private static string Eval(LuaState lua, string expr)

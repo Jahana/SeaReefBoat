@@ -1,0 +1,58 @@
+# Idol Thoughts (battlefield.idol_thoughts, Qu'Bia Arena BCNM50, Comet Orb: a plain Battlefield, index 14, 30 minutes, 6
+# players, level cap 50, the Comet Orb required with A_CRACK_HAS_FORMED and ORB_IS_CRACKED, 6 loot groups,
+# Burning_Circle the exit). A level 75 Warrior with a Comet Orb and a Chunk of Copper Ore. BC_Entrance's hooks and the
+# zone's events are An Awful Autopsy's [527] (the zone's first content: the trace's order lines). BC_Entrance's trigger:
+# the registrant brings no trade, and no fight of the zone is open to a trigger here: NO_BATTLEFIELD_ENTRY. Trades: the
+# ore alone; the orb with the ore (not exactly the orb): NO_BATTLEFIELD_ENTRY. The orb alone: the 32000 menu (options
+# 49152: index 14, and index 15, An Awful Autopsy, which wants the same orb). Updates 224 (area 0) and 228 (area 4, past
+# the zone's 3): REQS_NOT_MET ([5]); 225 (area 1): registered, entered: A_CRACK_HAS_FORMED (the orb's wear),
+# ENTERING_THE_BATTLEFIELD_FOR (index 14), MEMBERS_OF_YOUR_PARTY (6: the content's maxPlayers),
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the orb kept (it wears: no tradeComplete). Finished: in the arena. The first tick:
+# the effects 143 (level restriction) and 254 (the battlefield). Perfect Dodge, Invincible and Elemental Sforzo (GM
+# effects 49, 50, 522), given in the arena, keep the char alive (test setup). Killed: the Fire, Water, Wind and Earth
+# Golems (17621122-25, the essential group, one superlinked party); the last death: the group's allDeath
+# (handleAllMonstersDefeated): arena 1's Armoury Crate (Armoury_Crate+58) put in the battlefield and shown, its
+# ON_TRIGGER listener added (the crate shows at its trigger: the harness sends no position between steps). The crate
+# opened: handleLootRolls, one roll per group on the seeded RNG (the picks as recorded): 12000 gil (one player: all of
+# it, 1000 -> 13000), then 6 items by addTreasure in group order, each lotted to the lone char at once: Golem Shard,
+# Chunk of Mythril Ore, Chunk of Mythril Ore, Oblation Abjuration, Kakanpu, Scroll of Quake. WON, the cutscene timer 5.
+# At the sixth tick the cleanup: 32001 (1,1800,0,46,206,14: the area, the time limit, 0, the seconds inside, the zone,
+# the index); finished: no title, no XP (the file sets neither). The two long ticks: the won arena's cleanup, the level
+# back to 75, then out: the effects removed. Warped back by BC_Entrance, the cracked orb traded again: the framework's
+# onEntryTrade (An Awful Autopsy's hook) checks the zone's contents in order and stops at the first that requires the
+# orb with a worn message; its wear spent: ORB_IS_CRACKED (the same text as An Awful Autopsy's, which comes first in the
+# zone's order and answers for this orb: this content's own worn arm is not reached, see its coverage waiver).
+uncovered: requiredItems:worn -- the C# framework's onEntryTrade (BC_Entrance's hook, An Awful Autopsy [527], the zone's first content) checks the zone's contents in contentsByZone order and returns at the first that requires the same items with a worn message: An Awful Autopsy [527] comes before this content with the Comet Orb alone, so no trade reaches this content's worn check (the cracked orb's ORB_IS_CRACKED here is An Awful Autopsy's arm, the same text). The field is pinned by the c3 B5 data check, this content's arm alone in its zone by the c3 B5 onEntryTrade check, and the shadowing by the c3 B5 pair check
+lists QubiaArena/BC_Entrance/onTrigger QubiaArena/BC_Entrance/onTrade QubiaArena/onEventUpdate/32000 QubiaArena/onEventFinish/32000 QubiaArena/onEventFinish/32001
+char zone=QubiaArena pos=-212.2,-24.6,20.1 job=WAR lvl=75
+item CometOrb
+item ChunkOfCopperOre
+login
+trigger BC_Entrance
+trade BC_Entrance ChunkOfCopperOre x1
+trade BC_Entrance CometOrb x1 ChunkOfCopperOre x1
+trade BC_Entrance CometOrb x1
+update 32000 option=224
+update 32000 option=228
+update 32000 option=225
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+kill #17621122
+kill #17621123
+kill #17621124
+kill #17621125
+trigger Armoury_Crate+58
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000
+warp -212.2,-24.6,20.1 QubiaArena
+trade BC_Entrance CometOrb x1

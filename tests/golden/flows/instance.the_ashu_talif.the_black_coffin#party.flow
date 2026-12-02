@@ -1,0 +1,70 @@
+# The Black Coffin (ToAU 15), the instance run with a party (The Ashu Talif, instance 6000): main (the rival lines, The
+# Black Coffin current, status 1 by a GM, the coin) and bob (the same mission, status 0, no coin), level 75 Warriors by
+# the Cutter; main invites bob, bob accepts. The Cutter plays 221 for main; its update (xi.instance.onEventUpdate) asks
+# the instance's entryRequirements of bob: the mission but no coin, refused: MEMBER_NO_REQS (Arrapago Reef's text) and
+# instanceEntry 1; 221 finished on option 0. Bob given the coin (a GM): the Cutter again, bob's entryRequirements allows
+# him and the instance is requested; the run made: xi.instance.onInstanceCreatedCallback releases bob and plays him the
+# member event 222 (6), sets him on the run, instanceEntry 4 for each; onInstanceCreated spawns Gessho and wave 1. 221's
+# finish on option 4 sends both into The Ashu Talif (setPos; bob's 222 still open). The registrations
+# (afterInstanceRegister): each coin fades and is taken, TIME_TO_COMPLETE 30 for each. GM effects keep both alive (test
+# setup). Wave 1 killed with no killer (each death adds 1 progress); at 5 wave 2 spawns; three 5 s ticks: the Captain's
+# texts at 10 s and 12 s, to both chars. The Captain killed by main (his script completes the run at 20% HP): Gessho's
+# text, the instance's onInstanceComplete: 102 for both, status 2 for main only (bob's status is 0). Main's 102 finish,
+# then bob's (the zone's): both sent to Arrapago Reef. Main's login plays the mission's 9 (left open), finished: status
+# 3; bob's login plays nothing (status 0).
+lists ArrapagoReef/onZoneIn/1 ArrapagoReef/onEventFinish/9
+char zone=ArrapagoReef pos=-463.026,-2,-394.478 job=WAR lvl=75 nation=1
+char bob zone=ArrapagoReef pos=-463.026,-2,-392.478 job=WAR lvl=75 nation=1
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Toau TheBlackCoffin current
+keyitem EphramadianGoldCoin
+bob: mission Asa BurgeoningDread current
+bob: mission Acp ACrystallineProphecyFin current
+bob: mission Rov ARhapsodyForTheAges current
+bob: mission Soa Abomination current
+bob: mission Toau TheBlackCoffin current
+login
+bob: login
+missionstatus Toau 1
+invite bob
+bob: accept
+trigger Cutter
+update 221 option=0
+finish option=0
+bob: keyitem EphramadianGoldCoin
+trigger Cutter
+update 221 option=0
+tick 1000
+update 221 option=0
+tick 1000
+tick 1000
+finish option=4
+tick 400
+login
+bob: login
+tick 3000
+effect 49
+effect 50
+effect 522
+bob: effect 49
+bob: effect 50
+bob: effect 522
+kill #17022980 nokiller
+kill #17022981 nokiller
+kill #17022982 nokiller
+kill #17022983 nokiller
+kill #17022984 nokiller
+tick 5000
+tick 5000
+tick 5000
+kill #17022985
+tick 1000
+finish
+bob: finish
+tick 400
+login open
+bob: login
+finish

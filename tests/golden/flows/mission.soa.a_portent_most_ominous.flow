@@ -1,0 +1,21 @@
+# A Portent Most Ominous (SoA 5-1-3, mission.soa.a_portent_most_ominous): a level 99 Warrior in Western Adoulin (the
+# rival lines, A Portent Most Ominous current). Levil plays 40 (256, 0, 256; no Levil.lua, no default action). A GM warp
+# to Leafallia: no zone-in event. The Aged Stump plays 10 (281, 3447009, 1756, 0, 13991935, 5668390, 4095, 131184; the
+# zone's default RINGS_TOO_NUMEROUS does not play), whose finish completes the mission (the Sky-Blue Pome, then the
+# Sun-Yellow Pome, KEYITEM_OBTAINED each; Yggdrasil Beckons current). The Aged Stump then answers with Yggdrasil
+# Beckons' handler (SoA 5-2, still Lua): both pomes held, it gives nothing and answers noAction (an event release, no
+# event).
+lists WesternAdoulin/Levil/onTrigger Leafallia/Aged_Stump/onTrigger Leafallia/onEventFinish/10
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa APortentMostOminous current
+login
+trigger Levil                           # 40
+finish
+warp -25.7,-2,33.5 Leafallia
+trigger Aged_Stump                      # 10
+finish                                  # completed: the two pomes, Yggdrasil Beckons current
+trigger Aged_Stump                      # Yggdrasil Beckons' noAction (a release)
+finish-if-event

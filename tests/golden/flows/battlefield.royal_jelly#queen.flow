@@ -1,0 +1,40 @@
+# Royal Jelly (battlefield.royal_jelly): the first essential group, the Queen Jelly (spawned false). A level 75 Warrior
+# with a Star Orb. BC_Entrance's hooks and the zone's events are 3, 2, 1...'s [69] (the zone's first content: the
+# trace's order lines). The orb traded: the menu; 209 (area 1): registered, entered: A_CRACK_HAS_FORMED (the orb's
+# wear), ENTERING_THE_BATTLEFIELD_FOR (index 13), MEMBERS_OF_YOUR_PARTY (3: the content's maxPlayers),
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (15), the level restricted to 40. Finished: in the arena. The first tick: the effects
+# 143 (level restriction) and 254 (the battlefield). Perfect Dodge, Invincible and Elemental Sforzo (GM effects 49, 50,
+# 522), given in the arena, keep the char alive (test setup). A GM's SpawnMob of the Queen (QUEEN_JELLY, 17367173): in
+# play the Princess Jellies' onMobFight spawns her with their HP once every live Princess stands in the arena's centre
+# (Princess_Jelly.lua:132-150), which no statement drives. Killed: the Queen; her death is the first essential group's
+# allDeath (handleAllMonstersDefeated), the eight Princesses still alive: arena 1's Armoury Crate (Armoury_Crate+93) put
+# in the battlefield and shown, its ON_TRIGGER listener added. The crate opened: handleLootRolls, one roll per group on
+# the seeded RNG (the picks as recorded): 5000 gil (one player: all of it, 1000 -> 6000), then 7 items by addTreasure in
+# group order, each lotted to the lone char at once: Archers Ring, Sealed Mace, Mana Ring, Scroll of Refresh, Scroll of
+# Erase, Vial of Slime Oil, Vial of Slime Oil. WON, the cutscene timer 5. At the sixth tick the cleanup: 32001
+# (1,900,0,16,144,13: the area, the time limit, 0, the seconds inside, the zone, the index); finished: no title, no XP
+# (the file sets neither). The two long ticks: the won arena's cleanup, the level back to 75, then out: the effects
+# removed.
+lists WaughroonShrine/BC_Entrance/onTrigger WaughroonShrine/BC_Entrance/onTrade WaughroonShrine/onEventUpdate/32000 WaughroonShrine/onEventFinish/32000 WaughroonShrine/onEventFinish/32001
+char zone=WaughroonShrine pos=-338.1,104.3,-260.3 job=WAR lvl=75
+item StarOrb
+login
+trade BC_Entrance StarOrb x1
+update 32000 option=209
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+spawn QUEEN_JELLY
+kill QUEEN_JELLY
+trigger Armoury_Crate+93
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000

@@ -1,0 +1,37 @@
+# For Whom Do We Toil?, failCount 3 and the library: a level 99 Warrior logging in to Rala Waterways (the rival lines,
+# For Whom Do We Toil? current, the mission's failCount 3). The login's zone-in plays 356, finished: status 1. At
+# failCount 3 Sluice Gate #6's mission handler answers nil: DefaultActions' NOTHING_HAPPENS. A rezone at status 1: no
+# zone-in event. A GM warp to the Celennia Memorial Library: Yefafa plays 1 and History 1003 (1) (events); 1003's update
+# on option 0 does nothing, on option 1 (failCount 3) clears failCount, sets the Timer to 8001 (tomorrow) and updates
+# the event with 284. History again, option 1 at failCount 0: the update with 284 only. A GM warp back to Rala Waterways
+# (status 1: no zone-in event): the Timer to come, the gate shows NOTHING_HAPPENS. The Timer 8000 (a GM: today): 343,
+# finished on option 0: completed (the key item, Aiming for Ygnas current).
+lists RalaWaterways/onZoneIn/1 RalaWaterways/Sluice_Gate_6/onTrigger RalaWaterways/onEventFinish/356 RalaWaterways/onEventFinish/343 CelenniaMemorialLibrary/Yefafa/onTrigger CelenniaMemorialLibrary/History/onTrigger CelenniaMemorialLibrary/onEventUpdate/1003
+char zone=RalaWaterways pos=-561.5,-5.768,61.5 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa ForWhomDoWeToil current
+charvar Mission[12][23]failCount 3
+login open                              # status 0: 356
+finish                                  # status 1
+trigger Sluice_Gate_6                   # failCount 3
+finish-if-event
+rezone open                             # status 1: no zone-in
+finish-if-event
+warp -115,-2.15,-93 CelenniaMemorialLibrary
+trigger Yefafa                          # 1
+finish                                  # nothing
+trigger History                         # 1003 (1)
+update 1003 option=0                    # nothing
+update 1003 option=1                    # failCount 3: failCount 0, Timer 8001, updateEvent 284
+finish                                  # nothing
+trigger History                         # 1003 (1)
+update 1003 option=1                    # failCount 0: updateEvent 284
+finish                                  # nothing
+warp -561.5,-5.768,61.5 RalaWaterways                  # status 1: no zone-in
+trigger Sluice_Gate_6                   # the Timer tomorrow
+finish-if-event
+charvar Mission[12][23]Timer 8000       # a GM: today
+trigger Sluice_Gate_6                   # 343
+finish option=0                         # completed

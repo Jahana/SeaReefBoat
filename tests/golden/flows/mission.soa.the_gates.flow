@@ -1,0 +1,30 @@
+# The Gates (SoA 4-3-0, mission.soa.the_gates): a level 99 Warrior in Western Adoulin (the rival lines, The Gates
+# current), without the Tuft of Golden Fur. Levil plays 165 (no Levil.lua, no default action). A GM warp to Woh Gates at
+# Status 0: no zone-in event. The Large Animal Track gives the Tuft of Golden Fur (KEYITEM_OBTAINED) and plays no event;
+# again, the tuft held: an event release only (no npc Lua and no default action for it). The Status var 1 (a GM: what
+# 1000's finish writes, which no play reaches; the uncovered: line); a GM warp into Woh Gates again: the zone-in plays
+# 9, whose finish completes the mission (the title Ulbukan Understudy, Morimar current, the Status var cleared). A GM
+# warp to Western Adoulin: Levil plays Morimar's 165.
+lists WesternAdoulin/Levil/onTrigger WohGates/Large_Animal_Track/onTrigger WohGates/onZoneIn/1
+lists WohGates/onEventFinish/9
+uncovered: 1/-/onEventFinish:1000 -- no script starts 1000 in Cirdas Caverns [U]: scripts/zones/Cirdas_Caverns_U holds only IDs.lua and a Zone.lua that starts no event, xi.instance's registry for the zone is empty (scripts/globals/instance.lua:263-266; The Gates' entry is commented out under Rala Waterways [U] at :240), no C# content and no module names the zone, and the C++ queues an event only from the Lua binding (CCharEntity::queueEvent, called from lua_base_entity.cpp:1288 alone); no statement starts an event by id. The finish's body (Status 1, the setPos to Woh Gates) is pinned by the fake check c3 S6 thegates: 1000's finish in tests/XI.Verify.Quests/C3SoaS6.cs
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa TheGates current
+login
+trigger Levil                           # 165
+finish
+warp 463.6,10.38,172.5 WohGates open                 # Status 0: nothing
+finish-if-event
+trigger Large_Animal_Track              # the tuft given, no event
+finish-if-event
+trigger Large_Animal_Track              # the tuft held: a release only
+finish-if-event
+charvar Mission[12][82]Status 1         # a GM: the unsent 1000's write
+warp 463.6,10.38,172.5 WohGates open                 # 9
+finish                                  # completed: Ulbukan Understudy, Morimar current
+warp -85,3.35,12.6 WesternAdoulin
+trigger Levil                           # Morimar's 165
+finish

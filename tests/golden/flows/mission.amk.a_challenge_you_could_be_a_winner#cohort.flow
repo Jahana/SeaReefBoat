@@ -1,0 +1,31 @@
+# AMK 13 current, progress 4, the Festival Souvenir Kupon: part 5 in Castle Zvahl Keep. With no cohort a Craggy Pillar
+# sends NOTHING_OUT_OF_ORDINARY (6568). The Ominous Pillar rolls a cohort onto itself and plays 100 (1, cohort - 1):
+# option 0 keeps nothing, so it rolls again (2 here); option 1 saves the cohort (cohortIdx 2); then 100 (2, 1). Each
+# Craggy Pillar plays its event (101-104) with right or wrong, its cohort, 1, its place and the cohort - 1; 104's
+# finish on option 1 gives the Mega Bonanza Kupon (6557), clears the cohort, sets progress 5 and takes the Festival
+# Kupon. The rival lines (ASA, RoV, SoA, ACP) keep the other logs' first missions quiet.
+char zone=CastleZvahlKeep pos=-5,-1.5,-23.6 job=WAR lvl=75
+mission Asa BurgeoningDread current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Amk AChallengeYouCouldBeAWinner current
+charvar Mission[10][12]progress 4
+keyitem FestivalSouvenirKupon
+login
+trigger Craggy_Pillar                   # no cohort: NOTHING_OUT_OF_ORDINARY
+finish-if-event
+trigger Ominous_Pillar                  # 100 (1, rolled)
+finish option=0                         # not saved
+trigger Ominous_Pillar                  # 100 (1, rolled again)
+finish option=1                         # saved
+trigger Ominous_Pillar                  # 100 (2)
+finish option=1
+trigger Craggy_Pillar                   # 101
+finish option=0
+trigger Craggy_Pillar+1                 # 102
+finish option=0
+trigger Craggy_Pillar+2                 # 103
+finish option=0
+trigger Craggy_Pillar+3                 # 104
+finish option=1                         # the mega bonanza kupon, progress 5

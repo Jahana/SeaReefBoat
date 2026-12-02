@@ -1,0 +1,59 @@
+# Shattering Stars (NIN) (battlefield.shattering_stars_nin#areas, Chamber of Oracles): four chars, each a level 66
+# Ninja at level cap 70, Shattering Stars accepted with Quest[3][132]tradedTestimony 1 (GMs), one Ninja's Testimony;
+# one player to a battlefield. main enters area 1 (49), bob area 2 (50), cat area 3 (51), each by the testimony:
+# TESTIMONY_WEARS (3 shown, 2 left). dan's trade with all three areas taken: NO_BATTLEFIELD_ENTRY 7255, no menu. bob's
+# MAAT+4 brought to 1 HP (unkillable): in the kill step his mob script's YOU_DECIDED_TO_SHOW_UP and
+# THAT_LL_HURT_IN_THE_MORNING; at the second 1 s tick YOUVE_COME_A_LONG_WAY and 32001 (2,600,0,6,168,3: area 2, 6 s
+# inside, index 3). bob finishes it: the battlefield's onEventFinishWin (nothing shown), then the quest's 32001
+# (jeuno.shattering_stars, C#; battlefieldWin 195): a Scroll of Instant Warp (ITEM_OBTAINED), Prog 13 (the job),
+# maatsCap 4096, no new title (Maat Masher, 454, came as he yielded, from his mob script: Maat_nin.lua:135,
+# players[1]:addTitle). cat's MAAT+5 brought to 1 HP (unkillable): in the kill step his mob script's
+# NOW_THAT_IM_WARMED_UP, YOU_DECIDED_TO_SHOW_UP, THAT_LL_HURT_IN_THE_MORNING, YOUVE_COME_A_LONG_WAY and
+# NOW_THAT_IM_WARMED_UP, and 32001 (3,600,0,10,168,3: area 3, 10 s inside, index 3). cat finishes it: the battlefield's
+# onEventFinishWin (nothing shown), then the quest's 32001 (jeuno.shattering_stars, C#; battlefieldWin 195): a Scroll
+# of Instant Warp (ITEM_OBTAINED), Prog 13 (the job), maatsCap 4096, no new title (Maat Masher, 454, came as he
+# yielded, from his mob script: Maat_nin.lua:135, players[1]:addTitle).
+lists ChamberOfOracles/SC_Entrance/onTrade ChamberOfOracles/onEventUpdate/32000 ChamberOfOracles/onEventFinish/32000 ChamberOfOracles/onEventFinish/32001
+char zone=ChamberOfOracles pos=-218.6,-1.9,23.0 job=NIN lvl=66
+char bob zone=ChamberOfOracles pos=-218.6,-1.9,23.0 job=NIN lvl=66
+char cat zone=ChamberOfOracles pos=-218.6,-1.9,23.0 job=NIN lvl=66
+char dan zone=ChamberOfOracles pos=-218.6,-1.9,23.0 job=NIN lvl=66
+levelcap 70
+quest Jeuno.ShatteringStars accepted
+charvar Quest[3][132]tradedTestimony 1
+item NinjasTestimony
+bob: levelcap 70
+bob: quest Jeuno.ShatteringStars accepted
+bob: charvar Quest[3][132]tradedTestimony 1
+bob: item NinjasTestimony
+cat: levelcap 70
+cat: quest Jeuno.ShatteringStars accepted
+cat: charvar Quest[3][132]tradedTestimony 1
+cat: item NinjasTestimony
+dan: levelcap 70
+dan: quest Jeuno.ShatteringStars accepted
+dan: charvar Quest[3][132]tradedTestimony 1
+dan: item NinjasTestimony
+login
+bob: login
+cat: login
+dan: login
+trade SC_Entrance NinjasTestimony x1
+update 32000 option=49
+finish
+bob: trade SC_Entrance NinjasTestimony x1
+bob: update 32000 option=50
+bob: finish
+cat: trade SC_Entrance NinjasTestimony x1
+cat: update 32000 option=51
+cat: finish
+dan: trade SC_Entrance NinjasTestimony x1
+dan: finish-if-event
+bob: kill MAAT+4
+tick 1000
+tick 1000
+bob: finish
+bob: finish-if-event
+cat: kill MAAT+5
+cat: finish
+cat: finish-if-event

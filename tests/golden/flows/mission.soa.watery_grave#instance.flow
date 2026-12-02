@@ -1,0 +1,42 @@
+# Watery Grave (SoA 5-3-2, mission.soa.watery_grave#instance): the Behind the Sluices instance run to its end. A level
+# 99 Warrior by the Antiquated Sluice Gate in Rala Waterways (the rival lines, Watery Grave current), holding the
+# Waterway Facility Crank and the Ash Runic Board; SoA status 2 (a GM: the instance's registry reads it). The gate's own
+# script (xi.instance) plays 5511 (258, 8); its two updates on option 0 request the instance and the ticks create it
+# (0x0BF); the finish on 8 sends the char into Rala Waterways [U] (a setPos: the next tick zones it out); the login is
+# the zone-in, at the instance's entry; the registration takes the crank (KEYITEM_LOST). The four enemies killed (the
+# Keeper, Mistdagger and the two Briars): the fourth kill completes the instance, and its onInstanceComplete starts 1000
+# (a 0x032; a second start in the same step is refused, the step's expect-error; it sets no SoA status 3, Behind the
+# Sluices not being current). 1000's finish on option 1 runs the mission's handler: Status 1 and the char sent to Rala
+# Waterways (a setPos; Rala Waterways [U]'s Zone.lua acts on option 0 only). The login there is the zone-in: at Status 1
+# it plays 375 (left open), whose finish completes the mission (Blood for Blood current; the SoA status back to 0) and
+# then takes the blank board (KEYITEM_LOST: not held, sent all the same), gives the Aged Undying Naakual Crest and
+# Teodor's Blood Sigil, sends THREE_BLOOD_SIGILS_PULSE and gives the Crystallized Psyche.
+lists RalaWaterwaysU/onEventFinish/1000 RalaWaterways/onZoneIn/1 RalaWaterways/onEventFinish/375
+char zone=RalaWaterways pos=-530,-7,61 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa WateryGrave current
+keyitem WaterwayFacilityCrank
+keyitem AshRunicBoard
+login
+missionstatus Soa 2                     # a GM: Behind the Sluices' registry reads it
+trigger Antiquated_Sluice_Gate          # its script: 5511 (258, 8)
+update 5511 option=0                    # the instance requested
+tick 1000                               # the instance created
+update 5511 option=0
+tick 1000
+tick 1000
+finish option=8                         # into Rala Waterways [U] (a setPos)
+tick 400
+login                                   # the zone-in, at the entry position
+tick 3000                               # the registration: the crank lost
+walk -110,-6.3,-350                     # by the enemies
+kill #17838147                          # The Keeper
+kill #17838148                          # Mistdagger
+kill #17838149                          # The Briars (elvaan)
+kill #17838150 expect-error "tried to start event 1000 while already in it"
+finish option=1                         # 1000: Status 1, setPos to Rala Waterways
+tick 400
+login open                              # Status 1: 375
+finish                                  # completed

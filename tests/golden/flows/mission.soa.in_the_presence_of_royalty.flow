@@ -1,0 +1,21 @@
+# In the Presence of Royalty (SoA 2-2-2, mission.soa.in_the_presence_of_royalty): a level 99 Warrior in Yorcia Weald
+# (the rival lines, In the Presence of Royalty current), without Yorcia's Tear. Pellucid Afflusion answers nothing
+# (section 2 off; no script). The Ergon Locus ??? gives Yorcia's Tear (KEYITEM_OBTAINED 6398, the key item action);
+# again, nothing (section 1 off). Pellucid Afflusion plays 2 (263), whose finish completes the mission: Rosulatia's
+# Pome (6398), the title Queen's Confidante, The Twin World Trees current; then The Twin World Trees' Timer var 8001
+# (tomorrow). Pellucid Afflusion again: nothing.
+lists YorciaWeald/Ergon_Locus_qm/onTrigger YorciaWeald/Pellucid_Afflusion/onTrigger YorciaWeald/onEventFinish/2
+char zone=YorciaWeald pos=171.8,0.2,50 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa InThePresenceOfRoyalty current
+login
+trigger Pellucid_Afflusion              # no tear: nothing
+finish-if-event                         # nothing open
+trigger Ergon_Locus_qm                  # Yorcia's Tear
+trigger Ergon_Locus_qm                  # the tear held: nothing
+trigger Pellucid_Afflusion              # 2 (263)
+finish                                  # completed, the Twin World Trees Timer 8001
+trigger Pellucid_Afflusion              # The Twin World Trees current: nothing
+finish-if-event                         # nothing open

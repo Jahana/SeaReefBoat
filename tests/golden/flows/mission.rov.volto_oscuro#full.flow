@@ -1,0 +1,21 @@
+# Volto Oscuro (RoV 1-17) with a full bag. A level 75 Warrior of Bastok with it current by the Oaken Door, the bag
+# filled (a GM). _700: 279 (option 7 0); finished: the completion fails (ITEM_CANNOT_BE_OBTAINED for the Cipher: Zeid
+# II): hasSeenEvent 1. _700 again (hasSeenEvent 1): the completion fails again (ITEM_CANNOT_BE_OBTAINED), noAction (the
+# Lua return true, no event). The bag emptied (a GM). _700: the completion succeeds (the cipher; Ring My Bell current,
+# the var cleared) and the same talk then plays Ring My Bell's 284 (the lookup reads Ring My Bell's section after Volto
+# Oscuro's handler ran: its 284 at priority 1005 beats noAction); finished: Ring My Bell completes (Spirits Awoken
+# current). _700: no RoV handler: its DefaultActions DOOR_IS_LOCKED.
+lists Norg/_700/onTrigger Norg/onEventFinish/279
+char zone=Norg pos=98,-7,-12 job=WAR lvl=75 nation=1
+mission Rov VoltoOscuro current
+login
+fill-inventory                           # a GM
+trigger _700                             # 279
+finish                                   # no room: ITEM_CANNOT_BE_OBTAINED, hasSeenEvent 1
+trigger _700                             # ITEM_CANNOT_BE_OBTAINED, noAction
+finish-if-event
+free-inventory                           # a GM
+trigger _700                             # completed (Ring My Bell current), then Ring My Bell's 284
+finish-if-event                          # Ring My Bell completed
+trigger _700                             # DOOR_IS_LOCKED
+finish-if-event

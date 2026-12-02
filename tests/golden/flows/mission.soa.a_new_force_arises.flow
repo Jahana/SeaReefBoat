@@ -1,0 +1,85 @@
+# A New Force Arises (SoA 4-3-2, mission.soa.a_new_force_arises): a level 99 Warrior in Western Adoulin (the rival
+# lines, A New Force Arises current), no scale. Levil plays 165 (no Levil.lua, no default action). A GM warp to the
+# Celennia Memorial Library (no scale): no zone-in event. A GM warp to Kamihr Drifts: the Alpine Trail (no scale)
+# answers with the zone's default PATH_SEEMS_TO_LEAD. A GM warp to Outer Ra'Kaznar: the _7mw plays 51 (274, 300, 200,
+# 100, -307960, 234, 582330, 8), whose finish gives the Sunkissed Scale (KEYITEM_OBTAINED) and HAVE_FOUND_SCALES (1);
+# again, the scale held: the zone's default DOOR_TIGHTLY_SEALED. Back to Kamihr Drifts: the Alpine Trail (one scale,
+# Option bit 1 clear) plays 55, finished on 0: nothing; 55 again, finished on 1: the char sent to Mount Kamihr (a
+# setPos; the login is the zone-in): the zone-in (one scale) plays 4 (left open); its update on 0 sends nothing, on 1
+# the 05C [8,23,1756,0,0,1]; its finish sets the Option var's bit 1 (2) and sends the char to Kamihr Drifts (the login,
+# no event). The Alpine Trail (one scale, bit 1 set): PATH_SEEMS_TO_LEAD. A GM warp to the library (one scale, bit 0
+# clear): the zone-in plays 6, whose finish sets bit 0 (Option 3). Out to Western Adoulin and back (bit 0 set): no
+# zone-in event. A GM warp by Effigy of Sealing 1: 52 (274, 300, 200, 100, 239663, 663, 250000, 0), whose finish gives
+# the Moontouched Scale and HAVE_FOUND_SCALES (2); again: the zone's default EERIE_GLOW_PENETRATES. By Effigy of Sealing
+# 2: 53 (274, 300, 200, 100, 289440, 1681, 568030, 0), whose finish gives the Starblessed Scale, HAVE_FOUND_SCALES (3)
+# and SOOTHING_SIGH_FALLS; again: EERIE_GLOW_PENETRATES. Kamihr Drifts: the Alpine Trail (three scales) plays 56 (267,
+# 80, 6, 3, 0, 1, 5, 0), finished on 1: the char sent to Mount Kamihr; the zone-in (three scales) plays 5; its update on
+# 1 sends the 05C [282,2935914,1756,0,0,1]; its finish takes the three scales (LOST_KEYITEM each, in that order),
+# completes the mission (the World Tree Sapling, KEYITEM_OBTAINED; The Sacred Sapling current, the Option var cleared)
+# and sends the char to Kamihr Drifts (the login, no event). A GM warp to Western Adoulin: Levil plays The Sacred
+# Sapling's 165.
+lists WesternAdoulin/Levil/onTrigger KamihrDrifts/Alpine_Trail/onTrigger KamihrDrifts/onEventFinish/55
+lists KamihrDrifts/onEventFinish/56 CelenniaMemorialLibrary/onZoneIn/1 CelenniaMemorialLibrary/onEventFinish/6
+lists MountKamihr/onZoneIn/1 MountKamihr/onEventUpdate/4 MountKamihr/onEventFinish/4 MountKamihr/onEventUpdate/5
+lists MountKamihr/onEventFinish/5 OuterRakaznar/_7mw/onTrigger OuterRakaznar/Effigy_of_Sealing_1/onTrigger
+lists OuterRakaznar/Effigy_of_Sealing_2/onTrigger OuterRakaznar/onEventFinish/51 OuterRakaznar/onEventFinish/52
+lists OuterRakaznar/onEventFinish/53
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa ANewForceArises current
+login
+trigger Levil                           # 165
+finish
+warp -115,-2.15,-93 CelenniaMemorialLibrary open # no scale: nothing
+finish-if-event
+warp -12,-1.05,488.86 KamihrDrifts
+trigger Alpine_Trail                    # no scale: PATH_SEEMS_TO_LEAD (DefaultActions)
+finish-if-event
+warp 198.5,58,-20 OuterRakaznar
+trigger _7mw                            # 51
+finish                                  # the Sunkissed Scale, HAVE_FOUND_SCALES 1
+trigger _7mw                            # the scale held: DOOR_TIGHTLY_SEALED (DefaultActions)
+finish-if-event
+warp -12,-1.05,488.86 KamihrDrifts
+trigger Alpine_Trail                    # one scale: 55
+finish option=0                         # nothing
+trigger Alpine_Trail                    # 55
+finish option=1                         # setPos to Mount Kamihr
+tick 400
+login open                              # one scale: 4
+update 4 option=0                       # nothing
+update 4 option=1                       # 05C [8,23,1756,0,0,1]
+finish                                  # Option bit 1, setPos to Kamihr Drifts
+tick 400
+login                                   # Kamihr Drifts
+trigger Alpine_Trail                    # bit 1 set: PATH_SEEMS_TO_LEAD (DefaultActions)
+finish-if-event
+warp -115,-2.15,-93 CelenniaMemorialLibrary open # one scale: 6
+finish                                  # Option bit 0
+warp -85,3.35,12.6 WesternAdoulin
+warp -115,-2.15,-93 CelenniaMemorialLibrary open # bit 0 set: nothing
+finish-if-event
+warp -494.5,-178,336 OuterRakaznar
+trigger Effigy_of_Sealing_1             # 52
+finish                                  # the Moontouched Scale, HAVE_FOUND_SCALES 2
+trigger Effigy_of_Sealing_1             # the scale held: EERIE_GLOW_PENETRATES
+finish-if-event
+warp -422.5,-178,-376 OuterRakaznar
+trigger Effigy_of_Sealing_2             # 53
+finish                                  # the Starblessed Scale, HAVE_FOUND_SCALES 3, SOOTHING_SIGH_FALLS
+trigger Effigy_of_Sealing_2             # the scale held: EERIE_GLOW_PENETRATES
+finish-if-event
+warp -12,-1.05,488.86 KamihrDrifts
+trigger Alpine_Trail                    # three scales: 56
+finish option=1                         # setPos to Mount Kamihr
+tick 400
+login open                              # three scales: 5
+update 5 option=1                       # 05C [282,2935914,1756,0,0,1]
+finish                                  # the scales taken, completed: the sapling, setPos to Kamihr Drifts
+tick 400
+login                                   # Kamihr Drifts
+warp -85,3.35,12.6 WesternAdoulin
+trigger Levil                           # The Sacred Sapling's 165
+finish

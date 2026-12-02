@@ -1,0 +1,15 @@
+# Pulling the Strings (battlefield.pulling_the_strings, Mine Shaft #2716, the key item SHAFT_GATE_OPERATING_DIAL). The
+# entry NPC's trigger and the zone's battlefield events are Automaton Assault's [740] (Lua when recorded, C# since
+# B7), the zone's first content (the trace's order lines). A Dancer (job 19) refused: a level 75 Dancer with the Shaft
+# Gate Operating Dial triggers _0d0 (the menu); the update with area 1: onEntryEventUpdate refuses DNC and later
+# (REQS_NOT_MET, the file's own refusal: nothing registered, the key item kept); _0d0 triggered again: the menu again.
+# Step by step: trigger _0d0: event 32000 (0,0,0,24). update 32000 option=49: REQS_NOT_MET ([5]). trigger _0d0: event
+# 32000 (0,0,0,24).
+lists MineShaft2716/_0d0/onTrigger MineShaft2716/onEventUpdate/32000 MineShaft2716/onEventFinish/32000 MineShaft2716/onEventFinish/32001
+char zone=MineShaft2716 pos=-93.657,-120,-583.561 job=DNC lvl=75
+keyitem ShaftGateOperatingDial
+login
+trigger _0d0
+update 32000 option=49
+finish
+trigger _0d0

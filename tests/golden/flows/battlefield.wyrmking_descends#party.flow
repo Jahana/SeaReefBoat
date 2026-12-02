@@ -1,0 +1,36 @@
+# The Wyrmking Descends (battlefield.wyrmking_descends, Riverne Site #B01, the item MONARCHS_ORB traded). The entry
+# NPC's trigger and the zone's battlefield events are Storms of Fate's [896] (C#), the zone's first content (the
+# trace's order lines). entryRequirement as no registrant. main (Storms of Fate completed) invites bob (accepted, not
+# completed) and cat (completed, no orb); main trades the orb and enters area 1 (the orb used up); bob triggers
+# Unstable_Displacement: the framework's onEntryTrigger finds the party's battlefield and asks checkRequirements as no
+# registrant, whose entryRequirement wants the quest completed: refused (DefaultActions.lua's SPACE_SEEMS_DISTORTED,
+# the trigger's first answer); cat triggers it: the menu, and enters the same area with no orb (no registrant needs
+# the item; battlefieldEntry heals cat, which shows nothing at full HP: a fake check pins it). Step by step: trade
+# Unstable_Displacement MonarchsOrb x1: event 32000 (0,0,0,2). update 32000 option=17: ENTERING_THE_BATTLEFIELD_FOR
+# (1); MEMBERS_OF_YOUR_ALLIANCE (18); TIME_LIMIT_FOR_THIS_BATTLE_IS (60); the update [2,1,0,3600]; the traded item
+# used up: Monarchs Orb. bob: trigger Unstable_Displacement: SPACE_SEEMS_DISTORTED (DefaultActions.lua). cat: trigger
+# Unstable_Displacement: event 32000 (0,0,0,2). cat: update 32000 option=17: ENTERING_THE_BATTLEFIELD_FOR (1);
+# MEMBERS_OF_YOUR_ALLIANCE (18); TIME_LIMIT_FOR_THIS_BATTLE_IS (60); the update [2,1,0,3600].
+lists RiverneSiteB01/Unstable_Displacement/onTrigger RiverneSiteB01/Unstable_Displacement/onTrade RiverneSiteB01/onEventUpdate/32000 RiverneSiteB01/onEventFinish/32000 RiverneSiteB01/onEventFinish/32001
+char zone=RiverneSiteB01 pos=-611.3,1.8,693.2 job=WAR lvl=75
+char bob zone=RiverneSiteB01 pos=-611.3,1.8,693.2 job=WAR lvl=75
+char cat zone=RiverneSiteB01 pos=-611.3,1.8,693.2 job=WAR lvl=75
+item MonarchsOrb
+quest Jeuno.StormsOfFate completed
+bob: quest Jeuno.StormsOfFate accepted
+cat: quest Jeuno.StormsOfFate completed
+login
+bob: login
+invite bob
+bob: accept
+cat: login
+invite cat
+cat: accept
+trade Unstable_Displacement MonarchsOrb x1
+update 32000 option=17
+finish
+bob: trigger Unstable_Displacement
+bob: finish-if-event
+cat: trigger Unstable_Displacement
+cat: update 32000 option=17
+cat: finish

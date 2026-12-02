@@ -1,0 +1,35 @@
+# Waking the Colossus (Aht Urhgan quest), the instance run (Nyzul Isle, instance 7702,
+# scripts/zones/Nyzul_Isle/instances/waking_the_colossus.lua): a level 75 Warrior in Alzadaal Undersea Ruins by the
+# Runic Seal (Waking the Colossus accepted at Prog 3, the Lightning Cell; GMs). The Runic Seal's own script (_20m.lua:
+# xi.instance.onTrigger, the lookup asking rows 7700, 7701 and 7702 in turn) plays 405 (60, -34, 0, 99, 5, 1, 0, 14):
+# rows 7700 and 7701 refuse (no mission current), this one's registryRequirements holds (the cell, Waking's Prog 3); the
+# eighth argument is xi.instance's getInstanceName, 0 (Divine Interference not accepted). Its update requests the
+# instance, the cancelled finish starts 116 (2); in the tick the run is made (xi.instance's callback, the instance's own
+# 405 update; onInstanceCreated: Alexander). 116's finish sends the char to Nyzul Isle (51 answered; its finish the
+# instance's onEventFinish, csid 51: nothing). The registration: TIME_TO_COMPLETE 15, the cell taken,
+# LIGHTNING_CELL_SPARKS. GM effects keep the char alive (test setup). Alexander killed (his text); his despawn adds 1:
+# the run completed; onInstanceComplete plays 1 and sets Waking's Prog 4. 1 finished: the instance's onEventFinish (csid
+# 1) sends each char of the run to Alzadaal Undersea Ruins at 180, -0.05, 20; the login's zone-in plays the quest's 307,
+# answered by the login.
+char zone=AlzadaalUnderseaRuins pos=125,-2,20 job=WAR lvl=75 nation=1
+quest AhtUrhgan.WakingTheColossus accepted
+charvar Quest[6][74]Prog 3
+keyitem LightningCell
+login
+trigger _20m
+update 405 option=0
+finish option=1073741824
+tick 1000
+finish option=1
+tick 400
+login
+tick 3000
+effect 49
+effect 50
+effect 522
+kill #17093148
+tick 15000
+tick 15000
+finish
+tick 400
+login

@@ -1,0 +1,25 @@
+# Balamor the Deathborne Xol (SoA 4-5, mission.soa.balamor_the_deathborne_xol): a level 99 Warrior in Western Adoulin
+# (the rival lines, Balamor the Deathborne Xol current), its Timer var 8001 (tomorrow: what An Emergency Convocation's
+# 1552 writes). Levil plays 40 (256, 0, 1, 975, 4063, 1999, 1999, 4; no Levil.lua, no default action). A GM warp to
+# Eastern Adoulin: Ploh Trishbahk (the Timer tomorrow) plays 1543 (257, 645960362, 4, 0, 67108863, 93232308, 3903, 0);
+# its finish does nothing (no handler). The Timer var 8000 (a GM: today): Ploh Trishbahk plays 1536 (257, 23, 2964, 0,
+# 87, 203, 1995, 0), whose finish completes the mission (Anagnorisis current, the Timer var cleared). Ploh Trishbahk
+# then plays Anagnorisis' 1553 (no necklace held), whose finish completes Anagnorisis (Just the Thing current).
+lists WesternAdoulin/Levil/onTrigger EasternAdoulin/Ploh_Trishbahk/onTrigger EasternAdoulin/onEventFinish/1536
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa BalamorTheDeathborneXol current
+charvar Mission[12][99]Timer 8001
+login
+trigger Levil                           # 40
+finish
+warp 100,-40.15,-50 EasternAdoulin
+trigger Ploh_Trishbahk                  # the Timer tomorrow: 1543
+finish
+charvar Mission[12][99]Timer 8000       # a GM: today
+trigger Ploh_Trishbahk                  # 1536
+finish                                  # completed: Anagnorisis current
+trigger Ploh_Trishbahk                  # Anagnorisis, no necklace: 1553
+finish                                  # completed: Just the Thing current

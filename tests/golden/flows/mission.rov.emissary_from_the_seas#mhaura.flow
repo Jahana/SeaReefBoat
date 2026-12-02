@@ -1,0 +1,24 @@
+# Emissary from the Seas (RoV 1-3): Mhaura's Numi Adaligo (no script; his default event 50, Mhaura/DefaultActions.lua).
+# A level 75 Warrior of Bastok with it current in Mhaura. Status 2 (a GM): the mission's progress event 50 (0, 0, 0, 0,
+# 0, 0, 0, 1); finished with 0: nothing; again, finished with 1: completed (Set Free current) and status 2 set again.
+# Current again (a GM) at status 1 (a GM, the Selbina path): the trigger's test fails and his default 50 plays (no
+# arguments); finished with 0: nothing; again, finished with 1: the mission's 50 finish (the zone's) completes it and
+# sets status 2. Set Free current: his default 50; finished with 1: nothing.
+lists Mhaura/Numi_Adaligo/onTrigger Mhaura/onEventFinish/50
+warning: lua: addMission: overwriting current mission 4 of log 13 with 3 -- a GM's addMission of Emissary from the Seas over Set Free, the current mission the completion left (ZoneHost.Progress.cs, as C++ ShowWarning)
+char zone=Mhaura pos=-75,-24,34 job=WAR lvl=75 nation=1
+mission Rov EmissaryFromTheSeas current
+login
+missionstatus Rov 2                      # a GM: the Mhaura path
+trigger Numi_Adaligo                     # status 2: 50 (0, 0, 0, 0, 0, 0, 0, 1)
+finish option=0                          # nothing
+trigger Numi_Adaligo                     # 50 again
+finish option=1                          # completed (Set Free current); status 2
+mission Rov EmissaryFromTheSeas current  # a GM
+missionstatus Rov 1                      # a GM: the Selbina path
+trigger Numi_Adaligo                     # status 1: the default 50 (no arguments)
+finish option=0                          # nothing
+trigger Numi_Adaligo                     # the default 50
+finish option=1                          # the mission's 50 finish: completed; status 2
+trigger Numi_Adaligo                     # Set Free current: the default 50
+finish option=1                          # nothing

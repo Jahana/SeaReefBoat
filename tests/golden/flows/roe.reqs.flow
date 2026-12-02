@@ -1,3 +1,43 @@
+# Waivers come first: uncovered: is a header verb, so it must precede the login that opens the steps (the kill flow
+# below). Each waiver names a reqs key whose two arms no trace here reaches; C4Checks (XI.Verify.Quests) has them all.
+#
+# The fishing records 1023-1037 (Region: 75 catches in an xi.region with Lu Shang's rod) trigger on SUCCESSFUL_FISH,
+# which CatchFish/CatchItem (ZoneHost.Fishing.cs) fire on a landed catch. The flow harness has no verb to drive a
+# fishing catch (no 0x110 FishingAction path), so the region and rodID reqs are reached by no trace here; a real angler
+# reeling in a catch in the region with the rod equipped reaches both arms in game.
+uncovered: req:region:pass -- no fishing verb in the flow harness to drive a catch; engine fires it, C4Checks has the arm
+uncovered: req:region:fail -- no fishing verb in the flow harness to drive a catch; engine fires it, C4Checks has the arm
+uncovered: req:rodID:pass -- no fishing verb in the flow harness to drive a catch; engine fires it, C4Checks has the arm
+uncovered: req:rodID:fail -- no fishing verb in the flow harness to drive a catch; engine fires it, C4Checks has the arm
+# fishBig (small/big 1002/1003) and fishWater (salt/fresh 1008/1009) likewise ride the SUCCESSFUL_FISH payload: CatchFish
+# threads the landed fish's size (big = not FISHINGSIZETYPE_SMALL) and water_type (0 fresh, 1 salt). Same limit -- no
+# fishing verb here -- so no trace reaches either arm; a real angler landing a small/big or fresh/salt catch does.
+uncovered: req:fishBig:pass -- no fishing verb in the flow harness to drive a catch; engine threads it on the payload, C4Checks has the arm
+uncovered: req:fishBig:fail -- no fishing verb in the flow harness to drive a catch; engine threads it on the payload, C4Checks has the arm
+uncovered: req:fishWater:pass -- no fishing verb in the flow harness to drive a catch; engine threads it on the payload, C4Checks has the arm
+uncovered: req:fishWater:fail -- no fishing verb in the flow harness to drive a catch; engine threads it on the payload, C4Checks has the arm
+#
+# unityTrust is only on the 6 "Vanquish Multiple Enemies (UC)" records (3002/3011/3020/3029/3038/3047): the kill counts
+# only while the player's own Unity-leader (UC) trust is summoned (IRoeFacts.UnityTrustActive, read live at the kill).
+# The pass arm (trust out) is undrivable here: the flow harness has no verb to put a (UC) trust into a player's PTrusts
+# (cast fires a spell but the golden harness spawns no trust). The fail arm (trust not out) IS reachable -- accept one of
+# these records and land a credited kill with no trust -- but it would exercise only the false branch of a getter whose
+# true branch no trace can reach, so both arms are left to C4Checks' in-memory fake rather than carry a re-record for
+# half a getter. A real player with their Unity leader summoned reaches the pass arm in game.
+uncovered: req:unityTrust:pass -- harness cannot summon a (UC) trust into PTrusts; engine reads UnityTrustActive live, C4Checks has the arm
+uncovered: req:unityTrust:fail -- reachable (accept a UC record + credited kill, no trust) but only the false branch of a getter whose true branch no trace reaches; C4Checks has both arms
+#
+# mobLevel and alterEgo are the two reqs of the Trust Ascension Slot records (1093/1094): defeat 10 enemies of at least
+# Lv.102 (1093) / Lv.104 (1094) while at least one (1093) / two (1094) alter egos are in the party. Both arms are
+# undrivable here: the alterEgo req needs a summoned trust in PTrusts, and the flow harness has no verb to put one there
+# (same limit as unityTrust -- cast fires a spell but the golden harness spawns no trust), so no credited kill by these
+# records can satisfy the record, and the mobLevel arms (which ride the same kill) cannot be reached either. A real
+# player fighting a Lv.102+ mob with their trusts out reaches all four arms in game; C4Checks has them in-memory.
+uncovered: req:mobLevel:pass -- rides the Trust Ascension kill, blocked by the undrivable alterEgo req; engine checks mob.Level live, C4Checks has the arm
+uncovered: req:mobLevel:fail -- rides the Trust Ascension kill, blocked by the undrivable alterEgo req; engine checks mob.Level live, C4Checks has the arm
+uncovered: req:alterEgo:pass -- harness cannot summon a trust into PTrusts; engine reads AlterEgoCount live, C4Checks has the arm
+uncovered: req:alterEgo:fail -- harness cannot summon a trust into PTrusts; engine reads AlterEgoCount live, C4Checks has the arm
+
 # reqs.zone, both arms on one kill: 215 (Conflict: West Ronfaure) moves to 1/10; 217 (Conflict: East Ronfaure) does not.
 char zone=WestRonfaure pos=0,0,0 job=WAR lvl=5
 login

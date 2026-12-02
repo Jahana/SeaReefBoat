@@ -1,0 +1,30 @@
+# Welcome! To My Decrepit Domicile (AMK 4) current, a level 75 char at Upper Jeuno's Inconspicuous Door, each key item
+# a GM's (HELM gives them in play). Status 0 without the Sturdy Metal Strip: the reminder 10186; with it: 10179,
+# finished: the strip taken, status 1. Status 1 without the Piece of Rugged Tree Bark: 10187; with it: 10180,
+# finished: the bark taken, status 2. Status 2 without the Savory Lamb Roast: 10188; with it: 10181, finished: AMK 4
+# completed (Curses! A Horrifically Harrowing Hex, AMK 5, current), the roast taken. The door with AMK 5 current:
+# nothing (no script: a release). The rival lines (ASA, RoV, SoA, ACP) keep the other logs' first missions quiet.
+char zone=UpperJeuno pos=-12,0,68 job=WAR lvl=75
+mission Asa BurgeoningDread current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Amk WelcomeToMyDecrepitDomicile current
+login
+trigger Inconspicuous_Door              # status 0, no strip: 10186
+finish-if-event
+keyitem SturdyMetalStrip                # a GM
+trigger Inconspicuous_Door              # 10179
+finish                                  # status 1
+trigger Inconspicuous_Door              # status 1, no bark: 10187
+finish-if-event
+keyitem PieceOfRuggedTreeBark           # a GM
+trigger Inconspicuous_Door              # 10180
+finish                                  # status 2
+trigger Inconspicuous_Door              # status 2, no roast: 10188
+finish-if-event
+keyitem SavoryLambRoast                 # a GM
+trigger Inconspicuous_Door              # 10181
+finish                                  # AMK 4 completed
+trigger Inconspicuous_Door              # AMK 5
+finish-if-event

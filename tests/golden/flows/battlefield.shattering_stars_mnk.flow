@@ -1,0 +1,29 @@
+# Shattering Stars (MNK) (battlefield.shattering_stars_mnk, Balga's Dais): a level 66 Monk at level cap 70, Shattering
+# Stars accepted with Quest[3][132]tradedTestimony 1 (GMs), one Monk's Testimony. The testimony traded to BC_Entrance:
+# the 32000 menu (0,0,0,32: index 5). Updates: 0 ignored; 80 (area 0) and 84 (area 4): REQS_NOT_MET (5); 81 (area 1):
+# registered, entered: TESTIMONY_WEARS 7296 (the item, 3 shown, 2 left: its wear 0 -> 1), ENTERING_THE_BATTLEFIELD_FOR
+# 7610 (index 5), MEMBERS_OF_YOUR_PARTY (1), TIME_LIMIT_FOR_THIS_BATTLE_IS (10); the testimony kept. Finished: in the
+# arena. MAAT brought to 1 HP (unkillable): in the kill step his mob script's YOU_DECIDED_TO_SHOW_UP,
+# THAT_LL_HURT_IN_THE_MORNING and YOUVE_COME_A_LONG_WAY, and 32001 (1,600,0,2,146,5: area 1, 2 s inside, index 5).
+# Finished: the battlefield's onEventFinishWin (nothing shown), then the quest's 32001 (jeuno.shattering_stars, C#;
+# battlefieldWin 101): a Scroll of Instant Warp (ITEM_OBTAINED), Prog 2 (the job), maatsCap 2, the title Maat Masher
+# (454). 11 s, then 10 s: the effects 143 and 254 (the battlefield's) removed.
+uncovered: group:1:allDeath -- Maat is unkillable (Maat_mnk.lua:42, setUnkillable(true) in onMobSpawn): the kill step leaves him at 1 HP in every win of this key's flows, and his mob script wins the fight with battlefield:win() (Maat_mnk.lua:118, onMobFight below 20%); the allDeath is pinned by the c3 B1 groups check
+lists BalgasDais/BC_Entrance/onTrade BalgasDais/onEventUpdate/32000 BalgasDais/onEventFinish/32000 BalgasDais/onEventFinish/32001
+char zone=BalgasDais pos=300.4,-124.1,341.3 job=MNK lvl=66
+levelcap 70
+quest Jeuno.ShatteringStars accepted
+charvar Quest[3][132]tradedTestimony 1
+item MonksTestimony
+login
+trade BC_Entrance MonksTestimony x1
+update 32000 option=0
+update 32000 option=80
+update 32000 option=84
+update 32000 option=81
+finish
+kill MAAT
+finish
+finish-if-event
+tick 11000
+tick 10000

@@ -366,12 +366,45 @@ internal static class MutantSchema
             if (e.Parent is AssignmentExpressionSyntax asg && asg.Left == e &&
                 asg.Parent is InitializerExpressionSyntax)
                 return false;
+            // a slot the grammar requires to be a compile-time constant (or a pattern) cannot hold the switch's
+            // runtime ternary: `case (C?(3):(1)):` does not parse. Such a site is not a candidate, so it climbs to
+            // a statement around (the whole switch) or falls back.
+            if (InConstantContext(e)) return false;
             return true;
         }
         if (n is BlockSyntax b && b.Parent is BaseMethodDeclarationSyntax or AccessorDeclarationSyntax
                 or LocalFunctionStatementSyntax or AnonymousFunctionExpressionSyntax)
             return true;
         return n is StatementSyntax && n.Parent is BlockSyntax or SwitchSectionSyntax;
+    }
+
+    // an expression the grammar requires to be a compile-time constant (or a pattern), where the switch's runtime
+    // ternary (a method call) is illegal: a case label, any pattern (not its `when` guard), an attribute argument, a
+    // default parameter value, an enum member value, a goto case, or a const local's initializer. Walk out of the
+    // expression/pattern spine; leaving it at a statement or member without hitting one of these means it is free.
+    private static bool InConstantContext(ExpressionSyntax e)
+    {
+        for (SyntaxNode n = e; n != null; n = n.Parent)
+        {
+            switch (n)
+            {
+                case PatternSyntax:
+                case CaseSwitchLabelSyntax:
+                case AttributeArgumentSyntax:
+                case EnumMemberDeclarationSyntax:
+                    return true;
+                case ParameterSyntax p:
+                    return p.Default != null && p.Default.Value.FullSpan.Contains(e.FullSpan);
+                case GotoStatementSyntax g:
+                    return g.CaseOrDefaultKeyword.IsKind(SyntaxKind.CaseKeyword);
+                case LocalDeclarationStatementSyntax l when l.IsConst:
+                    return true;
+                case StatementSyntax:
+                case MemberDeclarationSyntax:
+                    return false;
+            }
+        }
+        return false;
     }
 
     // the schema file of one source file, its sites decided (null: none is a schema); the compilation keeps it
@@ -678,7 +711,7 @@ internal static class MutantSchema
         {
             members.Add(SyntaxFactory.ParseMemberDeclaration(VariantCache(type, s.M.N, name) + "\n", 0, Parse, true));
             members.Add(SyntaxFactory.ParseMemberDeclaration(
-                $"{VariantMaker(type, s.M.N, name)}\n{s.VariantInit}\n;\n", 0, Parse, true));
+                $"{VariantMaker(type, s.M.N, name)}\n{MakerBody(type, s.VariantInit)}\n;\n", 0, Parse, true));
         }
         var mods = string.Join(" ", field.Modifiers.Where(m => !m.IsKind(SyntaxKind.ReadOnlyKeyword))
             .Select(m => m.Text));
@@ -687,6 +720,18 @@ internal static class MutantSchema
         members.Add(SyntaxFactory.ParseMemberDeclaration($"{mods} {type} {name} => {pick};\n", 0, Parse, true));
         return members.Select(m => m.WithAdditionalAnnotations(new SyntaxAnnotation("var", tag)));
     }
+
+    // mutant-speed-3: a maker's body. A bare array initializer (`static readonly int[] F = { ... }`, a tuple array's
+    // `= { (..), (..) }`) is an expression only in a declaration, so the maker returns `new <the field's type> { ... }`
+    // (ThePurgation.cs's did not parse: "Invalid expression term '{'"); Fold takes it back to the bare form
+    internal static string MakerBody(string type, string init) =>
+        BareInitializer(type, init) ? $"new {type} {init}" : init;
+
+    // whether the initializer's text is a bare array initializer in a field of the type
+    private static bool BareInitializer(string type, string init) =>
+        SyntaxFactory.ParseMemberDeclaration($"static {type} __x = {init};", 0, Parse, true) is FieldDeclarationSyntax f
+        && f.Declaration.Variables.Count == 1 &&
+        f.Declaration.Variables[0].Initializer?.Value is InitializerExpressionSyntax;
 
     // the variants' member names, which the mutants mode finds by reflection (SchemaVariants)
     internal const string VariantCachePrefix = "__c", VariantMakerPrefix = "__i";
@@ -978,6 +1023,12 @@ internal static class MutantSchema
                     continue;
                 var v = keep.Declaration.Variables[0];
                 var chosen = inits.TryGetValue(n_, out var mine) ? mine : v.Initializer.Value;
+                // mutant-speed-3 (MakerBody): a maker's `new <type> { ... }` of a field whose own initializer is bare
+                // folds back to the bare initializer (a mutant that wrote the `new` form itself then fails the proof
+                // and falls back: never a wrong schema)
+                if (mine is ArrayCreationExpressionSyntax made && made.Initializer != null &&
+                    v.Initializer.Value is InitializerExpressionSyntax && made.Type.ToString() == type)
+                    chosen = made.Initializer;
                 var field = keep.WithDeclaration(keep.Declaration.WithVariables(SyntaxFactory.SingletonSeparatedList(
                     v.WithIdentifier(SyntaxFactory.Identifier(name))
                         .WithInitializer(v.Initializer.WithValue(chosen)))));

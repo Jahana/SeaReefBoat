@@ -1,0 +1,21 @@
+# Onward to Adoulin (SoA 1-3, mission.soa.onward_to_adoulin): a level 99 Warrior in Lower Jeuno with the Adoulinian
+# Charter Permit (the rival lines, Onward to Adoulin current, status 0). The Waypoint plays the mission's 10120 (a
+# progressEvent, over the Waypoint's own script); option 0 does nothing. Again, option 1: status 1 and setPos to
+# Ceizak Battlegrounds (pos_zone 261 at the next tick). The login there: the zone-in plays 3 (left open), finished:
+# the mission completed (Heartwings and the Kindhearted current).
+lists LowerJeuno/Waypoint/onTrigger LowerJeuno/onEventFinish/10120 CeizakBattlegrounds/onZoneIn/1
+lists CeizakBattlegrounds/onEventFinish/3
+char zone=LowerJeuno pos=-33,0,-29 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa OnwardToAdoulin current
+keyitem AdoulinianCharterPermit
+login
+trigger Waypoint                        # status 0: 10120
+finish option=0                         # option 0: nothing
+trigger Waypoint                        # 10120
+finish option=1                         # status 1, setPos to Ceizak Battlegrounds
+tick 400                                # the zone change
+login open                              # Ceizak Battlegrounds, status 1: 3
+finish                                  # completed: Heartwings and the Kindhearted current

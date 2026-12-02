@@ -11,10 +11,10 @@ using QC = XI.QuestContent;
 // in arming order against Lua timers of the same deadline; the timer queue clear the battlefield's end makes
 // (CBattlefield::RemoveEntity: clearTimerQueue) drops it and keeps a queued action; a despawn alone drops nothing
 // (the despawned mob still ticks) and a respawn drops both; a listener gets the engine's arguments, is replaced by
-// its identifier and removed. A test-only C# Eye of the Storm (Chamber of Oracles; its Lua file stays) runs the
-// hooks, called through its proxy (contents[198]:onBattlefieldTick) with a mob of Carpenters' Landing. When
-// Standalone ports eye_of_the_storm, this test copy collides with the port's key (as C2Battlefields.cs's does): move
-// both to a battlefield still on Lua then.
+// its identifier and removed. A test-only C# copy of the Chamber of Oracles fixture (C2Battlefields.cs, DRAGON_SCALES:
+// a constant no Lua file and no C# battlefield names, its Lua file listed from Fixtures/) runs the hooks, called
+// through its proxy (contents[201]:onBattlefieldTick) with a mob of Carpenters' Landing. Until quest rework C3 B0 the
+// copy was Eye of the Storm's, whose port would have taken its key.
 internal static partial class Program
 {
     // what the callbacks saw, in firing order; the hook's step; the mob and the char it arms on
@@ -25,12 +25,12 @@ internal static partial class Program
 
     private sealed class Pr2LiveBattlefield : BattlefieldScript
     {
-        public Pr2LiveBattlefield() : base("EYE_OF_THE_STORM")
+        public Pr2LiveBattlefield() : base(BfFixtureConst)
         {
             Data = new BattlefieldData
             {
-                ZoneId = QC.Zone.ChamberOfOracles, BattlefieldId = QC.Battlefield.EyeOfTheStorm, MaxPlayers = 6,
-                TimeLimit = 1800, Index = 6, EntryNpcs = new[] { "SC_Entrance" },
+                ZoneId = QC.Zone.ChamberOfOracles, BattlefieldId = BfFixtureId, MaxPlayers = 6,
+                TimeLimit = 1800, Index = 9, EntryNpcs = new[] { "SC_Entrance" },
                 ExitNpcs = new[] { "Shimmering_Circle" },
             };
             Seq = Data.Callback("seq", (q, a) =>
@@ -97,6 +97,10 @@ internal static partial class Program
                 case "targ":
                     pr2Live_.Add($"targ {q.Engine.GetPlayerByID(pr2Char_).TargId}");
                     break;
+                // quest rework C5 I1: the mob facet's stun (an instance script's call: The Black Coffin's wave 2)
+                case "stun":
+                    mob.Stun(5000);
+                    break;
             }
         }
     }
@@ -105,7 +109,6 @@ internal static partial class Program
     {
         Console.WriteLine("quest rework C3 PR2: a C# battlefield's deferred callbacks, live");
         ushort cl = QC.Zone.CarpentersLanding;
-        int eye = QC.Battlefield.EyeOfTheStorm;
         uint id = CharIds[0];
         NewWorld();
         zone.TestQuestScripts.Add(new Pr2LiveBattlefield());
@@ -113,7 +116,7 @@ internal static partial class Program
         var labels = new List<string>();
         zone.HandlerCalled = (k, label) =>
         {
-            if (k == QC.BattlefieldKey.EyeOfTheStorm) labels.Add(label);
+            if (k == BfFixtureKey) labels.Add(label);
         };
         Cleanup(db, id);
         Fixture(id, cl, -414.6f, 0f, -363.5f, 0);
@@ -129,8 +132,8 @@ internal static partial class Program
         {
             pr2Step_ = step;
             return Lua($"local mob = {mob} {before} " +
-                       $"xi.battlefield.contents[{eye}]:onBattlefieldTick(" +
-                       $"{{ getID = function() return {eye} end }}, 0) " +
+                       $"xi.battlefield.contents[{BfFixtureId}]:onBattlefieldTick(" +
+                       $"{{ getID = function() return {BfFixtureId} end }}, 0) " +
                        after);
         }
         string Seq() => Lua($"report(tostring({mob}:getLocalVar('seq')))");
@@ -146,7 +149,7 @@ internal static partial class Program
         Tick(1);
         Check("c3 PR2 live: a C# timer fires on the first tick past its deadline (not at 500 ms, at 501), between " +
               "the Lua timers armed before and after it",
-              $"0||123|seq bf={eye} n=7 args=1 arg2= self={eye}", $"{at500}|{Seq()}|{Seen()}");
+              $"0||123|seq bf={BfFixtureId} n=7 args=1 arg2= self={BfFixtureId}", $"{at500}|{Seq()}|{Seen()}");
         Check("c3 PR2 live: its firing reached the callback's label", "callback:seq",
               string.Join(",", labels.Where(l => l.StartsWith("callback:"))));
 
@@ -210,6 +213,17 @@ internal static partial class Program
         Check("c3 C6 live: the battlefield player's TargId is player:getTargID(), the char's targid, not its id",
               $"targ {c.TargId}|True", $"{Seen()}|{c.TargId != id}");
 
+        // quest rework C5 I1: the mob facet's Stun is mob:stun(ms), which no packet shows (The Black Coffin's wave 2 is
+        // untargetable for the same 5 s): the mob inactive (its current action 27) through the span
+        string Action() => Lua($"report(tostring({mob}:getCurrentAction()))");
+        string idle = Action() == "27" ? "27" : "not 27";
+        Hook("stun");
+        string stunned = Action();
+        Tick(4900);
+        string still = Action();
+        Check("c5 i1 live: the mob facet's Stun(5000) is mob:stun(5000): an active mob inactive (27), still at 4.9 s",
+              "not 27 27 27", $"{idle} {stunned} {still}");
+
         // a callback the battlefield did not declare: the hook's arming is refused (logged), nothing armed
         int before = log.Count;
         pr2Live_.Clear();
@@ -217,8 +231,8 @@ internal static partial class Program
         Tick(1000);
         var refused = log.Skip(before).Where(l => l.Contains("callback stray")).ToList();
         Check("c3 PR2 live: a callback not the battlefield's is refused when armed",
-              $"quests: {QC.BattlefieldKey.EyeOfTheStorm} onBattlefieldTick: callback stray is not " +
-              $"{QC.BattlefieldKey.EyeOfTheStorm}'s|",
+              $"quests: {BfFixtureKey} onBattlefieldTick: callback stray is not " +
+              $"{BfFixtureKey}'s|",
               string.Join(" | ", refused) + "|" + Seen());
         // the expected refusal leaves the log, so the suite's error checks do not count it
         for (int i = log.Count - 1; i >= before; i--)
@@ -231,7 +245,7 @@ internal static partial class Program
         Tick(200);
         var boom = log.Skip(before).Where(l => l.Contains("boom")).ToList();
         Check("c3 PR2 live: a callback that throws is logged as the battlefield's, and the next timer still fires",
-              $"quests: {QC.BattlefieldKey.EyeOfTheStorm} callback boom: boom|mark@{pr2Mob_}",
+              $"quests: {BfFixtureKey} callback boom: boom|mark@{pr2Mob_}",
               string.Join(" | ", boom) + "|" + Seen());
         for (int i = log.Count - 1; i >= before; i--)
             if (log[i].Contains("boom")) log.RemoveAt(i);

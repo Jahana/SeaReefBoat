@@ -1,0 +1,96 @@
+# The Cloister of Storms's Sugar-Coated Directive (ASA 4's fight), areas 2 and 3: a level 75 Warrior with ASA 4
+# (Sugar-Coated Directive) current, the Domina's Violet Seal and Mission[11][3]Ramuh 1. The char logs in at the
+# Cloister of Frost and warps here: of the six primes' scripts only Shiva_Prime_ASA.lua requires asa/helpers.lua,
+# whose xi.asa.helpers the other primes' onMobFight reads (the Lua's bug: without the Cloister of Frost loaded, their
+# fight raises). LP_Entrance's 32000 menu; option 66 (area 2): entered. The first tick spawns RAMUH_PRIME_ASA+1 (area
+# 2's); the GM effects keep the char up. The first kill leaves the prime at 1 HP (unkillable until its fifth Astral
+# Flow, asa/helpers.lua); after the ticks, in which it acts on the char, the second kill: its group's allDeath: WON,
+# 32001 (BattlefieldMission's win). Its finish: 400 experience. Out; a same-zone warp clears battlefieldWin. The menu
+# again; option 67 (area 3): entered; RAMUH_PRIME_ASA+2 fought the same way: WON, 32001 (with the record set by area
+# 2); its finish: no experience (once per JST day). Out: the mission's 2; its finish does nothing. The rival lines
+# (RoV, SoA, ACP) keep the other logs' first missions quiet.
+lists CloisterOfStorms/LP_Entrance/onTrigger CloisterOfStorms/onEventUpdate/32000 CloisterOfStorms/onEventFinish/32000 CloisterOfStorms/onEventFinish/32001 CloisterOfStorms/onEventFinish/2
+char zone=CloisterOfFrost pos=558.5,-0.8,600.0 job=WAR lvl=75
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Asa SugarCoatedDirective current
+keyitem DominasVioletSeal
+charvar Mission[11][3]Ramuh 1
+login
+warp 536.6,-14.9,493.0 CloisterOfStorms  # from Cloister of Frost
+trigger LP_Entrance                             # the 32000 menu
+update 32000 option=66                  # area 2
+finish
+tick 2000                               # the first tick: the group spawns
+effect 49                               # a GM: Perfect Dodge
+effect 50                               # a GM: Invincible
+effect 522                              # a GM: Elemental Sforzo
+kill RAMUH_PRIME_ASA+1                                # unkillable: 1 HP
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+kill RAMUH_PRIME_ASA+1                                # allDeath: WON
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event                         # 32001
+tick 11000
+tick 10000
+warp 536.6,-14.9,493.0 CloisterOfStorms                       # a same-zone warp: the local vars cleared
+trigger LP_Entrance                             # the 32000 menu
+update 32000 option=67                  # area 3
+finish
+tick 2000                               # the first tick: the group spawns
+effect 49                               # a GM: Perfect Dodge
+effect 50                               # a GM: Invincible
+effect 522                              # a GM: Elemental Sforzo
+kill RAMUH_PRIME_ASA+2                                # unkillable: 1 HP
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+kill RAMUH_PRIME_ASA+2                                # allDeath: WON
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event                         # 32001
+tick 11000
+tick 10000
+trigger LP_Entrance                             # battlefieldWin: the mission's 2
+finish

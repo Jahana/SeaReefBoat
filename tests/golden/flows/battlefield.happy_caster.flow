@@ -1,0 +1,44 @@
+# Happy Caster (battlefield.happy_caster, Navukgo Execution Chamber, the key item SECRET_IMPERIAL_ORDER). The entry
+# NPC's trigger and the zone's battlefield events are Achieving True Power's [1123] (C#), the zone's first content
+# (the trace's order lines). A level 75 Warrior with the Secret Imperial Order: _1s0 triggered (the 32000 menu with
+# the content's index bit; the menu holds the fights whose key item the char has); the updates with area 0, with area
+# 4 (past the zone's three) and with area 1 (registered and entered, the key item used up: IMPERIAL_ORDER_BREAKS,
+# requiredKeyItems); in the arena, the Two-faced Flan (the essential mob) killed: its death puts the area's armoury
+# crate in (it shows at its trigger, the next step: the harness sends no update between steps); the crate opened:
+# handleLootRolls, one roll per loot group on the seeded RNG (the picks as recorded), the gil to the lone char and
+# each item lotted to it at once; WON, and at the sixth tick the cleanup 32001; then the won arena's cleanup and out.
+# Warped back by a GM, _1s0 triggered again with no key item. Step by step: trigger _1s0: event 32000 (0,0,0,2).
+# update 32000 option=16: REQS_NOT_MET ([5]). update 32000 option=20: REQS_NOT_MET ([5]). update 32000 option=17:
+# IMPERIAL_ORDER_BREAKS (SECRET_IMPERIAL_ORDER); ENTERING_THE_BATTLEFIELD_FOR (1); MEMBERS_OF_YOUR_PARTY (6);
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update [2,1,0,1800]; the key item taken (chars.keyitems). tick 2000: effects
+# added: BATTLEFIELD (254). GM effects 49, 50, 522 (Perfect Dodge, Invincible, Elemental Sforzo: test setup). kill
+# #17039367: their battle messages only. trigger Armoury_Crate+6: opened: gil 1000 -> 13000; the items Icarus Wing,
+# Brass Tank, Scroll of Quake, Chocobo Egg Somewhat Warm, Chunk of Flan Meat, Crude Sword, Square of Wamoura Cloth,
+# Chunk of Luminium Ore. tick 2000: event 32001 (1,1800,0,19,64,1). tick 10000: effects removed: BATTLEFIELD (254).
+# trigger _1s0: NO_BATTLEFIELD_ENTRY; DefaultActions.lua messageSpecial -1, shown as 32767.
+lists NavukgoExecutionChamber/_1s0/onTrigger NavukgoExecutionChamber/onEventUpdate/32000 NavukgoExecutionChamber/onEventFinish/32000 NavukgoExecutionChamber/onEventFinish/32001
+char zone=NavukgoExecutionChamber pos=-598.5,8,-100 job=WAR lvl=75
+keyitem SecretImperialOrder
+login
+trigger _1s0
+update 32000 option=16
+update 32000 option=20
+update 32000 option=17
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+kill #17039367
+trigger Armoury_Crate+6
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000
+warp -598.5,8,-100 NavukgoExecutionChamber
+trigger _1s0

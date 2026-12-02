@@ -1,0 +1,50 @@
+# Light in the Darkness, the instance run at Prog 7 (Ruhotz Silvermines, instance 9300): a level 99 Warrior in Pashhow
+# Marshlands [S] by the Corroded Door (the Crystal War lines of the quest's own flows, Light in the Darkness accepted,
+# the Mine Shaft Key; GMs) at Prog 7 (what onInstanceFailure leaves). The Corroded Door's own script
+# (xi.instance.onTrigger: row 9300, this instance's registryRequirements, holds on the key) plays 3 (0, 0, 19); its
+# updates request the instance; in the tick the run is made (xi.instance.onInstanceCreatedCallback; onInstanceCreated:
+# the ten Quadav). 3's finish on option 4 sends the char into Ruhotz Silvermines (the zone's onInstanceZoneIn: the entry
+# position). The registration: the key taken, then 4 (accepted at Prog 7), finished. GM effects keep the char alive
+# (test setup). Seven Quadav killed: onInstanceComplete sets Prog 5 (from 7) and plays 10000, then completes again each
+# second (10000 refused while open: the expect-errors). 10000 finished: the char sent to Pashhow Marshlands [S]; the
+# login's zone-in plays 902, answered: Prog 6.
+lists PashhowMarshlandsS/onZoneIn/1
+char zone=PashhowMarshlandsS pos=-383,21.97,456.359 job=WAR lvl=99
+quest CrystalWar.TheFightingFourth completed
+quest CrystalWar.BetterPartOfValor completed
+quest CrystalWar.FiresOfDiscontent completed
+mission Wotg BackToTheBeginning completed
+mission Wotg CaitSith current
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+quest CrystalWar.LightInTheDarkness accepted
+charvar Quest[7][19]Prog 7
+keyitem MineShaftKey
+login
+trigger Corroded_Door
+update 3 option=0
+tick 1000
+update 3 option=0
+tick 1000
+tick 1000
+finish option=4
+tick 400
+login
+tick 3000
+finish
+effect 49
+effect 50
+effect 522
+kill #17158192
+kill #17158193
+kill #17158194
+kill #17158195
+kill #17158196
+kill #17158197
+kill #17158198 expect-error "tried to start event 10000 while already in it"
+tick 1000 expect-error "tried to start event 10000 while already in it"
+finish
+tick 400
+login

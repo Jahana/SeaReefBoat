@@ -1,0 +1,20 @@
+# Ever Forward (RoV 2-7) with a full bag: a level 75 Warrior of Bastok in Whitegate with it current, ToAU Royal
+# Puppeteer (11), the bag filled (a GM). Imperial Whitegate: 166; finished: the completion fails
+# (ITEM_CANNOT_BE_OBTAINED for the Cipher: Nashmeira II), so neither completeMission nor addMission runs. The bag
+# emptied (a GM). 166 again; finished: completed (the cipher; Reunited current), with the two warnings.
+lists AhtUrhganWhitegate/Imperial_Whitegate/onTrigger AhtUrhganWhitegate/onEventFinish/166
+warning: lua: completeMission: 62 on log 13 is not the current mission -- Ever Forward's 166 finish: player:completeMission of Aphmau's Light, not current (Reunited is) (EverForward.cs:72; ZoneHost.Progress.cs, as C++ ShowWarning)
+warning: lua: addMission: overwriting current mission 64 of log 13 with 64 -- Ever Forward's 166 finish: player:addMission of Reunited over Reunited, the current mission mission:complete left (EverForward.cs:73; ZoneHost.Progress.cs, as C++ ShowWarning)
+char zone=AhtUrhganWhitegate pos=40,-6,-30 job=WAR lvl=75 nation=1
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Soa Abomination current
+mission Toau RoyalPuppeteer current
+mission Rov EverForward current
+login
+fill-inventory                           # a GM
+trigger Imperial_Whitegate               # 166
+finish                                   # ITEM_CANNOT_BE_OBTAINED
+free-inventory                           # a GM
+trigger Imperial_Whitegate               # 166
+finish                                   # completed, the two warnings

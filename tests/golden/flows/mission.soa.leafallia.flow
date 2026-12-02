@@ -1,0 +1,22 @@
+# Leafallia (SoA 4-3-6, mission.soa.leafallia): a level 99 Warrior in Western Adoulin (the rival lines, Leafallia
+# current). Levil plays 166 (no Levil.lua, no default action). A GM warp to Leafallia: no zone-in event. The Aged Stump
+# plays 4 (281, 2955693, 1756, 0, 58029558, 583532, 4095, 131184), whose finish completes the mission (Rosulatia's
+# Promise current). The Aged Stump again: the zone's default RINGS_TOO_NUMEROUS. The Heroic Footprints play Rosulatia's
+# Promise's 3, whose finish completes that mission too (the World Tree Sapling, not held, taken all the same:
+# LOST_KEYITEM; The Lightsland current).
+lists WesternAdoulin/Levil/onTrigger Leafallia/Aged_Stump/onTrigger Leafallia/onEventFinish/4
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Leafallia current
+login
+trigger Levil                           # 166
+finish
+warp -25.7,-2,33.5 Leafallia                  # no zone-in event
+trigger Aged_Stump                      # 4
+finish                                  # completed: Rosulatia's Promise current
+trigger Aged_Stump                      # RINGS_TOO_NUMEROUS (DefaultActions)
+finish-if-event
+trigger Heroic_Footprints               # Rosulatia's Promise's 3
+finish                                  # Rosulatia's Promise completed

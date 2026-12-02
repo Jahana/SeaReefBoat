@@ -1,0 +1,23 @@
+# In Search of Arciela (SoA 3-5-2, mission.soa.in_search_of_arciela): a level 99 Warrior in Eastern Adoulin (the rival
+# lines, In Search of Arciela current). Ploh Trishbahk plays 1516; on the second trigger 563 (Eastern Adoulin's
+# DefaultActions); on the third 1516 again. A GM warp to Western Adoulin: Levil plays 137, whose finish completes the
+# mission (Looking for Leads current); then he plays Looking for Leads' 144
+# (src/XI.QuestContent/Missions/Soa/LookingForLeads.cs).
+lists EasternAdoulin/Ploh_Trishbahk/onTrigger WesternAdoulin/Levil/onTrigger WesternAdoulin/onEventFinish/137
+char zone=EasternAdoulin pos=100,-40.15,-50 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa InSearchOfArciela current
+login
+trigger Ploh_Trishbahk                  # 1516
+finish
+trigger Ploh_Trishbahk                  # 563 (DefaultActions)
+finish-if-event
+trigger Ploh_Trishbahk                  # 1516
+finish-if-event
+warp -85,3.35,12.6 WesternAdoulin
+trigger Levil                           # 137
+finish                                  # completed: Looking for Leads current
+trigger Levil                           # Looking for Leads' 144
+finish

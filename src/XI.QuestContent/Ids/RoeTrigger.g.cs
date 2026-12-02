@@ -21,5 +21,9 @@ namespace XI.QuestContent
         public const int MagicBurst = 16;
         public const int HealUnityAlly = 17;
         public const int TriggerNpc = 18;
+        public const int SuccessfulFish = 19;
+        public const int CatchFishingItem = 20;
+        public const int GobbieSpecialDial = 21;
+        public const int ChocoboRaceSpectate = 22;
     }
 }

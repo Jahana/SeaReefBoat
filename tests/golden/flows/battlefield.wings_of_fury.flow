@@ -1,0 +1,48 @@
+# Wings of Fury (battlefield.wings_of_fury, Ghelsba Outpost, the Cloudy Orb). The zone's entry hooks and events are Holy
+# Crest's [33] (the zone's first content, C#: the trace's order lines). A level 75 Warrior with a Cloudy Orb and a Chunk
+# of Copper Ore: the entry NPC triggered with no trade, the ore alone and the orb with the ore traded, then the orb
+# alone (the 32000 menu with the content's index bit); the update with area 0 is registered at the content's fixed area
+# 1; in the arena, the essential mobs (Colo-colo and the two Furies) killed: the last death puts the area's armoury
+# crate in (it shows at its trigger, the next step: the harness sends no update between steps); the crate opened:
+# handleLootRolls, one roll per loot group on the seeded RNG (the picks as recorded), the gil to the lone char and each
+# item lotted to it at once; WON, and at the sixth tick the cleanup 32001; then the won arena's cleanup and out. Warped
+# back by a GM, the cracked orb traded again: the framework's onEntryTrade checks the zone's contents in order and stops
+# at the first that requires the orb with a worn message. Step by step: trigger Hut_Door: NO_BATTLEFIELD_ENTRY. trade
+# Hut_Door ChunkOfCopperOre x1: NO_BATTLEFIELD_ENTRY. trade Hut_Door CloudyOrb x1 ChunkOfCopperOre x1:
+# NO_BATTLEFIELD_ENTRY. trade Hut_Door CloudyOrb x1: event 32000 (0,0,0,4). update 32000 option=32: A_CRACK_HAS_FORMED
+# (Cloudy Orb); ENTERING_THE_BATTLEFIELD_FOR (2); MEMBERS_OF_YOUR_PARTY (3); TIME_LIMIT_FOR_THIS_BATTLE_IS (15); the
+# update [2,2,0,900]. tick 2000: effects added: LEVEL_RESTRICTION (143), BATTLEFIELD (254). GM effects 49, 50, 522
+# (Perfect Dodge, Invincible, Elemental Sforzo: test setup). kill #17350929, kill #17350930, kill #17350931: their
+# battle messages only. trigger Armoury_Crate: opened: gil 1000 -> 2500; the items Purple Rock, Ganko, Bat Fang, Astral
+# Ring, Thunder Spirit Pact. tick 2000: event 32001 (1,900,0,37,140,2). tick 10000: effects removed: LEVEL_RESTRICTION
+# (143), BATTLEFIELD (254). trade Hut_Door CloudyOrb x1: ORB_IS_CRACKED (Cloudy Orb).
+lists GhelsbaOutpost/Hut_Door/onTrigger GhelsbaOutpost/Hut_Door/onTrade GhelsbaOutpost/onEventUpdate/32000 GhelsbaOutpost/onEventFinish/32000 GhelsbaOutpost/onEventFinish/32001
+char zone=GhelsbaOutpost pos=-163.5,-11.7,77.8 job=WAR lvl=75
+item CloudyOrb
+item ChunkOfCopperOre
+login
+trigger Hut_Door
+trade Hut_Door ChunkOfCopperOre x1
+trade Hut_Door CloudyOrb x1 ChunkOfCopperOre x1
+trade Hut_Door CloudyOrb x1
+update 32000 option=32
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+kill #17350929
+kill #17350930
+kill #17350931
+trigger Armoury_Crate
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000
+warp -163.5,-11.7,77.8 GhelsbaOutpost
+trade Hut_Door CloudyOrb x1

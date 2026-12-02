@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using XI.QuestContent.Roe;
 using XI.Quests;
 using XI.Script;
@@ -14,7 +15,7 @@ namespace XI.Zone
     {
         private const ushort MsgRoeComplete = 690, MsgRoeRepeatOrCancel = 691, MsgRoeReceiveSparks = 692,
             MsgRoeBonusItem = 693, MsgRoeUnableBonusItem = 695, MsgRoeYetToReceive = 696, MsgRoeFirstTimeSparks = 707,
-            MsgRoeBonusItemPlural = 709, MsgRoeTimedClear = 710, MsgRoeReceivedAccolades = 741;
+            MsgRoeBonusItemPlural = 709, MsgRoeTimedClear = 710, MsgRoeReceivedAccolades = 741, MsgRoeReceivedDeeds = 795;
         private const int RoeAllForOne = 5, RoeTenObjectives = 4085;
 
         private readonly Dictionary<ushort, RoeRecord> roeRecords_ = new Dictionary<ushort, RoeRecord>();
@@ -46,10 +47,12 @@ namespace XI.Zone
             r.Hidden.SetAll(false);
             r.Daily.SetAll(false);
             r.Weekly.SetAll(false);
+            r.Monthly.SetAll(false);
             r.Unity.SetAll(false);
             r.Timed.SetAll(false);
             r.DailyIds.Clear();
             r.WeeklyIds.Clear();
+            r.MonthlyIds.Clear();
             r.UnityIds.Clear();
             Array.Fill(r.NotifyThresholds, 1u);
             roeRecords_.Clear();
@@ -89,6 +92,7 @@ namespace XI.Zone
             r.NotifyThresholds[id] = (uint)record.Notify;
             if ((record.Flags & RoeFlags.Daily) != 0) { r.Daily[id] = true; r.DailyIds.Add(id); }
             if ((record.Flags & RoeFlags.Weekly) != 0) { r.Weekly[id] = true; r.WeeklyIds.Add(id); }
+            if ((record.Flags & RoeFlags.Monthly) != 0) { r.Monthly[id] = true; r.MonthlyIds.Add(id); }
             if ((record.Flags & RoeFlags.Unity) != 0) { r.Unity[id] = true; r.UnityIds.Add(id); }
             if ((record.Flags & RoeFlags.Timed) != 0) r.Timed[id] = true;
             if ((record.Flags & RoeFlags.Repeat) != 0) r.Repeatable[id] = true;
@@ -227,10 +231,31 @@ namespace XI.Zone
                 }
             }
 
+            // deeds of heroism (the monthly records, C# only): char_points.deeds is a smallint unsigned. Retail's order
+            // (capture 20261130-141917): ROE_COMPLETE, the sparks, then ROE_RECEIVED_DEEDS (795: the deeds, the total),
+            // then the experience
+            if (rewards.Deeds is int deeds)
+            {
+                RoeReached("reward:deeds");
+                AddPoints(c, "deeds", deeds, ushort.MaxValue);
+                MessageBasic(c, MsgRoeReceivedDeeds, (uint)deeds, (uint)GetPointsChecked(c, "deeds"));
+                // the sparks' 0x110 above went out with the old deeds; a trigger completion (3782's race) has no claim's
+                // currencies packet after it either
+                PushTo(c, UnityPacket(c));
+            }
+
             if (rewards.Exp is int exp)
             {
                 RoeReached("reward:exp");
                 AddExperiencePoints(c, (uint)Whole(exp * RoeSetting("ROE_EXP_RATE")), true);
+            }
+
+            // a one-time guild-points reward (the fishing Region records give 2500 Fishing GP); only on first completion,
+            // and only if the guild resolves. AddPoints writes the guild's char_points column (e.g. guild_fishing)
+            if (!wasComplete && rewards.GuildPoints is { } gp && GuildById(gp.Guild) is { } guild)
+            {
+                RoeReached("reward:guildPoints");
+                AddPoints(c, guild.PointsName, gp.Amount);
             }
 
             if (rewards.Capacity is int capacity)
@@ -371,6 +396,7 @@ namespace XI.Zone
             public int Species => Mob.Species;
             public int Family => Mob.Family;
             public int Ecosystem => Mob.Ecosystem;
+            public int Level => Mob.MLvl;
         }
 
         private sealed class RoeFacts : IRoeFacts
@@ -395,6 +421,17 @@ namespace XI.Zone
             public int MainLevel => c_.MLvl;
             public int Sparks => h_.GetPointsChecked(c_, "spark_of_eminence");
             public int AverageItemLevel => CharStats.ItemLevelDifference(c_) + 99;
+            public int FameLevel(int area) => h_.FameLevelFor(c_, area);
+            public int RegionId => ZoneRegions.Of(ZoneOf(c_));       // zoneutils::GetCurrentRegion, as getCurrentRegion(); same zone source as ZoneId
+            public int EquippedRod => c_.Equipped[CharStats.SlotRanged]?.ItemId ?? 0;   // the equipped ranged item: the rod, if any
+            // the player's own Unity-leader (UC) trust is summoned: UnityLeader 1-11 indexes RoeTrustId (the UC-trust
+            // spell ids), and UpdateUnityTrust only ever grants the player their own leader's UC trust, so a PTrusts
+            // entry whose TrustId matches means that leader is out with them
+            public bool UnityTrustActive =>
+                c_.UnityLeader >= 1 && c_.UnityLeader <= RoeTrustId.Length
+                && c_.PTrusts.Any(t => t.TrustId == RoeTrustId[c_.UnityLeader - 1]);
+            // the Trust Ascension Slot records (1093/1094): how many alter egos (summoned trusts) the player has out
+            public int AlterEgoCount => c_.PTrusts.Count;
         }
     }
 }

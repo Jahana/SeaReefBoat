@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using XI.Map;
 using XI.Persistence;
 using XI.Quests;
@@ -69,7 +70,7 @@ namespace XI.Zone
 
         private const int FameCap = 2500, RankPointsCap = 4000;
         private const int FameJeuno = 3, FameSelbinaRabao = 4, FameAbysseaFirst = 6, FameAbysseaLast = 14;
-        private const int MissionLogZilart = 3, MissionLogToAU = 4, MissionLogWoTG = 5, MissionLogAssault = 7, MissionLogCampaign = 8, MissionLogRoV = 13;
+        private const int MissionLogZilart = 3, MissionLogToAU = 4, MissionLogWoTG = 5, MissionLogAssault = 7, MissionLogCampaign = 8, MissionLogACP = 9, MissionLogASA = 11, MissionLogRoV = 13;
         private const uint ItemFlagRare = 0x8000;
         private const ushort GilItemId = 0xFFFF;
         private const uint GilStackSize = 999999999;           // CItemCurrency's stack, whatever item_basic says
@@ -246,7 +247,48 @@ namespace XI.Zone
             return Ret(l, MathF.Sqrt(dx * dx + dy * dy + dz * dz));
         }
 
+        // ---- deferred log/state flush -----------------------------------------------------------------------------
+        // Retail emits the key-item (0x055), quest/mission log (0x056) and conquest (0x05E) state packets AFTER the
+        // event's 0x052 release, folded to one packet per dirty table/page/conquest. While a char is mid-event the
+        // writers below mark the char's DeferredLog instead of pushing; this flush replays them in retail order right
+        // after the 0x052 is queued, then clears. Outside an event the writers push immediately (unchanged).
+        private static bool InActiveEvent(CharData c) => c.IsInEvent;
+
+        private void FlushDeferredState(CharData c)
+        {
+            var d = c.DeferredLog;
+            if (d.IsEmpty) return;
+            if (d.Conquest) ConquestPushPacket(c, GetConquestData());
+            foreach (int table in d.KeyItemTables.OrderBy(t => t))
+            {
+                PushTo(c, GameOkPackets.ScenarioItem(c, table));
+                if (table == 6 && d.Mount) PushTo(c, GameOkPackets.MountData(c));
+            }
+            long now = UnixNow();
+            // Retail sends each 0x056 log page (identified by its port word at offset 36) at most once per release
+            // burst (RetailTap retailtap-20261114-105645: 770 pages across 37 bursts, zero repeated ports). Distinct
+            // deferred entries can render the same page: ACP/AMK/ASA all produce the Crystal War offer (0x88) + MISSION
+            // (0xFFFF) pages, every log<=Zilart renders the MISSION page, and a ToAU/WoTG/Assault/Campaign mission call
+            // renders the Aht Urhgan offer (0xE0) that a quest-offer on area 6 also renders. So fold the whole 0x056 set
+            // by port, keeping the first occurrence (offers, then completes, then mission pages — matching the retail
+            // burst order 0x50..0x88, 0x90..0xC8, ... 0xFFFF/0xFFFE).
+            var seen056 = new HashSet<int>();
+            void Push056(BasicPacket p) { if (seen056.Add(p.Buffer[36] | (p.Buffer[37] << 8))) PushTo(c, p); }
+            foreach (int area in d.QuestOfferAreas.OrderBy(a => a)) Push056(GameOkPackets.QuestOffer(c, area, now));
+            foreach (int area in d.QuestCompleteAreas.OrderBy(a => a)) Push056(GameOkPackets.QuestComplete(c, area));
+            foreach (var m in d.MissionCalls.OrderBy(x => x.Log).ThenByDescending(x => x.Completed))
+                EmitMissionLog(c, m.Log, m.Completed, Push056);
+            d.Clear();
+        }
+
         // ---- quests and missions ----------------------------------------------------------------------------------
+
+        // Quests whose current bit survives completion (retail captures, 2026-11-15; non-exhaustive — extend as
+        // captured). (QuestLog area, quest id): Sandoria Trust 119, Windurst Trust 96, Jeuno Lakeside Minuet 95 /
+        // Road to Aht Urhgan 91 / Gobbiebag I 27, Other Areas The Old Lady 10, Abyssea A Journey Begins 160 /
+        // The Truth Beckons 161. Everything else clears the current bit (matches C++/LSB).
+        private static readonly HashSet<(int Log, int Quest)> KeepCurrentOnComplete = new()
+        { (0, 119), (2, 96), (3, 95), (3, 91), (3, 27), (4, 10), (8, 160), (8, 161) };
 
         // addQuest / delQuest / delCurrentQuest / completeQuest: the bit flips, then SendPartialQuestLog and SaveQuestsList
         private int QuestWrite(LuaState l, string method)
@@ -260,33 +302,47 @@ namespace XI.Zone
             }
             int bit = 1 << quest % 8, cur = log * CharData.QuestLogSize + quest / 8, done = cur + 32;
             bool current = (c.QuestLog[cur] & bit) != 0, complete = (c.QuestLog[done] & bit) != 0;
+            bool pushOffer = false, pushComplete = false;
             switch (method)
             {
                 case "addQuest":
                     if (current) return 0;
                     c.QuestLog[cur] |= (byte)bit;
-                    PushTo(c, GameOkPackets.QuestOffer(c, log));
+                    pushOffer = true;
                     break;
                 case "delQuest":
                     if (!current && !complete) return 0;
                     c.QuestLog[cur] &= (byte)~bit;
                     c.QuestLog[done] &= (byte)~bit;
-                    PushTo(c, GameOkPackets.QuestOffer(c, log));
-                    PushTo(c, GameOkPackets.QuestComplete(c, log));
+                    pushOffer = pushComplete = true;
                     break;
                 case "delCurrentQuest":
                     if (!current) return 0;
                     c.QuestLog[cur] &= (byte)~bit;
-                    PushTo(c, GameOkPackets.QuestOffer(c, log));
-                    PushTo(c, GameOkPackets.QuestComplete(c, log));
+                    pushOffer = pushComplete = true;
                     break;
-                default:
-                    if (complete) return 0;
-                    c.QuestLog[cur] &= (byte)~bit;
+                default: // completeQuest — retail bit semantics (spec §4): always mark the complete page; clear the
+                         // current bit unless keep-current; push the offer page iff the current bit was cleared or the
+                         // quest was already complete (repeat re-push). No early-return on repeat.
                     c.QuestLog[done] |= (byte)bit;
-                    PushTo(c, GameOkPackets.QuestOffer(c, log));
-                    PushTo(c, GameOkPackets.QuestComplete(c, log));
+                    if (current && !KeepCurrentOnComplete.Contains((log, quest)))
+                    {
+                        c.QuestLog[cur] &= (byte)~bit;
+                        pushOffer = true;
+                    }
+                    if (complete) pushOffer = true;
+                    pushComplete = true;
                     break;
+            }
+            if (InActiveEvent(c))
+            {
+                if (pushOffer) c.DeferredLog.QuestOfferAreas.Add(log);
+                if (pushComplete) c.DeferredLog.QuestCompleteAreas.Add(log);
+            }
+            else
+            {
+                if (pushOffer) PushTo(c, GameOkPackets.QuestOffer(c, log, UnixNow()));
+                if (pushComplete) PushTo(c, GameOkPackets.QuestComplete(c, log));
             }
             SaveQuestsList(c);
             if (method == "completeQuest") RoeEvent(RoeEventQuestComplete, c, NoDatagrams);
@@ -391,30 +447,49 @@ namespace XI.Zone
             return 0;
         }
 
-        // charutils::SendPartialMissionLog
+        // charutils::SendPartialMissionLog — the single chokepoint for every mission-log push. Mid-event it records
+        // the (log, completed) pair on DeferredLog (folded to one packet per pair at the flush, carrying final state);
+        // outside an event it emits immediately.
         private void SendPartialMissionLog(CharData c, int log, bool completed)
         {
-            const int QuestLogAhtUrghan = 6;
+            if (InActiveEvent(c)) { c.DeferredLog.MissionCalls.Add((log, completed)); return; }
+            EmitMissionLog(c, log, completed);
+        }
+
+        // push defaults to an immediate PushTo (the inline, outside-event path); the deferred flush passes a
+        // port-deduped sink so a mission call that renders a page already emitted this flush is dropped.
+        private void EmitMissionLog(CharData c, int log, bool completed, System.Action<BasicPacket> push = null)
+        {
+            push ??= p => PushTo(c, p);
+            const int QuestLogAhtUrghan = 6, QuestLogCrystalWar = 7;
             if (log <= MissionLogZilart)
-                PushTo(c, completed ? GameOkPackets.NationsComplete(c) : GameOkPackets.Mission(c, UnixNow()));
+                push(completed ? GameOkPackets.NationsComplete(c) : GameOkPackets.Mission(c, UnixNow()));
             else if (log == MissionLogToAU || log == MissionLogWoTG)
-                PushTo(c, completed ? GameOkPackets.ToAUWoTGComplete(c) : GameOkPackets.QuestOffer(c, QuestLogAhtUrghan));
+                push(completed ? GameOkPackets.ToAUWoTGComplete(c) : GameOkPackets.QuestOffer(c, QuestLogAhtUrghan, UnixNow()));
             else if (log == MissionLogAssault)
-                PushTo(c, completed ? GameOkPackets.QuestComplete(c, QuestLogAhtUrghan) : GameOkPackets.QuestOffer(c, QuestLogAhtUrghan));
+                push(completed ? GameOkPackets.QuestComplete(c, QuestLogAhtUrghan) : GameOkPackets.QuestOffer(c, QuestLogAhtUrghan, UnixNow()));
             else if (log == MissionLogCampaign)
             {
                 if (completed)
                 {
-                    PushTo(c, GameOkPackets.CampaignComplete(c, 0));
-                    PushTo(c, GameOkPackets.CampaignComplete(c, 1));
+                    push(GameOkPackets.CampaignComplete(c, 0));
+                    push(GameOkPackets.CampaignComplete(c, 1));
                 }
                 else
                 {
-                    PushTo(c, GameOkPackets.QuestOffer(c, QuestLogAhtUrghan));
+                    push(GameOkPackets.QuestOffer(c, QuestLogAhtUrghan, UnixNow()));
                 }
             }
             else if (log <= MissionLogRoV) // CoP and ACP..RoV keep both in the MISSION packet
-                PushTo(c, GameOkPackets.Mission(c, UnixNow()));
+            {
+                // RETAIL, not the C++: an ACP, AMK or ASA change also sends the Crystal War offer page (it carries the
+                // add-on word, GameOkPackets.QuestOffer), just before the MISSION page (retailtap-20261114-105645,
+                // 12:18:13: 0x056 port 0x88, then port 0xFFFF)
+                long now = UnixNow(); // one clock for both pages, so their add-on words agree
+                if (log >= MissionLogACP && log <= MissionLogASA)
+                    push(GameOkPackets.QuestOffer(c, QuestLogCrystalWar, now));
+                push(GameOkPackets.Mission(c, now));
+            }
         }
 
         // charutils::SaveMissionsList, with the char's mission, assault and campaign rows
@@ -455,8 +530,16 @@ namespace XI.Zone
             int off = table * 128 + index / 8;
             if (add) c.KeyItems[off] |= (byte)(1 << index % 8);
             else c.KeyItems[off] &= (byte)~(1 << index % 8);
-            PushTo(c, GameOkPackets.ScenarioItem(c, table));
-            if (add && table == 6) PushTo(c, GameOkPackets.MountData(c));
+            if (InActiveEvent(c))
+            {
+                c.DeferredLog.KeyItemTables.Add(table);
+                if (add && table == 6) c.DeferredLog.Mount = true;
+            }
+            else
+            {
+                PushTo(c, GameOkPackets.ScenarioItem(c, table));
+                if (add && table == 6) PushTo(c, GameOkPackets.MountData(c));
+            }
             Exec("UPDATE chars SET keyitems = ? WHERE charid = ? LIMIT 1", BoundValue.Of(c.KeyItems), BoundValue.Of(c.Id));
             return 0;
         }
@@ -483,15 +566,21 @@ namespace XI.Zone
         {
             int area = l.ToEnumArg(2); // xi::FameArea
             if (Pc(l, "getFameLevel") is not CharData c) return Ret(l, 0);
+            return Ret(l, FameLevelFor(c, area));
+        }
+
+        // the rank 1-9 for a char's fame in an area (Abyssea capped at 6), shared by getFameLevel and the RoE checks
+        internal int FameLevelFor(CharData c, int area)
+        {
             int points = Fame(c, area);
             int level = 0;
-            int top = l.Top;
+            int top = lua_.Top;
             try
             {
-                l.GetPath("xi.data.fame.getRankFromPoints");
-                l.Push((double)points);
-                l.Call(1, 1);
-                if (l.IsNumber(-1)) level = (byte)l.ToIntegral(-1);
+                lua_.GetPath("xi.data.fame.getRankFromPoints");
+                lua_.Push((double)points);
+                lua_.Call(1, 1);
+                if (lua_.IsNumber(-1)) level = (byte)lua_.ToIntegral(-1);
             }
             catch (LuaException e)
             {
@@ -499,11 +588,11 @@ namespace XI.Zone
             }
             finally
             {
-                l.SetTop(top);
+                lua_.SetTop(top);
             }
             if (level == 0) level = 1;
             if (area >= FameAbysseaFirst && area <= FameAbysseaLast) level = Math.Min(level, 6);
-            return Ret(l, level);
+            return level;
         }
 
         // addFame / setFame: capped at 2500, then SaveFame; the derived areas cannot be written

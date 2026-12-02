@@ -63,6 +63,7 @@ namespace XI.Script
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern IntPtr lua_touserdata(IntPtr L, int idx);
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern nuint lua_objlen(IntPtr L, int idx);
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern int lua_rawequal(IntPtr L, int a, int b);
+        [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern IntPtr lua_topointer(IntPtr L, int idx);
 
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern void lua_pushnil(IntPtr L);
         [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] public static extern void lua_pushnumber(IntPtr L, double n);

@@ -12,7 +12,7 @@ namespace XI.Quests
     {
         private static readonly (RoeFlags Flag, string Name)[] FlagNames =
         {
-            (RoeFlags.Daily, "daily"), (RoeFlags.Hidden, "hidden"), (RoeFlags.Repeat, "repeat"),
+            (RoeFlags.Daily, "daily"), (RoeFlags.Hidden, "hidden"), (RoeFlags.Monthly, "monthly"), (RoeFlags.Repeat, "repeat"),
             (RoeFlags.Retro, "retro"), (RoeFlags.Timed, "timed"), (RoeFlags.Unity, "unity"),
             (RoeFlags.Weekly, "weekly"),
         };
@@ -43,6 +43,7 @@ namespace XI.Quests
             RoeCheckForm.ProgressDmg => "progressDmg",
             RoeCheckForm.ProgressHeal => "progressHeal",
             RoeCheckForm.ProgressExp => "progressExp",
+            RoeCheckForm.FameLevel => $"fameLevel:{r.FameReq.Area}:{r.FameReq.Rank}",
             _ => throw new ArgumentOutOfRangeException(nameof(r)),
         };
 
@@ -61,6 +62,7 @@ namespace XI.Quests
             if (r.MobSpecies != null) yield return ("mobSpecies", Set(r.MobSpecies));
             if (r.MobFamily != null) yield return ("mobFamily", Set(r.MobFamily));
             if (r.MobSystem != null) yield return ("mobSystem", Set(r.MobSystem));
+            if (r.MobLevel is int mobLevel) yield return ("mobLevel", N(mobLevel));
             if (r.DmgMin is int dmgMin) yield return ("dmgMin", N(dmgMin));
             if (r.DmgMax is int dmgMax) yield return ("dmgMax", N(dmgMax));
             if (r.AtkType is int atkType) yield return ("atkType", N(atkType));
@@ -75,6 +77,12 @@ namespace XI.Quests
             if (r.UnityLeader is int unity) yield return ("unityLeader", N(unity));
             if (r.SkillType is int skill) yield return ("skillType", N(skill));
             if (r.Monipulator) yield return ("monipulator", "true");
+            if (r.Region is int region) yield return ("region", N(region));
+            if (r.RodId is int rodId) yield return ("rodID", N(rodId));
+            if (r.UnityTrust) yield return ("unityTrust", "true");
+            if (r.AlterEgo is int alterEgo) yield return ("alterEgo", N(alterEgo));
+            if (r.FishBig is bool fishBig) yield return ("fishBig", fishBig ? "true" : "false");
+            if (r.FishWater is int fishWater) yield return ("fishWater", N(fishWater));
             if (r.MJobLvl is int mJobLvl) yield return ("mJobLvl", N(mJobLvl));
             if (r.CollectSparks is int sparks) yield return ("collectSparks", N(sparks));
             if (r.HasItemLevel is int itemLevel) yield return ("hasItemLevel", N(itemLevel));
@@ -88,6 +96,8 @@ namespace XI.Quests
             if (r.Exp is int exp) yield return ("exp", N(exp));
             if (r.Accolades is int accolades) yield return ("accolades", N(accolades));
             if (r.Capacity is int capacity) yield return ("capacity", N(capacity));
+            if (r.GuildPoints is { } gp) yield return ("guildPoints", $"[{gp.Guild},{gp.Amount}]");
+            if (r.Deeds is int deeds) yield return ("deeds", N(deeds));
         }
 
         private static string Item(RoeItem i) => i.Qty is int qty ? $"[{i.Id},{qty}]" : N(i.Id);

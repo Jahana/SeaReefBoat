@@ -43,6 +43,8 @@ xi.chocoboRacing.broadcastRace = function(players, raceNo)
             not player:isInEvent()
         then
             player:startEvent(raceEvent.ID, { [0] = raceId, [1] = raceId, [2] = raceEvent.FILLER, flags = raceEvent.FLAGS })
+            -- RoE 3782 Chocobo Races (M): a race counts as soon as its cutscene starts
+            player:triggerRoeEvent(xi.roeTrigger.CHOCOBO_RACE_SPECTATE)
             player:sendChocoboRace({
                 counter  = xi.chocoboRacing.getRaceColor(raceNo),
                 weather  = race.weather,

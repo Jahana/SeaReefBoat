@@ -2532,7 +2532,13 @@ namespace XI.QuestContent
         public const int CirdasVisageIii = 3912;
         public const int CirdasVisageIv = 3913;
         public const int CirdasVisageV = 3914;
+        public const int SaffronBlossom = 3915;
+        public const int ChunkOfMidriumOre = 3918;
+        public const int ChunkOfVanadiumOre = 3920;
         public const int MarbleNugget = 3921;
+        public const int ChunkOfRhodiumOre = 3922;
+        public const int ScholarStone = 3924;
+        public const int UrundayLog = 3926;
         public const int VelkkNecklace = 3928;
         public const int VelkkMask = 3929;
         public const int TwitherymWing = 3930;
@@ -2563,6 +2569,9 @@ namespace XI.QuestContent
         public const int WaktzaCrest = 4013;
         public const int YggdreantBole = 4014;
         public const int YggdreantRoot = 4015;
+        public const int GuatambuLog = 4018;
+        public const int ChunkOfTitaniumOre = 4020;
+        public const int ChunkOfSnowsteelOre = 4023;
         public const int VerdigrisStoneP2 = 4035;
         public const int LebondoptWing = 4036;
         public const int YorciaVisageI = 4037;
@@ -2576,6 +2585,8 @@ namespace XI.QuestContent
         public const int BeetleSpirit = 4054;
         public const int AntlionSpirit = 4055;
         public const int PachypodiumSpirit = 4056;
+        public const int GelidAggregate = 4057;
+        public const int ChunkOfBismuthOre = 4058;
         public const int Pluton = 4059;
         public const int Beitetsu = 4060;
         public const int RiftbornBoulder = 4061;
@@ -3826,6 +3837,7 @@ namespace XI.QuestContent
         public const int FrayedSackOfLiminality = 5947;
         public const int Bloodblotch = 5951;
         public const int YawningCatfish = 5955;
+        public const int HeadOfIsleracea = 5965;
         public const int PlateOfBarnaclePaella = 5974;
         public const int PlateOfFlapanosPaella = 5975;
         public const int CoalitionPotion = 5986;
@@ -3835,6 +3847,9 @@ namespace XI.QuestContent
         public const int ScrollOfInstantStoneskin = 5990;
         public const int MaliciousPerch = 5995;
         public const int Shen = 5997;
+        public const int TrailblazingPickaxe = 6002;
+        public const int TrailblazingHatchet = 6004;
+        public const int TrailblazingSickle = 6006;
         public const int PieceOfCopseCandy = 6008;
         public const int SakuraBiscuit = 6010;
         public const int CeladonYggreteShardI = 6011;
@@ -4058,6 +4073,7 @@ namespace XI.QuestContent
         public const int Rolanberry854Ce = 6603;
         public const int PopperIi = 6684;
         public const int LungoNangosThesis = 6703;
+        public const int TrustMagicPrimer = 6716;
         public const int HarlequinHead = 8193;
         public const int ValoredgeHead = 8194;
         public const int SharpshotHead = 8195;
@@ -4100,6 +4116,7 @@ namespace XI.QuestContent
         public const int RakaznarVisageIv = 8744;
         public const int RakaznarVisageV = 8745;
         public const int SuitOfDullahanArmor = 8746;
+        public const int ChunkOfRakaznarOre = 8747;
         public const int SquareOfAncestralCloth = 8751;
         public const int CehuetziClaw = 8752;
         public const int CehuetziIceShard = 8753;

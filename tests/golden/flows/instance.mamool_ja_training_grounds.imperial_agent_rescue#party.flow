@@ -1,0 +1,25 @@
+# Assault: Imperial Agent Rescue with a party member refused (Mamool Ja Training Grounds, instance 6600): main (the
+# Mamool Ja Assault Orders, the Assault Armband, the assault current) and bob (the assault current, no orders), level 75
+# Warriors; main starts by Mount Zhayolm's Runic Seal, whose trigger falls to instance.lua's row 6300 and loads the
+# instances (the harness world loads them on their first lookup, and Mamool Ja Training Grounds has no
+# xi.instance.lookup row): NOTHING_HAPPENS; main is warped to Bhaflau Thickets' Runic Seal, bob logs in there, main
+# invites bob, bob accepts. The seal (_1g2.lua) plays 505 for main (the content's requirements hold). Its update on
+# option 0 (xi.assault.onAssaultUpdate, then xi.instance.onEventUpdate) asks the instance's entryRequirements (C#) of
+# bob, who has no orders: refused, MEMBER_NO_REQS (the seal's text) and instanceEntry 1 (the 0BF); 505 finished on
+# option 0.
+uncovered: instance:registryRequirements -- read only by xi.instance.onTrigger (instance.lua:341-380, checkRegistryReqs over xi.instance.lookup's rows) and instance.lua has no row for instance 6600; the seal enters through the content's own checkRequirements (xi.assault.onRunicTrigger, Lua), so no call reaches it
+lists BhaflauThickets/onZoneIn/1
+char zone=MountZhayolm pos=703,-18,382 job=WAR lvl=75
+char bob zone=BhaflauThickets pos=-180,-6.8,-831 job=WAR lvl=75
+keyitem MamoolJaAssaultOrders
+keyitem AssaultArmband
+assault IMPERIAL_AGENT_RESCUE current
+login
+trigger _1p3
+warp -180,-6.8,-833 BhaflauThickets
+bob: login
+invite bob
+bob: accept
+trigger _1g2
+update 505 option=0
+finish option=0

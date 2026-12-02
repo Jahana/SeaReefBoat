@@ -1,0 +1,58 @@
+# Grimshell Shocktroopers (battlefield.grimshell_shocktroopers, Waughroon Shrine BCNM60, Moon Orb: a plain Battlefield,
+# index 2, 30 minutes, 6 players, level cap 60, the Moon Orb required with A_CRACK_HAS_FORMED and ORB_IS_CRACKED,
+# armouryCrates YOBHU_HIDEOUSMASK + 6/13/20, 7 loot groups, Burning_Circle the exit). A level 75 Warrior with a Moon Orb
+# and a Chunk of Copper Ore. BC_Entrance's hooks and the zone's events are 3, 2, 1...'s [69] (the zone's first content:
+# the trace's order lines). BC_Entrance's trigger: the registrant brings no trade, and no fight of the zone is open to a
+# trigger here: NO_BATTLEFIELD_ENTRY. Trades: the ore alone; the orb with the ore (not exactly the orb):
+# NO_BATTLEFIELD_ENTRY. The orb alone: the 32000 menu (options 32772: index 2, and index 15, Up in Arms, which wants the
+# same orb). Updates 32 (area 0) and 36 (area 4, past the zone's 3): REQS_NOT_MET ([5]); 33 (area 1): registered,
+# entered: A_CRACK_HAS_FORMED (the orb's wear), ENTERING_THE_BATTLEFIELD_FOR (index 2), MEMBERS_OF_YOUR_PARTY (6: the
+# content's maxPlayers), TIME_LIMIT_FOR_THIS_BATTLE_IS (30), the level restricted to 60; the orb kept (it wears: no
+# tradeComplete). Finished: in the arena. The first tick: the effects 143 (level restriction) and 254 (the battlefield).
+# Perfect Dodge, Invincible and Elemental Sforzo (GM effects 49, 50, 522), given in the arena, keep the char alive (test
+# setup). Killed: the six quadav of arena 1 (17367209-14: content.groups[1], superlinked; its allDeath is
+# handleAllMonstersDefeated); the last death: the group's allDeath (handleAllMonstersDefeated): arena 1's Armoury Crate
+# (Armoury_Crate+126) put in the battlefield and shown, its ON_TRIGGER listener added. The crate opened:
+# handleLootRolls, one roll per group on the seeded RNG (the picks as recorded): 18000 gil (one player: all of it, 1000
+# -> 19000), then 6 items by addTreasure in group order, each lotted to the lone char at once: Fey Wand, Aquamarine,
+# Assault Earring, Gold Ingot, Blue Rock, Painite. WON, the cutscene timer 5. At the sixth tick the cleanup: 32001
+# (1,1800,0,64,144,2: the area, the time limit, 0, the seconds inside, the zone, the index); finished: no title, no XP
+# (the file sets neither). The two long ticks: the won arena's cleanup, the level back to 75, then out: the effects
+# removed. Warped back by BC_Entrance, the cracked orb traded again: the framework's onEntryTrade (3, 2, 1...'s hook)
+# checks the zone's contents in order and stops at the first that requires the orb with a worn message; its wear spent:
+# ORB_IS_CRACKED (this content's arm: it comes first of the two fights of this orb).
+lists WaughroonShrine/BC_Entrance/onTrigger WaughroonShrine/BC_Entrance/onTrade WaughroonShrine/onEventUpdate/32000 WaughroonShrine/onEventFinish/32000 WaughroonShrine/onEventFinish/32001
+char zone=WaughroonShrine pos=-338.1,104.3,-260.3 job=WAR lvl=75
+item MoonOrb
+item ChunkOfCopperOre
+login
+trigger BC_Entrance
+trade BC_Entrance ChunkOfCopperOre x1
+trade BC_Entrance MoonOrb x1 ChunkOfCopperOre x1
+trade BC_Entrance MoonOrb x1
+update 32000 option=32
+update 32000 option=36
+update 32000 option=33
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+kill #17367209
+kill #17367210
+kill #17367211
+kill #17367212
+kill #17367213
+kill #17367214
+trigger Armoury_Crate+126
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000
+warp -338.1,104.3,-260.3 WaughroonShrine
+trade BC_Entrance MoonOrb x1

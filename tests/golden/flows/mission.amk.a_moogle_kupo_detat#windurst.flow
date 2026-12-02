@@ -1,0 +1,35 @@
+# A Moogle Kupo d'Etat (AMK 1, the AMK log's first mission: a hub), a Windurst char (nation 2) of level 10 with AMK 1
+# current (ENABLE_AMK 1, notSeen 0), in each home Mog House: Windurst Waters, Windurst Walls, Port Windurst and
+# Windurst Woods. In the first, the Moogle plays 30023 (progressEvent); its finish completes AMK 1: Drenched! It Began
+# with a Raindrop (AMK 2) current; the Moogle again, with AMK 2 current: the Moogle's own script
+# (xi.moghouse.moogleTrigger) answers with a release (its onTrigger false). In each other zone a GM's addMission makes
+# AMK 1 current again (the warning line: over AMK 2), the zone's Mog House line, the Moogle's 30023, and its finish
+# completes AMK 1. The rival lines (ASA, RoV, SoA, ACP) keep the other logs' first missions quiet.
+warning: lua: addMission: overwriting current mission 1 of log 10 with 0 -- a GM's addMission over AMK 2
+lists WindurstWaters/Moogle/onTrigger WindurstWaters/onEventFinish/30023 WindurstWalls/Moogle/onTrigger WindurstWalls/onEventFinish/30023 PortWindurst/Moogle/onTrigger PortWindurst/onEventFinish/30023 WindurstWoods/Moogle/onTrigger WindurstWoods/onEventFinish/30023
+char zone=WindurstWaters pos=-50.9,-6.25,109.3 job=WAR lvl=10 nation=2
+mission Asa BurgeoningDread current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+login
+zoneline WindurstWaters                 # into the Mog House
+trigger Moogle                          # 30023
+finish                                  # AMK 1 completed
+trigger Moogle                          # AMK 2 current
+finish-if-event
+warp -120.188,-5.5,122.428 WindurstWalls
+mission Amk AMoogleKupoDetat current    # a GM
+zoneline WindurstWalls                  # into the Mog House
+trigger Moogle                          # 30023
+finish                                  # AMK 1 completed
+warp 0.201,-6,186.699 PortWindurst
+mission Amk AMoogleKupoDetat current    # a GM
+zoneline PortWindurst                   # into the Mog House
+trigger Moogle                          # 30023
+finish                                  # AMK 1 completed
+warp -23.8,2.5,-44.6 WindurstWoods
+mission Amk AMoogleKupoDetat current    # a GM
+zoneline WindurstWoods                  # into the Mog House
+trigger Moogle                          # 30023
+finish                                  # AMK 1 completed

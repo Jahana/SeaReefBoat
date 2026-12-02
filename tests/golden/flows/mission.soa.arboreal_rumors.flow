@@ -1,0 +1,19 @@
+# Arboreal Rumors (SoA 5-1, mission.soa.arboreal_rumors): a level 99 Warrior in Western Adoulin (the rival lines,
+# Arboreal Rumors current). Levil plays 183 (256, 0, 3, 0, 67108863, 2811819, 4095, 4; no Levil.lua, no default action);
+# its finish does nothing (no handler). A GM warp to Eastern Adoulin: Ploh Trishbahk plays 1539 (257, 8), whose finish
+# completes the mission (the Hastily Scribbled Note, KEYITEM_OBTAINED; Arciela's Missive current). Ploh Trishbahk then
+# plays Arciela's Missive's 1554 (its Option var 0), whose finish sets that Option var to 1.
+lists WesternAdoulin/Levil/onTrigger EasternAdoulin/Ploh_Trishbahk/onTrigger EasternAdoulin/onEventFinish/1539
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa ArborealRumors current
+login
+trigger Levil                           # 183
+finish
+warp 100,-40.15,-50 EasternAdoulin
+trigger Ploh_Trishbahk                  # 1539
+finish                                  # completed: the Hastily Scribbled Note, Arciela's Missive current
+trigger Ploh_Trishbahk                  # Arciela's Missive's 1554
+finish

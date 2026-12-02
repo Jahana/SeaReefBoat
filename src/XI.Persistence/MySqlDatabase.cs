@@ -346,7 +346,17 @@ namespace XI.Persistence
         // A transaction opened inside another one joins it. Its START TRANSACTION is a statement of its own
         // (db::transactionStart), so a lost connection there is retried as any statement's is; one the server refuses
         // fails the transaction ("Failed to start transaction")
-        public bool Transaction(Fn transactionFn)
+        public bool Transaction(Fn transactionFn) => Transaction(transactionFn, null);
+
+        public bool TransactionReadCommitted(Fn transactionFn) =>
+            Transaction(transactionFn, System.Data.IsolationLevel.ReadCommitted);
+
+        // isolation: null, REPEATABLE READ (MySqlConnector's BeginTransaction() sends SET SESSION TRANSACTION ISOLATION LEVEL
+        // REPEATABLE READ itself); a level, sent the same way as SET SESSION before START TRANSACTION. It stays with this
+        // transaction: each transaction takes its own pooled connection (Open), the pool resets session variables when it
+        // hands a connection out again (MySqlConnector's default ConnectionReset=true; NetworkSettings.ConnectionOptions
+        // must not turn it off), and a plain transaction sets REPEATABLE READ again
+        private bool Transaction(Fn transactionFn, System.Data.IsolationLevel? isolation)
         {
             if (tx_ != null)
             {
@@ -359,7 +369,7 @@ namespace XI.Persistence
                 var c = Open();
                 try
                 {
-                    return c.BeginTransaction();
+                    return isolation is { } level ? c.BeginTransaction(level) : c.BeginTransaction();
                 }
                 catch (MySqlException e) when (!IsConnectionError(e))
                 {

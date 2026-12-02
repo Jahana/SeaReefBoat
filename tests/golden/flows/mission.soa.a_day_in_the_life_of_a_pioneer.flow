@@ -1,0 +1,32 @@
+# A Day in the Life of a Pioneer (SoA 4-1-5, mission.soa.a_day_in_the_life_of_a_pioneer): a level 99 Warrior in Western
+# Adoulin (the rival lines, A Day in the Life of a Pioneer current), the mission's mustZone var 256 (Western Adoulin)
+# and Timer var 8001 (the day is 8000). Levil plays 164 (no Levil.lua, no default action). A GM warp to Eastern
+# Adoulin (the zone-in clears the mustZone var) and back: Levil plays 164 (the Timer alone). The Timer 8000 and the
+# mustZone 256 (GMs): Levil plays 164 (the mustZone alone). A GM warp to Eastern Adoulin (the mustZone cleared) and
+# back: Levil plays 159 (0, 0, 292, 1), whose finish completes the mission (Lighting the Way current, the Timer
+# cleared). Levil then plays Lighting the Way's 165.
+lists WesternAdoulin/Levil/onTrigger WesternAdoulin/onEventFinish/159
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa ADayInTheLifeOfAPioneer current
+charvar Mission[12][76]mustZone 256
+charvar Mission[12][76]Timer 8001
+login
+trigger Levil                           # mustZone and the Timer tomorrow: 164
+finish
+warp 100,-40.15,-50 EasternAdoulin
+warp -85,3.35,12.6 WesternAdoulin               # the mustZone cleared (in Eastern Adoulin)
+trigger Levil                           # the Timer tomorrow: 164
+finish
+charvar Mission[12][76]Timer 8000       # a GM: today
+charvar Mission[12][76]mustZone 256     # a GM: the mustZone
+trigger Levil                           # the mustZone: 164
+finish
+warp 100,-40.15,-50 EasternAdoulin
+warp -85,3.35,12.6 WesternAdoulin               # the mustZone cleared (in Eastern Adoulin)
+trigger Levil                           # 159 (0, 0, 292, 1)
+finish                                  # completed: Lighting the Way current
+trigger Levil                           # Lighting the Way's 165
+finish

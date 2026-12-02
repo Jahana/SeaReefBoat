@@ -1,0 +1,20 @@
+# The Lost Avatar (RoV 1-16) in a party: two level 75 Warriors of Bastok (main and bob), each with it current, bob in
+# main's party. Main's talk to qm11 pops Siren: SENSE_OF_FOREBODING. Main kills Siren: its death runs the mission's
+# handler once for each member in the zone (C++ OnMobDeath's ForAlliance loop): both chars status 1. bob's talk: 213;
+# finished: bob completes (Rhapsody in Azure; Volto Oscuro current). Main's talk: 213; finished: main completes.
+lists YuhtungaJungle/qm11/onTrigger YuhtungaJungle/Siren/onMobDeath YuhtungaJungle/onEventFinish/213
+char zone=YuhtungaJungle pos=-406,17.4,-380 job=WAR lvl=75 nation=1
+mission Rov TheLostAvatar current
+char bob zone=YuhtungaJungle pos=-404,17.4,-380 job=WAR lvl=75 nation=1
+bob: mission Rov TheLostAvatar current
+login
+bob: login
+invite bob
+bob: accept
+trigger qm11                             # SENSE_OF_FOREBODING (the pop)
+finish-if-event
+kill SIREN                               # both chars' status 1
+bob: trigger qm11                        # 213
+bob: finish                              # bob: completed
+trigger qm11                             # 213
+finish                                   # main: completed

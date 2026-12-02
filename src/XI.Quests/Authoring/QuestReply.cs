@@ -65,8 +65,10 @@ namespace XI.Quests.Authoring
 
         QuestReply(QuestReplyKind kind, int id, string textName, int? messageType, QuestArg[] args, QuestReply[] steps,
                    ZoneText? text = null, IReadOnlyDictionary<int, int> options = null, QuestReplyModifier[] modifiers = null,
-                   IReadOnlyDictionary<int, string> stringOptions = null, int? textFace = null, QuestEventField[] eventFields = null)
+                   IReadOnlyDictionary<int, string> stringOptions = null, int? textFace = null,
+                   QuestEventField[] eventFields = null, bool zoneInAction = false)
         {
+            ZoneInAction = zoneInAction;
             EventFields = eventFields ?? NoFields;
             StringOptions = stringOptions ?? NoStringOptions;
             TextFace = textFace;
@@ -105,6 +107,9 @@ namespace XI.Quests.Authoring
         public IReadOnlyList<QuestReplyModifier> Modifiers { get; }
         // the option table's named fields (text_table = 0, canSkip = true, ...), in ParseEvent's order; events only
         public IReadOnlyList<QuestEventField> EventFields { get; }
+        // (quest rework C3 A3) an onZoneIn reply returned as the Lua action itself, not as its cutscene id: the Lua's
+        // `return mission:event(71)` in an onZoneIn (ASA 2's East Sarutabaruta). Set by AsZoneInAction; events only
+        public bool ZoneInAction { get; }
 
         public static QuestReply Event(int csid, params QuestArg[] args) => Make(QuestReplyKind.Event, csid, args);
         public static QuestReply ProgressEvent(int csid, params QuestArg[] args) => Make(QuestReplyKind.ProgressEvent, csid, args);
@@ -150,7 +155,7 @@ namespace XI.Quests.Authoring
             if (index < 0 || index > 7) throw new ArgumentOutOfRangeException(nameof(index), index, "an event option index is 0..7");
             var options = new Dictionary<int, int>(Options) { [index] = value };
             return new QuestReply(Kind, Id, TextName, MessageType, Copy((QuestArg[])Args), null, Text, options, (QuestReplyModifier[])Modifiers, StringOptions, TextFace,
-                                  (QuestEventField[])EventFields);
+                                  (QuestEventField[])EventFields, ZoneInAction);
         }
 
         // a copy with the helper's argument [index] (0-based, after the id) replaced: a module's wrap that changes the action
@@ -163,7 +168,7 @@ namespace XI.Quests.Authoring
             var args = Copy((QuestArg[])Args);
             args[index] = value;
             return new QuestReply(Kind, Id, TextName, MessageType, args, (QuestReply[])Steps, Text, Options, (QuestReplyModifier[])Modifiers,
-                                  StringOptions, TextFace, (QuestEventField[])EventFields);
+                                  StringOptions, TextFace, (QuestEventField[])EventFields, ZoneInAction);
         }
 
         // a copy of a text step that turns the NPC to the angle as it is shown: the sequence entry { text = id, face = angle }
@@ -175,7 +180,7 @@ namespace XI.Quests.Authoring
             if (!(Kind == QuestReplyKind.MessageText || Kind == QuestReplyKind.Message && (MessageType == null || MessageType == 1)))
                 throw new InvalidOperationException($"{Kind} takes no face (a sequence's text step only)");
             return new QuestReply(Kind, Id, TextName, MessageType, Copy((QuestArg[])Args), (QuestReply[])Steps, Text, Options, (QuestReplyModifier[])Modifiers,
-                                  StringOptions, angle, (QuestEventField[])EventFields);
+                                  StringOptions, angle, (QuestEventField[])EventFields, ZoneInAction);
         }
 
         // a copy with the event's string [index] = text, in the option table's strings sub-table (the Lua quests'
@@ -188,7 +193,7 @@ namespace XI.Quests.Authoring
             if (text == null) throw new ArgumentNullException(nameof(text), "an event string cannot be null");
             var strings = new Dictionary<int, string>(StringOptions) { [index] = text };
             return new QuestReply(Kind, Id, TextName, MessageType, Copy((QuestArg[])Args), null, Text, Options, (QuestReplyModifier[])Modifiers, strings, TextFace,
-                                  (QuestEventField[])EventFields);
+                                  (QuestEventField[])EventFields, ZoneInAction);
         }
 
         // ---- the option table's named fields (ParseEvent: lua_base_entity.cpp:1337-1358): each a copy with the field set;
@@ -228,7 +233,7 @@ namespace XI.Quests.Authoring
             var fields = EventFields.Append(new QuestEventField(name, kind, number, b, list))
                                     .OrderBy(f => Array.IndexOf(QuestEventField.Order, f.Name)).ToArray();
             return new QuestReply(Kind, Id, TextName, MessageType, Copy((QuestArg[])Args), null, Text, Options, (QuestReplyModifier[])Modifiers, StringOptions, TextFace,
-                                  fields);
+                                  fields, ZoneInAction);
         }
 
         // ---- the Action modifiers (action.lua): each a copy with the modifier added after the ones it has ----
@@ -249,13 +254,29 @@ namespace XI.Quests.Authoring
         // Action:openDoor() (and its alias Action:open()): the action returns -1, which opens a door
         public QuestReply OpenDoor() => With(new QuestReplyModifier(QuestReplyModifierKind.OpenDoor));
 
+        // (quest rework C3 A3) a copy an onZoneIn returns as the Lua action the helper builds (container:event(...)),
+        // not as its cutscene id: the Lua's `return mission:event(71)` in an onZoneIn. The bridge pushes the action to
+        // the Lua lookup as the Lua container returns it, so what follows is the lookup's own: luautils::OnZoneIn reads
+        // a returned table's [1] as the cutscene, which an action lacks, so no cutscene plays, and the zone's own
+        // onZoneIn result is dropped (the lookup returns the action before it). Events only, set once; the bridge
+        // refuses it outside an onZoneIn
+        public QuestReply AsZoneInAction()
+        {
+            if (!IsEvent(Kind))
+                throw new InvalidOperationException($"{Kind} is not an event: AsZoneInAction is for events only");
+            if (ZoneInAction) throw new InvalidOperationException("AsZoneInAction is set already");
+            return new QuestReply(Kind, Id, TextName, MessageType, Copy((QuestArg[])Args), (QuestReply[])Steps, Text,
+                                  Options, (QuestReplyModifier[])Modifiers, StringOptions, TextFace,
+                                  (QuestEventField[])EventFields, true);
+        }
+
         QuestReply With(QuestReplyModifier m)
         {
             var modifiers = new QuestReplyModifier[Modifiers.Count + 1];
             for (int i = 0; i < Modifiers.Count; i++) modifiers[i] = Modifiers[i];
             modifiers[Modifiers.Count] = m;
             return new QuestReply(Kind, Id, TextName, MessageType, Copy((QuestArg[])Args), (QuestReply[])Steps, Text, Options, modifiers, StringOptions, TextFace,
-                                  (QuestEventField[])EventFields);
+                                  (QuestEventField[])EventFields, ZoneInAction);
         }
 
         // the kinds that start an event (the ones that take arguments and options)

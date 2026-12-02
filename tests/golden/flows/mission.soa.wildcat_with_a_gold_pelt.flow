@@ -1,0 +1,24 @@
+# Wildcat with a Gold Pelt (SoA 3-5-1, mission.soa.wildcat_with_a_gold_pelt): a level 99 Warrior in Western Adoulin
+# (the rival lines, Wildcat with a Gold Pelt current). Levil plays 143 (no Levil.lua, no default action). A GM warp to
+# Eastern Adoulin, outside trigger area 1 (the cuboid 7 yalms around Ploh Trishbahk); 3 s for xi.player.onGameIn's
+# ZoningIn timer. Walking into area 1 plays 1515, whose finish completes the mission (In Search of Arciela current).
+# Out and in again: nothing. Ploh Trishbahk then plays In Search of Arciela's 1516
+# (src/XI.QuestContent/Missions/Soa/InSearchOfArciela.cs).
+lists WesternAdoulin/Levil/onTrigger EasternAdoulin/onTriggerAreaEnter/1 EasternAdoulin/onEventFinish/1515
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa WildcatWithAGoldPelt current
+login
+trigger Levil                           # 143
+finish
+warp 100,-40.15,-50 EasternAdoulin               # outside area 1
+tick 3000                               # ZoningIn cleared
+walk 100,-40.15,-62                     # into area 1: 1515
+finish                                  # completed: In Search of Arciela current
+walk 100,-40.15,-50
+walk 100,-40.15,-62                     # in again: nothing
+finish-if-event
+trigger Ploh_Trishbahk                  # In Search of Arciela's 1516
+finish

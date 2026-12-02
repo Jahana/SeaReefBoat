@@ -194,6 +194,7 @@ namespace XI.Persistence
         }
 
         public bool Transaction(Fn transactionFn) => inner_.Transaction(transactionFn);
+        public bool TransactionReadCommitted(Fn transactionFn) => inner_.TransactionReadCommitted(transactionFn);
 
         // a write, done (or failed): the sets whose char it may touch drop what they hold of its tables
         private void Wrote(string query, IReadOnlyList<BoundValue> args)

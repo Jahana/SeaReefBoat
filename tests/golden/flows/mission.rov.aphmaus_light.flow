@@ -1,0 +1,22 @@
+# Aphmau's Light (RoV 2-9, mission.rov.aphmaus_light): Aht Urhgan Whitegate's Imperial Whitegate. A level 75 Warrior of
+# Bastok in Whitegate with it current, ToAU Imperial Schemes (10). Twice: UNABLE_TO_PROGRESS_ROV (no fallback turn).
+# ToAU Royal Puppeteer (11) current (a GM): the progress event 166 with text table 0; finished: completed (the Cipher:
+# Nashmeira II, ITEM_OBTAINED; Reunited current). Reunited has no gate handler: GATE_IS_FIRMLY_CLOSED.
+lists AhtUrhganWhitegate/Imperial_Whitegate/onTrigger AhtUrhganWhitegate/onEventFinish/166
+warning: lua: addMission: overwriting current mission 10 of log 4 with 11 -- a GM's addMission of ToAU Royal Puppeteer over Imperial Schemes (ZoneHost.Progress.cs, as C++ ShowWarning)
+char zone=AhtUrhganWhitegate pos=40,-6,-30 job=WAR lvl=75 nation=1
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Soa Abomination current
+mission Toau ImperialSchemes current
+mission Rov AphmausLight current
+login
+trigger Imperial_Whitegate               # UNABLE_TO_PROGRESS_ROV
+finish-if-event
+trigger Imperial_Whitegate               # UNABLE_TO_PROGRESS_ROV
+finish-if-event
+mission Toau RoyalPuppeteer current      # a GM
+trigger Imperial_Whitegate               # 166
+finish                                   # completed (Reunited current)
+trigger Imperial_Whitegate               # GATE_IS_FIRMLY_CLOSED
+finish-if-event

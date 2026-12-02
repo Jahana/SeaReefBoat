@@ -1,0 +1,44 @@
+# Amphibian Assault (battlefield.amphibian_assault, Sacrificial Chamber, the Moon Orb). The zone's entry hooks and
+# events are this content's [130] (the zone's first content: the trace's order lines; Lua when recorded, C# since B6).
+# The Sahagins' wyvern (content.groups[2], spawned false; in play Pevv the Riverleaper's pet) spawned by a GM spawn,
+# then the four Sahagins killed: group 1's allDeath runs once, at the fourth death (the whole group dead): the file's
+# handleDeath, which finds the wyvern alive and returns, so the tick 2000 after that kill shows no crate (a crate put in
+# at that death would show there); the wyvern killed: group 2's allDeath, handleDeath again, finds none of the five
+# alive: handleAllMonstersDefeated puts the crate in, which shows at its trigger. A level 75 Warrior with a Moon Orb.
+# Step by step: trade _4j0 MoonOrb x1: event 32000 (0,0,0,6). update 32000 option=33: A_CRACK_HAS_FORMED (Moon Orb);
+# ENTERING_THE_BATTLEFIELD_FOR (2); MEMBERS_OF_YOUR_PARTY (6); TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update
+# [2,2,0,1800]. tick 2000: effects added: LEVEL_RESTRICTION (143), BATTLEFIELD (254). GM effects 49, 50, 522 (Perfect
+# Dodge, Invincible, Elemental Sforzo: test setup). spawn QULL_THE_FALLSTOPPER+5, kill QULL_THE_FALLSTOPPER, kill
+# QULL_THE_FALLSTOPPER+1, kill QULL_THE_FALLSTOPPER+2, kill QULL_THE_FALLSTOPPER+3: their battle messages only. tick
+# 2000: one 00E (QULL_THE_FALLSTOPPER+1's), no crate. kill QULL_THE_FALLSTOPPER+5: their battle messages only. trigger
+# Armoury_Crate+21: opened: gil 1000 -> 19000; the items Enfeebling Torque, Scroll of Erase, Platinum Beastcoin,
+# Enhancing Torque, Fluorite, White Rock. tick 2000: event 32001 (1,1800,0,53,163,2). tick 10000: effects removed:
+# LEVEL_RESTRICTION (143), BATTLEFIELD (254).
+lists SacrificialChamber/_4j0/onTrigger SacrificialChamber/_4j0/onTrade SacrificialChamber/onEventUpdate/32000 SacrificialChamber/onEventFinish/32000 SacrificialChamber/onEventFinish/32001
+char zone=SacrificialChamber pos=300,-1.85,351 job=WAR lvl=75
+item MoonOrb
+login
+trade _4j0 MoonOrb x1
+update 32000 option=33
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+spawn QULL_THE_FALLSTOPPER+5
+kill QULL_THE_FALLSTOPPER
+kill QULL_THE_FALLSTOPPER+1
+kill QULL_THE_FALLSTOPPER+2
+kill QULL_THE_FALLSTOPPER+3
+tick 2000
+kill QULL_THE_FALLSTOPPER+5
+trigger Armoury_Crate+21
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000

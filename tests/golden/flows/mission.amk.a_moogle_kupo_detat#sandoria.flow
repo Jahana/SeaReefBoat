@@ -1,0 +1,30 @@
+# A Moogle Kupo d'Etat (AMK 1, the AMK log's first mission: a hub), a San d'Oria char (nation 0) of level 10 with AMK
+# 1 current (ENABLE_AMK 1, notSeen 0), in each home Mog House: Northern San d'Oria, Southern San d'Oria and Port San
+# d'Oria. In the first, the Moogle plays 30023 (progressEvent); its finish completes AMK 1: Drenched! It Began with a
+# Raindrop (AMK 2) current; the Moogle again, with AMK 2 current: the Moogle's own script (xi.moghouse.moogleTrigger)
+# answers with a release (its onTrigger false). In each other zone a GM's addMission makes AMK 1 current again (the
+# warning line: over AMK 2), the zone's Mog House line, the Moogle's 30023, and its finish completes AMK 1. The rival
+# lines (ASA, RoV, SoA, ACP) keep the other logs' first missions quiet.
+warning: lua: addMission: overwriting current mission 1 of log 10 with 0 -- a GM's addMission over AMK 2
+lists NorthernSanDoria/Moogle/onTrigger NorthernSanDoria/onEventFinish/30023 SouthernSanDoria/Moogle/onTrigger SouthernSanDoria/onEventFinish/30023 PortSanDoria/Moogle/onTrigger PortSanDoria/onEventFinish/30023
+char zone=NorthernSanDoria pos=128.3,-6.5,97.2 job=WAR lvl=10 nation=0
+mission Asa BurgeoningDread current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+login
+zoneline NorthernSanDoria               # into the Mog House
+trigger Moogle                          # 30023
+finish                                  # AMK 1 completed
+trigger Moogle                          # AMK 2 current
+finish-if-event
+warp 123.7,0,92.1 SouthernSanDoria
+mission Amk AMoogleKupoDetat current    # a GM
+zoneline SouthernSanDoria               # into the Mog House
+trigger Moogle                          # 30023
+finish                                  # AMK 1 completed
+warp -17.65,-8,-129.728 PortSanDoria
+mission Amk AMoogleKupoDetat current    # a GM
+zoneline PortSanDoria                   # into the Mog House
+trigger Moogle                          # 30023
+finish                                  # AMK 1 completed

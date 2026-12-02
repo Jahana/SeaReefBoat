@@ -1,0 +1,64 @@
+# Assault: Imperial Agent Rescue, a solo run (Mamool Ja Training Grounds, instance 6600,
+# scripts/assaults/Mamool_Ja_Training_Grounds/imperial_agent_rescue.lua): a level 75 Warrior with the Mamool Ja Assault
+# Orders, the Assault Armband and the assault current. The harness world loads the instances on their first lookup
+# (ZoneHost.InstanceDataOf, lazy): no assault's content is in xi.assault.contentsByZone until then, and Mamool Ja
+# Training Grounds has no xi.instance.lookup row, so the char starts by Mount Zhayolm's Runic Seal (_1p3.lua): its
+# trigger falls to instance.lua's row 6300, which loads the instances and is refused (no Lebros orders):
+# NOTHING_HAPPENS. Warped to Bhaflau Thickets' Runic Seal (_1g2.lua): xi.assault.onRunicTrigger (Lua) finds this content
+# (its requirements hold) and plays 505 (11, -4, 0, 60, 0, 1); its update on option 0 (xi.assault.onAssaultUpdate: no
+# level cap; then xi.instance.onEventUpdate) requests the instance; in the tick the run is made: the instance's
+# onInstanceCreatedCallback (Assault_Armband 1, the armband taken, then xi.instance.onInstanceCreatedCallback with the
+# entrance: instanceEntry 4, the 0BF) and onInstanceCreated (InstanceAssault's: the rune and the lockbox placed, the
+# lockbox's listener; then the Warders to the Dilapidated Gates spawned but the pets; Brujeel hidden behind the hatch
+# math.randomInt picks (brujeelHatch)). 505's finish on option 4 (xi.assault.onEventFinish, the confirm event) sends the
+# char in (a setPos; the login is the zone-in at the entry position). The registration (afterInstanceRegister):
+# assaultEntered 11, 100 assault points, ASSAULT_START_OFFSET + 11 and TIME_TO_COMPLETE 30 (no fireflies: the entrance
+# has an entry event). Perfect Dodge, Invincible and Elemental Sforzo (GM effects) keep the char alive (test setup). The
+# three Pot Hatches triggered in turn (_jul, _jum, _jun.lua: the content's onHatchTrigger, C#, through
+# xi.assault.contents): each opens and turns untargetable; at Brujeel's, brujeelHatch 0, his 'deru' and his timers:
+# NORMAL at 2 s, his lines at 7, 10, 15, 18, 24 and 25 s, animation NONE at 8 s, Warp at 20 s and, at 31 s,
+# CUTSCENE_ONLY and progress 1 (onInstanceProgressUpdate: required 1): the instance's onInstanceComplete shows the rune
+# and the lockbox and RUNE_UNLOCKED_POS (9, 8). The lockbox (its listener: xi.assault.onLockboxTrigger, Lua, calls the
+# content's onLockboxOpen, C#): no cap, so the unappraised item is rolled and given with the assault's appraisal,
+# PLAYER_OBTAINS_ITEM; the 'open' animation, then the bonus loot to the treasure pool; in the next 16 s the 'kesu'
+# animation and the lockbox's update (its two timers). The rune plays 100; its finish on option 1
+# (xi.assault.runeReleaseFinish, Lua: awardCompletionPoints) gives 1815 points (1100, the leader's 1.1, the first time's
+# 1.5; 100 were given on entry), ASSAULT_POINTS_OBTAINED, AssaultPromotion 5 and AssaultComplete 1, and plays 102; 102's
+# finish (the rune's script, runeReleaseFinish with Bhaflau Thickets) sends the char out; the login is Bhaflau
+# Thickets's zone-in.
+uncovered: instance:onEventUpdate -- an empty function (container.lua:125-126, register()'s field): the engine looks for an instance's event hooks under scripts/zones/<zone>/instances only (ZoneHost.Events.cs:528-533, luautils.cpp:5849-5876) and an assault's script is under scripts/assaults (its Filename pinned), so no event reaches it (ruling D8)
+uncovered: instance:onEventFinish -- an empty function (container.lua:128-129, register()'s field): the engine looks for an instance's event hooks under scripts/zones/<zone>/instances only (ZoneHost.Events.cs:528-533, luautils.cpp:5849-5876) and an assault's script is under scripts/assaults (its Filename pinned), so no event reaches it (ruling D8)
+lists BhaflauThickets/onZoneIn/1
+char zone=MountZhayolm pos=703,-18,382 job=WAR lvl=75
+keyitem MamoolJaAssaultOrders
+keyitem AssaultArmband
+assault IMPERIAL_AGENT_RESCUE current
+login
+trigger _1p3
+warp -180,-6.8,-833 BhaflauThickets
+trigger _1g2
+update 505 option=0
+tick 1000
+update 505 option=0
+tick 1000
+tick 1000
+finish option=4
+tick 400
+login
+tick 3000
+effect 49
+effect 50
+effect 522
+trigger _JUL
+tick 1000
+trigger _JUM
+tick 1000
+trigger _JUN
+tick 33000
+trigger ANCIENT_LOCKBOX
+tick 16000
+trigger RUNE_OF_RELEASE
+finish option=1
+finish
+tick 400
+login

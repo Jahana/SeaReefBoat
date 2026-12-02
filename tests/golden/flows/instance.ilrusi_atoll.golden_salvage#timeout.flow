@@ -1,0 +1,60 @@
+# Assault: Golden Salvage failed by time (Ilrusi Atoll, instance 5500, 30 minutes;
+# scripts/assaults/Ilrusi_Atoll/golden_salvage.lua): a level 75 Warrior with the Ilrusi Assault Orders, the Assault
+# Armband and the assault current. The harness world loads the instances on their first lookup (ZoneHost.InstanceDataOf,
+# lazy): no assault's content is in xi.assault.contentsByZone until then, and Ilrusi Atoll has no xi.instance.lookup
+# row, so the char starts by Mount Zhayolm's Runic Seal (_1p3.lua): its trigger falls to instance.lua's row 6300, which
+# loads the instances and is refused (no Lebros orders): NOTHING_HAPPENS. Warped to Arrapago Reef's Runic Seal
+# (_jic.lua): xi.assault.onRunicTrigger (Lua) finds this content (its requirements hold) and plays 219 (41, -4, 0, 60,
+# 4, 1); its update on option 0 (xi.assault.onAssaultUpdate: no level cap; then xi.instance.onEventUpdate) requests the
+# instance; in the tick the run is made: the instance's onInstanceCreatedCallback (Assault_Armband 1, the armband taken,
+# then xi.instance.onInstanceCreatedCallback with the entrance: instanceEntry 4, the 0BF) and onInstanceCreated (the
+# golden chest picked (CURSED_CHEST + math.randomInt(0, 11): '[Chest]NonMimicId'), the 18 regions shuffled
+# (utils.shuffle) and the twelve Cursed Chests placed in the first 12, a random point of each (setSpawn); then
+# InstanceAssault's: the rune and the lockbox placed, the four walls opened, the Percipient Fish and the Cursed Chests
+# spawned, the lockbox's listener; then three bridges closed). 219's finish on option 4 (xi.assault.onEventFinish, the
+# confirm event) sends the char in (a setPos; the login is the zone-in at the entry position). The registration
+# (afterInstanceRegister): assaultEntered 41, 100 assault points, ASSAULT_START_OFFSET + 41 and TIME_TO_COMPLETE 30 (no
+# fireflies: the entrance has an entry event). Perfect Dodge, Invincible and Elemental Sforzo (GM effects) keep the char
+# alive (test setup). The clock runs on: the instance's onInstanceTimeUpdate (xi.instance.updateInstanceTime with the
+# Ilrusi Atoll's texts) shows TIME_REMAINING_MINUTES 10 and 5, then TIME_REMAINING_SECONDS 60, 30 and 10; past the limit
+# the run fails and the instance's onInstanceFailure (the content's onAssaultFail, xi.assault.onInstanceFailure)
+# despawns the mobs, MISSION_FAILED (10, 10), assaultEntered 0, AssaultFailed 1 and 102. 102's finish (Ilrusi Atoll's
+# Zone.lua) sends the char to Arrapago Reef (a setPos). At the seal again AssaultFailed 1 fails the content's
+# requirements, and the seal says NOTHING_HAPPENS.
+uncovered: instance:onInstanceProgressUpdate -- the run completes when the golden figurehead's Cursed Chest is opened (Cursed_Chest.lua's onTrigger sets progress 1): a mob's trigger, which the harness's trigger statement does not drive (it names NPCs only), so no flow of this key completes it; the hook is AssaultScript's, the same code the other assaults' flows complete
+uncovered: instance:onInstanceComplete -- the run completes when the golden figurehead's Cursed Chest is opened (Cursed_Chest.lua's onTrigger sets progress 1): a mob's trigger, which the harness's trigger statement does not drive (it names NPCs only), so no flow of this key completes it; the hook is AssaultScript's, the same code the other assaults' flows complete
+uncovered: instance:onEventUpdate -- an empty function (container.lua:125-126, register()'s field): the engine looks for an instance's event hooks under scripts/zones/<zone>/instances only (ZoneHost.Events.cs:528-533, luautils.cpp:5849-5876) and an assault's script is under scripts/assaults (its Filename pinned), so no event reaches it (ruling D8)
+uncovered: instance:onEventFinish -- an empty function (container.lua:128-129, register()'s field): the engine looks for an instance's event hooks under scripts/zones/<zone>/instances only (ZoneHost.Events.cs:528-533, luautils.cpp:5849-5876) and an assault's script is under scripts/assaults (its Filename pinned), so no event reaches it (ruling D8)
+lists ArrapagoReef/onZoneIn/1
+char zone=MountZhayolm pos=703,-18,382 job=WAR lvl=75
+keyitem IlrusiAssaultOrders
+keyitem AssaultArmband
+assault GOLDEN_SALVAGE current
+login
+trigger _1p3
+warp 36,-10,620 ArrapagoReef
+trigger _jic
+update 219 option=0
+tick 1000
+update 219 option=0
+tick 1000
+tick 1000
+finish option=4
+tick 400
+login
+tick 3000
+effect 49
+effect 50
+effect 522
+tick 1000
+tick 1200000
+tick 300000
+tick 240000
+tick 25000
+tick 20000
+tick 10000
+tick 2000
+finish
+tick 400
+login
+trigger _jic

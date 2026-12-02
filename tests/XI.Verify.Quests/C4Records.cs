@@ -21,7 +21,7 @@ internal static partial class Program
               first == 0 && want.Length == got.Length ? ""
               : first == 0 ? $"{want.Length} lines in the dump, {got.Length} here"
               : $"line {first}: dump [{want[first - 1]}] here [{got[first - 1]}]");
-        Check("c4 records: 1081 records", "1081", RoeRecords.All.Count.ToString());
+        Check("c4 records: 1251 records", "1251", RoeRecords.All.Count.ToString());
         Check("c4 records: in id order, each once", "",
               string.Join(",", RoeRecords.All.Zip(RoeRecords.All.Skip(1)).Where(p => p.First.Id >= p.Second.Id).Select(p => p.Second.Id)));
     }

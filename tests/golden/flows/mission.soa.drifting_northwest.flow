@@ -1,0 +1,20 @@
+# Drifting Northwest (SoA 3-6-0, mission.soa.drifting_northwest): a level 99 Warrior in Western Adoulin (the rival
+# lines, Drifting Northwest current) with the Tintinnabulum. Levil plays 144 (no Levil.lua, no default action). A GM
+# warp to Kamihr Drifts: the zone-in plays 29, whose finish completes the mission (Kumhau, the Flashfrost Naakual
+# current) and takes the Tintinnabulum (LOST_KEYITEM). A GM warp to Western Adoulin: Levil plays Kumhau's 145
+# (src/XI.QuestContent/Missions/Soa/KumhauTheFlashfrostNaakual.cs), whose finish sets Kumhau's Option var to 1.
+lists WesternAdoulin/Levil/onTrigger KamihrDrifts/onZoneIn/1 KamihrDrifts/onEventFinish/29
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa DriftingNorthwest current
+keyitem Tintinnabulum
+login
+trigger Levil                           # 144
+finish
+warp -347.3,40.3,-379.8 KamihrDrifts open             # 29
+finish                                  # completed: the Tintinnabulum taken (LOST_KEYITEM), Kumhau current
+warp -85,3.35,12.6 WesternAdoulin
+trigger Levil                           # Kumhau's 145
+finish

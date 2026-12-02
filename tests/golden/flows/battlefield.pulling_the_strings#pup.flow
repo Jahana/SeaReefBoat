@@ -1,0 +1,39 @@
+# Pulling the Strings (battlefield.pulling_the_strings, Mine Shaft #2716, the key item SHAFT_GATE_OPERATING_DIAL). The
+# entry NPC's trigger and the zone's battlefield events are Automaton Assault's [740] (Lua when recorded, C# since
+# B7), the zone's first content (the trace's order lines). A Puppetmaster (job 18, the last job the gate lets in): a
+# level 75 Puppetmaster with the Shaft Gate Operating Dial enters area 1 at _0d0 (onBattlefieldInitialize keeps job
+# 18); MOBLIN_FANTOCCINIMAN+2 killed: group 2's allDeath, handleAllMonstersDefeated: the area's armoury crate (it
+# shows at its trigger, the next step); the crate opened: the file's own handleOpenArmouryCrate: its getLootPool's
+# table rolled by handleLootRolls on the seeded RNG (the picks as recorded), each item lotted to the lone char at
+# once; WON with no cutsceneTimer set, so the 32001 comes at the next tick; then the won arena's cleanup and out; the
+# job's pool is the attachment table: utils.randomEntry picks one (the pick as recorded), and neither 20 percent roll
+# adds another. Step by step: trigger _0d0: event 32000 (0,0,0,24). update 32000 option=49: SNAPS_IN_TWO
+# (SHAFT_GATE_OPERATING_DIAL); ENTERING_THE_BATTLEFIELD_FOR (3); MEMBERS_OF_YOUR_PARTY (1);
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (15); the update [2,3,0,900]; the key item taken (chars.keyitems). tick 2000: effects
+# added: LEVEL_RESTRICTION (143), BATTLEFIELD (254). GM effects 49, 50, 522 (Perfect Dodge, Invincible, Elemental
+# Sforzo: test setup). kill MOBLIN_FANTOCCINIMAN+2: their battle messages only. trigger Armoury_Crate+6: opened: the
+# items Sack of Little Worm Mulch, Drum Magazine. tick 2000: event 32001 (1,900,0,9,13,3). finish-if-event: the win's
+# experience: 2000 (a 02D, basic message 8: grantXP). tick 11000: effects removed: LEVEL_RESTRICTION (143),
+# BATTLEFIELD (254).
+lists MineShaft2716/_0d0/onTrigger MineShaft2716/onEventUpdate/32000 MineShaft2716/onEventFinish/32000 MineShaft2716/onEventFinish/32001
+char zone=MineShaft2716 pos=-93.657,-120,-583.561 job=PUP lvl=75
+keyitem ShaftGateOperatingDial
+login
+trigger _0d0
+update 32000 option=49
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+kill MOBLIN_FANTOCCINIMAN+2
+trigger Armoury_Crate+6
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000

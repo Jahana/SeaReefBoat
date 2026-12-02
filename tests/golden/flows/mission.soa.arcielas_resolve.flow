@@ -1,0 +1,25 @@
+# Arciela's Resolve (SoA 4-5-4, mission.soa.arcielas_resolve): a level 99 Warrior in Western Adoulin (the rival lines,
+# Arciela's Resolve current). Levil plays 40 (256, 0, 127, 0, 0, 0, 1999, 4; no Levil.lua, no default action). A GM warp
+# to Eastern Adoulin: Ploh Trishbahk plays 1546 (257, 8192, 127, 0, 66977791, 2875743, 4095, 0); its finish does nothing
+# (no handler). A GM warp to Rala Waterways by the Royal Sepulcher: no zone-in event. The Royal Sepulcher plays 368
+# (258, 3223117, 1756, 0, 20558, 1452, 309278, 8), whose finish completes the mission (Balamor's Ruse current). The
+# Royal Sepulcher then answers with Rala Waterways' default NOTHING_OUT_OF_ORDINARY (DefaultActions): Balamor's Ruse has
+# no handler there.
+lists WesternAdoulin/Levil/onTrigger EasternAdoulin/Ploh_Trishbahk/onTrigger RalaWaterways/Royal_Sepulcher/onTrigger
+lists RalaWaterways/onEventFinish/368
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa ArcielasResolve current
+login
+trigger Levil                           # 40
+finish
+warp 100,-40.15,-50 EasternAdoulin
+trigger Ploh_Trishbahk                  # 1546
+finish                                  # nothing
+warp 309.98,-5.768,-299.833 RalaWaterways
+trigger Royal_Sepulcher                 # 368
+finish                                  # completed: Balamor's Ruse current
+trigger Royal_Sepulcher                 # Balamor's Ruse has none: NOTHING_OUT_OF_ORDINARY
+finish-if-event

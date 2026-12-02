@@ -1,0 +1,22 @@
+# Assault: Requiem with a party member refused (Periqia, instance 5602): main (the Periqia Assault Orders, the Assault
+# Armband, the assault current) and bob (the assault current, no orders), level 75 Warriors by Caedarva Mire's Runic
+# Seal (_273.lua); main invites bob, bob accepts. The first trigger loads the instances (row 5600 refused:
+# NOTHING_HAPPENS, as the base flow's); the second plays 143 for main (the content's requirements hold). Its update on
+# option 0 (xi.assault.onAssaultUpdate, then xi.instance.onEventUpdate) asks the instance's entryRequirements (C#) of
+# bob, who has no orders: refused, MEMBER_NO_REQS (the seal's text) and instanceEntry 1 (the 0BF); 143 finished on
+# option 0.
+uncovered: instance:registryRequirements -- read only by xi.instance.onTrigger (instance.lua:341-380, checkRegistryReqs over xi.instance.lookup's rows) and instance.lua has no row for instance 5602; the seal enters through the content's own checkRequirements (xi.assault.onRunicTrigger, Lua), so no call reaches it
+lists CaedarvaMire/onZoneIn/1
+char zone=CaedarvaMire pos=-353,-3,-20 job=WAR lvl=75
+char bob zone=CaedarvaMire pos=-353,-3,-18 job=WAR lvl=75
+keyitem PeriqiaAssaultOrders
+keyitem AssaultArmband
+assault REQUIEM current
+login
+bob: login
+invite bob
+bob: accept
+trigger _273
+trigger _273
+update 143 option=0
+finish option=0

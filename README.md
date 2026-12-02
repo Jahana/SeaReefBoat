@@ -2,7 +2,7 @@
 
 A Final Fantasy XI server emulator, forked from [LandSandBoat](https://github.com/LandSandBoat/server) and ported to C#, with a new C# quest engine. This repository holds everything the C# server needs to run.
 
-The port is in progress. Quests, Records of Eminence, the nation, Rise of the Zilart, Chains of Promathia, Treasures of Aht Urhgan and Wings of the Goddess missions, and their battlefields, run on C#; the other missions, battlefields and content still run as LandSandBoat's Lua scripts through the C# Lua host.
+The port is in progress. Every quest, mission, battlefield, instance and assault, Records of Eminence and Campaign operations run on the C# quest engine; the rest of the content (zones, NPCs, mobs, items, spells and abilities) still runs as LandSandBoat's Lua scripts through the C# Lua host.
 
 | Path | What it is |
 |---|---|

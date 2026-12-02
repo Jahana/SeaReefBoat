@@ -349,14 +349,19 @@ namespace XI.Zone
             Push(s, SelfPackets.JobPoints(c));
         }
 
-        // GP_CLI_COMMAND_REQCONQUEST: the conquest map and the colonization overview (the campaign one is commented
-        // out in the C++), from the map's ConquestData cache (conquest::GetConquestData).
+        // GP_CLI_COMMAND_REQCONQUEST: the conquest map from the map's ConquestData cache (conquest::GetConquestData),
+        // then as retail answers (RetailTap, C5 campaign-ops design R1: 325 of 326 requests, in every zone) the
+        // campaign map's first half, the colonization overview and the campaign map's second half a moment later. The
+        // C++ has the campaign reply commented out (0x05a_reqconquest.cpp:36-41) and sends the other two only: retail
+        // over C++.
         private void OnReqConquest(MapSession s, CharData c, BasicPacket p)
         {
             var state = GetConquestData();
             Push(s, ConquestPackets.Conquest(state, ZoneRegions.Of(c.Zone), UnixNow() * 1000,
                 GetPoints(c, ConquestPointsColumn(c)), GetPoints(c, "imperial_standing")));
+            Push(s, CampaignPacket(c, EnsureCampaign(), 0));
             Push(s, ConquestPackets.Colonization(GetPoints(c, "bayld")));
+            QueueCampaignHalf13(s, c);
         }
 
         // charutils::GetConquestPointsName; a char without a nation has none

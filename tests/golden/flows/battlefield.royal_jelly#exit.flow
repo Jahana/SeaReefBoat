@@ -1,0 +1,28 @@
+# Royal Jelly (battlefield.royal_jelly): the exit and the clearance kept. A level 75 Warrior with a Star Orb.
+# BC_Entrance's hooks and the zone's events are 3, 2, 1...'s [69] (the zone's first content: the trace's order lines).
+# The orb traded: the menu; 209 (area 1): registered, entered: A_CRACK_HAS_FORMED (the orb's wear),
+# ENTERING_THE_BATTLEFIELD_FOR (index 13), MEMBERS_OF_YOUR_PARTY (3: the content's maxPlayers),
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (15), the level restricted to 40. Finished: in the arena. Burning_Circle (arena 1's) in
+# the battlefield: 32003; finished with 4: leaveBattlefield(1) (EXIT: no event), the level back to 75. A GM warp back by
+# BC_Entrance: the zone-in gives the clearance back (effect 254: the char registered, the battlefield not in progress).
+# The orb traded with the clearance: WAIT_LONGER (a basic message). BC_Entrance's trigger with the clearance:
+# checkRequirements as no registrant (no trade needed then): the menu (enterExisting 1); 209 (area 1): registered,
+# entered: A_CRACK_HAS_FORMED (the orb's wear, again), ENTERING_THE_BATTLEFIELD_FOR (index 13), MEMBERS_OF_YOUR_PARTY
+# (3: the content's maxPlayers), TIME_LIMIT_FOR_THIS_BATTLE_IS (15), the level restricted to 40. Finished: in the arena.
+# Burning_Circle: inside again: 32003; finished with 0: not 4: still inside.
+lists WaughroonShrine/BC_Entrance/onTrigger WaughroonShrine/BC_Entrance/onTrade WaughroonShrine/Burning_Circle/onTrigger WaughroonShrine/onEventFinish/32003
+char zone=WaughroonShrine pos=-338.1,104.3,-260.3 job=WAR lvl=75
+item StarOrb
+login
+trade BC_Entrance StarOrb x1
+update 32000 option=209
+finish
+trigger Burning_Circle
+finish option=4
+warp -338.1,104.3,-260.3 WaughroonShrine
+trade BC_Entrance StarOrb x1
+trigger BC_Entrance
+update 32000 option=209
+finish
+trigger Burning_Circle
+finish option=0

@@ -1,0 +1,63 @@
+# Dropping Like Flies (battlefield.dropping_like_flies, Horlais Peak BCNM30, Sky Orb: a plain Battlefield, index 10, 30
+# minutes, 6 players, level cap 30, the Sky Orb required with A_CRACK_HAS_FORMED and ORB_IS_CRACKED, 10 loot groups,
+# Burning_Circle the exit). A level 75 Warrior with a Sky Orb and a Chunk of Copper Ore. BC_Entrance's hooks and the
+# zone's events are Beyond Infinity's [20] (C#, the zone's first content: the trace's order lines). BC_Entrance's
+# trigger: the registrant brings no trade, and no fight of the zone is open to a trigger here: NO_BATTLEFIELD_ENTRY.
+# Trades: the ore alone; the orb with the ore (not exactly the orb): NO_BATTLEFIELD_ENTRY. The orb alone: the 32000 menu
+# (options 1280: index 10, and index 8, Carapace Combatants, which wants the same orb). Updates 160 (area 0) and 164
+# (area 4, past the zone's 3): REQS_NOT_MET ([5]); 161 (area 1): registered, entered: A_CRACK_HAS_FORMED (the orb's
+# wear), ENTERING_THE_BATTLEFIELD_FOR (index 10), MEMBERS_OF_YOUR_PARTY (6: the content's maxPlayers),
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (30), the level restricted to 30; the orb kept (it wears: no tradeComplete). Finished:
+# in the arena. The first tick: the effects 143 (level restriction) and 254 (the battlefield). Perfect Dodge, Invincible
+# and Elemental Sforzo: GM effects 49, 50, 522 given in the arena (test setup). Killed: the Huntfly and the eight
+# Houndflies (17346615-23, the essential group, one superlinked party); the last death: the group's allDeath
+# (handleAllMonstersDefeated): arena 1's Armoury Crate (Armoury_Crate+27) put in the battlefield, shown at the next step
+# (its trigger), its ON_TRIGGER listener added. The crate opened: handleLootRolls, one roll per group on the seeded RNG
+# (the picks as recorded): 4000 gil (one player: all of it, 1000 -> 5000), then 6 items by addTreasure in group order,
+# each lotted to the lone char at once: Insect Wing, Varlet's Targe, Wizard's Mantle, Light Opal, Scroll of Dispel,
+# Mannequin Head. WON, the cutscene timer 5. At the sixth tick the cleanup: 32001 (1,1800,0,85,139,10: the area, the
+# time limit, 0, the seconds inside, the zone, the index); finished: no title, no XP (the file sets neither). The two
+# long ticks: the won arena's cleanup, the level back to 75, then out: the effects removed. Warped back by BC_Entrance,
+# the cracked orb traded again: the C# framework's onEntryTrade (Beyond Infinity's hook) checks the zone's contents in
+# order and stops at the first that requires the orb with a worn message; its wear spent: ORB_IS_CRACKED (the same text
+# as Carapace Combatants', which comes first in the zone's order and answers for both: this content's own worn arm is
+# not reached, see its coverage waiver).
+uncovered: requiredItems:worn -- the C# framework's onEntryTrade (BC_Entrance's hook, Beyond Infinity [20], the zone's first content) checks the zone's contents in contentsByZone order and returns at the first that requires the same items with a worn message: Carapace Combatants [8] comes before this content with the Sky Orb alone, so no trade reaches this content's worn check (the cracked orb's ORB_IS_CRACKED here is Carapace Combatants' arm, the same text). The field is pinned by the c3 B3 data check, this content's arm alone in its zone by the c3 B3 onEntryTrade check, and the shadowing by the c3 B3 pair check; the replay refuses this waiver once no earlier content shadows it (ZoneHost.BattlefieldWornShadow)
+lists HorlaisPeak/BC_Entrance/onTrigger HorlaisPeak/BC_Entrance/onTrade HorlaisPeak/onEventUpdate/32000 HorlaisPeak/onEventFinish/32000 HorlaisPeak/onEventFinish/32001
+char zone=HorlaisPeak pos=-501.5,158.3,-212.6 job=WAR lvl=75
+item SkyOrb
+item ChunkOfCopperOre
+login
+trigger BC_Entrance
+trade BC_Entrance ChunkOfCopperOre x1
+trade BC_Entrance SkyOrb x1 ChunkOfCopperOre x1
+trade BC_Entrance SkyOrb x1
+update 32000 option=160
+update 32000 option=164
+update 32000 option=161
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+kill #17346615
+kill #17346616
+kill #17346617
+kill #17346618
+kill #17346619
+kill #17346620
+kill #17346621
+kill #17346622
+kill #17346623
+trigger Armoury_Crate+27
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000
+warp -501.5,158.3,-212.6 HorlaisPeak
+trade BC_Entrance SkyOrb x1

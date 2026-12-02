@@ -27,4 +27,14 @@ internal sealed class FlakyDatabase : IDatabase
         }
         return db_.Transaction(transactionFn);
     }
+
+    public bool TransactionReadCommitted(Fn transactionFn)
+    {
+        if (ThrowOnNextTransaction)
+        {
+            ThrowOnNextTransaction = false;
+            throw new InvalidOperationException("the connection could not be opened");
+        }
+        return db_.TransactionReadCommitted(transactionFn);
+    }
 }

@@ -1,0 +1,56 @@
+# Balamor's Ruse (SoA 4-6, mission.soa.balamors_ruse): a level 99 Warrior in Western Adoulin (the rival lines, Balamor's
+# Ruse current). Levil plays 40 (256, 0, 255, 0, 61110144, 4640962, 3903, 131181; no Levil.lua, no default action). A GM
+# warp to Rala Waterways at Status 0: no zone-in event. Perfect Dodge, Invincible and Elemental Sforzo (GM effects) keep
+# the char alive through the kills (test setup). Eleven mobs of the five kinds killed by the char, by id, each kill
+# followed by a GM's delKeyItem of the Consummate Simulacrum so the next kill shows its own draw: the Waterway Pugil
+# (17834113) and the New Moon Bats (17834127) each give the Consummate Simulacrum (KEYITEM_OBTAINED: the death handler's
+# math.randomInt(1, 100) drew at most 20); the Skittering Spider (17834133), the Duskbringer Bat (17834135), the
+# Spoutdrenched Toad (17833990) and six more of them give nothing (the draw over 20). The fake checks pin the draw's
+# bound and the party loop's parts. The Status var 1 (a GM: what Rala Waterways [U]'s 1000 finish writes, which the
+# #instance flow plays); a GM warp into Rala Waterways: the zone-in plays 369, whose finish completes the mission (The
+# Charlatan current, the Status var cleared). A GM warp to Western Adoulin: Levil plays The Charlatan's 40 (256, 0, 127,
+# 0, 0, 0, 1999, 4).
+lists WesternAdoulin/Levil/onTrigger RalaWaterways/onZoneIn/1 RalaWaterways/onEventFinish/369
+lists RalaWaterways/Waterway_Pugil/onMobDeath RalaWaterways/New_Moon_Bats/onMobDeath
+lists RalaWaterways/Skittering_Spider/onMobDeath RalaWaterways/Duskbringer_Bat/onMobDeath
+lists RalaWaterways/Spoutdrenched_Toad/onMobDeath
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa BalamorsRuse current
+login
+trigger Levil                           # 40
+finish
+warp 309.98,-5.768,-299.833 RalaWaterways                # Status 0: nothing
+effect 49                               # a GM: Perfect Dodge
+effect 50                               # a GM: Invincible
+effect 522                              # a GM: Elemental Sforzo
+kill #17834113                          # Waterway_Pugil
+delkeyitem ConsummateSimulacrum         # a GM
+kill #17834127                          # New_Moon_Bats
+delkeyitem ConsummateSimulacrum         # a GM
+kill #17834133                          # Skittering_Spider
+delkeyitem ConsummateSimulacrum         # a GM
+kill #17834135                          # Duskbringer_Bat
+delkeyitem ConsummateSimulacrum         # a GM
+kill #17833990                          # Spoutdrenched_Toad
+delkeyitem ConsummateSimulacrum         # a GM
+kill #17834114                          # Waterway_Pugil
+delkeyitem ConsummateSimulacrum         # a GM
+kill #17834130                          # New_Moon_Bats
+delkeyitem ConsummateSimulacrum         # a GM
+kill #17834132                          # Skittering_Spider
+delkeyitem ConsummateSimulacrum         # a GM
+kill #17834115                          # Waterway_Pugil
+delkeyitem ConsummateSimulacrum         # a GM
+kill #17833991                          # Spoutdrenched_Toad
+delkeyitem ConsummateSimulacrum         # a GM
+kill #17833992                          # Spoutdrenched_Toad
+delkeyitem ConsummateSimulacrum         # a GM
+charvar Mission[12][104]Status 1        # a GM: 1000's write
+warp 309.98,-5.768,-299.833 RalaWaterways open           # 369
+finish                                  # completed: The Charlatan current
+warp -85,3.35,12.6 WesternAdoulin
+trigger Levil                           # The Charlatan's 40
+finish

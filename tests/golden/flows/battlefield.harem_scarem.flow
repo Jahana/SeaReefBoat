@@ -1,0 +1,55 @@
+# Harem Scarem (battlefield.harem_scarem, Balga's Dais BCNM30, Sky Orb: a plain Battlefield, index 10, 30 minutes, 6
+# players, level cap 30, the Sky Orb required with A_CRACK_HAS_FORMED and ORB_IS_CRACKED, 9 loot groups, Burning_Circle
+# the exit). A level 75 Warrior with a Sky Orb and a Chunk of Copper Ore. BC_Entrance's hooks are Beyond Infinity's
+# [116] (C#, the zone's first content: the trace's order lines). BC_Entrance's trigger: the registrant brings no trade,
+# and no fight of the zone is open to a trigger here: NO_BATTLEFIELD_ENTRY. Trades: the ore alone; the orb with the ore
+# (not exactly the orb): NO_BATTLEFIELD_ENTRY. The orb alone: the 32000 menu (options 1280: index 10, and index 8,
+# Creeping Doom, which wants the same orb). Updates 160 (area 0) and 164 (area 4, past the zone's 3): REQS_NOT_MET
+# ([5]); 161 (area 1): registered, entered: A_CRACK_HAS_FORMED (the orb's wear), ENTERING_THE_BATTLEFIELD_FOR (index
+# 10), MEMBERS_OF_YOUR_PARTY (6: the content's maxPlayers), TIME_LIMIT_FOR_THIS_BATTLE_IS (30), the level restricted to
+# 30; the orb kept (it wears: no tradeComplete). Finished: in the arena. The first tick: the effects 143 (level
+# restriction) and 254 (the battlefield). Killed: Nenaunir and his five wives (17375287-92, the essential group, one
+# superlinked party); the last death: the group's allDeath (handleAllMonstersDefeated): arena 1's Armoury Crate
+# (Armoury_Crate+21) put in the battlefield and shown, its ON_TRIGGER listener added. The crate opened: handleLootRolls,
+# one roll per group on the seeded RNG (the picks as recorded): 4000 gil (one player: all of it, 1000 -> 5000), then 5
+# items by addTreasure in group order, each lotted to the lone char at once: Slice of Dhalmel Meat, Beaters Mantle,
+# Trimmers Aspis, Square of Velvet Cloth, Mannequin Hands. WON, the cutscene timer 5. At the sixth tick the cleanup:
+# 32001 (1,1800,0,64,146,10: the area, the time limit, 0, the seconds inside, the zone, the index); finished: no title,
+# no XP (the file sets neither). The two long ticks: the won arena's cleanup, the level back to 75, then out: the
+# effects removed. Warped back by BC_Entrance, the cracked orb traded again: the C# framework's onEntryTrade (Beyond
+# Infinity's hook) checks the zone's contents in order and stops at the first that requires the orb with a worn message;
+# its wear spent: ORB_IS_CRACKED (the same text for both fights of this orb: see the coverage note of the one that comes
+# second).
+uncovered: requiredItems:worn -- the C# framework's onEntryTrade (BC_Entrance's hook, Beyond Infinity [116]) checks the zone's contents in contentsByZone order and returns at the first that requires the same items with a worn message: Creeping Doom [104] comes before this content with the Sky Orb alone, so no trade reaches this content's worn check (the cracked orb's ORB_IS_CRACKED here is Creeping Doom's arm, the same text). The field is pinned by the c3 B2 data check; the replay refuses this waiver once no earlier content shadows it (ZoneHost.BattlefieldWornShadow)
+lists BalgasDais/BC_Entrance/onTrigger BalgasDais/BC_Entrance/onTrade BalgasDais/onEventUpdate/32000 BalgasDais/onEventFinish/32000 BalgasDais/onEventFinish/32001
+char zone=BalgasDais pos=300.4,-124.1,341.3 job=WAR lvl=75
+item SkyOrb
+item ChunkOfCopperOre
+login
+trigger BC_Entrance
+trade BC_Entrance ChunkOfCopperOre x1
+trade BC_Entrance SkyOrb x1 ChunkOfCopperOre x1
+trade BC_Entrance SkyOrb x1
+update 32000 option=160
+update 32000 option=164
+update 32000 option=161
+finish
+tick 2000
+kill #17375287
+kill #17375288
+kill #17375289
+kill #17375290
+kill #17375291
+kill #17375292
+trigger Armoury_Crate+21
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000
+warp 300.4,-124.1,341.3 BalgasDais
+trade BC_Entrance SkyOrb x1

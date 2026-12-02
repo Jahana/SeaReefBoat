@@ -1,0 +1,10 @@
+# Check form 8, fameLevel: 1289 (Fame: San d'Oria, fameLevel area 0 rank 9) on TRIGGER_NPC. A fresh char's fame is the
+# floor rank 1, far under 9, so Isakoth's trigger completes nothing: the fail arm. The pass arm wants rank-9 fame, which
+# no flow statement sets (the harness has no fame), so it is waived; a real player at rank 9 reaches it in game.
+uncovered: check:fameLevel:pass -- no fame statement in the harness; C4Checks has the arm
+char zone=BastokMarkets pos=0,0,0 job=WAR lvl=5
+keyitem Memorandoll
+login
+record take 1289
+trigger Isakoth
+finish-if-event

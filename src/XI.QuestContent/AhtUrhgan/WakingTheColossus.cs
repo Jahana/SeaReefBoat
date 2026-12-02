@@ -19,7 +19,7 @@
 // Imperial Whitegate at Prog 4: 928, option 0: Prog 5; Naja at Prog 5: 929 ([0] the mercenary rank, [7] the reward
 // mask), whose option picks the reward (1-3 a Colossus item, 4 10000 gil, 5 Alexander); given: completed (Heir of the
 // Blessed Radiance, an Imperial Gold Piece), the Whisper taken, Divine Interference's Timer 1 until the next JST
-// midnight. Prog 3 -> 4 is the Nyzul Isle instance's (zones/Nyzul_Isle/instances/waking_the_colossus.lua
+// midnight. Prog 3 -> 4 is the Nyzul Isle instance's (Instances/NyzulIsle/WakingTheColossus.cs
 // onInstanceComplete; its afterInstanceRegister takes the Lightning Cell), not this file's. Kept as the Lua has it:
 // 929's option 0 (or below) reads rewardItems[-1], nil: npcUtil.giveItem(player, nil) gives nothing and returns true,
 // so the quest completes with no pick; an option of 6 or more completes it too; complete's result unread (with one free

@@ -1,0 +1,40 @@
+# quest rework C5 CO7 (campaign-ops-instanced): the full win lifecycle of Pit Spider I (S) -- op 11, instance_list 8604,
+# the second must-do San d'Oria instanced op (rank 2). Same shape as instance.everbloom_hollow.brave_dawn_i: a level 99
+# Warrior of San d'Oria (allegiance 1), medal rank 5 (clears the rank-2 accept gate), one op credit.
+#   trigger Rasdinice (current 0) -> the offer event 307
+#   finish option=720897 ((11 << 16) | 1): accept Pit Spider I -> spends the one credit, current := 11, step accepted
+#   walk to, trigger the Allied Ensign (the op is accepted) -> ensign:trigger:offer, cs 200 num0 = 11
+#   finish option=0 -> ensign:finish:enter, the stub calls player:createInstance(8604) (the request queue, decision D6)
+#   tick -> the queue is pumped: the run is made, onInstanceCreatedCallback places the char into zone 86 and grants the
+#           Map Of Everbloom Hollow (KI 1880); login is the zone-in at the run's entry (-293.90, 10.13, -98.98)
+#   the clock runs past ObjectiveSeconds (300): onInstanceTimeUpdate completes the run; onInstanceComplete plays the char
+#           the cs 10000 result (to self: 300, 2550, 67066) and flips the run step to supplied
+#   finish -> onEventFinish (cs 10000): out of the instance, the map dropped, a setPos to San d'Oria [S] by Rasdinice
+#   login (the zone-in back at zone 80), trigger Rasdinice (step supplied) -> the report event 310
+#   finish option=1 (report confirm) -> pays 640 Allied Notes + 170 EXP, sets the first-clear bit for op 11, current := 0
+# onInstanceFailure is waived (see instance.everbloom_hollow.brave_dawn_i): the time-gate always completes before the
+# 30-min limit and nothing calls instance:fail(), so no trace fails; the body is pinned by the VQ C5CO7 check.
+uncovered: instance:onInstanceFailure -- the run completes on the ObjectiveSeconds time-gate before its 30-min limit and nothing calls instance:fail(), so no trace fails; the hook body is pinned by the VQ C5CO7 CO7InstanceHooks check
+char zone=SouthernSanDoriaS pos=-8.029,1.2,-34.919 job=WAR lvl=99
+login
+keyitem BronzeRibbonOfService
+keyitem BrassRibbonOfService
+keyitem AlliedRibbonOfBravery
+keyitem AlliedRibbonOfGlory
+keyitem BronzeStar
+allegiance 1
+charvar [campaign]opCredits 1
+trigger Rasdinice
+finish option=720897
+walk -10.482,1.2,-33.918
+trigger Allied_Ensign
+finish option=0
+tick 1000
+login
+tick 3000
+tick 310000
+finish
+tick 400
+login
+trigger Rasdinice
+finish option=1

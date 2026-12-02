@@ -76,6 +76,8 @@ namespace XI.Zone
             missionScripts_ = DiscoverMissionScripts(containers);
             // and the battlefields (ZoneHost.BattlefieldScripts)
             battlefieldScripts_ = DiscoverBattlefieldScripts(containers);
+            // quest rework C5 P1: and the instance scripts (ZoneHost.InstanceScripts)
+            instanceScripts_ = DiscoverInstanceScripts(containers);
             discoverTime_ = clock.Elapsed;
             lua_.NewTable();
             lua_.PushFunction(RegisterQuestScripts);
@@ -372,6 +374,9 @@ namespace XI.Zone
                 // and the battlefields, each in place of its Lua content, with their zones' hooks set again
                 // (ZoneHost.BattlefieldScripts)
                 if (l.IsTable(1)) battlefields = RegisterBattlefieldScripts(l, keys, top);
+                // quest rework C5 P1: the instance scripts, each bound for the instances' cache (no container of the
+                // list: ZoneHost.InstanceScripts)
+                RegisterInstanceScripts(l, keys, top);
                 // the patched quests last, as modifyInteractionEntry leaves them (ZoneHost.QuestModules)
                 try
                 {
@@ -582,7 +587,9 @@ namespace XI.Zone
                 if (CSharpQuestsEnabled) log_($"quests: {q.TypeName} not registered: unknown quest log {(int)log}");
                 return false;
             }
-            string key = q.Script.Key;
+            // the key built from the area already resolved above (q.Script.Key would derive it a second time); past the
+            // area == null guard, KeyIn(area) equals Key (a hidden quest's KeyIn ignores the area and gives its hidden key)
+            string key = q.Script.KeyIn(area);
             name = key;
             bool first = keys.Add(key);
             duplicate = !first;
@@ -1004,6 +1011,9 @@ namespace XI.Zone
         public IReadOnlyList<string> HandlerLabels(string questKey)
         {
             if (questKey == ContainerKeys.RoeCoverage) return RoeOnLua ? null : RoeChecks.CoverageLabels();
+            // a C# Lua global port (quest rework C5 K1): its functions' and arms' labels while it runs on C#
+            if (LuaGlobalPortList.FirstOrDefault(p => p.CoverageKey == questKey) is { } port)
+                return LuaGlobalPortOnLua(questKey) ? null : port.CoverageLabels();
             foreach (var q in questScripts_.Concat(TestQuestScripts.OfType<QuestScript>().Select(CompiledTest)))
             {
                 if (q.Def == null) continue;
@@ -1018,8 +1028,10 @@ namespace XI.Zone
                 }
                 if (key == questKey) return HandlerLabels(q.Def);
             }
-            // quest rework C2: a mission's, by its key, or a battlefield's coverage labels
-            return MissionHandlerLabels(questKey) ?? BattlefieldHandlerLabels(questKey);
+            // quest rework C2: a mission's, by its key, or a battlefield's coverage labels (C5 P1: or an instance
+            // script's)
+            return MissionHandlerLabels(questKey) ?? BattlefieldHandlerLabels(questKey) ??
+                   InstanceHandlerLabels(questKey);
         }
 
         // a test quest compiled once per instance (HandlerLabels asks per replayed flow)
@@ -1155,7 +1167,19 @@ namespace XI.Zone
                             log_($"quests: {b.Key} {name}: {problem}");
                             return 0;
                         }
-                        PushZoneInReply(l, reply);
+                        if (reply.ZoneInAction)
+                        {
+                            // (quest rework C3 A3) the action the container's helper builds, as the Lua's
+                            // `return mission:event(71)` returns it (QuestReply.AsZoneInAction)
+                            l.PushRef(b.Container);
+                            int zoneInQuest = l.Top;
+                            if (PushReply(l, zoneInQuest, reply, h.Zone, zoneIn: true) is { } zoneInError)
+                            {
+                                log_($"quests: {b.Key} {name}: {zoneInError}");
+                                return 0;
+                            }
+                        }
+                        else PushZoneInReply(l, reply);
                     }
                     else
                     {
@@ -1232,9 +1256,12 @@ namespace XI.Zone
         // quest:messageSpecial(<the zone's text id>, ...)); null when pushed, else why not (nothing pushed): a text name
         // unknown in the zone, a sequence step that is not a plain message, an argument the engine would drop (a boolean or
         // a string where it reads a number: QuestScriptValidator.ArgsProblem)
-        private string PushReply(LuaState l, int quest, QuestReply r, ushort zone)
+        private string PushReply(LuaState l, int quest, QuestReply r, ushort zone, bool zoneIn = false)
         {
             if ((QuestScriptValidator.SequenceProblem(r) ?? QuestScriptValidator.ArgsProblem(r)) is { } problem) return problem;
+            // (quest rework C3 A3) an onZoneIn's action only: anywhere else the reply is the action anyway, so the flag
+            // would mean nothing
+            if (r.ZoneInAction && !zoneIn) return "AsZoneInAction is an onZoneIn reply only";
             int top = l.Top;
             string method = r.Kind switch
             {
@@ -1532,10 +1559,13 @@ namespace XI.Zone
         // ---- the facets ----
 
         public IQuestPlayer Player => this;
-        // a mission's context has no quest (quest rework C2): its own is Mission
+        // a mission's context has no quest (quest rework C2): its own is Mission. A C# Lua global's (quest rework C5
+        // K1, built with no quest) has neither
         public IQuestProgress Quest =>
-            quest_.Mission != null ? throw new InvalidOperationException(MissionNoQuest) : this;
+            quest_ == null ? throw new InvalidOperationException(LuaGlobalNoQuest)
+            : quest_.Mission != null ? throw new InvalidOperationException(MissionNoQuest) : this;
         private const string MissionNoQuest = "a mission's context has no quest (q.Quest): its own is q.Mission";
+        internal const string LuaGlobalNoQuest = "a Lua global's context has no quest or mission (q.Quest, q.Mission)";
         public IQuestTrade Trade => this;
         public IQuestText Text => this;
         public IQuestSettings Settings => this;
@@ -1734,6 +1764,21 @@ namespace XI.Zone
                 return lua_.ToBoolean(-1);
             });
         }
+        // xi.quest.getVar(player, log, xi.quest.id[area][constName], name)
+        public int QuestVar(QuestLog log, string constName, string name)
+        {
+            int id = QuestId(log, constName);
+            return Protected(() =>
+            {
+                lua_.GetPath("xi.quest.getVar");
+                PushPlayer();
+                lua_.Push((double)(int)log);
+                lua_.Push((double)id);
+                lua_.PushString(name);
+                lua_.Call(4, 1);
+                return (int)lua_.ToIntegral(-1);
+            });
+        }
         public void DelKeyItem(int keyItem)
         {
             NoEffect("delete a key item");
@@ -1780,6 +1825,13 @@ namespace XI.Zone
             lua_.Call(0, 1);
             return (int)lua_.ToIntegral(-1);
         });
+        // VanadielDayOfTheWeek() (quest rework C3 A3)
+        public int VanadielDayOfTheWeek => Protected(() =>
+        {
+            lua_.GetGlobal("VanadielDayOfTheWeek");
+            lua_.Call(0, 1);
+            return (int)lua_.ToIntegral(-1);
+        });
         // player:getID() (explicit: Text.Id(ZoneText) is a method of this class elsewhere)
         int IQuestPlayerView.Id => PlayerCall("getID", 1, () => (int)lua_.ToIntegral(-1));
         // NextConquestTally()
@@ -1805,6 +1857,21 @@ namespace XI.Zone
             PushPlayer();
             lua_.Call(1, 1);
             return (int)lua_.ToIntegral(-1);
+        });
+        // xi.besieged.getAstralCandescence()
+        public int AstralCandescence => Protected(() =>
+        {
+            lua_.GetPath("xi.besieged.getAstralCandescence");
+            lua_.Call(0, 1);
+            return (int)lua_.ToIntegral(-1);
+        });
+        // xi.rhapsodies.charactersAvailable(player)
+        public bool RhapsodiesCharactersAvailable() => Protected(() =>
+        {
+            lua_.GetPath("xi.rhapsodies.charactersAvailable");
+            PushPlayer();
+            lua_.Call(1, 1);
+            return lua_.ToBoolean(-1);
         });
         // xi.abyssea.getTraverserCap(player)
         public int TraverserCap => Protected(() =>
@@ -1960,6 +2027,57 @@ namespace XI.Zone
             }
             return members;
         });
+        // (quest rework C3 S7) for _, partyMember in ipairs(player:getParty()) do body(partyMember) end: one getParty
+        // call, each member in the table's order, read and given to on its own stack slot while body runs
+        public void ForEachPartyMember(Action<IQuestPartyMember> body) => Protected(() =>
+        {
+            PushPlayer();
+            int self = lua_.Top;
+            lua_.GetField(self, "getParty");
+            lua_.PushValue(self);
+            lua_.Call(1, 1);
+            int list = lua_.Top;
+            if (!lua_.IsTable(list)) return 0;
+            for (int i = 1; ; i++)
+            {
+                lua_.SetTop(list);
+                lua_.RawGetI(list, i);
+                if (lua_.IsNil(-1)) break;
+                body(new LivePartyMember(this, lua_.Top));
+            }
+            return 0;
+        });
+        // a member of player:getParty() at its stack slot, for ForEachPartyMember's body
+        private sealed class LivePartyMember : IQuestPartyMember
+        {
+            private readonly LiveQuestContext ctx_;
+            private readonly int slot_;
+
+            public LivePartyMember(LiveQuestContext ctx, int slot)
+            {
+                ctx_ = ctx;
+                slot_ = slot;
+            }
+
+            // partyMember:getZoneID()
+            public int ZoneId => ctx_.Method(slot_, "getZoneID", 1, () => (int)ctx_.lua_.ToIntegral(-1));
+            // partyMember:getCurrentMission(missionLog)
+            public int CurrentMission(int missionLog) =>
+                ctx_.Method(slot_, "getCurrentMission", 1, () => (int)ctx_.lua_.ToIntegral(-1), missionLog);
+            // npcUtil.giveKeyItem(partyMember, keyItem)
+            public bool GiveKeyItem(int keyItem)
+            {
+                ctx_.NoEffect("give a key item");
+                return ctx_.Protected(() =>
+                {
+                    ctx_.lua_.GetPath("npcUtil.giveKeyItem");
+                    ctx_.lua_.PushValue(slot_);
+                    ctx_.lua_.Push((double)keyItem);
+                    ctx_.lua_.Call(2, 1);
+                    return ctx_.lua_.ToBoolean(-1);
+                });
+            }
+        }
         // player:getPreviousZone(): the zone-in's prevZone (luautils::OnZoneIn passes the same c.PrevZone)
         public int PreviousZone => PlayerCall("getPreviousZone", 1, () => (int)lua_.ToIntegral(-1));
         // player:findItem(item): an item or nil; its truth, as Lua's `not` tests it
@@ -2357,6 +2475,51 @@ namespace XI.Zone
             });
         }
         // player:addStatusEffect(effect, { power = power, duration = durationSeconds, origin = player })
+        // player:addStatusEffect(effect, { power = power, origin = player }) (quest rework C3 A3)
+        public void AddStatusEffectWithPower(int effect, int power)
+        {
+            NoEffect("add a status effect");
+            Protected(() =>
+            {
+                PushPlayer();
+                int self = lua_.Top;
+                lua_.GetField(self, "addStatusEffect");
+                lua_.PushValue(self);
+                lua_.Push((double)effect);
+                lua_.NewTable();
+                lua_.Push((double)power);
+                lua_.SetField(-2, "power");
+                lua_.PushValue(self);
+                lua_.SetField(-2, "origin");
+                lua_.Call(3, 0);
+                return 0;
+            });
+        }
+        // player:addStatusEffect(effect, { power = power, duration = durationSeconds, origin = player, tick = tick })
+        // (quest rework C3 A3)
+        public void AddStatusEffectForDuration(int effect, int power, int durationSeconds, int tick)
+        {
+            NoEffect("add a status effect");
+            Protected(() =>
+            {
+                PushPlayer();
+                int self = lua_.Top;
+                lua_.GetField(self, "addStatusEffect");
+                lua_.PushValue(self);
+                lua_.Push((double)effect);
+                lua_.NewTable();
+                lua_.Push((double)power);
+                lua_.SetField(-2, "power");
+                lua_.Push((double)durationSeconds);
+                lua_.SetField(-2, "duration");
+                lua_.PushValue(self);
+                lua_.SetField(-2, "origin");
+                lua_.Push((double)tick);
+                lua_.SetField(-2, "tick");
+                lua_.Call(3, 0);
+                return 0;
+            });
+        }
         public void AddStatusEffectForDuration(int effect, int power, int durationSeconds)
         {
             NoEffect("add a status effect");
@@ -2374,6 +2537,31 @@ namespace XI.Zone
                 lua_.SetField(-2, "duration");
                 lua_.PushValue(self);
                 lua_.SetField(-2, "origin");
+                lua_.Call(3, 0);
+                return 0;
+            });
+        }
+        // (quest rework C5 K1) player:addStatusEffect(effect, { power = power, duration = durationSeconds,
+        // origin = player, subPower = subPower })
+        public void AddStatusEffectWithSubPower(int effect, int power, int durationSeconds, int subPower)
+        {
+            NoEffect("add a status effect");
+            Protected(() =>
+            {
+                PushPlayer();
+                int self = lua_.Top;
+                lua_.GetField(self, "addStatusEffect");
+                lua_.PushValue(self);
+                lua_.Push((double)effect);
+                lua_.NewTable();
+                lua_.Push((double)power);
+                lua_.SetField(-2, "power");
+                lua_.Push((double)durationSeconds);
+                lua_.SetField(-2, "duration");
+                lua_.PushValue(self);
+                lua_.SetField(-2, "origin");
+                lua_.Push((double)subPower);
+                lua_.SetField(-2, "subPower");
                 lua_.Call(3, 0);
                 return 0;
             });
@@ -2503,6 +2691,63 @@ namespace XI.Zone
             lua_.Call(2, 1);
             return lua_.ToBoolean(-1);
         });
+        // (quest rework C5 O1) the assault log and points: player:getAssaultPoint(area), getCurrentAssault(),
+        // hasCompletedAssault(id), delAssaultPoint(area, amount), addAssault / delAssault / completeAssault(id)
+        public int AssaultPoint(int area) => PlayerCall("getAssaultPoint", 1, () => (int)lua_.ToIntegral(-1), area);
+        public int CurrentAssault => PlayerCall("getCurrentAssault", 1, () => (int)lua_.ToIntegral(-1));
+        public bool HasCompletedAssault(int id) => PlayerCall("hasCompletedAssault", 1, () => lua_.ToBoolean(-1), id);
+        public void DelAssaultPoint(int area, int amount)
+        {
+            NoEffect("take assault points");
+            PlayerCall("delAssaultPoint", 0, () => 0, area, amount);
+        }
+        public void AddAssault(int id)
+        {
+            NoEffect("add an assault");
+            PlayerCall("addAssault", 0, () => 0, id);
+        }
+        public void DelAssault(int id)
+        {
+            NoEffect("delete an assault");
+            PlayerCall("delAssault", 0, () => 0, id);
+        }
+        public void CompleteAssault(int id)
+        {
+            NoEffect("complete an assault");
+            PlayerCall("completeAssault", 0, () => 0, id);
+        }
+        // player:setCurrency(currency, amount)
+        public void SetCurrency(string currency, int amount)
+        {
+            NoEffect("set currency");
+            PlayerCall("setCurrency", 0, () => 0, currency, amount);
+        }
+        // (quest rework C5 K1) local effect = player:getStatusEffect(effect); effect and effect:getTimeRemaining()
+        public double? StatusEffectTimeRemaining(int effect) => PlayerCall("getStatusEffect", 1, () =>
+            lua_.IsNil(-1) ? (double?)null : Method(lua_.Top, "getTimeRemaining", 1, () => lua_.ToNumber(-1)), effect);
+        // (quest rework C5 K1) xi.extravaganza.campaignActive()
+        public int ExtravaganzaCampaignActive() => Protected(() =>
+        {
+            lua_.GetPath("xi.extravaganza.campaignActive");
+            lua_.Call(0, 1);
+            return (int)lua_.ToIntegral(-1);
+        });
+        // (quest rework C5 K1) GetItemByID(item) ~= nil
+        public bool ItemExists(int item) => Protected(() =>
+        {
+            lua_.GetGlobal("GetItemByID");
+            lua_.Push((double)item);
+            lua_.Call(1, 1);
+            return !lua_.IsNil(-1);
+        });
+        // (quest rework C5 K1) GetItemLevelRequirementsByID(item)
+        public int ItemLevelRequirement(int item) => Protected(() =>
+        {
+            lua_.GetGlobal("GetItemLevelRequirementsByID");
+            lua_.Push((double)item);
+            lua_.Call(1, 1);
+            return (int)lua_.ToIntegral(-1);
+        });
         // player:setPos(x, y, z, rot, zone)
         public void SetPos(double x, double y, double z, int rot, int zone)
         {
@@ -2551,6 +2796,12 @@ namespace XI.Zone
         }
         // player:startEvent(csid, args...)
         public void StartEvent(int csid, params int[] args)
+        {
+            NoEffect("start an event");
+            PlayerCall("startEvent", 0, () => 0, new object[] { csid }.Concat(args.Cast<object>()).ToArray());
+        }
+        // (quest rework C5 K1) player:startEvent(csid, args...), each a Lua number as it is
+        public void StartEventNumbers(int csid, params double[] args)
         {
             NoEffect("start an event");
             PlayerCall("startEvent", 0, () => 0, new object[] { csid }.Concat(args.Cast<object>()).ToArray());
@@ -2872,6 +3123,72 @@ namespace XI.Zone
         {
             NoEffect("update an event");
             PlayerCall("updateEvent", 0, () => 0, args.Cast<object>().ToArray());
+        }
+        // player:updateEventString(args...) (quest rework C3 A3): each QuestArg as Lua pushes it
+        public void UpdateEventString(params QuestArg[] args)
+        {
+            NoEffect("update an event");
+            Protected(() =>
+            {
+                PushPlayer();
+                int self = lua_.Top;
+                lua_.GetField(self, "updateEventString");
+                lua_.PushValue(self);
+                foreach (var a in args) ZoneHost.PushArg(lua_, a);
+                lua_.Call(args.Length + 1, 0);
+                return 0;
+            });
+        }
+        // utils.uniqueRandomTable(minVal, maxVal, numEntries) (quest rework C3 A3): the Lua's own, its rolls its own
+        public int[] UniqueRandomTable(int minVal, int maxVal, int numEntries)
+        {
+            NoEffect("roll a random table");
+            return Protected(() =>
+            {
+                lua_.GetPath("utils.uniqueRandomTable");
+                lua_.Push((double)minVal);
+                lua_.Push((double)maxVal);
+                lua_.Push((double)numEntries);
+                lua_.Call(3, 1);
+                return ReadIntList(-1);
+            });
+        }
+        // npcUtil.giveItem(player, { a, b, ... }) (quest rework C3 A3): bare ids in the table
+        public bool GiveItemList(params int[] items)
+        {
+            NoEffect("give items");
+            return Protected(() =>
+            {
+                lua_.GetPath("npcUtil.giveItem");
+                PushPlayer();
+                lua_.NewTable();
+                for (int i = 0; i < items.Length; i++)
+                {
+                    lua_.Push((double)items[i]);
+                    lua_.RawSetI(-2, i + 1);
+                }
+                lua_.Call(2, 1);
+                return lua_.ToBoolean(-1);
+            });
+        }
+        // the array part of the table at idx, 1.. to the first nil, as integers
+        private int[] ReadIntList(int idx)
+        {
+            int t = idx < 0 ? lua_.Top + idx + 1 : idx;
+            var list = new List<int>();
+            if (!lua_.IsTable(t)) return list.ToArray();
+            for (int i = 1; ; i++)
+            {
+                lua_.RawGetI(t, i);
+                if (lua_.IsNil(-1))
+                {
+                    lua_.Pop(1);
+                    break;
+                }
+                list.Add((int)lua_.ToIntegral(-1));
+                lua_.Pop(1);
+            }
+            return list.ToArray();
         }
         // player:unlockJob(job)
         public void UnlockJob(int job)
@@ -3343,6 +3660,146 @@ namespace XI.Zone
             NoEffect("claim a mob");
             MobCall("GetMobByID", mobName, offset, "updateClaim", true);
         }
+        // xi.amk.helpers.getDiggingZone(player) (quest rework C3 A2): a read that may roll and save the var, so an
+        // effect; amk/helpers.lua required first, as the bridge does for the other mission helpers
+        public int AmkDiggingZone()
+        {
+            NoEffect("roll the digging zone");
+            return Protected(() =>
+            {
+                RequireHelper("scripts/missions/amk/helpers");
+                lua_.GetPath("xi.amk.helpers.getDiggingZone");
+                PushPlayer();
+                lua_.Call(1, 1);
+                return (int)lua_.ToIntegral(-1);
+            });
+        }
+        // the keys of xi.amk.helpers.triviaQuestions in the Lua's pairs order (quest rework C3 A3): lua_next walks the
+        // table as pairs does
+        public IReadOnlyList<int> AmkTriviaQuestionIds() => Protected(() =>
+        {
+            RequireHelper("scripts/missions/amk/helpers");
+            lua_.GetPath("xi.amk.helpers.triviaQuestions");
+            int t = lua_.Top;
+            if (!lua_.IsTable(t)) throw new InvalidOperationException("xi.amk.helpers.triviaQuestions is not a table");
+            var keys = new List<int>();
+            lua_.PushNil();
+            while (lua_.Next(t))
+            {
+                lua_.Pop(1);
+                keys.Add((int)lua_.ToIntegral(-1));
+            }
+            return (IReadOnlyList<int>)keys;
+        });
+        // xi.amk.helpers.triviaQuestions[question](player) (quest rework C3 A3): its { right, wrong }; it rolls
+        // (randomSign), so an effect; a question with no function raises, as the Lua's call of nil does
+        public IReadOnlyList<int> AmkTriviaAnswers(int question)
+        {
+            NoEffect("roll a trivia answer");
+            return Protected(() =>
+            {
+                RequireHelper("scripts/missions/amk/helpers");
+                lua_.GetPath("xi.amk.helpers.triviaQuestions");
+                if (lua_.IsTable(-1)) lua_.RawGetI(-1, question); else lua_.PushNil();
+                PushPlayer();
+                lua_.Call(1, 1);
+                return (IReadOnlyList<int>)ReadIntList(-1);
+            });
+        }
+        // xi.amk.helpers.digSites[zone].eventID (quest rework C3 A2); a zone with no site raises, as the Lua's index
+        // of nil does
+        public int AmkDigSiteEventId(int zone) => Protected(() =>
+        {
+            RequireHelper("scripts/missions/amk/helpers");
+            lua_.GetPath("xi.amk.helpers.digSites");
+            if (lua_.IsTable(-1)) lua_.RawGetI(-1, zone); else lua_.PushNil();
+            if (!lua_.IsTable(-1)) throw new InvalidOperationException($"xi.amk.helpers.digSites[{zone}] is nil");
+            lua_.GetField(-1, "eventID");
+            return (int)lua_.ToIntegral(-1);
+        });
+        // xi.confrontation.start(player, npc, { mobIds... }, { onWin = <the callback's closure>, distanceLimit = n })
+        // (quest rework C3 A2): the closure is a player timer's (CSharpQuests.callback, CallbackOnChar), so the
+        // confrontation's lookup.onWin(member) runs the callback with that member as its char
+        public void ConfrontationStart(IReadOnlyList<int> mobIds, QuestCallback onWin, int distanceLimit)
+        {
+            NoEffect("start a confrontation");
+            CheckCallback(onWin);
+            if (npc_ == 0 || lua_.IsNil(npc_)) throw new InvalidOperationException("no npc in this handler");
+            Protected(() =>
+            {
+                lua_.GetPath("xi.confrontation.start");
+                PushPlayer();
+                lua_.PushValue(npc_);
+                lua_.NewTable();
+                for (int i = 0; i < mobIds.Count; i++)
+                {
+                    lua_.Push((double)mobIds[i]);
+                    lua_.RawSetI(-2, i + 1);
+                }
+                lua_.NewTable();
+                int pars = lua_.Top;
+                PushCallback(onWin, ZoneHost.CallbackOnChar, 0);
+                lua_.SetField(pars, "onWin");
+                lua_.Push((double)distanceLimit);
+                lua_.SetField(pars, "distanceLimit");
+                lua_.Call(4, 0);
+                return 0;
+            });
+        }
+        // local mob = GetMobByID(mobId); if mob then mob:setMod(xi.mod[mod], value) ... end (quest rework C3 A2); an
+        // unknown mod name raises, as setMod's nil argument does
+        public void MobSetModsById(int mobId, params (string Mod, int Value)[] mods)
+        {
+            NoEffect("set a mob's mods");
+            Protected(() =>
+            {
+                lua_.GetGlobal("GetMobByID");
+                lua_.Push((double)mobId);
+                lua_.Call(1, 1);
+                int mob = lua_.Top;
+                if (lua_.IsNil(mob)) return 0;
+                foreach (var (mod, value) in mods)
+                {
+                    lua_.GetPath("xi.mod." + mod);
+                    if (!lua_.IsNumber(-1)) throw new InvalidOperationException($"xi.mod.{mod} is not a number");
+                    int modId = (int)lua_.ToIntegral(-1);
+                    lua_.Pop(1);
+                    lua_.GetField(mob, "setMod");
+                    lua_.PushValue(mob);
+                    lua_.Push((double)modId);
+                    lua_.Push((double)value);
+                    lua_.Call(3, 0);
+                }
+                return 0;
+            });
+        }
+        // local messageMob = GetMobByID(zones[mobZone].mob[mobKey]); if messageMob then player:messageText(messageMob,
+        // text) end (quest rework C3 A2)
+        public void MessageTextFromMob(ushort mobZone, string mobKey, ZoneText text)
+        {
+            NoEffect("send a message");
+            int? textId = TextId(lua_, text.Zone, text.Name);
+            if (textId == null) throw new InvalidOperationException($"unknown text {text.Name} in zone {text.Zone}");
+            Protected(() =>
+            {
+                PushZoneEntry(mobZone, "mob", mobKey);
+                if (!lua_.IsNumber(-1)) throw new InvalidOperationException($"unknown mob {mobKey} in zone {mobZone}");
+                int id = (int)lua_.ToIntegral(-1);
+                lua_.GetGlobal("GetMobByID");
+                lua_.Push((double)id);
+                lua_.Call(1, 1);
+                int mob = lua_.Top;
+                if (lua_.IsNil(mob)) return 0;
+                PushPlayer();
+                int self = lua_.Top;
+                lua_.GetField(self, "messageText");
+                lua_.PushValue(self);
+                lua_.PushValue(mob);
+                lua_.Push((double)textId.Value);
+                lua_.Call(3, 0);
+                return 0;
+            });
+        }
         // for _, member in ipairs(player:getAlliance()) do container:setLocalVar(member, name, value) ... end
         // (CSharpQuests.allianceLocalVars), the container this context's quest or mission
         internal void AllianceLocalVars((string Name, int Value)[] vars)
@@ -3396,6 +3853,37 @@ namespace XI.Zone
                 PushPlayer();
                 if (npc_ == 0) lua_.PushNil(); else lua_.PushValue(npc_);
                 lua_.Call(2, 0);
+                return 0;
+            });
+        }
+        // xi.soa.helpers.initGameRound(player) (quest rework C3 S4): the helper file required first, as
+        // SoaImprimaturGate does; the global looked up at each call
+        public void SoaInitGameRound()
+        {
+            NoEffect("reset a game");
+            Protected(() =>
+            {
+                RequireHelper("scripts/missions/soa/helpers");
+                lua_.GetPath("xi.soa.helpers.initGameRound");
+                PushPlayer();
+                lua_.Call(1, 0);
+                return 0;
+            });
+        }
+        // xi.soa.helpers.updateMinigameEvent(player, csid, option, npc) (quest rework C3 S4), npc the handler's npc
+        // argument (nil when it has none); the Lua's rolls and its updateEvent
+        public void SoaUpdateMinigameEvent(int csid, int option)
+        {
+            NoEffect("update an event");
+            Protected(() =>
+            {
+                RequireHelper("scripts/missions/soa/helpers");
+                lua_.GetPath("xi.soa.helpers.updateMinigameEvent");
+                PushPlayer();
+                lua_.Push((double)csid);
+                lua_.Push((double)option);
+                if (npc_ == 0) lua_.PushNil(); else lua_.PushValue(npc_);
+                lua_.Call(4, 0);
                 return 0;
             });
         }
@@ -3638,6 +4126,54 @@ namespace XI.Zone
                     lua_.RawSetI(-2, 1);
                     lua_.Push((double)items[i].Qty);
                     lua_.RawSetI(-2, 2);
+                    lua_.RawSetI(-2, i + 1);
+                }
+                lua_.Call(2, 1);
+                return lua_.ToBoolean(-1);
+            });
+        }
+        // (quest rework C3 A3) trade:getItem(slot) ~= nil
+        public bool SlotHasItem(int slot)
+        {
+            if (trade_ == 0) throw new InvalidOperationException("no trade in this handler");
+            return Method(trade_, "getItem", 1, () => !lua_.IsNil(-1), slot);
+        }
+        // (quest rework C3 A3) trade:getItem(slot):getExData()[field] as a string, null when it is not one; a nil item
+        // raises, as the Lua's call on nil does
+        public string ItemExDataString(int slot, string field)
+        {
+            if (trade_ == 0) throw new InvalidOperationException("no trade in this handler");
+            return Protected(() =>
+            {
+                lua_.PushValue(trade_);
+                int trade = lua_.Top;
+                lua_.GetField(trade, "getItem");
+                lua_.PushValue(trade);
+                lua_.Push((double)slot);
+                lua_.Call(2, 1);
+                int item = lua_.Top;
+                if (lua_.IsNil(item)) throw new InvalidOperationException($"trade:getItem({slot}) is nil");
+                lua_.GetField(item, "getExData");
+                lua_.PushValue(item);
+                lua_.Call(1, 1);
+                if (!lua_.IsTable(-1)) return null;
+                lua_.GetField(-1, field);
+                return lua_.IsString(-1) ? lua_.ToStringValue(-1) : null;
+            });
+        }
+        // (quest rework C3 A3) npcUtil.tradeMatches(trade, { a, b, ... }): the flat table a Lua bug passes; the Lua's
+        // own error ("attempt to index local 'entry' (a number value)") propagates from the call
+        public bool MatchesFlat(params int[] entries)
+        {
+            if (trade_ == 0) throw new InvalidOperationException("no trade in this handler");
+            return Protected(() =>
+            {
+                lua_.GetPath("npcUtil.tradeMatches");
+                lua_.PushValue(trade_);
+                lua_.NewTable();
+                for (int i = 0; i < entries.Length; i++)
+                {
+                    lua_.Push((double)entries[i]);
                     lua_.RawSetI(-2, i + 1);
                 }
                 lua_.Call(2, 1);
@@ -4126,6 +4662,18 @@ namespace XI.Zone
             PlayerCall("messageSpecial", 0, () => 0, all);
         }
 
+        // player:messageSpecial(zones[text.Zone].text[text.Name], ...) with an unknown name passed on as nil (quest
+        // rework C3 A3): messageSpecial's own raise
+        public void SpecialOrNil(ZoneText text, params int[] args)
+        {
+            NoEffect("send a message");
+            int? id = TextId(lua_, text.Zone, text.Name);
+            var all = new object[args.Length + 1];
+            all[0] = id;
+            for (int i = 0; i < args.Length; i++) all[i + 1] = args[i];
+            PlayerCall("messageSpecial", 0, () => 0, all);
+        }
+
         // player:messageName(zones[text.Zone].text[text.Name], nil, ...); an unknown name throws, as Special does
         public void MessageName(ZoneText text, params int[] args)
         {
@@ -4289,6 +4837,8 @@ namespace XI.Zone
             }
 
             public int Id => ctx_.Method(slot_, "getID", 1, () => (int)ctx_.lua_.ToIntegral(-1));
+            // npc:getZoneID() / mob:getZoneID() (quest rework C3 S7)
+            public int ZoneId => ctx_.Method(slot_, "getZoneID", 1, () => (int)ctx_.lua_.ToIntegral(-1));
             // npc:getName()
             public string Name => ctx_.Method(slot_, "getName", 1, () => ctx_.lua_.ToStringValue(-1));
             public int LocalVar(string name) => ctx_.Method(slot_, "getLocalVar", 1, () => (int)ctx_.lua_.ToIntegral(-1), name);

@@ -1,0 +1,24 @@
+# Test Your Mite (battlefield.test_your_mite, The Shrouded Maw, the key item ASTRAL_COVENANT). The entry NPC's trigger
+# and the zone's battlefield events are Darkness Named's [704] (C#), the zone's first content (the trace's order
+# lines). The exits. A level 75 Warrior with the Astral Covenant: MC_Entrance triggered, area 1 entered (the key item
+# used up); inside, Memento_Circle (the zone's one exit NPC) triggered (32003), finished with 0 (still inside),
+# triggered again and finished with 4 (leaveBattlefield, out); warped back by a GM (the zone-in gives the battlefield
+# effect back), MC_Entrance triggered: the framework's onEntryTrigger asks checkRequirements as no registrant, which
+# wants every member's key item (no onlyInitiator), used up: no menu. Step by step: trigger MC_Entrance: event 32000
+# (0,0,0,2). update 32000 option=17: ASTRAL_DISINTEGRATES (ASTRAL_COVENANT); ENTERING_THE_BATTLEFIELD_FOR (1);
+# MEMBERS_OF_YOUR_ALLIANCE (18); TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update [2,1,0,1800]; the key item taken
+# (chars.keyitems). trigger Memento_Circle: event 32003. trigger Memento_Circle: event 32003. warp 0,0,0
+# TheShroudedMaw: effects added: BATTLEFIELD (254). trigger MC_Entrance: only the event release.
+lists TheShroudedMaw/MC_Entrance/onTrigger TheShroudedMaw/Memento_Circle/onTrigger TheShroudedMaw/onEventUpdate/32003 TheShroudedMaw/onEventFinish/32003
+char zone=TheShroudedMaw pos=0,0,0 job=WAR lvl=75 nation=0
+keyitem AstralCovenant
+login
+trigger MC_Entrance
+update 32000 option=17
+finish
+trigger Memento_Circle
+finish option=0
+trigger Memento_Circle
+finish option=4
+warp 0,0,0 TheShroudedMaw
+trigger MC_Entrance

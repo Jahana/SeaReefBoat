@@ -1,0 +1,26 @@
+# quest rework C5 CO8 (campaign-ops-field): the live accept/abandon of a San d'Oria field op through the ops NPC
+# Rasdinice in Southern San d'Oria [S]. A level 99 Warrior of San d'Oria (allegiance 1), medal rank 4 (the first four
+# medals of service), with one op credit. Aegis Scream II (S) (op 22, a defensive field op; C5-capture-20261124 F2) is
+# accepted exactly as a supply/instanced op is -- the one credit spent, current := 22, step accepted. Its middle step
+# (winning a campaign battle of its theatre) and its report are NOT flow-reachable here: the win needs a real campaign
+# fight (the LiveBattleHost step flip is VQ-pinned via CampaignOpsField.CompletesOnWin, not golden'd), so this flow
+# proves only that the ops NPC admits the field op on the live accept arm, then abandons it (no refund) and re-offers.
+#   trigger Rasdinice (current 0) -> the offer event 307 (credit bank, 1, 0, 1, ...)
+#   finish option=1441793 ((22 << 16) | 1): accept Aegis Scream II (S) -> spends the one credit, current := 22, step accepted
+#   trigger Rasdinice (accepted, not yet supplied) -> the abandon event 308 (current 22, ...)
+#   finish option=2 (abandon) -> clears current := 0, step none; the spent credit is NOT refunded (ruling 2026-11-24)
+#   trigger Rasdinice (current 0 again) -> the offer event once more; a cancel (0x40000000) does nothing
+char zone=SouthernSanDoriaS pos=-8.029,1.2,-34.919 job=WAR lvl=99
+login
+keyitem BronzeRibbonOfService
+keyitem BrassRibbonOfService
+keyitem AlliedRibbonOfBravery
+keyitem AlliedRibbonOfGlory
+allegiance 1
+charvar [campaign]opCredits 1
+trigger Rasdinice
+finish option=1441793
+trigger Rasdinice
+finish option=2
+trigger Rasdinice
+finish option=1073741824

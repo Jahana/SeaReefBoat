@@ -1,11 +1,11 @@
 // Divine Might (Log ID 5, Quest ID 163), a line-for-line port of scripts/quests/outlands/Divine_Might.lua (quest rework
 // B3b Outlands, group 4). The Shrine of Ru'Avitau: blank_divine_might !pos -40 -1.6 -148.2 (no script; Rhapsodies of
 // Zilart 14 Ark Angels' 53, a progress cutscene at ARK_ANGELS status 0, beats this quest's 56 there; the default
-// NOTHING_OUT_OF_ORDINARY). Ro'Maeve: QuHau_Spring !pos 0.2 -27.4 67.8 (no script; Windurst 8-1 / 9-2 answer its trigger
-// only; the default MYSTERIOUS_ANCIENT_MONUMENT). La'Loff Amphitheater: the Divine Might battlefield
-// (scripts/battlefields/LaLoff_Amphitheater/divine_might.lua: entry by the Ark Pentasphere traded to qm1_1, a char with
-// this quest or the repeat accepted or completed) wins with 32001; at ARK_ANGELS status 1 the mission's own 32001 handler
-// runs on the same finish (the five shards, the mission completed).
+// NOTHING_OUT_OF_ORDINARY). Ro'Maeve: QuHau_Spring !pos 0.2 -27.4 67.8 (no script; Windurst 8-1 / 9-2 answer its
+// trigger only; the default MYSTERIOUS_ANCIENT_MONUMENT). La'Loff Amphitheater: the Divine Might battlefield
+// (Battlefields/LaloffAmphitheater/DivineMight.cs, C# since B6: entry by the Ark Pentasphere traded to qm1_1, a char
+// with this quest or the repeat accepted or completed) wins with 32001; at ARK_ANGELS status 1 the mission's own 32001
+// handler runs on the same finish (the five shards, the mission completed).
 // Available (the incomplete arm): on Zilart ARK_ANGELS at status 1, 54 (parchment, illuminink, Ark Pentasphere); on any
 // later Zilart mission (or ARK_ANGELS at another status) holding one of the five shards (Apathy .. Rage), 56 (same args);
 // else nil. 54 / 56 finish: begun. Accepted: Prog 1 plays 55 (the five earrings), else the incomplete arm. 55's update

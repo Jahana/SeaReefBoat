@@ -1,0 +1,33 @@
+# AMK 13 current, progress 2, the Trivia Challenge Kupon: part 3's puzzle two in Xarcabard. The first Option NPC rolls
+# the questions (5, 3, 7 here) and plays 200 (1, question 5, 0, 0, stooge 1, no time limit, the time); each update on
+# option 1 rolls which stooge is right and sends the two answers, the other two stooges, the question, the three-minute
+# limit and the time; each finish on option 1 moves to the next question, each 200 at another stooge with the right one
+# and the previous one. At question 4 the finish on option 2 wins: the Gauntlet Challenge Kupon (6411), the Trivia
+# Kupon taken, progress 3, the puzzle's vars reset. Part 4 then answers each Option NPC with 200 (10, all zero but the
+# stooge and the time). The rival lines (ASA, RoV, SoA, ACP) keep the other logs' first missions quiet.
+char zone=Xarcabard pos=124,-23.6,-118 job=WAR lvl=75
+mission Asa BurgeoningDread current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Amk AChallengeYouCouldBeAWinner current
+charvar Mission[10][12]progress 2
+keyitem TriviaChallengeKupon
+login
+trigger Option_One                      # 200, question 1
+update 200 option=1
+finish option=1                         # question 2
+trigger Option_Two                      # 200, question 2
+update 200 option=1
+finish option=1                         # question 3
+trigger Option_Three                    # 200, question 3
+update 200 option=1
+finish option=1                         # question 4
+trigger Option_One                      # 200, the last
+finish option=2                         # won: the gauntlet kupon, progress 3
+trigger Option_Two                      # part 4: 200 (10)
+finish
+trigger Option_Three                    # part 4: 200 (10)
+finish
+trigger Option_One                      # part 4: 200 (10)
+finish

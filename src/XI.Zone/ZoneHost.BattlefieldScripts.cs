@@ -50,6 +50,15 @@ namespace XI.Zone
         // a label of a C# battlefield reached (the coverage hook)
         internal void BattlefieldReached(string key, string label) => HandlerCalled?.Invoke(key, label);
 
+        // the golden harness's mutants mode (data reach, MutantsDataReach.cs): a closure of a C# battlefield ran (its
+        // key; the closure's name: a proxy method's field, a group callback's label, "callback <name>"). Null outside
+        // that mode
+        internal Action<string, string> BattlefieldClosureRan { get; set; }
+
+        // the golden harness's mutants mode (data reach's registration probe): the keys of the C# battlefields the last
+        // register pass bound (a refused one is not among them, whether its Lua file took over or not)
+        internal IEnumerable<string> BoundBattlefieldKeys => boundBattlefields_.Keys;
+
         // the battlefields of the register pass (CSharpQuests.register), after the missions: those with a LegacyPath
         // first, then the others by key, each registered as RegisterBattlefieldScript says; one that throws is left to
         // Lua and logged. Then the hooks of each zone that got one
@@ -698,6 +707,20 @@ namespace XI.Zone
             }
         }
 
+        // self.groups = groups from a C# battlefield's hook (IBattlefieldContent.SetGroups, quest rework C3 B7): a new
+        // table of the groups as registration pushes them, each numbered by its place in it, set on the content at slot
+        internal void SetContentGroups(LuaState l, BoundBattlefield b, int slot, IReadOnlyList<BattlefieldGroup> groups)
+        {
+            l.CheckStack(8);
+            l.NewTable();
+            for (int i = 0; i < groups.Count; i++)
+            {
+                PushBattlefieldGroup(l, b, groups[i], i + 1);
+                l.RawSetI(-2, i + 1);
+            }
+            l.SetField(slot, "groups");
+        }
+
         // one group of content.groups as CLuaBattlefield::addGroups reads it; number: its place in content.groups (0
         // for an essential group)
         private void PushBattlefieldGroup(LuaState l, BoundBattlefield b, BattlefieldGroup g, int number)
@@ -893,6 +916,7 @@ namespace XI.Zone
             {
                 int top = l.Top;
                 int keep = 0;
+                if (b != null) BattlefieldClosureRan?.Invoke(b.Key, name);
                 try
                 {
                     var env = new BattlefieldCall(l, this, log_, b, binding, name);
@@ -930,6 +954,7 @@ namespace XI.Zone
             lua_.PushFunction(l =>
             {
                 int top = l.Top;
+                BattlefieldClosureRan?.Invoke(b.Key, name);
                 try
                 {
                     int m = l.IsNumber(1) ? (int)l.ToIntegral(1) : 0;
@@ -1016,12 +1041,75 @@ namespace XI.Zone
             return 1;
         }
 
+        // the battlefield whose hooks take an entry NPC's trade and trigger: its id, and whether it is a C# one of the
+        // last register pass (its hook is BattlefieldFramework.OnEntryTrade, which checks every content of the zone)
+        // or a Lua one (the Lua framework's Battlefield.onEntryTrade, which reads the C# contents' proxies)
+        public readonly record struct BattlefieldEntryOwner(int BattlefieldId, bool CSharp);
+
+        // quest rework C3 B2 (the Q4 review's M1): each zone that holds a C# battlefield, its entry NPCs by the
+        // battlefield that took their hooks in the last register pass (SetZoneBattlefieldHooks)
+        private readonly Dictionary<ushort, Dictionary<string, BattlefieldEntryOwner>> battlefieldEntryOwners_ =
+            new Dictionary<ushort, Dictionary<string, BattlefieldEntryOwner>>();
+
+        // each such zone's contents in the order the C# framework's onEntryTrade checks them (contentsByZone): the id,
+        // the requiredItems list (RequiredItemsWorn) and whether it has a wornMessage
+        private readonly Dictionary<ushort, List<(int Id, string Items, bool Worn)>> battlefieldWornOrder_ =
+            new Dictionary<ushort, List<(int Id, string Items, bool Worn)>>();
+
+        // the zone's row of the last register pass (null: the zone holds no C# battlefield): the golden harness's
+        // startup gate reads a content's row (the B2 review's finding 1)
+        internal IReadOnlyList<(int Id, string Items, bool Worn)> BattlefieldWornOrder(ushort zone) =>
+            battlefieldWornOrder_.TryGetValue(zone, out var order) ? order : null;
+
+        // the content before the C# battlefield with the key in its zone's order that requires the same items and has
+        // a worn message: the C# framework's onEntryTrade returns at that content's worn check (ORB_IS_CRACKED) for
+        // any trade this battlefield's would take, so this one's requiredItems:worn arm is never reached; null when
+        // there is none or no C# battlefield has the key
+        public int? BattlefieldWornShadow(string key)
+        {
+            if (!boundBattlefields_.TryGetValue(key, out var b) ||
+                !battlefieldWornOrder_.TryGetValue(b.Zone, out var order)) return null;
+            return WornShadowIn(order, b.Id);
+        }
+
+        // BattlefieldWornShadow over one zone's order: the first content before the one with the id that has a worn
+        // message and the same items. Items null (a requiredItems entry that is not a number, RequiredItemsWorn) never
+        // matches: such a content neither shadows nor is shadowed
+        internal static int? WornShadowIn(IReadOnlyList<(int Id, string Items, bool Worn)> order, int id)
+        {
+            int at = -1;
+            for (int i = 0; i < order.Count && at < 0; i++)
+                if (order[i].Id == id) at = i;
+            if (at < 0 || !order[at].Worn || order[at].Items == null) return null;
+            for (int i = 0; i < at; i++)
+                if (order[i].Worn && order[i].Items == order[at].Items) return order[i].Id;
+            return null;
+        }
+
+        // the C# battlefield with the key: each of its entry NPCs with the battlefield whose hooks take that NPC's
+        // trade (null for an NPC no content's register took); null when no C# battlefield of the last pass has the
+        // key. A C# owner's onEntryTrade reaches this battlefield's requiredItems:worn arm; a Lua owner's never does
+        public IReadOnlyList<(string Npc, BattlefieldEntryOwner? Owner)> BattlefieldEntryTradeOwners(string key)
+        {
+            if (!boundBattlefields_.TryGetValue(key, out var b)) return null;
+            battlefieldEntryOwners_.TryGetValue(b.Zone, out var owners);
+            return (b.Data.EntryNpcs ?? Array.Empty<string>())
+                .Select(npc => (npc, owners != null && owners.TryGetValue(npc, out var o)
+                    ? o
+                    : (BattlefieldEntryOwner?)null))
+                .ToList();
+        }
+
         // the zone's battlefields in their final container order (CSharpQuests.battlefieldZone), each given its hooks
         // as Battlefield:register gives them in that order (BattlefieldFramework.RegisterHooks), a C# one through its
         // hook functions and a Lua one through the Lua framework's (CSharpQuests.battlefieldHooks)
         private void SetZoneBattlefieldHooks(LuaState l, ushort zone)
         {
             var mine = boundBattlefields_.Values.Where(b => b.Zone == zone).ToDictionary(b => b.Id);
+            var owners = new Dictionary<string, BattlefieldEntryOwner>(StringComparer.Ordinal);
+            battlefieldEntryOwners_[zone] = owners;
+            var wornOrder = new List<(int Id, string Items, bool Worn)>();
+            battlefieldWornOrder_[zone] = wornOrder;
             l.GetGlobal("CSharpQuests");
             int cs = l.Top;
             l.GetField(cs, "battlefieldZone");
@@ -1044,6 +1132,7 @@ namespace XI.Zone
                 int content = l.Top;
                 int id = FieldIntOr(l, content, "battlefieldId", -1);
                 var entryNpcs = FieldStrings(l, content, "entryNpcs");
+                wornOrder.Add(RequiredItemsWorn(l, content, id));
                 l.PushValue(content);
                 l.GetTable(inList);
                 bool placed = l.ToBoolean(-1);
@@ -1058,12 +1147,53 @@ namespace XI.Zone
                     if (mine.TryGetValue(id, out var b)) PushBattlefieldHookFunctions(l, b);
                     else l.PushNil();
                     l.Call(4, 0);
+                    // the entry NPCs whose trade and trigger this register set (battlefieldHooks replaces them)
+                    if (setupEntryNpcs)
+                        foreach (var npc in entryNpcs ?? Array.Empty<string>())
+                            if (npc != null) owners[npc] = new BattlefieldEntryOwner(id, b != null);
+                }
+                else
+                {
+                    // a reload's earlier content keeps the hooks its own register set: a Lua one (battlefieldZone
+                    // drops the C# ids' replaced contents), before every placed one
+                    foreach (var npc in entryNpcs ?? Array.Empty<string>())
+                        if (npc != null && !owners.ContainsKey(npc)) owners[npc] = new BattlefieldEntryOwner(id, false);
                 }
                 l.GetField(content, "hasListeners");
                 bool hasListeners = l.ToBoolean(-1);
                 l.Pop(1);
                 earlier.Add((id, entryNpcs, hasListeners));
                 l.SetTop(content - 1);
+            }
+        }
+
+        // a content's requiredItems (its array part, comma-joined; "" for none; null when an entry is not a number, a
+        // shape the C# loop's flat comparison cannot tell apart: WornShadowIn never matches it, B2 review nit 3) and
+        // whether it holds a wornMessage
+        internal static (int Id, string Items, bool Worn) RequiredItemsWorn(LuaState l, int content, int id)
+        {
+            l.GetField(content, "requiredItems");
+            try
+            {
+                if (!l.IsTable(-1)) return (id, "", false);
+                int n = l.ObjLen(-1);
+                var items = new List<string>();
+                bool flat = true;
+                for (int i = 1; i <= n; i++)
+                {
+                    l.RawGetI(-1, i);
+                    if (l.IsNumber(-1)) items.Add(((long)l.ToIntegral(-1)).ToString());
+                    else flat = false;
+                    l.Pop(1);
+                }
+                l.GetField(-1, "wornMessage");
+                bool worn = !l.IsNil(-1);
+                l.Pop(1);
+                return (id, flat ? string.Join(",", items) : null, n > 0 && worn);
+            }
+            finally
+            {
+                l.Pop(1);
             }
         }
 
@@ -1266,6 +1396,7 @@ namespace XI.Zone
                     l.Push(false);
                     return 1;
                 }
+                if (bound != null) BattlefieldClosureRan?.Invoke(bound.Key, handler);
                 var env = new BattlefieldCall(l, this, log_, bound, binding, handler);
                 bool result = cb(new LiveBattlefieldContext(env, 1, 2, 0, 0, 0));
                 l.Push(result);
@@ -1333,6 +1464,7 @@ namespace XI.Zone
                     log_("quests: a C# battlefield's module super ran with no body pending");
                     return 0;
                 }
+                if (bound != null) BattlefieldClosureRan?.Invoke(bound.Key, handler);
                 var env = new BattlefieldCall(l, this, log_, bound, binding, handler);
                 body(new LiveBattlefieldContext(env, 2, 0, 0, 3, 0));
                 return 0;
@@ -1483,6 +1615,9 @@ namespace XI.Zone
         public BoundBattlefield Bound { get; }
         public QuestScriptBinding Binding { get; }
         public string Handler { get; }
+        // quest rework C5 I1: the instance script whose hook (or callback) this call is; null outside one. Its
+        // callbacks are the ones a mob facet of this call may arm (ArmInstanceCallback)
+        public BoundInstance Instance { get; set; }
 
         public void Push(object a)
         {
@@ -1579,6 +1714,19 @@ namespace XI.Zone
                                 params object[] leading)
         {
             BattlefieldCallback.CheckArming(Bound?.Script, callback, ms, captures);
+            Arm(self, method, Bound.CallbackRef(callback), captures, leading);
+        }
+
+        // quest rework C5 I1: the same for an instance script's callback (the call's Instance)
+        public void ArmInstanceCallback(int self, string method, InstanceCallback callback, int ms, object[] captures,
+                                        params object[] leading)
+        {
+            InstanceCallback.CheckArming(Instance?.Script, callback, ms, captures);
+            Arm(self, method, Instance.CallbackRef(callback), captures, leading);
+        }
+
+        private void Arm(int self, string method, LuaRef function, object[] captures, object[] leading)
+        {
             captures ??= Array.Empty<object>();
             int top = L.Top;
             try
@@ -1590,7 +1738,7 @@ namespace XI.Zone
                 L.PushValue(obj);
                 foreach (var a in leading) Push(a);
                 L.GetPath("CSharpQuests.bfCallback");
-                L.PushRef(Bound.CallbackRef(callback));
+                L.PushRef(function);
                 foreach (var c in captures) Push(CaptureArg(c));
                 L.Call(1 + captures.Length, 1);
                 L.Call(2 + leading.Length, 0);
@@ -1605,6 +1753,8 @@ namespace XI.Zone
         private static object CaptureArg(object c) => c switch
         {
             LiveBattlefieldView v => new LuaSlot(v.Slot),
+            LiveInstanceRun r => new LuaSlot(r.Slot),
+            IInstanceRun => throw new InvalidOperationException("an instance of another bridge"),
             IBattlefieldEntity e => LiveEntity.Slot(e),
             IBattlefieldView => throw new InvalidOperationException("a battlefield of another bridge"),
             _ => c,
@@ -1749,6 +1899,8 @@ namespace XI.Zone
             env_.Method(slot_, "pathThrough", 0, () => 0, new LuaSlot(table), flags);
         }
 
+        public void PathTo(double x, double y, double z) => env_.Method(slot_, "pathTo", 0, () => 0, x, y, z);
+
         // the Batch F members, each the binding of its name
         private int I(string method, params object[] args) => env_.Method(slot_, method, 1, () => env_.ReadInt(), args);
         private bool B(string method, params object[] args) =>
@@ -1791,6 +1943,11 @@ namespace XI.Zone
             }
             return (Field("x"), Field("y"), Field("z"), (int)Field("rot"));
         });
+        // quest rework C3 B5: each the binding of its name
+        public double XPos => N("getXPos");
+        public double YPos => N("getYPos");
+        public double ZPos => N("getZPos");
+        public int RotPos => I("getRotPos");
 
         public void LookAt(double x, double y, double z) => D("lookAt", x, y, z);
         public int HP => I("getHP");
@@ -1808,6 +1965,9 @@ namespace XI.Zone
         public void AddEnmity(IBattlefieldEntity entity, int ce, int ve) =>
             D("addEnmity", LiveEntity.Slot(entity), ce, ve);
         public void ResetEnmity(IBattlefieldEntity entity) => D("resetEnmity", LiveEntity.Slot(entity));
+        // quest rework C5 P1: each the binding of its name
+        public void UpdateTarget() => D("updateTarget");
+        public double CheckDistance(IBattlefieldEntity entity) => N("checkDistance", LiveEntity.Slot(entity));
 
         public IReadOnlyList<BattlefieldEnmityEntry> GetEnmityList()
         {
@@ -1878,6 +2038,28 @@ namespace XI.Zone
 
         public void RemoveListener(string identifier) =>
             D("removeListener", identifier ?? throw new ArgumentNullException(nameof(identifier)));
+
+        // quest rework C5 I1: the entity's timer binding with a closure over the instance script's callback; each other
+        // member the binding of its name. Only a mob's on this facet: the callback's call has no player
+        // (ZoneHost.InstanceCallbackFunction), so a char's timer is refused loudly until a port needs one (that port
+        // brings the player back with a flow that covers it); an NPC arms through its own facet (C5 I2: Nyzul's
+        // entrance rune, IInstanceNpc.Timer / LiveInstanceNpc)
+        public void Timer(int ms, InstanceCallback callback, params object[] captures)
+        {
+            if (env_.L.ToObject(slot_) is not MobEntity)
+                throw new InvalidOperationException(
+                    $"instance callback {callback?.Name}: armed on a mob only (its call has no player)");
+            env_.ArmInstanceCallback(slot_, "timer", callback, ms, captures, ms);
+        }
+        public void HideName(bool value) => D("hideName", value);
+        public void Stun(int ms) => D("stun", ms);
+        public void ShowText(IBattlefieldEntity entity, int textId) => D("showText", LiveEntity.Slot(entity), textId);
+        public void EntityAnimationPacket(string animation) => D("entityAnimationPacket", animation);
+
+        // quest rework C5 A1 (seagull_grounded): each the binding of its name
+        public void ClearPath() => D("clearPath");
+        public void SetBaseSpeed(int speed) => D("setBaseSpeed", speed);
+        public bool AtPoint(double x, double y, double z) => B("atPoint", x, y, z);
     }
 
     // quest rework C3 PR2: a battlefield callback's arguments on its own call's stack: the engine's at first ..
@@ -1923,6 +2105,13 @@ namespace XI.Zone
         {
             int slot = CaptureSlot(index);
             return env_.L.IsNumber(slot) ? (int)env_.L.ToIntegral(slot) : 0;
+        }
+
+        // quest rework C5 I1
+        public IInstanceRun CapturedInstance(int index)
+        {
+            int slot = CaptureSlot(index);
+            return env_.L.IsNil(slot) ? null : new LiveInstanceRun(env_, slot);
         }
     }
 
@@ -2054,6 +2243,16 @@ namespace XI.Zone
         public BattlefieldLootTable Loot => loot_ ??=
             BattlefieldLootTable.OfEngine(new LiveLootTable(env_, env_.Keep(() => L.GetField(Slot, "loot"))));
         private BattlefieldLootTable loot_;
+
+        // self.groups = groups: only the running C# battlefield's own proxy (its filename csharp:<key>)
+        public void SetGroups(IReadOnlyList<BattlefieldGroup> groups)
+        {
+            var b = env_.Bound ?? throw new InvalidOperationException("self.groups set outside a battlefield's hook");
+            string file = Field("filename", () => L.IsString(-1) ? L.ToStringValue(-1) : null);
+            if (file != "csharp:" + b.Key)
+                throw new InvalidOperationException($"{b.Key} sets another content's groups");
+            env_.Host.SetContentGroups(L, b, Slot, groups ?? throw new ArgumentNullException(nameof(groups)));
+        }
         public IReadOnlyList<string> EntryNpcs => Field("entryNpcs", () =>
         {
             if (!L.IsTable(-1)) return (IReadOnlyList<string>)null;
@@ -2492,6 +2691,26 @@ namespace XI.Zone
             });
             int shuffled = env_.KeepCallPath("utils.shuffle", new LuaSlot(table));
             return env_.KeepArray(shuffled).Select(at => (int)L.ToIntegral(at)).ToList();
+        }
+        // the values as a Lua array, one picked by utils.randomEntry
+        public int RandomEntry(IReadOnlyList<int> values)
+        {
+            int table = env_.Keep(() =>
+            {
+                L.NewTable(values.Count, 0);
+                for (int i = 0; i < values.Count; i++)
+                {
+                    L.Push((double)values[i]);
+                    L.RawSetI(-2, i + 1);
+                }
+            });
+            return env_.CallPath("utils.randomEntry", 1, () => (int)L.ToIntegral(-1), new LuaSlot(table));
+        }
+        // utils.permgen(maxVal): its table read back as a Lua array
+        public IReadOnlyList<int> Permgen(int maxVal)
+        {
+            int order = env_.KeepCallPath("utils.permgen", (double)maxVal);
+            return env_.KeepArray(order).Select(at => (int)L.ToIntegral(at)).ToList();
         }
 
         public bool IsEntityBusy(IBattlefieldMob mob) =>

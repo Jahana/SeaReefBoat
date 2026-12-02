@@ -1,0 +1,27 @@
+# The Twin World Trees (SoA 2-3, mission.soa.the_twin_world_trees): a level 99 Warrior in Western Adoulin (the rival
+# lines, The Twin World Trees current), the mission's Timer 8001 (tomorrow: the harness's day is 8000). Levil plays 127
+# (an event; no Levil.lua, no default action). A GM warp to Eastern Adoulin, outside trigger area 2; 3 s for
+# xi.player.onGameIn's ZoningIn timer. Walking into area 2 (around Oscairn): the Timer to come, the mission's handler
+# answers nil and nothing plays. Out; the Timer 8000 (a GM: today); in again: 1503, whose finish completes the mission
+# (Honor and Audacity current, the Timer var cleared). Out and in again: nothing.
+lists WesternAdoulin/Levil/onTrigger EasternAdoulin/onTriggerAreaEnter/2 EasternAdoulin/onEventFinish/1503
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa TheTwinWorldTrees current
+charvar Mission[12][17]Timer 8001
+login
+trigger Levil                           # 127
+finish                                  # nothing
+warp -80,-0.15,50 EasternAdoulin        # outside area 2
+tick 3000                               # ZoningIn cleared
+walk -80,-0.15,32                       # into area 2, the Timer tomorrow: nothing
+finish-if-event                         # nothing open
+walk -80,-0.15,50                       # out
+charvar Mission[12][17]Timer 8000       # a GM: today
+walk -80,-0.15,32                       # into area 2: 1503
+finish                                  # completed
+walk -80,-0.15,50                       # out
+walk -80,-0.15,32                       # in again, Honor and Audacity current: nothing
+finish-if-event                         # nothing open

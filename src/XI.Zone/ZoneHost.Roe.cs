@@ -16,9 +16,9 @@ namespace XI.Zone
     // u32[31] @64, complete bits[4096] @188) with the activemap beside it.
     public partial class ZoneHost
     {
-        private const int RoeRecordCount = 4096, RoeTriggerCount = 19; // ROE_NONE
+        private const int RoeRecordCount = 4096, RoeTriggerCount = 23; // ROE_NONE
         private const int RoeEventSynthSuccess = 4, RoeEventExpGain = 7, RoeEventLevelUp = 10, RoeEventQuestComplete = 11,
-            RoeEventMissionComplete = 12, RoeEventUnityChat = 15;
+            RoeEventMissionComplete = 12, RoeEventUnityChat = 15, RoeEventSuccessfulFish = 19, RoeEventCatchFishingItem = 20;
         private const ushort MsgBasicRoeRecord = 697, MsgBasicRoeProgress = 698, MsgBasicRoeStart = 704, MsgBasicRoeTimed = 705,
             MsgBasicRoeUnable = 742, MsgBasicExperiencePointsGained = 8, MsgBasicLevelUp = 9, MsgBasicMeritPointGained = 50,
             MsgBasicLimitPointsGained = 371, MsgBasicCapacityPointsGained = 718, MsgBasicJobPointGained = 719,
@@ -36,8 +36,10 @@ namespace XI.Zone
             public readonly BitArray[] Handlers = new BitArray[RoeTriggerCount];
             public readonly BitArray Implemented = new BitArray(RoeRecordCount), Repeatable = new BitArray(RoeRecordCount),
                 Retroactive = new BitArray(RoeRecordCount), Hidden = new BitArray(RoeRecordCount), Daily = new BitArray(RoeRecordCount),
-                Weekly = new BitArray(RoeRecordCount), Unity = new BitArray(RoeRecordCount), Timed = new BitArray(RoeRecordCount);
-            public readonly List<ushort> DailyIds = new List<ushort>(), WeeklyIds = new List<ushort>(), UnityIds = new List<ushort>();
+                Weekly = new BitArray(RoeRecordCount), Unity = new BitArray(RoeRecordCount), Timed = new BitArray(RoeRecordCount),
+                Monthly = new BitArray(RoeRecordCount);
+            public readonly List<ushort> DailyIds = new List<ushort>(), WeeklyIds = new List<ushort>(), UnityIds = new List<ushort>(),
+                MonthlyIds = new List<ushort>();
             public readonly uint[] NotifyThresholds = new uint[RoeRecordCount];
             public readonly ushort[,] TimedTable = new ushort[7, 6];
 
@@ -81,6 +83,9 @@ namespace XI.Zone
             r.Hidden.SetAll(false);
             r.Daily.SetAll(false);
             r.DailyIds.Clear();
+            // the monthly flag is C# only, so no C++ parity keeps it: a re-parse starts it over
+            r.Monthly.SetAll(false);
+            r.MonthlyIds.Clear();
             Array.Fill(r.NotifyThresholds, 1u);
             if (!l.IsTable(1)) return;
 
@@ -126,6 +131,7 @@ namespace XI.Zone
                     {
                         case "daily": r.Daily[id] = true; r.DailyIds.Add(id); break;
                         case "weekly": r.Weekly[id] = true; r.WeeklyIds.Add(id); break;
+                        case "monthly": r.Monthly[id] = true; r.MonthlyIds.Add(id); break;
                         case "unity": r.Unity[id] = true; r.UnityIds.Add(id); break;
                         case "timed": r.Timed[id] = true; break;
                         case "repeat": r.Repeatable[id] = true; break;
@@ -176,6 +182,37 @@ namespace XI.Zone
         private static int JstWeekday(long unix) => (int)((FloorDiv(unix + JstOffset, Day) + 4) % 7); // Sunday 0
         private static long NextGameWeek(long unix) => JstNextMidnight(unix) + (6 - (JstWeekday(unix) + 6) % 7) * Day;
         private static long FloorDiv(long a, long b) => a >= 0 ? a / b : (a - b + 1) / b;
+        private static DateTime JstDate(long unix) => DateTimeOffset.FromUnixTimeSeconds(unix + JstOffset).UtcDateTime;
+
+        // the monthly reset (C# only, user ruling 2026-11-30): 00:00 JST on main.ROE_MONTHLY_RESET_DAY (1-28, default the
+        // 1st; retail resets on the monthly version update, which has no fixed date). The last reset at or before unix
+        private static long LastMonthlyReset(long unix, int resetDay)
+        {
+            var jst = JstDate(unix);
+            var reset = new DateTime(jst.Year, jst.Month, resetDay, 0, 0, 0, DateTimeKind.Utc);
+            if (reset > jst) reset = reset.AddMonths(-1);
+            return new DateTimeOffset(reset).ToUnixTimeSeconds() - JstOffset;
+        }
+
+        private int MonthlyResetDay()
+        {
+            int day = lua_ == null ? 1 : Whole(RoeSetting("ROE_MONTHLY_RESET_DAY"));
+            return day < 1 || day > 28 ? 1 : day;
+        }
+
+        private bool MonthlyRotationOn() => lua_ == null || RoeSetting("ROE_MONTHLY_ROTATION") > 0;
+
+        // a monthly record is offered in its rotation months (RoeRecords.MonthlyRotation, the JST month of the reset
+        // period now); every other record, and every record with the rotation off, always
+        private bool IsMonthlyRecordAvailable(ushort id)
+        {
+            if (!Test(roe_.Monthly, id) || !MonthlyRotationOn()) return true;
+            if (!XI.QuestContent.Roe.RoeRecords.MonthlyRotation.TryGetValue(id, out var months)) return true;
+            int month = JstDate(LastMonthlyReset(UnixNow(), MonthlyResetDay())).Month;
+            if (Array.IndexOf(months, month) >= 0) return true;
+            RoeReached("flag:monthly:rotation");
+            return false;
+        }
 
         // roeutils::GetActiveTimedRecord
         private ushort GetActiveTimedRecord()
@@ -245,6 +282,7 @@ namespace XI.Zone
             }
             if (!IsUnitySharedRecordAvailable(id)) return false;
             if (!IsUnityLeaderRecordAvailable(id, c.UnityLeader)) return false;
+            if (!IsMonthlyRecordAvailable(id)) return false;
 
             for (int i = 0; i < 30; i++)
             {
@@ -578,6 +616,8 @@ namespace XI.Zone
                 if (c.LastOnline < lastWeeklyReset - 7 * Day) SetPoints(c, "prev_accolades", 0);
             }
 
+            if (c.LastOnline < LastMonthlyReset(now, MonthlyResetDay())) ClearMonthlyRecords(c);
+
             long lastTimedBlock = lastJstMidnight + JstHour(now) / 4 * 4 * 3600;
             if (c.LastOnline < lastTimedBlock || RoeActive(c, 30) != GetActiveTimedRecord())
             {
@@ -655,6 +695,36 @@ namespace XI.Zone
             PushRoeLogs(c);
         }
 
+        // the monthly reset: the active monthly records' progress zeroed and their completion cleared, so each can be done
+        // again; under the rotation a monthly record out of this month's rotation leaves the log
+        private void ClearMonthlyRecords(CharData c)
+        {
+            // a char with no monthly record on its log or completed gets nothing (no packet, no save): the reset is C#
+            // only, and the logs the C++ sends at the weekly reset must stay the only ones
+            bool changed = false;
+            for (int i = 0; i < 30; i++)
+                if (Test(roe_.Monthly, RoeActive(c, i)))
+                {
+                    RoeReached("flag:monthly");
+                    SetRoeProgress(c, i, 0);
+                    changed = true;
+                }
+            foreach (ushort id in roe_.MonthlyIds)
+            {
+                if (GetEminenceRecordCompletion(c, id))
+                {
+                    RoeReached("flag:monthly");
+                    SetRoeCompleteBit(c, id, false);
+                    changed = true;
+                }
+                if (HasEminenceRecord(c, id) && !IsMonthlyRecordAvailable(id)) DelEminenceRecord(c, id);
+            }
+            if (!changed) return;
+            PushTo(c, GameOkPackets.RoeActiveLog(c));
+            SaveEminenceData(c);
+            PushRoeLogs(c);
+        }
+
         // time_server's JST hourly tick: the weekly / daily / 4-hour cycles and the unity member counts
         private void TickRoe()
         {
@@ -672,6 +742,10 @@ namespace XI.Zone
                     Exec("UPDATE unity_system SET members_prev = members_current, points_prev = points_current, members_current = 0, points_current = 0");
                 }
                 foreach (var c in new List<CharData>(charSessions_.Keys)) ClearDailyRecords(c);
+                // as the daily reset above: every char online (a char that took a monthly record before First Step
+                // Forward still gets it back)
+                if (JstDate(now).Day == MonthlyResetDay())
+                    foreach (var c in new List<CharData>(charSessions_.Keys)) ClearMonthlyRecords(c);
             }
             // roeutils::UpdateUnityRankings; the ranks themselves are read on demand (UnityLeaderRank)
             Exec("UPDATE unity_system JOIN (SELECT unity_leader, COUNT(*) AS members FROM char_profile GROUP BY unity_leader) " +
@@ -957,6 +1031,10 @@ namespace XI.Zone
         {
             var stats = loader_.Stats;
             if (c.Hp <= 0) return;
+            // no capacity points from anything (a kill, an RoE reward, addCapacityPoints) until the main job is level 99
+            // (user ruling 2026-11-30; retail capture 20261130-141917: 3782 paid a level 80 char its exp and no capacity,
+            // where the C++ adds them at any level)
+            if (c.MJob >= c.JobLevels.Length || c.JobLevels[c.MJob] < 99) return;
             capacityPoints = (uint)(capacityPoints * (float)(stats?.Settings.ExpRate ?? 1.0));
             if (capacityPoints == 0) return;
 

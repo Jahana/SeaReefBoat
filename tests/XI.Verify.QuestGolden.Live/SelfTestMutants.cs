@@ -44,14 +44,15 @@ internal static partial class Program
               "all, xidb, xidb, xidb, --jobs, --shard, --counts, --fail-fast, --no-gate, x, plan, mode",
               string.Join(", ", refused.Select(Why)));
 
-        string Cmd(string line) => ParseMutantCommand(line, out var tag, out int n, out var sel) is { } bad ? "bad"
-            : tag == null ? "quit" : $"{tag}/{n}/{sel}";
-        Check("  mutants: the commands (RUN <tag> <switch> <selector>, QUIT; anything else is no command)",
-              "M01/17/a.b,flow:c#d|BASE/SC1/0/x|M01/scope/3/y|quit|bad|bad|bad|bad|bad",
+        string Cmd(string line) =>
+            ParseMutantCommand(line, out var tag, out int n, out var sel, out bool reach) is { } bad ? "bad"
+            : tag == null ? "quit" : $"{tag}/{n}/{sel}" + (reach ? "/reach" : "");
+        Check("  mutants: the commands (RUN <tag> <switch> <selector> [reach], QUIT; anything else is no command)",
+              "M01/17/a.b,flow:c#d|BASE/SC1/0/x|M01/scope/3/y|M01/3/y/reach|quit|bad|bad|bad|bad|bad|bad",
               string.Join("|", new[]
               {
-                  "RUN M01 17 a.b,flow:c#d", "RUN BASE/SC1 0 x", "RUN M01/scope 3 y", "QUIT", "RUN M01 x y",
-                  "RUN M01 017 a", "RUN M01 1 a b", "RUN M 01 a", null,
+                  "RUN M01 17 a.b,flow:c#d", "RUN BASE/SC1 0 x", "RUN M01/scope 3 y", "RUN M01 3 y reach", "QUIT",
+                  "RUN M01 x y", "RUN M01 017 a", "RUN M01 1 a b", "RUN M 01 a", "RUN M01 1 a reach x", null,
               }.Select(Cmd)));
         Check("  mutants: the block lines and a variant's throw",
               "MUTANT M01 BEGIN a=17|MUTANT M01 END 3 passed, 1 failed (9 s)|VARIANT-THREW M01 X.F: E: m",
@@ -60,6 +61,8 @@ internal static partial class Program
 
         SelfTestMutantsReset();
         SelfTestMutantsLoop();
+        SelfTestMutantsReach();
+        SelfTestDataReach();
 
         // the hasher: by value, a change shows, a delegate by its method
         string H(object o)
@@ -91,6 +94,7 @@ internal static partial class Program
               string.Join(",", PrimedMemos.Select(Primed)) + "," + named.Any(x => x.Item2 == nameof(csharpModules_)));
 
         SelfTestSchema();
+        SelfTestSchemaBare();
     }
 
     private static Func<int> MakeHook(int x) => () => x;
@@ -110,17 +114,18 @@ internal static partial class Program
         replaying_ = "t";
         PrimeHour = ResendAttack = false;
         stepWarnings_.Add("w");
+        wornWaiverChecked_.Add(new Flow { Name = "selftest" });
         csharpModules_ = new();
         ResetRun();
         string after = $"{_pass},{_fail},{coverage_.Calls.Count},{coverage_.Declared.Count},{coverage_.Ran.Count}," +
                        $"{coverage_.NoHandlers.Count},{coverage_.Pass},{coverage_.Fail},{replaying_ ?? "null"}," +
-                       $"{PrimeHour},{ResendAttack},{stepWarnings_.Count},{twins_ == null},{synthetic_ == null}," +
-                       $"{csharpModules_ == null}";
+                       $"{PrimeHour},{ResendAttack},{stepWarnings_.Count},{wornWaiverChecked_.Count}," +
+                       $"{twins_ == null},{synthetic_ == null},{csharpModules_ == null}";
         (_pass, _fail) = (savedPass, savedFail);
         csharpModules_ = savedModules;
         Check("  mutants: ResetRun clears the counters, the coverage, the flow, the hour priming, the attack resend, " +
-              "the warnings, the twins, the synthetic quests and the C# module list",
-              "0,0,0,0,0,0,0,0,null,True,True,0,True,True,True", after);
+              "the warnings, the worn-waiver checked set, the twins, the synthetic quests and the C# module list",
+              "0,0,0,0,0,0,0,0,null,True,True,0,0,True,True,True", after);
         Check("  mutants: Coverage has only the fields ResetRun clears", "Calls,Declared,Fail,NoHandlers,Pass,Ran",
               string.Join(",", typeof(Coverage)
                   .GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
@@ -139,23 +144,36 @@ internal static partial class Program
             "loader_", "world_", "worldSnapshot_", "stateTables_", "schema_", "StateConnectionString",
             "itemStackExempt_", "overlayRoot_", "overlayFor_", "head_", "lockDb_", "handlerCalled_", "zoneNames_",
             "switch_", "fpDb_", "lastParts_", "lastDb_",
+            // mutant-speed-3 (data reach): the mutants mode's closure hook, and the running flow's record's set
+            // (set and nulled around each recorded flow by RunBlockFlows and CanaryFlows)
+            "battlefieldClosureRan_", "battlefieldUsed_",
+            // quest rework C3 B5: the startup gate's GateB2 fixture world's container files (set and nulled around
+            // that one NewWorld by GateB2WornWaiver)
+            "extraContainerFiles_",
+            // C3 Finale F2: that world's frozen Lua battlefield class (set and nulled with extraContainerFiles_)
+            "extraGlobalFiles_",
         };
-        // readonly collections the harness fills: cleared with ResetRun (stepWarnings_, coverage_), by each world's
-        // setup (the lists and queues), or by the overlay's setup and teardown
+        // readonly collections the harness fills: cleared with ResetRun (stepWarnings_, coverage_,
+        // wornWaiverChecked_), by each world's setup (the lists and queues), or by the overlay's setup and teardown
         string[] readonlyReset =
         {
-            "coverage_", "stepWarnings_", "log", "got", "actors_", "ipc_", "threw_", "joined_", "overlaid_",
-            "overlayDirs_", "overlayOff_", "locked_",
+            "coverage_", "stepWarnings_", "wornWaiverChecked_", "log", "got", "actors_", "ipc_", "threw_", "joined_",
+            "overlaid_", "overlayDirs_", "overlayOff_", "locked_",
         };
         // known immutable: constants, regexes and tables built once; zoneNpcs_ and itemStacks_ are lazily filled
         // caches of the database's and the data files' rows, which no mutant's quest code changes (review N2)
         string[] immutable =
         {
             "BattlefieldFile", "BenignQuestLines", "BlobTypes", "CallKey", "ClockTypes", "EntityScript", "Escaped",
+            "FileLocalName",
             "HashedWorldTables", "Ignored", "Jobs", "MutantCommand", "NamedStatics", "NotRecorded", "OtherBits",
             "OtherChar", "PersistFailureLine", "PrimedMemos", "ProbeTwins", "ProgressFailureLine", "RegisteredRe",
             "RequireName", "SchemaVariant", "ScriptLine", "SeedFiles", "SeedOverrides", "SeededWorldTables",
-            "SyntheticCities", "VerbCost", "WorldTables", "zoneNpcs_", "itemStacks_",
+            "SyntheticCities", "VerbCost", "WorldTables", "zoneNpcs_", "itemStacks_", "WideAside",
+            "WideUnseenReviewed", "WideGenericReviewed", "DeferredMembers", "DeferredReadersReviewed",
+            "QuestContentDeferredReaders", "ProxyFieldReaders", "LuaDeferredReaders", "GateB2Fixtures",
+            // C3 Finale F1: the framework's class lines (MissingBattlefieldClass)
+            "BattlefieldClassNew", "BattlefieldClassTables",
         };
         var statics = typeof(Program).GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic |
                                                 BindingFlags.DeclaredOnly)
@@ -403,6 +421,18 @@ internal static partial class Program
         Check("  schema: AnEmptyVessel's numCorrect / 2] to / 0] compiles (a local's division by zero: no " +
               "CS0020), so it is a schema mutant", "schema expression 1",
               $"{probe[0].Status} {probe[0].Kind ?? probe[0].Reason} {probeFiles.Count}");
+
+        // a case label's constant is a slot the switch's runtime ternary cannot hold (`case (C?(3):(1)):` does not
+        // parse, CS1026); the printer must not wrap it (once it did, that one site made the whole file fall back).
+        // BehindTheSluices' `case 1:` to `case 3:` climbs past the label to the switch statement and is a schema.
+        const string sluices = "src/XI.QuestContent/Instances/RalaWaterwaysU/BehindTheSluices.cs";
+        var caseLabel = MutantSchema.Generate(Root, new List<MutantSchema.Input>
+        {
+            new() { Id = "Z1", N = 1, Path = sluices, Old = "case 1:", New = "case 3:" },
+        }, MutantSchema.References(), out var caseFiles, _ => { });
+        Check("  schema: BehindTheSluices' case 1: to case 3: climbs past the case label (a constant slot) to the " +
+              "switch statement, so it is a schema mutant and does not fall the whole file back", "schema statement 1",
+              $"{caseLabel[0].Status} {caseLabel[0].Kind ?? caseLabel[0].Reason} {caseFiles.Count}");
     }
 
     // review I3: the written schema's static variants compiled and loaded: the property reads the field's own value

@@ -1,0 +1,48 @@
+# Against All Odds, the instance run with a party (The Ashu Talif, instance 6001): main (a level 50 Corsair at Prog 1
+# with the float) and bob (a level 50 Warrior with no quest and no float) by the Cutter; main invites bob, bob accepts.
+# The Cutter (xi.instance.onTrigger: row 6000 refuses, row 6001 holds) plays 221 (54, -9, 0, 99, 6); its update asks the
+# instance's entryRequirements of bob (true, a TODO in the Lua): admitted, the instance requested; in the tick the run
+# is made: xi.instance's callback releases bob and plays him 222 (6), sets him on the run; onInstanceCreated spawns
+# Gowam and Yazquhl. 221's finish on option 4 sends both in. The registrations: FADES_INTO_NOTHINGNESS and the float
+# taken for each, bob too, who holds none (the kept quirk), TIME_TO_COMPLETE 30. GM effects keep both alive (test
+# setup). Gowam and Yazquhl killed with no killer (their texts to both): progress 2, the run completed: Prog 2 for main
+# only (bob has no quest), 102 for both. Both finished (the zone's): back to Arrapago Reef; main's login plays 238 (left
+# open), finished: completed; bob's plays nothing.
+lists ArrapagoReef/onZoneIn/1 ArrapagoReef/onEventFinish/238
+char zone=ArrapagoReef pos=-463.026,-2,-394.478 job=COR lvl=50
+char bob zone=ArrapagoReef pos=-463.026,-2,-392.478 job=WAR lvl=50
+quest AhtUrhgan.NavigatingTheUnfriendlySeas completed
+quest AhtUrhgan.AgainstAllOdds accepted
+charvar Quest[6][26]Prog 1
+keyitem LifeFloat
+login
+bob: login
+invite bob
+bob: accept
+trigger Cutter
+update 221 option=0
+tick 1000
+update 221 option=0
+tick 1000
+tick 1000
+finish option=4
+tick 400
+login
+bob: login
+tick 3000
+effect 49
+effect 50
+effect 522
+bob: effect 49
+bob: effect 50
+bob: effect 522
+kill #17022977 nokiller
+tick 5000
+kill #17022978 nokiller
+tick 5000
+finish
+bob: finish
+tick 400
+login open
+bob: login
+finish

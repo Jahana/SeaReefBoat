@@ -1,0 +1,19 @@
+# Rumors from the West, no zone-in cutscene in the Mog House: a level 99 Warrior of nation 1 logging into Bastok
+# Markets (the rival lines, Rumors from the West current). The login's zone-in plays 22 (left open, finished: bit 1,
+# status 2); a GM sets the status back to 0. Through the zone's Mog House line the char is in the Mog House
+# (chars.moghouse set to the char) and the zone-in plays nothing with bit 1 clear. No later step changes
+# chars.moghouse, so player:inMogHouse() stays true through the GM warps to Bastok Mines and back into Bastok Markets,
+# and that zone-in plays nothing either.
+lists BastokMarkets/onZoneIn/1
+char zone=BastokMarkets pos=-6,0,-50 job=WAR lvl=99 nation=1
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa RumorsFromTheWest current
+login open                              # bit 1 clear: 22
+finish                                  # bit 1 set: status 2
+missionstatus Soa 0                     # a GM: bit 1 clear again
+zoneline BastokMarkets                  # the Mog House: nothing
+warp 116.9,-1.6,-72 BastokMines         # chars.moghouse still set: nothing
+warp -6,0,-50 BastokMarkets open        # chars.moghouse still set: nothing
+finish                                  # nothing open

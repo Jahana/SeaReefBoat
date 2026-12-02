@@ -1,0 +1,87 @@
+# Nyzul Isle Investigation (Assault 51), the instance run (Nyzul Isle, instance 7704,
+# scripts/zones/Nyzul_Isle/instances/nyzul_isle_investigation.lua): a level 75 Warrior in Alzadaal Undersea Ruins by
+# the Runic Seal (_20m) with the Nyzul Isle Assault Orders and the assault current (the rival lines set). The seal's
+# script calls xi.instance.onTrigger, whose first entry the char meets is 7704 (the instance's registryRequirements:
+# the orders; the three ToAU instances before it refuse), and plays 405 (51, -4, 0, 75, 5, 1). Its update
+# (xi.instance.onEventUpdate) requests the instance; in the tick the run is made: the instance's
+# onInstanceCreatedCallback (xi.instance's: the char set on the run, instanceEntry 4, the 0BF; then 405 updated with
+# seven 3s for the char, in the entrance zone) and onInstanceCreated (an empty function). The second update, then 405
+# finished as cancelled: the seal's own finish plays 116 (2); 116 finished on option 1 (the seal calls
+# xi.instance.onEventFinish, which takes the first lookup entry's 116/1) sends the char into Nyzul Isle (a setPos). The
+# login is the zone-in, left open: Nyzul's onZoneIn returns 51, whose update and finish reach the instance's
+# onEventUpdate and onEventFinish (neither acts on 51). The registration (afterInstanceRegister): COMMENCE (51) and
+# TIME_TO_COMPLETE (30) by messageName, the Undersea Ruins Fireflies (a temporary item), the assaultEntered var, the
+# orders taken and KEYITEM_LOST. GM effects keep the char alive (test setup). The Rune of Transfer at the entrance
+# (Rune_of_Transfer_Start.lua) gives the Runic Disc on the first talk, plays 94 on the second; 94 finished on 1 (floor
+# 1, 0 tokens): 1.5 s on, 95 starts for the char. Its update reaches the instance's onEventUpdate: the char is the rune
+# handler, so the floor is set up (pickSetPoint: the script RNG picks the layout and the objective, Eliminate all
+# enemies; the char set at the layout's point, WELCOME_TO_FLOOR (1, 1) and the objective's text by messageName). 95's
+# finish reaches the instance's onEventFinish: xi.nyzul.prepareMobs spawns the floor's twelve enemies (no packet shows
+# them until a kill), the pathos, the handler cleared. The twelve killed by id, a tick after each: each death adds 1 to
+# progress (the floor's mob scripts), the instance's onInstanceProgressUpdate asks xi.nyzul.handleProgress, and at the
+# twelfth that answers true (OBJECTIVE_COMPLETE (1), progress back to 0, which calls the hook again with 0: nothing)
+# and xi.nyzul.activateRuneOfTransfer runs (its rune's animation shows in no packet: a fake check pins it). Then the
+# clock moves on: TIME_REMAINING_MINUTES 10 and 5 (xi.instance.updateInstanceTime from the instance's
+# onInstanceTimeUpdate), and in the third step the run fails: the instance's onInstanceFailure sends MISSION_FAILED
+# (10, 10) and cutscene 1. 1's finish reaches the instance's onEventFinish: every char of the run set to Alzadaal
+# Undersea Ruins (0, 0, 0), the next login's zone-in.
+uncovered: instance:onInstanceComplete -- an empty function that no script reaches: nothing calls instance:complete() on a Nyzul Isle Investigation run (xi.nyzul, scripts/globals/nyzul/*, the Nyzul Isle mob, NPC and zone scripts: the complete() calls there are the other Nyzul instances' own scripts)
+char zone=AlzadaalUnderseaRuins pos=125,-2,20 job=WAR lvl=75 nation=1
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+keyitem NyzulIsleAssaultOrders
+assault NYZUL_ISLE_INVESTIGATION current
+login
+trigger _20m
+update 405 option=0
+tick 1000
+update 405 option=0
+finish option=1073741824
+finish option=1
+tick 400
+login open
+update 51 option=0
+finish
+tick 3000
+effect 49
+effect 50
+effect 522
+trigger RUNE_OF_TRANSFER_ENTRANCE
+trigger RUNE_OF_TRANSFER_ENTRANCE
+finish option=1
+tick 2000
+update 95 option=0
+finish
+tick 1000
+kill #17092629
+tick 1000
+kill #17092799
+tick 1000
+kill #17092800
+tick 1000
+kill #17092801
+tick 1000
+kill #17092802
+tick 1000
+kill #17092803
+tick 1000
+kill #17092805
+tick 1000
+kill #17092806
+tick 1000
+kill #17092807
+tick 1000
+kill #17092808
+tick 1000
+kill #17092809
+tick 1000
+kill #17092810
+tick 1000
+tick 1200000
+tick 300000
+tick 240000
+finish
+tick 400
+login

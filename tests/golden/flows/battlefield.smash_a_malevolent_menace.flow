@@ -1,0 +1,32 @@
+# The Throne Room's Smash! A Malevolent Menace (AMK 14's fight), area 1: a level 75 Warrior with AMK 14 (Smash! A
+# Malevolent Menace) current at status 0 and the Mega Bonanza Kupon. _4l1's 32000 menu; option 65 (index 4, area 1):
+# entered: the kupon taken, the framework's experimental notice. The first tick spawns Riko Kupenreich's group (the
+# nine helpers are not spawned); the GM effects keep the char up. Riko Kupenreich killed: his group's allDeath: WON,
+# 32001 (BattlefieldMission's win); its finish gives no title and no experience, and no mission script reads the win:
+# AMK 14 stays current; the ticks after it leave the arena. The rival lines (ASA, RoV, SoA, ACP) keep the other logs'
+# first missions quiet.
+char zone=ThroneRoom pos=-108,-6,0 job=WAR lvl=75
+mission Asa BurgeoningDread current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Amk SmashAMalevolentMenace current
+keyitem MegaBonanzaKupon
+login
+trigger _4l1                            # the 32000 menu
+update 32000 option=65                  # index 4, area 1
+finish
+tick 2000                               # the first tick
+effect 49                               # a GM: Perfect Dodge
+effect 50                               # a GM: Invincible
+effect 522                              # a GM: Elemental Sforzo
+kill RIKO_KUPENREICH                    # allDeath: WON
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event                         # 32001
+tick 11000
+tick 10000

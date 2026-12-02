@@ -1,0 +1,27 @@
+# The Cloister of Flames's Sugar-Coated Directive (ASA 4's fight): entered as the main flow (area 1). The char logs in
+# at the Cloister of Frost and warps here: of the six primes' scripts only Shiva_Prime_ASA.lua requires asa/helpers.lua,
+# whose xi.asa.helpers the other primes' onMobFight reads (the Lua's bug: without the Cloister of Frost loaded, their
+# fight raises). The exit Fire_Protocrystal (the zone's shared Battlefield.onExitTrigger): 32003; option 0 stays, option
+# 4 leaves; the next tick saves the battlefield effect at tier 0 and moves the char out to about 502.6, 54.4, -437.0.
+# The rival lines (RoV, SoA, ACP) keep the other logs' first missions quiet.
+char zone=CloisterOfFrost pos=558.5,-0.8,600.0 job=WAR lvl=75
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Asa SugarCoatedDirective current
+keyitem DominasScarletSeal
+charvar Mission[11][3]Ifrit 1
+login
+warp -720.631,-1.4,-597.955 CloisterOfFlames  # from Cloister of Frost
+trigger FP_Entrance                             # the 32000 menu
+update 32000 option=49
+finish
+tick 2000
+effect 49                               # a GM: Perfect Dodge
+effect 50                               # a GM: Invincible
+effect 522                              # a GM: Elemental Sforzo
+trigger Fire_Protocrystal                             # 32003
+finish option=0                         # stays
+trigger Fire_Protocrystal                             # 32003
+finish option=4                         # left
+tick 10000

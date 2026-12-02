@@ -1,0 +1,59 @@
+# Shades of Vengeance (ToAU 31), the instance run (Periqia, instance 5600,
+# scripts/zones/Periqia/instances/shades_of_vengeance.lua): a level 75 Warrior in Caedarva Mire by the Runic Seal (the
+# rival lines, Shades of Vengeance current) with the Periqia Assault Area Entry Permit. The seal's own script (_273.lua:
+# xi.assault.onRunicTrigger finds no assault orders and falls to xi.instance.onTrigger, where the instance's
+# registryRequirements holds: the mission current and the permit) plays 143 (79, -6, 0, 99, 3). Its updates
+# (xi.assault.onAssaultUpdate, then xi.instance.onEventUpdate) request the instance (createInstance); in the tick the
+# run is made: the instance's onInstanceCreatedCallback (xi.instance.onInstanceCreatedCallback: the char set on the run,
+# instanceEntry 4, the 0BF) and onInstanceCreated (the ten K23H1-LAMIA spawned). 143's finish on option 4
+# (xi.instance.onEventFinish) sends the char into Periqia (a setPos: the next login is the zone-in, placed at the entry
+# position). The registration (afterInstanceRegister): the permit fades (FADES_INTO_NOTHINGNESS) and is taken, the Cage
+# of Dvucca Fireflies (a temporary item), TIME_TO_COMPLETE 30. Perfect Dodge, Invincible and Elemental Sforzo (GM
+# effects) keep the char alive (test setup). The instance's onInstanceTimeUpdate runs each second
+# (xi.instance.updateInstanceTime: no message this early). Eight Lamiae killed by id, a tick after each: each despawn
+# (K23H1-LAMIA.lua's onMobDespawn) adds 1 to 4 progress (onInstanceProgressUpdate), and in the eighth kill's step it
+# reaches 10: the instance's onInstanceComplete, status 1 and 102. 102's finish (Periqia's Zone.lua) sends the char to
+# Caedarva Mire (a setPos); the login's zone-in plays the mission's 21 (status 1, left open), whose finish completes the
+# mission (In the Blood current).
+lists CaedarvaMire/onZoneIn/1 CaedarvaMire/onEventFinish/21
+char zone=CaedarvaMire pos=-352,-3,-20 job=WAR lvl=75 nation=1
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Toau ShadesOfVengeance current
+keyitem PeriqiaAssaultAreaEntryPermit
+login
+trigger _273                            # the Runic Seal
+update 143 option=0
+tick 1000
+update 143 option=0
+tick 1000
+tick 1000
+finish option=4
+tick 400
+login
+tick 3000
+effect 49                               # a GM: Perfect Dodge
+effect 50                               # a GM: Invincible
+effect 522                              # a GM: Elemental Sforzo
+kill #17006754
+tick 5000
+kill #17006755
+tick 5000
+kill #17006756
+tick 5000
+kill #17006757
+tick 5000
+kill #17006758
+tick 5000
+kill #17006759
+tick 5000
+kill #17006760
+tick 5000
+kill #17006761
+tick 5000
+finish
+tick 400
+login open
+finish

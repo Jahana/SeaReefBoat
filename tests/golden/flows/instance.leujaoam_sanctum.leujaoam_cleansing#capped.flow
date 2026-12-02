@@ -1,0 +1,69 @@
+# Assault: Leujaoam Cleansing at level cap 70, a repeat, with a full inventory at the lockbox (Leujaoam Sanctum,
+# instance 6900): a level 75 Warrior with the orders, the Assault Armband and the assault completed once and current
+# again. The seal's 140; its updates on option 1 (xi.assault.onAssaultUpdate: AssaultCap 70) request the instance; the
+# run made (the instance's onInstanceCreatedCallback sets the cap 70, which xi.assault.adjustMobLevel in
+# Leujaoam_Worm.lua reads as each worm spawns), 140's finish on option 4 into the sanctum, the registration. GM
+# effects keep the char alive (test setup). The 15 worms killed; the fifteenth completes the run. The inventory filled
+# (a GM): the lockbox's onLockboxOpen (C#, through xi.assault.onLockboxTrigger) with cap 70 (at least the suggested 50)
+# rolls the unappraised item (the Unappraised Ring) and, with no free slot, says ITEM_CANNOT_BE_OBTAINED and stops (no
+# animation, no bonus loot). The rune's 100 on option 1 (runeReleaseFinish, Lua): 1100 points (the leader's 1.1, no
+# first-time bonus), AssaultPromotion 1, AssaultComplete 1, 102; its finish sends the char to Caedarva Mire.
+lists CaedarvaMire/onZoneIn/1
+char zone=CaedarvaMire pos=486,-23,-500 job=WAR lvl=75
+keyitem LeujaoamAssaultOrders
+keyitem AssaultArmband
+assault LEUJAOAM_CLEANSING current
+assault LEUJAOAM_CLEANSING completed
+assault LEUJAOAM_CLEANSING current
+login
+trigger _272
+update 140 option=1
+tick 1000
+update 140 option=1
+tick 1000
+tick 1000
+finish option=4
+tick 400
+login
+tick 3000
+effect 49
+effect 50
+effect 522
+kill #17059841
+tick 5000
+kill #17059842
+tick 5000
+kill #17059843
+tick 5000
+kill #17059844
+tick 5000
+kill #17059845
+tick 5000
+kill #17059846
+tick 5000
+kill #17059847
+tick 5000
+kill #17059848
+tick 5000
+kill #17059849
+tick 5000
+kill #17059850
+tick 5000
+kill #17059851
+tick 5000
+kill #17059852
+tick 5000
+kill #17059853
+tick 5000
+kill #17059854
+tick 5000
+kill #17059855
+tick 5000
+fill-inventory
+trigger ANCIENT_LOCKBOX
+tick 1000
+trigger RUNE_OF_RELEASE
+finish option=1
+finish
+tick 400
+login

@@ -1,0 +1,17 @@
+# The Leafkin Monarch (SoA 2-7-2, mission.soa.the_leafkin_monarch): a level 99 Warrior logging in to Eastern Adoulin
+# outside trigger area 1 (the rival lines, The Leafkin Monarch current); 3 s for the ZoningIn timer. Walking into area 1
+# (around Ploh Trishbahk) plays 1507, whose finish completes the mission (Yggdrasil current) and sets Yggdrasil's Timer
+# var to 8001 (tomorrow). Out and in again: nothing.
+lists EasternAdoulin/onTriggerAreaEnter/1 EasternAdoulin/onEventFinish/1507
+char zone=EasternAdoulin pos=100,-40.15,-50 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa TheLeafkinMonarch current
+login
+tick 3000                               # ZoningIn cleared
+walk 100,-40.15,-62                     # into area 1: 1507
+finish                                  # completed, Yggdrasil's Timer 8001
+walk 100,-40.15,-50                     # out
+walk 100,-40.15,-62                     # in again: nothing
+finish-if-event

@@ -1,0 +1,19 @@
+# Crashing Waves (RoV 2-2) with CoP Distant Beliefs (228) current: A Vessel Without a Captain not completed, so area 1's
+# first arm fails. A level 75 Warrior of Bastok with it current, after the zone-in lock. Area 1 at Status 0: the event
+# 10245; finished: Status 1. Out and in (Status 1): no event.
+lists RuludeGardens/onTriggerAreaEnter/1 RuludeGardens/onEventFinish/10244 RuludeGardens/onEventFinish/10245
+char zone=RuludeGardens pos=0,3,10 job=WAR lvl=75 nation=1
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Soa Abomination current
+mission Cop DistantBeliefs current
+mission Rov CrashingWaves current
+login
+tick 1000                                # past the zone-in lock
+tick 1000
+tick 1000
+walk 0,3,50                              # 10245
+finish                                   # Status 1
+walk 0,3,10                              # out
+walk 0,3,50                              # Status 1: no event
+finish-if-event

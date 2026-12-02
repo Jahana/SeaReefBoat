@@ -1,0 +1,31 @@
+# Teodor's Summons (SoA 5-3, mission.soa.teodors_summons): a level 99 Warrior in Western Adoulin (the rival lines,
+# Teodor's Summons current). Levil plays 40 (256, 0, 5, 0, 0, 0, 0, 4; no Levil.lua, no default action). A GM warp to
+# Mount Kamihr at Status 0: no zone-in event. A GM warp to Kamihr Drifts: the Alpine Trail plays 61 (267, 0, 0, 0,
+# 144546, -1729, 635049: utils.MAX_UINT32 - 1728 read as signed); its finish on option 0 does nothing; 61 again, its
+# finish on option 1 sets Status 1 and sends the char to Mount Kamihr (a setPos: the next tick zones it out). The login
+# is the zone-in: at Status 1 it plays 7 (left open); its update on option 0 sends nothing, on option 1 the 05C
+# [10,23,1756,0,0,1]; its finish completes the mission (the Ash Runic Board, KEYITEM_OBTAINED; The Seventh Guardian
+# current, the Status var cleared) and sends the char to Kamihr Drifts (a setPos). The login there: no zone-in event.
+lists WesternAdoulin/Levil/onTrigger KamihrDrifts/Alpine_Trail/onTrigger KamihrDrifts/onEventFinish/61
+lists MountKamihr/onZoneIn/1 MountKamihr/onEventUpdate/7 MountKamihr/onEventFinish/7
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa TeodorsSummons current
+login
+trigger Levil                           # 40
+finish
+warp 306.42,-0.051,-24.974 MountKamihr                   # Status 0: nothing
+warp -12,-1.05,488.86 KamihrDrifts
+trigger Alpine_Trail                    # 61
+finish option=0                         # nothing
+trigger Alpine_Trail                    # 61
+finish option=1                         # Status 1, setPos to Mount Kamihr
+tick 400
+login open                              # 7
+update 7 option=0                       # nothing
+update 7 option=1                       # 05C [10,23,1756,0,0,1]
+finish                                  # completed (the Ash Runic Board), setPos to Kamihr Drifts
+tick 400
+login                                   # The Seventh Guardian has none

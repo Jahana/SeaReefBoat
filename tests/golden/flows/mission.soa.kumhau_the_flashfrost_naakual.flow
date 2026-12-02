@@ -1,0 +1,36 @@
+# Kumhau, the Flashfrost Naakual (SoA 3-6-1, mission.soa.kumhau_the_flashfrost_naakual): a level 99 Warrior in Western
+# Adoulin (the rival lines, Kumhau current). Levil (Option 0) plays 145, whose finish sets the Option var to 1; then
+# 152. A GM warp to Ceizak Battlegrounds, then one to Kamihr Drifts (Status 0): no zone-in event. The Crawling Cave
+# plays 30, whose finish sets the Status var to 1 and sends the char to Ceizak Battlegrounds (a setPos: the next tick
+# zones it out, the chars row holding the new position; the login is the zone-in): the zone-in plays 27 (left open);
+# its update on 0 sends nothing, on 1 the 05C [109,0,100,100,-72773,80,1203,196654] (utils.MAX_UINT32 - 72772 read as
+# signed); its finish sets Status 2 and sends the char to Kamihr Drifts (a setPos); the login's zone-in plays 31, whose
+# finish completes the mission (the Aureate Ball of Fur, KEYITEM_OBTAINED; Soul Siphon current, both vars cleared).
+lists WesternAdoulin/Levil/onTrigger WesternAdoulin/onEventFinish/145
+lists KamihrDrifts/Crawling_Cave/onTrigger KamihrDrifts/onZoneIn/1 KamihrDrifts/onEventFinish/30
+lists KamihrDrifts/onEventFinish/31 CeizakBattlegrounds/onZoneIn/1 CeizakBattlegrounds/onEventUpdate/27
+lists CeizakBattlegrounds/onEventFinish/27
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa KumhauTheFlashfrostNaakual current
+login
+trigger Levil                           # Option 0: 145
+finish                                  # Option 1
+trigger Levil                           # 152
+finish
+warp 330,0,-250 CeizakBattlegrounds open      # Status 0: nothing
+finish-if-event
+warp -347.3,40.3,-379.8 KamihrDrifts open             # Status 0: nothing
+finish-if-event
+trigger Crawling_Cave                   # 30
+finish                                  # Status 1, setPos to Ceizak Battlegrounds
+tick 400
+login open                              # 27
+update 27 option=0                      # nothing
+update 27 option=1                      # the update
+finish                                  # Status 2, setPos to Kamihr Drifts
+tick 400
+login open                              # 31
+finish                                  # completed: the Aureate Ball of Fur, Soul Siphon current

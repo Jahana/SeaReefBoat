@@ -314,12 +314,9 @@ namespace XI.Zone
                         Engage(c, (ushort)targid);
                         break;
                     case MobEntity mob:
-                        foreach (var (o, _) in charSessions_)
-                            if (SameArea(o, mob) && o.TargId == targid)
-                            {
-                                MobEngage(mob, o, NowMs());
-                                break;
-                            }
+                        // CZone::GetEntity(targid): any battle entity of the mob's area (an NPC is not one, so no engage)
+                        if (BattlefieldZoneEntity(AreaOf(mob), (ushort)targid) is BattleEntity mt)
+                            MobEngage(mob, mt, NowMs());
                         break;
                 }
                 return 0;

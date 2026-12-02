@@ -1,0 +1,20 @@
+# quest rework C5 CO7 (campaign-ops-instanced): the Allied Ensign's refusal edges in Southern San d'Oria [S]. This flow
+# owns the campaignopsinstanced port's coverage (CoverageKey campaignopsinstanced): its finish:enter and trigger:offer
+# arms are reached by the win flows (instance.everbloom_hollow.brave_dawn_i / .pit_spider_i), replayed in the same run;
+# the refusals are here. The char starts at the Ensign.
+#   allegiance 3 (Windurst), trigger the Ensign -> ensign:trigger:wrong_nation, the idle event 200 (a San d'Oria Ensign
+#     serves only San d'Oria); finish -> ensign:finish:no_op (the finish path reads no accepted op, allegiance aside)
+#   allegiance 1, trigger the Ensign with no accepted instanced op -> ensign:trigger:idle, the idle event 200; finish
+#     option=cancel (1<<30) -> ensign:finish:none (a cancel hands back nothing, so the stub creates no run)
+# ensign:finish:party_too_big is waived: the Ensign refuses a party over MaxPartySize (6), but the golden harness forms a
+# party of at most Flow.MaxChars (6), so PartySize can never exceed the cap and no trace reaches that arm. The over-size
+# refusal is pinned by the VQ C5CO7 CO7Ensign check (a fake call with a 7-member party).
+uncovered: finish:party_too_big -- the Ensign refuses a party over MaxPartySize (6), but the harness forms at most Flow.MaxChars (6) members, so PartySize never exceeds the cap and no trace reaches it; pinned by the VQ C5CO7 CO7Ensign check (a fake call with PartySize 7)
+char zone=SouthernSanDoriaS pos=-10.482,1.2,-33.918 job=WAR lvl=99
+login
+allegiance 3
+trigger Allied_Ensign
+finish
+allegiance 1
+trigger Allied_Ensign
+finish option=1073741824

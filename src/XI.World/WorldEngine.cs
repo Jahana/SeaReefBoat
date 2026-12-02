@@ -15,17 +15,20 @@ namespace XI.World
 
         public IpcServer Ipc { get; }
         public ConquestSystem Conquest { get; }
+        public CampaignSystem Campaign { get; }
         public TimeServer Time { get; }
 
         public WorldEngine(IDatabase db, IWorldChannel channel, ZoneSettings zoneSettings, DailyTallySettings dailyTally,
-                           Func<long> unixMs = null, Action<string> log = null)
+                           Func<long> unixMs = null, Action<string> log = null, CampaignWorldSettings campaignSettings = null)
         {
+            campaignSettings ??= new CampaignWorldSettings();
             IpcServer ipc = null;
-            // The conquest system broadcasts through the router; the router dispatches conquest events to it.
+            // The conquest / campaign systems broadcast through the router; the router dispatches their events to them.
             Conquest = new ConquestSystem(db, m => ipc.BroadcastMessage(m), log);
-            var systems = new WorldSystems { Conquest = Conquest };
+            Campaign = new CampaignSystem(db, m => ipc.BroadcastMessage(m), campaignSettings, null, log);
+            var systems = new WorldSystems { Conquest = Conquest, Campaign = Campaign };
             Ipc = ipc = new IpcServer(db, channel, zoneSettings, systems, log);
-            Time = new TimeServer(Conquest, db, dailyTally, unixMs, log);
+            Time = new TimeServer(Conquest, db, dailyTally, unixMs, log, Campaign, campaignSettings);
         }
 
         public void Tick() => Time.Tick();

@@ -1,6 +1,21 @@
 # Records of Eminence, DEFEAT_MOB and DEAL_DAMAGE through a real kill. 2 (Vanquish 1 Enemy, goal 1, no reqs) completes
 # at the kill: ROE_COMPLETE, the first-time sparks (300), the 500 exp. 29 (Total Damage I, goal 100000, increment 0,
 # notify 5000) takes the kill's dmg as progress with no message below 5000.
+#
+# Waivers come first: uncovered: is a header verb, so it must precede the login that opens the steps.
+# SUCCESSFUL_FISH (trigger 19) drives the fishing records 1023-1037 (Region). CatchFish (ZoneHost.Fishing.cs) fires it
+# when a fish lands (item catches do not count), but the flow harness has no verb to drive a fishing catch, so no trace
+# reaches it here; a player reeling in a fish fires it in game. Those same records are the only ones that carry a
+# guildPoints reward (2500 Fishing GP), so reward:guildPoints is reachable in game but not by any trace here either.
+uncovered: trigger:SUCCESSFUL_FISH -- no fishing verb in the flow harness to drive a catch; CatchFish fires it in play
+uncovered: reward:guildPoints -- only the fishing Region records carry a guildPoints reward, and no fish verb can complete one here
+# The monthly records 3779 / 3782 are C# only (the C++ has neither trigger nor a deeds reward): the Gobbie Mystery Box's
+# special dial and the grandstand race cutscene fire them in the Lua, and XI.Verify.Roe.Live drives both fire sites and a
+# completion paying the deeds.
+uncovered: trigger:GOBBIE_SPECIAL_DIAL -- C#-only trigger; XI.Verify.Roe.Live spins the special dial by points and by SP Gobbie Key
+uncovered: trigger:CHOCOBO_RACE_SPECTATE -- C#-only trigger; XI.Verify.Roe.Live broadcasts a race to the grandstand
+uncovered: reward:deeds -- only the C#-only monthly records pay deeds; XI.Verify.Roe.Live completes 3779 and 3782
+
 char zone=WestRonfaure pos=0,0,0 job=WAR lvl=5
 login
 tick 2000

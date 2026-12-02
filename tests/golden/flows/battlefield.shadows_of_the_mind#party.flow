@@ -1,0 +1,27 @@
+# Shadows of the Mind (battlefield.shadows_of_the_mind, Jade Sepulcher, the key item SECRET_IMPERIAL_ORDER). The
+# zone's entry hooks and events are this content's [1153] (the zone's first content: the trace's order lines; Lua when
+# recorded, C# since B6). onlyInitiator. main holds the Secret Imperial Order, bob none: bob alone triggers _1v0 (no
+# menu: the battlefield's refusal and the door's default); main invites bob, main enters area 1
+# (IMPERIAL_ORDER_BREAKS: main's key item used up); bob, in main's party, triggers _1v0: the menu, and enters the same
+# area with no key item and no IMPERIAL_ORDER_BREAKS (the key item is the initiator's alone). Step by step: bob:
+# trigger _1v0: NO_BATTLEFIELD_ENTRY; DefaultActions.lua messageSpecial -1, shown as 32767. trigger _1v0: event 32000
+# (0,0,0,2). update 32000 option=17: IMPERIAL_ORDER_BREAKS (SECRET_IMPERIAL_ORDER); ENTERING_THE_BATTLEFIELD_FOR (1);
+# MEMBERS_OF_YOUR_PARTY (6); TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update [2,1,0,1800]; the key item taken
+# (chars.keyitems). bob: trigger _1v0: event 32000 (0,0,0,2). bob: update 32000 option=17:
+# ENTERING_THE_BATTLEFIELD_FOR (1); MEMBERS_OF_YOUR_PARTY (6); TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update
+# [2,1,0,1800].
+lists JadeSepulcher/_1v0/onTrigger JadeSepulcher/onEventUpdate/32000 JadeSepulcher/onEventFinish/32000 JadeSepulcher/onEventFinish/32001
+char zone=JadeSepulcher pos=300,-2.517,-198.5 job=WAR lvl=75
+char bob zone=JadeSepulcher pos=300,-2.517,-198.5 job=WAR lvl=75
+keyitem SecretImperialOrder
+login
+bob: login
+bob: trigger _1v0
+invite bob
+bob: accept
+trigger _1v0
+update 32000 option=17
+finish
+bob: trigger _1v0
+bob: update 32000 option=17
+bob: finish

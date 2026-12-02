@@ -1,0 +1,30 @@
+# The Man in Black (SoA 3-4-0, mission.soa.the_man_in_black): a level 99 Warrior in Western Adoulin (the rival lines,
+# The Man in Black current). Levil plays 142 (no Levil.lua, no default action). The local vars turnNumber 7 and
+# sessionScore 16 (GMs: a game in play). Masad (no Card Jailer Teodor) plays 134 (0), the game reset: the shots'
+# updates send 05C [0,1,2,0,0,3,0,128] and [0,2,3,0,0,4,0,128] (turn 1 and 2, the char's rolls 2 and 3, Teodor's
+# shots 3 and 4), the peek [0,3,0,2,1,0,0,4], the stay [2,3,0,1,0,0,1,4] (Teodor stays, the game lost, the session
+# score 4). 134's finish on 1 sets To the Victor's Status var to 1 and completes the mission (To the Victor current).
+# Masad then plays To the Victor's 134 (1) (src/XI.QuestContent/Missions/Soa/ToTheVictor.cs), finished on 1: nothing;
+# Levil plays To the Victor's 142.
+lists WesternAdoulin/Levil/onTrigger WesternAdoulin/Masad/onTrigger WesternAdoulin/onEventUpdate/134
+lists WesternAdoulin/onEventFinish/134 WesternAdoulin/onEventFinish/153
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa TheManInBlack current
+login
+trigger Levil                           # 142
+finish
+localvar turnNumber 7                   # a GM: a game in play
+localvar sessionScore 16                # a GM: a session score
+trigger Masad                           # no card: 134 (0), the game reset
+update 134 option=0                     # a shot: turn 1
+update 134 option=0                     # a shot: turn 2
+update 134 option=2                     # a peek
+update 134 option=1                     # a stay: lost, the session score 4
+finish option=1                         # To the Victor's Status 1, completed: To the Victor current
+trigger Masad                           # To the Victor's 134 (1)
+finish option=1
+trigger Levil                           # To the Victor's 142
+finish

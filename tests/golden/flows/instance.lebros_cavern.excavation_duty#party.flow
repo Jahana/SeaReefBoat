@@ -1,0 +1,19 @@
+# Assault: Excavation Duty with a party member refused (Lebros Cavern, instance 6300): main (the Lebros Assault Orders,
+# the Assault Armband, the assault current) and bob (the assault current, no orders), level 75 Warriors by Mount
+# Zhayolm's Runic Seal; main invites bob, bob accepts. The seal (_1p3.lua) plays 203 for main (xi.assault.onRunicTrigger
+# falls to instance.lua's row 6300, whose registryRequirements holds). Its update on option 0
+# (xi.assault.onAssaultUpdate, then xi.instance.onEventUpdate) asks the instance's entryRequirements (C#) of bob, who
+# has no orders: refused, MEMBER_NO_REQS (the seal's text) and instanceEntry 1 (the 0BF); 203 finished on option 0.
+lists MountZhayolm/onZoneIn/1
+char zone=MountZhayolm pos=703,-18,382 job=WAR lvl=75
+char bob zone=MountZhayolm pos=703,-18,384 job=WAR lvl=75
+keyitem LebrosAssaultOrders
+keyitem AssaultArmband
+assault EXCAVATION_DUTY current
+login
+bob: login
+invite bob
+bob: accept
+trigger _1p3
+update 203 option=0
+finish option=0

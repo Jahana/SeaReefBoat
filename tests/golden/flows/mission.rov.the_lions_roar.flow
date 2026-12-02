@@ -1,0 +1,18 @@
+# The Lion's Roar (RoV 1-9, mission.rov.the_lions_roar): Qufim Island's Undulating Confluence (its script starts 65 from
+# Set Free on). A level 75 Warrior of Bastok with it current. A talk: Ophiotaurus pops (not shown until the next kill
+# step's packets), SENSE_OF_FOREBODING (Message rank). Again: the script's 65 (the lookup's fallback turn after a reply
+# of Event rank or lower), finished with 0. Again: the lookup's turn: WAIT_A_BIT_LONGER (Ophiotaurus is up: no pop).
+# Ophiotaurus killed: its death completes the mission (Eddies of Despair (I) current). Again: Eddies of Despair (I)'s
+# 64, finished with 0 (its finish sends the char to Escha - Zi'Tah: the flow ends before the zone change).
+lists QufimIsland/Undulating_Confluence/onTrigger QufimIsland/Ophiotaurus/onMobDeath
+char zone=QufimIsland pos=-200,-20,75 job=WAR lvl=75 nation=1
+mission Rov TheLionsRoar current
+login
+trigger Undulating_Confluence            # SENSE_OF_FOREBODING (the pop)
+trigger Undulating_Confluence            # the script's 65
+finish-if-event
+trigger Undulating_Confluence            # WAIT_A_BIT_LONGER
+finish-if-event
+kill OPHIOTAURUS                         # completed (Eddies of Despair (I) current)
+trigger Undulating_Confluence            # Eddies of Despair (I): 64
+finish-if-event

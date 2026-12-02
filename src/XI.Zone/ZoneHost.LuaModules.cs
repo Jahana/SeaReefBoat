@@ -42,8 +42,39 @@ namespace XI.Zone
             var ports = new Dictionary<string, ushort>(StringComparer.Ordinal);
             var r = Exec("SELECT name, zoneport FROM zone_settings");
             while (r != null && r.Next()) ports[r.Get<string>("name")] = r.Get<ushort>("zoneport");
+            var earlier = new HashSet<LuaModules.Override>(
+                LuaModules?.Overrides ?? Enumerable.Empty<LuaModules.Override>());
             scripts_.LoadLuaModules(ModuleInitLines ?? ReadModuleInit(), ports, CurrentMapPort());
+            ReportUnseamedBattlefieldOverrides(earlier);
             InstallPatchGuard();
+        }
+
+        // the one method of the Lua battlefield classes whose module overrides a C# battlefield runs: its
+        // BattlefieldFramework.OnBattlefieldEnter calls the override chain with itself as the last super (quest rework
+        // C3 PR1, IBattlefieldEngine.ModuleOverride)
+        public const string SeamedBattlefieldOverride = "Battlefield.onBattlefieldEnter";
+
+        // quest rework C3 B2 (the Q4 review's M4): whether an override's target is a method of the Lua battlefield
+        // classes (Battlefield, BattlefieldQuest, BattlefieldMission) other than the seamed one. A Lua content reaches
+        // such an override through its metatable; a C# content's proxy calls the C# framework, which skips it
+        public static bool UnseamedBattlefieldOverride(string name) =>
+            name != SeamedBattlefieldOverride &&
+            (name.StartsWith("Battlefield.", StringComparison.Ordinal) ||
+             name.StartsWith("BattlefieldQuest.", StringComparison.Ordinal) ||
+             name.StartsWith("BattlefieldMission.", StringComparison.Ordinal));
+
+        // each enabled override of this load (not in earlier) whose target UnseamedBattlefieldOverride names, a
+        // loader error (ShowErrorFmt's level: logged at the server's start, and a golden flow that loads the module
+        // fails on it), so a module the C# battlefields would silently skip stops the content that needs it
+        private void ReportUnseamedBattlefieldOverrides(HashSet<LuaModules.Override> earlier)
+        {
+            var modules = LuaModules;
+            if (modules == null) return;
+            foreach (var o in modules.Overrides.ToList())
+                if (o.Enabled && !earlier.Contains(o) && UnseamedBattlefieldOverride(o.Name))
+                    modules.Error($"modules: {o.Filename}: module {o.ModuleName} overrides {o.Name}, which the C# " +
+                                  $"battlefields skip: only {SeamedBattlefieldOverride} runs through their seam " +
+                                  "(IBattlefieldEngine.ModuleOverride)");
         }
 
         // LoadLuaModules' currentPort: the map IPP's port, else settings network.MAP_PORT

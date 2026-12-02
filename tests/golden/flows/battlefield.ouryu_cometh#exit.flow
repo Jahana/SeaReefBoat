@@ -1,0 +1,25 @@
+# Ouryu Cometh (battlefield.ouryu_cometh, Riverne Site #A01, the item CLOUD_EVOKER traded). The entry NPC's trigger
+# and the zone's battlefield events are this content's [928] (Lua when recorded, C# since B8), the zone's first
+# content (the trace's order lines). The exit. A level 75 Warrior with the item CLOUD_EVOKER: traded to
+# Unstable_Displacement (the 32000 menu), area 1 entered (the fixed area; the item used up); inside,
+# Spatial_Displacement_BC (the zone's one exit NPC) triggered (32003), finished with 0 (still inside), triggered again
+# and finished with 4 (leaveBattlefield, out); warped back by a GM, Unstable_Displacement triggered with no item: the
+# framework's onEntryTrigger finds the char's battlefield still there and asks checkRequirements as no registrant,
+# which wants no item: the menu again. Step by step: trade Unstable_Displacement CloudEvoker x1: event 32000
+# (0,0,0,1). update 32000 option=1: ENTERING_THE_BATTLEFIELD_FOR; MEMBERS_OF_YOUR_ALLIANCE (18);
+# TIME_LIMIT_FOR_THIS_BATTLE_IS (60); the update [2,0,0,3600]; the traded item used up: Cloud Evoker. trigger
+# Spatial_Displacement_BC: event 32003. trigger Spatial_Displacement_BC: event 32003. warp 183.39,-3.25,341.55
+# RiverneSiteA01: effects added: BATTLEFIELD (254). trigger Unstable_Displacement: event 32000 (0,0,0,1).
+lists RiverneSiteA01/Unstable_Displacement/onTrigger RiverneSiteA01/Unstable_Displacement/onTrade RiverneSiteA01/Spatial_Displacement_BC/onTrigger RiverneSiteA01/onEventUpdate/32003 RiverneSiteA01/onEventFinish/32003
+char zone=RiverneSiteA01 pos=183.39,-3.25,341.55 job=WAR lvl=75
+item CloudEvoker
+login
+trade Unstable_Displacement CloudEvoker x1
+update 32000 option=1
+finish
+trigger Spatial_Displacement_BC
+finish option=0
+trigger Spatial_Displacement_BC
+finish option=4
+warp 183.39,-3.25,341.55 RiverneSiteA01
+trigger Unstable_Displacement

@@ -1,0 +1,74 @@
+# When Hell Freezes Over (battlefield.when_hell_freezes_over, Bearclaw Pinnacle, the key item ZEPHYR_FAN). The entry
+# NPC's trigger is this content's [642] (Lua when recorded, C# since B7), the first content entered there (the trace's
+# order lines). The zone's battlefield events are Brothers' [643] (Lua when recorded, C# since B7), the zone's first
+# content (the trace's order lines). A level 75 Warrior with the Zephyr Fan: Wind_Pillar_3 triggered (the 32000 menu
+# with the content's index bit); the updates with area 0, with area 4 (past the zone's three) and with area 1
+# (registered and entered, the key item used up: ZEPHYR_RIPS). The waves: the battlefield's ticks run the file's
+# onBattlefieldTick after the base tick; with the local var wave at 0 the first tick spawns wave 1, and later waves
+# spawn at the first tick after the group's allDeath (each wave's last death) set nextWaveDelay to GetSystemTime() +
+# 5, once GetSystemTime has reached it. GetSystemTime moves only with a wait (the harness's wall clock), so after each
+# wave's kills a tick spawns nothing (the delay not reached), a JST day is waited, and the tick after it spawns the
+# next wave; a spawned mob shows at the next move, so a walk to the arena shows each wave (math.randomInt picks the
+# kind and the count on the seeded RNG: wave 1 SNOW_DEVIL alone; wave 2 SNOW_DEVIL+3 and +4; waves 3 and 4
+# SNOW_DEVIL+3 alone, the same mob spawned again). Waves 2 to 4 get the char's enmity (the mobs' attacks are their
+# battle messages). The fourth wave's death runs the allDeath with wave at 4: handleAllMonstersDefeated puts the
+# area's armoury crate in (it shows at its trigger, the next step); the crate opened: handleLootRolls, one roll per
+# loot group on the seeded RNG (the picks as recorded), each item lotted to the lone char at once;
+# WON, and at the sixth tick the cleanup 32001; then the won arena's cleanup and out. Warped back by a GM,
+# Wind_Pillar_3 triggered again with no key item. Step by step: trigger Wind_Pillar_3: event 32000 (0,0,0,4). update
+# 32000 option=32: REQS_NOT_MET ([5]). update 32000 option=36: REQS_NOT_MET ([5]). update 32000 option=33: ZEPHYR_RIPS
+# (ZEPHYR_FAN); ENTERING_THE_BATTLEFIELD_FOR (2); MEMBERS_OF_YOUR_ALLIANCE (18); TIME_LIMIT_FOR_THIS_BATTLE_IS (15);
+# the update [2,2,0,900]; the key item taken (chars.keyitems). tick 2000: effects added: LEVEL_RESTRICTION (143),
+# BATTLEFIELD (254). GM effects 49, 50, 522 (Perfect Dodge, Invincible, Elemental Sforzo: test setup). walk
+# -460,0,895: SNOW_DEVIL shown alive (HP 100%). kill SNOW_DEVIL: their battle messages only. wait jst=1: nothing. walk
+# -460,0,895: SNOW_DEVIL shown dead; SNOW_DEVIL+3 shown alive (HP 100%); SNOW_DEVIL+4 shown alive (HP 100%). kill
+# SNOW_DEVIL+3, kill SNOW_DEVIL+4: their battle messages only. wait jst=1: nothing. walk -460,0,895: SNOW_DEVIL+4
+# shown dead; SNOW_DEVIL+3 shown alive (HP 100%). kill SNOW_DEVIL+3: their battle messages only. wait jst=1: nothing.
+# walk -460,0,895: SNOW_DEVIL+3 shown alive (HP 100%). kill SNOW_DEVIL+3: their battle messages only. trigger
+# Armoury_Crate+22: opened: the items Pot of Viridian Urushi, Martial Gun. tick 2000: event 32001 (1,900,0,57,6,2).
+# finish-if-event: the win's experience: 3000 (a 02D, basic message 8: grantXP). tick 10000: effects removed:
+# LEVEL_RESTRICTION (143), BATTLEFIELD (254). trigger Wind_Pillar_3: only the event release: no reply (Bearclaw
+# Pinnacle's IDs.lua has no NO_BATTLEFIELD_ENTRY text, and the pillar has no default action).
+lists BearclawPinnacle/Wind_Pillar_3/onTrigger BearclawPinnacle/onEventUpdate/32000 BearclawPinnacle/onEventFinish/32000 BearclawPinnacle/onEventFinish/32001
+char zone=BearclawPinnacle pos=-720,9,-441 job=WAR lvl=75 nation=0
+keyitem ZephyrFan
+login
+trigger Wind_Pillar_3
+update 32000 option=32
+update 32000 option=36
+update 32000 option=33
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+walk -460,0,895
+kill SNOW_DEVIL
+tick 2000
+wait jst=1
+tick 2000
+walk -460,0,895
+kill SNOW_DEVIL+3
+kill SNOW_DEVIL+4
+tick 2000
+wait jst=1
+tick 2000
+walk -460,0,895
+kill SNOW_DEVIL+3
+tick 2000
+wait jst=1
+tick 2000
+walk -460,0,895
+kill SNOW_DEVIL+3
+trigger Armoury_Crate+22
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000
+warp -720,9,-441 BearclawPinnacle
+trigger Wind_Pillar_3

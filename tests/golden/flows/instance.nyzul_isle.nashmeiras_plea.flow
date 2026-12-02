@@ -1,0 +1,50 @@
+# Nashmeira's Plea (ToAU 44), the instance run (Nyzul Isle, instance 7701,
+# scripts/zones/Nyzul_Isle/instances/nashmeiras_plea.lua): a level 75 Warrior in Alzadaal Undersea Ruins by the Runic
+# Seal (the rival lines, Nashmeira's Plea current, status 1 by a GM, the Mythril Mirror). The Runic Seal's own script
+# (_20m.lua: xi.instance.onTrigger, the lookup asking rows 7700, 7701 and 7702 in turn) plays 405 (59, -10, 0, 99, 5):
+# row 7700's registryRequirements refuses, this one's holds. Its update requests the instance, the cancelled finish
+# starts 116 (2); in the tick the run is made (xi.instance's callback, the instance's own 405 update (3 x 7);
+# onInstanceCreated: Raubahn and Razfahd). 116's finish on option 1 sends the char to Nyzul Isle; the login's fade-in 51
+# is answered, its finish the instance's empty onEventFinish (the instance's field answers every finish in the run). The
+# registration: TIME_TO_COMPLETE 45, the mirror taken. GM effects keep the char alive (test setup). Raubahn killed three
+# times, 13 s apart (his DEATH listener adds 1 each and reraises him twice; his texts), progress 3; Razfahd brought to 1
+# HP (unkillable: his fight adds 1 at half HP): 4: the instance's onInstanceProgressUpdate despawns both, plays 203 and
+# sets the char at the entry position, spawns Alexander. 203 finished (the instance's empty onEventFinish). Alexander
+# killed (his texts); his despawn adds 1 (5): the run completed; onInstanceComplete sets status 2 and sends the char to
+# Alzadaal Undersea Ruins at 0, 0, 0. The login's zone-in plays the mission's 10, answered by the login: the mission
+# completed (Ragnarok current).
+char zone=AlzadaalUnderseaRuins pos=125,-2,20 job=WAR lvl=75 nation=1
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Toau NashmeirasPlea current
+keyitem MythrilMirror
+login
+missionstatus Toau 1
+trigger _20m
+update 405 option=0
+finish option=1073741824
+tick 1000
+finish option=1
+tick 400
+login
+tick 3000
+effect 49
+effect 50
+effect 522
+kill #17093145
+tick 13000
+kill #17093145
+tick 13000
+kill #17093145
+tick 5000
+kill #17093143
+tick 5000
+finish
+tick 3000
+kill #17093144
+tick 15000
+tick 15000
+tick 400
+login

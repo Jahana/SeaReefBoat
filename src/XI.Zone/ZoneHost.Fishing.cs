@@ -53,7 +53,7 @@ namespace XI.Zone
         internal sealed class FishData
         {
             public ushort Id, MinLength, MaxLength, Rarity, ReqKeyItem;
-            public byte MaxSkill, Difficulty, BaseDelay, BaseMove, Ranking, SizeType, Log, Quest, MaxHook;
+            public byte MaxSkill, Difficulty, BaseDelay, BaseMove, Ranking, SizeType, WaterType, Log, Quest, MaxHook;
             public uint Flags, LegendaryFlags;
             public bool Legendary, IsItem, QuestOnly;
         }
@@ -212,7 +212,7 @@ namespace XI.Zone
                 byId[area.AreaId] = area;
             }
 
-            r = Exec("SELECT fishid, skill_level, difficulty, base_delay, base_move, min_length, max_length, size_type, log, quest, " +
+            r = Exec("SELECT fishid, skill_level, difficulty, base_delay, base_move, min_length, max_length, size_type, water_type, log, quest, " +
                      "flags, legendary, legendary_flags, item, max_hook, rarity, required_keyitem, quest_only, ranking " +
                      "FROM fishing_fish WHERE disabled = 0 AND ranking < 99");
             while (r.Next())
@@ -227,6 +227,7 @@ namespace XI.Zone
                     MinLength = r.Get<ushort>("min_length"),
                     MaxLength = r.Get<ushort>("max_length"),
                     SizeType = r.Get<byte>("size_type"),
+                    WaterType = r.Get<byte>("water_type"),
                     Log = r.Get<byte>("log"),
                     Quest = r.Get<byte>("quest"),
                     Flags = r.Get<uint>("flags"),
@@ -1284,6 +1285,11 @@ namespace XI.Zone
                     return;
                 }
             }
+            // RoE SUCCESSFUL_FISH: a fish landed (only a fish counts, not an item catch). The region/rodID reqs read the
+            // angler's live zone-region and equipped rod; the fishBig/fishWater reqs (small/big 1002/1003, salt/fresh
+            // 1008/1009) ride the catch itself -- the landed fish's size (big = not FISHINGSIZETYPE_SMALL) and water_type.
+            RoeEvent(RoeEventSuccessfulFish, c,
+                new (string, object)[] { ("fishBig", big ? 1 : 0), ("fishWater", (int)Fishing.Fish[fishId].WaterType) });
             PushCharInRange(c, TalkNumWork2(c, fishId, (ushort)(off + (count > 1 ? FishMsgCatchMulti : FishMsgCatch)), count), true);
         }
 
@@ -1313,6 +1319,10 @@ namespace XI.Zone
                     return;
                 }
             }
+            // RoE SUCCESSFUL_FISH is NOT fired here: only a landed fish (CatchFish) counts toward the Region records.
+            // An item catch fires CATCH_FISHING_ITEM instead, carrying the caught item's id; record 1004 (Reel In
+            // Multiple Rusted Objects) is the only record on this trigger, and its itemID req keeps it to the rusty items.
+            RoeEvent(RoeEventCatchFishingItem, c, new (string, object)[] { ("itemid", (int)itemId) });
             PushCharInRange(c, TalkNumWork2(c, itemId, (ushort)(off + (count > 1 ? FishMsgCatchMulti : FishMsgCatch)), count), true);
         }
 

@@ -1,0 +1,32 @@
+# Sacrifice (RoV 2-17): the Ornate Door's blocks one at a time. A level 99 Warrior of Bastok at the Walk of Echoes'
+# entrance with it current and a fresh char's WotG (0, which holds Lilisette and Cait Sith). The login's zone-in: no
+# event (charactersAvailable answers false). _521: CANNOT_PROGRESS_MISSION (0, 2); the handler returns nothing and no
+# other handler or default answers: a release. WotG Betrayal at Beaucedine (18) current and the Crystal War quest A
+# Forbidden Reunion accepted (GMs): _521: CANNOT_PROGRESS_QUEST (0, 1), a release. A Forbidden Reunion completed and
+# Champion of the Dawn accepted (GMs): CANNOT_PROGRESS_QUEST (0, 0), a release. Champion of the Dawn completed and
+# Status 2 (GMs): _521: nothing (Status above 1), a release. Back in place, left open: 26 again (the zone-in reads no
+# Status); finished: Status 1. Warped into Grauberg [S]: no event (Status 1).
+lists WalkOfEchoes/_521/onTrigger WalkOfEchoes/onZoneIn/1 WalkOfEchoes/onEventFinish/26 WalkOfEchoes/onEventFinish/27 GraubergS/onZoneIn/1 GraubergS/onEventFinish/47
+char zone=WalkOfEchoes pos=-700.042,0.4,-441.301 job=WAR lvl=99 nation=1
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Soa Abomination current
+mission Rov Sacrifice current
+login
+trigger _521
+finish-if-event
+mission Wotg BetrayalAtBeaucedine current
+quest CrystalWar.AForbiddenReunion accepted
+trigger _521
+finish-if-event
+quest CrystalWar.AForbiddenReunion completed
+quest CrystalWar.ChampionOfTheDawn accepted
+trigger _521
+finish-if-event
+quest CrystalWar.ChampionOfTheDawn completed
+charvar Mission[13][83]Status 2
+trigger _521
+finish-if-event
+rezone open
+finish
+warp -140.28,-6.749,585.24 GraubergS

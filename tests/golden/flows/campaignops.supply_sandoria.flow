@@ -1,0 +1,34 @@
+# quest rework C5 CO6 (campaign-ops-supply): the full San d'Oria supply lifecycle through the ops NPC Rasdinice and the
+# Quartermaster in Southern San d'Oria [S]. A level 99 Warrior of San d'Oria (allegiance 1), medal rank 5 (the first five
+# medals of service), with one op credit. Materiel Storm II (op 92, rank 5) is UNGATED (no x16-clears prerequisite) and a
+# single-item op (baked_apple x6), so the materiel draw is the same on any char id -- the trace replays deterministically.
+#   trigger Rasdinice (current 0) -> the offer event 307 (credit bank 7, 1, 0, 1, ...)
+#   finish option=6029313 ((92 << 16) | 1): accept Materiel Storm II -> spends the one credit, current := 92, step accepted
+#   walk to, trigger Quartermaster (accepted) -> the order event 202 (op 92, baked_apple 4406, 0, qty 6, ...)
+#   finish: grants and keeps baked_apple x6 (a reward), step ordered
+#   trigger Quartermaster (ordered) -> the hand-in event 203 (op 92, ...)
+#   finish: pays the level-gated EXP (1010), step supplied
+#   walk back, trigger Rasdinice (step supplied) -> the report event 310 (current 92, 0, 100, ...)
+#   finish option=1 (report confirm) -> pays 1550 Allied Notes, sets the first-clear completion bit for op 92, current := 0
+#   trigger Rasdinice (current 0 again) -> the offer event once more; a cancel (0x40000000) does nothing
+char zone=SouthernSanDoriaS pos=-8.029,1.2,-34.919 job=WAR lvl=99
+login
+keyitem BronzeRibbonOfService
+keyitem BrassRibbonOfService
+keyitem AlliedRibbonOfBravery
+keyitem AlliedRibbonOfGlory
+keyitem BronzeStar
+allegiance 1
+charvar [campaign]opCredits 1
+trigger Rasdinice
+finish option=6029313
+walk -22.5,2.1,-3.2
+trigger Quartermaster
+finish
+trigger Quartermaster
+finish
+walk -8.029,1.2,-34.919
+trigger Rasdinice
+finish option=1
+trigger Rasdinice
+finish option=1073741824

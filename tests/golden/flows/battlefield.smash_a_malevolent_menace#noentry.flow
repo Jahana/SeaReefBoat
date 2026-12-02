@@ -1,0 +1,27 @@
+# The Throne Room's Smash! A Malevolent Menace (AMK 14's fight): each entry requirement alone. AMK 14 current at
+# status 0, no kupon; the kupon (a GM) and status 1; status 0 and AMK 13 current; AMK 14 current at status 0 with the
+# kupon: the menu, closed. The GM addMission steps log the warnings above. The rival lines (ASA, RoV, SoA, ACP) keep
+# the other logs' first missions quiet.
+warning: lua: addMission: overwriting current mission 13 of log 10 with 12 -- a GM's addMission over AMK 14
+warning: lua: addMission: overwriting current mission 12 of log 10 with 13 -- a GM's addMission over AMK 13
+char zone=ThroneRoom pos=-108,-6,0 job=WAR lvl=75
+mission Asa BurgeoningDread current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Amk SmashAMalevolentMenace current
+login
+trigger _4l1                            # no kupon
+finish-if-event
+keyitem MegaBonanzaKupon                # a GM
+missionstatus Amk 1                     # a GM
+trigger _4l1                            # status 1
+finish-if-event
+missionstatus Amk 0                     # a GM
+mission Amk AChallengeYouCouldBeAWinner current # a GM
+trigger _4l1                            # AMK 13
+finish-if-event
+mission Amk SmashAMalevolentMenace current # a GM
+missionstatus Amk 0                     # a GM
+trigger _4l1                            # all held: the menu
+finish-if-event

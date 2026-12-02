@@ -16,8 +16,8 @@ namespace XI.QuestContent.Missions.Rov
         // the require name of the Lua file this mission replaces: its slot in the containers list
         public override string LegacyPath => "scripts/missions/rov/1_01_Rhapsodies_of_Vanadiel";
 
-        // the zones whose zone-in plays 30035, in the Lua's order
-        static readonly ushort[] RovEntryZones =
+        // the zones whose zone-in plays 30035, in the Lua's order (Fate's Call's 30036 plays in the same ten)
+        internal static readonly ushort[] RovEntryZones =
         {
             Zone.BastokMarkets,
             Zone.BastokMines,

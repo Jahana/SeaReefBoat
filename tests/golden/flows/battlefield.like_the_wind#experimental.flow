@@ -1,0 +1,19 @@
+# Like the Wind (battlefield.like_the_wind, Boneyard Gully, the key item MIASMA_FILTER). The entry NPC's trigger and
+# the zone's battlefield events are Head Wind's [672] (C#), the zone's first content (the trace's order lines).
+# Experimental. A level 75 Warrior with the Miasma Filter, xi.settings.map.BCNM_ENABLE_EXPERIMENTAL set false before
+# the login: _081 triggered: the 32000 menu without this content's bit (index 1), the other two Miasma Filter fights'
+# bits only (getBattlefieldOptions: experimental and the setting off); area 1 of index 1 asked for anyway:
+# REQS_NOT_MET; the setting true again: _081 triggered, the menu with this content's bit. Step by step: trigger _081:
+# event 32000 (0,0,0,12). update 32000 option=17: REQS_NOT_MET ([5]). setting map.BCNM_ENABLE_EXPERIMENTAL true:
+# nothing. trigger _081: event 32000 (0,0,0,14).
+lists BoneyardGully/_081/onTrigger BoneyardGully/onEventUpdate/32000
+char zone=BoneyardGully pos=-617.9,-1.5,505.7 job=WAR lvl=75
+keyitem MiasmaFilter
+setting map.BCNM_ENABLE_EXPERIMENTAL false
+login
+trigger _081
+update 32000 option=17
+finish-if-event
+setting map.BCNM_ENABLE_EXPERIMENTAL true
+trigger _081
+finish-if-event

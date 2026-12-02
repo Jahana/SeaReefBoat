@@ -333,11 +333,11 @@ internal static partial class Program
         zone.TestQuestScripts.Clear();
     }
 
-    // Eye of the Storm's constant with no Lua file needed: test data only
-    private static BattlefieldData EyeData() => new BattlefieldData
+    // the Chamber of Oracles fixture's constant (C2Battlefields.cs), its Lua file listed: test data only
+    private static BattlefieldData FixtureBfData() => new BattlefieldData
     {
-        ZoneId = QC.Zone.ChamberOfOracles, BattlefieldId = QC.Battlefield.EyeOfTheStorm, MaxPlayers = 6,
-        TimeLimit = 1800, Index = 6, EntryNpcs = new[] { "SC_Entrance" }, ExitNpcs = new[] { "Shimmering_Circle" },
+        ZoneId = QC.Zone.ChamberOfOracles, BattlefieldId = BfFixtureId, MaxPlayers = 6,
+        TimeLimit = 1800, Index = 9, EntryNpcs = new[] { "SC_Entrance" }, ExitNpcs = new[] { "Shimmering_Circle" },
     };
 
     // battlefieldEntry sends each message form, then reads the text named by probe
@@ -345,9 +345,9 @@ internal static partial class Program
     {
         private readonly ZoneText probe_;
 
-        public TextBattlefield(ZoneText probe) : base("EYE_OF_THE_STORM") => probe_ = probe;
+        public TextBattlefield(ZoneText probe) : base(BfFixtureConst) => probe_ = probe;
 
-        public override BattlefieldData Data { get; } = EyeData();
+        public override BattlefieldData Data { get; } = FixtureBfData();
 
         public override void BattlefieldEntry(IBattlefieldContext q)
         {
@@ -360,17 +360,18 @@ internal static partial class Program
         }
     }
 
-    private const string C3EntryCall = @"
-        local said = {}
-        local mob = { messageText = function(self, target, id)
+    // the Chamber of Oracles fixture's content (BfFixtureId)
+    private static readonly string C3EntryCall = $@"
+        local said = {{}}
+        local mob = {{ messageText = function(self, target, id)
             said[#said + 1] = 'mob ' .. tostring(target == self) .. ' ' .. id
-        end }
-        local player = {
+        end }}
+        local player = {{
             messageSpecial = function(self, id, a) said[#said + 1] = 'special ' .. id .. ' ' .. a end,
             showText = function(self, target, id) said[#said + 1] = 'show ' .. tostring(target == mob) .. ' ' .. id end,
-        }
-        local battlefield = { getMobs = function(self, required, additional) return { mob } end }
-        local c = xi.battlefield.contents[198]
+        }}
+        local battlefield = {{ getMobs = function(self, required, additional) return {{ mob }} end }}
+        local c = xi.battlefield.contents[{BfFixtureId}]
         c:battlefieldEntry(player, battlefield)
         report(table.concat(said, '|'))";
 
@@ -378,9 +379,9 @@ internal static partial class Program
 
     private sealed class GroupBattlefield : BattlefieldScript
     {
-        public GroupBattlefield() : base("EYE_OF_THE_STORM")
+        public GroupBattlefield() : base(BfFixtureConst)
         {
-            var d = EyeData();
+            var d = FixtureBfData();
             d.EssentialMobs.Add(new BattlefieldEssentialMobs { Mobs = new[] { "Queen_Jelly" }, Spawned = false });
             d.Groups.Add(new BattlefieldGroup
             {
@@ -400,15 +401,17 @@ internal static partial class Program
         Lua("InteractionGlobal.reload(true)");
         Check("c3 group: the proxy's groups: content.groups then the essential one, superlinkGroup and spawned as set",
               "2 Add 2 nil Queen_Jelly false true",
-              Lua("local g = xi.battlefield.contents[198].groups report(#g .. ' ' .. g[1].mobs[1] .. ' ' .. " +
+              Lua($"local g = xi.battlefield.contents[{BfFixtureId}].groups " +
+                  "report(#g .. ' ' .. g[1].mobs[1] .. ' ' .. " +
                   "tostring(g[1].superlinkGroup) .. ' ' .. tostring(g[1].spawned) .. ' ' .. g[2].mobs[1] .. ' ' .. " +
                   "tostring(g[2].spawned) .. ' ' .. tostring(g[2].superlink))"));
-        Lua("xi.battlefield.contents[198].groups[1].setup(nil, { { getID = function(self) return 77 end } })");
-        Check("c3 group: setup(battlefield, mobs) runs with the mobs", $"{QC.BattlefieldKey.EyeOfTheStorm} 1 77",
+        Lua($"xi.battlefield.contents[{BfFixtureId}].groups[1].setup(nil, " +
+            "{ { getID = function(self) return 77 end } })");
+        Check("c3 group: setup(battlefield, mobs) runs with the mobs", $"{BfFixtureKey} 1 77",
               c3SetupSeen_);
         // a fight in progress keeps the closures of the pass it began in (the C++ holds the sol::function): the essential
         // group's allDeath taken before a reload runs after it, reaches its content (the new pass's) and ends the fight
-        Lua("c3_stale_all_death = xi.battlefield.contents[198].groups[2].allDeath");
+        Lua($"c3_stale_all_death = xi.battlefield.contents[{BfFixtureId}].groups[2].allDeath");
         Lua("InteractionGlobal.reload(true)");
         Check("c3 group: a stale allDeath after reload(true) reaches the content: the fight is WON",
               $"{BattlefieldConst.StatusWon}",
@@ -429,9 +432,9 @@ internal static partial class Program
     // one_to_be_feared.lua's section handlers
     private sealed class ProxyBattlefield : BattlefieldScript
     {
-        public ProxyBattlefield(string field = "positions") : base("EYE_OF_THE_STORM")
+        public ProxyBattlefield(string field = "positions") : base(BfFixtureConst)
         {
-            var d = EyeData();
+            var d = FixtureBfData();
             d.ProxyFields[field] = new object[]
             {
                 new object[]
@@ -457,7 +460,7 @@ internal static partial class Program
 
     private static void RunC3Proxy()
     {
-        string key = QC.BattlefieldKey.EyeOfTheStorm;
+        string key = BfFixtureKey;
         ushort coo = QC.Zone.ChamberOfOracles;
         NewWorld();
         // the group's mob key: test data, in this world's IDs table only
@@ -465,15 +468,16 @@ internal static partial class Program
         zone.TestQuestScripts.Add(new ProxyBattlefield());
         Lua("InteractionGlobal.reload(true)");
         Check("c3 proxy: content.positions[area][i][n] as Memory_Receptacle_Red.lua reads it", "-249.45 60.75 -8.71",
-              Lua("local p = xi.battlefield.contents[198].positions[1][1][1] " +
+              Lua($"local p = xi.battlefield.contents[{BfFixtureId}].positions[1][1][1] " +
                   "report(p.x .. ' ' .. p.y .. ' ' .. p.z)"));
         Check("c3 proxy: content.groups[i]['mobIds'][area][1] as the Ark Angels' files read it", "1000 1007",
-              Lua("local m = xi.battlefield.contents[198].groups[1]['mobIds'] report(m[1][1] .. ' ' .. m[2][1])"));
+              Lua($"local m = xi.battlefield.contents[{BfFixtureId}].groups[1]['mobIds'] " +
+                  "report(m[1][1] .. ' ' .. m[2][1])"));
         Check("c3 proxy: the section's handlers sit beside the zone's hooks in the lookup",
               $"csharp:{key}|csharp:{key}",
-              $"{Hooks(coo, "onEventUpdate", "1", 198)}|{Hooks(coo, "onEventFinish", "10", 198)}");
+              $"{Hooks(coo, "onEventUpdate", "1", BfFixtureId)}|{Hooks(coo, "onEventFinish", "10", BfFixtureId)}");
         c3Events_.Clear();
-        Lua($"local s = xi.battlefield.contents[198].sections[1][{coo}] " +
+        Lua($"local s = xi.battlefield.contents[{BfFixtureId}].sections[1][{coo}] " +
             "s.onEventUpdate[1](nil, 1, 4, { getID = function(self) return 9 end }) " +
             "s.onEventFinish[10](nil, 10, 2, nil)");
         Check("c3 proxy: each runs with (player, csid, option, npc)", "update 1 4 9,finish 10 2",
@@ -487,14 +491,13 @@ internal static partial class Program
         Check("c3 proxy: a framework's name is refused, the Lua file left in charge",
               $"quests: {key} not registered: proxy field getVar is a framework field",
               string.Join(" | ", log.Skip(mark).Where(l => l.Contains(key))));
-        Check("c3 proxy: the refused battlefield leaves the Lua file in charge", EyeLuaFile,
-              Lua("report(tostring(xi.battlefield.contents[198].filename))"));
+        Check("c3 proxy: the refused battlefield leaves the Lua file in charge", BfFixtureLuaFile,
+              Lua($"report(tostring(xi.battlefield.contents[{BfFixtureId}].filename))"));
         zone.TestQuestScripts.Clear();
     }
 
     private static void RunC3Texts()
     {
-        string eye = QC.BattlefieldKey.EyeOfTheStorm;
         NewWorld();
         zone.TestQuestScripts.Add(new TextBattlefield(QC.Text.ChamberOfOracles.ORB_IS_CRACKED));
         Lua("InteractionGlobal.reload(true)");
@@ -508,9 +511,9 @@ internal static partial class Program
         int mark = log.Count;
         Lua(C3EntryCall);
         Check("c3 text: a text of another zone: the hook's line",
-              $"quests: {eye} battlefieldEntry: text {QC.Zone.Metalworks}:ITEM_OBTAINED is not of the battlefield's " +
-              $"zone {QC.Zone.ChamberOfOracles}",
-              string.Join(" | ", log.Skip(mark).Where(l => l.Contains(eye))));
+              $"quests: {BfFixtureKey} battlefieldEntry: text {QC.Zone.Metalworks}:ITEM_OBTAINED " +
+              $"is not of the battlefield's zone {QC.Zone.ChamberOfOracles}",
+              string.Join(" | ", log.Skip(mark).Where(l => l.Contains(BfFixtureKey))));
         zone.TestQuestScripts.Clear();
     }
 
@@ -561,12 +564,20 @@ internal static partial class Program
         return played;
     }
 
-    // !reloadbattlefield with printToPlayer caught; the Lua files are on disk at their own paths, so nothing is mapped
+    // !reloadbattlefield with printToPlayer caught. The command looks for <filename>.lua on disk: the Chamber of
+    // Oracles fixture's file is found where its require name says (io.open mapped for the call), as a Lua battlefield
+    // file of scripts/battlefields would be
     private static string ReloadBattlefield(string name) => Lua($@"
         local cmd = dofile('scripts/commands/reloadbattlefield.lua')
         local said = {{}}
         local player = {{ printToPlayer = function(self, msg) said[#said + 1] = msg end }}
+        local open = io.open
+        io.open = function(path, mode)
+            if path == '{BfFixtureLuaFile}.lua' then path = '{BfFixtureSourceFile}' end
+            return open(path, mode)
+        end
         local ok, err = pcall(cmd.onTrigger, player, '{name}')
+        io.open = open
         if not ok then error(err) end
         report(table.concat(said, ' | '))");
 
@@ -578,31 +589,43 @@ internal static partial class Program
         Check("c3 reload: !reloadbattlefield on a C# battlefield: refused, the GM told how",
               $"Battlefield 'cactuar_suave' runs in C# ({cactuar}); !reloadinteraction 1 " +
               "(InteractionGlobal.reload(true)) reloads it.", ReloadBattlefield("cactuar_suave"));
+        // the fixture's content before the reload, kept to tell the reloaded file's from it
+        Lua($"c3_reload_old = xi.battlefield.contents[{BfFixtureId}]");
         Check("c3 reload: a Lua battlefield reloads as before",
-              $"Battlefield 'eye_of_the_storm' at '{EyeLuaFile}' has been reloaded.",
-              ReloadBattlefield("eye_of_the_storm"));
+              $"Battlefield 'dragon_scales' at '{BfFixtureLuaFile}' has been reloaded.",
+              ReloadBattlefield("dragon_scales"));
+        Check("c3 reload:   the content and its exit hook are the reloaded file's, not the old one's",
+              "true false true",
+              Lua($"local c = xi.battlefield.contents[{BfFixtureId}] " +
+                  $"local e = InteractionGlobal.lookup.data[{coo}]['Shimmering_Circle'].onTrigger " +
+                  "local mine = false for _, x in ipairs(e) do if x.container and x.container.id == " +
+                  $"'{BfFixtureContainer}' then mine = rawequal(x.container, c) end end " +
+                  $"report(tostring(rawequal(c, package.loaded['{BfFixtureLuaFile}'])) .. ' ' .. " +
+                  "tostring(rawequal(c, c3_reload_old)) .. ' ' .. tostring(mine))"));
+        Lua("c3_reload_old = nil");
         Check("c3 reload: an unknown name as before",
               "Unable to find battlefield 'no_such' to reload. | !reloadbattlefield <lua-file-name>",
               ReloadBattlefield("no_such"));
 
-        // the test Eye of the Storm over its Lua file, then switched off by a reload(true); no discovered battlefield,
-        // so the Eye is the only C# one of its zone and only the last pass's zones bring that zone's hooks back
+        // the test copy of the fixture over its Lua file, then switched off by a reload(true); no discovered
+        // battlefield, so the copy is the only C# one of its zone and only the last pass's zones bring that zone's
+        // hooks back
         NewWorld(null, true);
         Lua("InteractionGlobal.reload(true)");
         string luaZone = ZoneContents(coo);
         zone.TestQuestScripts.Add(new SampleBattlefield());
         Lua("InteractionGlobal.reload(true)");
-        Check("c3 reload: the C# one in place", $"csharp:{EyeKey}",
-              Lua("report(tostring(xi.battlefield.contents[198].filename))"));
+        Check("c3 reload: the C# one in place", $"csharp:{BfFixtureKey}",
+              Lua($"report(tostring(xi.battlefield.contents[{BfFixtureId}].filename))"));
         zone.TestQuestScripts.Clear();
         Lua("InteractionGlobal.reload(true)");
         Check("c3 reload: switched off by reload(true): the Lua content is back, the zone's list as it was, no proxy",
-              $"{EyeLuaFile}|{luaZone}|0",
-              Lua("report(tostring(xi.battlefield.contents[198].filename))") + $"|{ZoneContents(coo)}|" +
+              $"{BfFixtureLuaFile}|{luaZone}|0",
+              Lua($"report(tostring(xi.battlefield.contents[{BfFixtureId}].filename))") + $"|{ZoneContents(coo)}|" +
               Lua($"local n = 0 for _, c in ipairs(xi.battlefield.contentsByZone[{coo}]) do " +
-                  "if c.filename == 'csharp:" + EyeKey + "' then n = n + 1 end end report(tostring(n))"));
-        Check("c3 reload:   its hooks are the Lua file's", EyeLuaFile,
-              Hooks(coo, "Shimmering_Circle", "onTrigger", 198));
+                  "if c.filename == 'csharp:" + BfFixtureKey + "' then n = n + 1 end end report(tostring(n))"));
+        Check("c3 reload:   its hooks are the Lua file's", BfFixtureLuaFile,
+              Hooks(coo, "Shimmering_Circle", "onTrigger", BfFixtureId));
 
         // CSHARP_QUESTS off drops every proxy of the world: a battlefield with no Lua file has no content left
         zone.SkipDiscoveredQuests = false;
@@ -954,9 +977,9 @@ internal static partial class Program
 
     private sealed class LootBattlefield : BattlefieldScript
     {
-        public LootBattlefield() : base("EYE_OF_THE_STORM") { }
+        public LootBattlefield() : base(BfFixtureConst) { }
 
-        public override BattlefieldData Data { get; } = EyeData();
+        public override BattlefieldData Data { get; } = FixtureBfData();
 
         public override void BattlefieldEntry(IBattlefieldContext q) =>
             c3Loot_ = ReferenceEquals(q.Self.Loot, q.Self.Loot).ToString();
@@ -967,7 +990,7 @@ internal static partial class Program
         NewWorld();
         zone.TestQuestScripts.Add(new LootBattlefield());
         Lua("InteractionGlobal.reload(true)");
-        Lua("local c = xi.battlefield.contents[198] c:battlefieldEntry({}, {})");
+        Lua($"local c = xi.battlefield.contents[{BfFixtureId}] c:battlefieldEntry({{}}, {{}})");
         Check("c3 loot: self.loot read twice in a call is one table", "True", c3Loot_);
         zone.TestQuestScripts.Clear();
     }

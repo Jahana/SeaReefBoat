@@ -1,0 +1,21 @@
+# Looking for Leads (SoA 3-5-3, mission.soa.looking_for_leads): a level 99 Warrior in Western Adoulin (the rival lines,
+# Looking for Leads current). Levil plays 144 (no Levil.lua, no default action). A GM warp to Eastern Adoulin, outside
+# trigger area 3 (the cuboid 4 yalms around Wegellion); 3 s for the ZoningIn timer. Walking into area 3 plays 1517,
+# whose finish completes the mission (the Tintinnabulum, KEYITEM_OBTAINED; Drifting Northwest current). Out and in
+# again: nothing.
+lists WesternAdoulin/Levil/onTrigger EasternAdoulin/onTriggerAreaEnter/3 EasternAdoulin/onEventFinish/1517
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa LookingForLeads current
+login
+trigger Levil                           # 144
+finish
+warp -94.5,-0.65,-60 EasternAdoulin               # outside area 3
+tick 3000                               # ZoningIn cleared
+walk -94.48,-0.65,-51.17                 # into area 3: 1517
+finish                                  # completed: the Tintinnabulum, Drifting Northwest current
+walk -94.5,-0.65,-60
+walk -94.48,-0.65,-51.17                 # in again: nothing
+finish-if-event

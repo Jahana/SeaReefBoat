@@ -418,6 +418,9 @@ namespace XI.Zone
         // the event the client is playing, the one a script is about to start (eventPreparation) and the ones queued
         // behind it
         public EventInfo CurrentEvent = new EventInfo();
+
+        // State packets deferred until the event release (see DeferredLogState / ZoneHost.FlushDeferredState).
+        public readonly DeferredLogState DeferredLog = new();
         public EventInfo EventPreparation = new EventInfo();
         public readonly List<EventInfo> EventQueue = new List<EventInfo>();
         public bool InSequence, GotMessage, Locked;
@@ -519,6 +522,10 @@ namespace XI.Zone
         public bool AssaultComplete(int id) => AssaultLog[2 + id] != 0;
         public ushort CampaignCurrent => U16(CampaignLog, 0);
         public bool CampaignComplete(int id) => CampaignLog[2 + id] != 0;
+        // quest rework C5 CO5: mission log 8 writers -- the current op (d[7] of the ToAU offer page, port 0x80) and a
+        // completion flag (0-255 on port 0x30, 256-511 on port 0x38). The host pushes the changed page (0x056) after.
+        public void SetCampaignCurrent(int id) => SetU16(CampaignLog, 0, id);
+        public void SetCampaignComplete(int id, bool v) => CampaignLog[2 + id] = (byte)(v ? 1 : 0);
 
         // CCharEntity::getCharVar: an expired variable reads as 0
         public int GetCharVar(string name, long unixNow = 0)

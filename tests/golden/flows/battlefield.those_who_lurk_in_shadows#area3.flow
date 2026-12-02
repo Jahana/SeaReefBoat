@@ -1,0 +1,36 @@
+# Qu'Bia Arena's Those Who Lurk in Shadows (battlefield 532, ACP 7's fight), area 3: a level 75 Warrior with ACP 7
+# (Those Who Lurk in Shadows III) current at status 0 and the Mark of Seed. BC_Entrance's 32000 menu (bit 20); option
+# 323 (index 20, area 3): entered: the Mark of Seed taken (LOST_KEYITEM), ENTERING_THE_BATTLEFIELD_FOR (Those Who Lurk
+# in Shadows), the clearance for 6 and the 30 minute limit, the framework's experimental notice (017), the 05C (2, 20,
+# 0, 1800). The first tick spawns the four Seed Orcs (SEED_ORC +8 to +11) and adds the level restriction (99,
+# MAX_LEVEL); the GM effects keep the char up; the fourth kill: allDeath, WON, 32001 opens in the kill step; the
+# ticks: nothing; its finish: the battlefield's onEventFinishWin: ACP 7 completed, Remember Me in Your Dreams (ACP 8)
+# current, LastIvoryKey 1800025200 (the next JST midnight) and the Ivory Key (KEYITEM_OBTAINED). tick 11000, the won
+# arena's cleanup: the level restriction and the battlefield effect removed.
+char zone=QubiaArena pos=-212.2,-24.6,20.1 job=WAR lvl=75
+mission Asa BurgeoningDread current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ThoseWhoLurkInShadowsIii current
+keyitem MarkOfSeed
+login
+trigger BC_Entrance                     # the 32000 menu, bit 20
+update 32000 option=323                 # index 20, area 3: entered, the Mark of Seed taken
+finish
+tick 2000                               # the first tick: the orcs spawn
+effect 49                               # a GM: Perfect Dodge
+effect 50                               # a GM: Invincible
+effect 522                              # a GM: Elemental Sforzo
+kill SEED_ORC+8
+kill SEED_ORC+9
+kill SEED_ORC+10
+kill SEED_ORC+11                         # WON: 32001
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event                         # 32001: ACP 7 completed, ACP 8, LastIvoryKey, the Ivory Key
+tick 11000
+tick 10000

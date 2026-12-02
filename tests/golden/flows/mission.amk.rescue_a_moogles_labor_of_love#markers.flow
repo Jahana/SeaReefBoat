@@ -1,0 +1,42 @@
+# Rescue! A Moogle's Labor of Love (AMK 9) current at progress 1 with marker set 1 (indices 1, 2, 5, 7, 8, 11, 14, 19,
+# 20 of QM_AMK) and the Map of the Quicksand Caves: the geologist plays 100 (2, 1, 1), finished: no handler. QM_AMK
+# index 3 (not in the set): nothing from AMK 9, the zone's DefaultActions: NOTHING_OUT_OF_ORDINARY. Index 1: the Stone
+# of Surya (a keyItem action: KEYITEM_OBTAINED); index 1 again (held): nothing from AMK 9, the DefaultActions'
+# message. Indices 2, 5, 7, 8, 11, 14, 19, 20: the Stones of Chandra, Mangala, Budha, Brihaspati, Shukra, Shani, Rahu
+# and Ketu. All nine: the geologist plays 100 (1, 1, 0); finished: the nine stones taken, the set cleared, the
+# Navaratna Talisman (KEYITEM_OBTAINED). The geologist with it: GRANT_YOU_EASY_ENTRANCE (sent by the handler), a
+# release. The Chamber of Oracles' Shimmering_Circle: 5; finished: AMK 9 completed, Roar! A Cat Burglar Bares Her
+# Fangs (AMK 10) current. Shimmering_Circle again: nothing (out of any battlefield: a release). The rival lines (ASA,
+# RoV, SoA, ACP) keep the other logs' first missions quiet.
+char zone=QuicksandCaves pos=-734,-10.125,-550 job=WAR lvl=75
+mission Asa BurgeoningDread current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Acp ACrystallineProphecyFin current
+mission Amk RescueAMooglesLaborOfLove current
+charvar Mission[10][8]progress 1
+charvar Mission[10][8]markerSet 1
+keyitem MapOfTheQuicksandCaves
+login
+trigger Goblin_Geologist                # 100 (2, 1, 1)
+finish
+trigger QM_AMK+86                       # index 3, not in set 1
+trigger QM_AMK                          # StoneOfSurya
+trigger QM_AMK                          # held
+trigger QM_AMK+85                       # StoneOfChandra
+trigger QM_AMK+88                       # StoneOfMangala
+trigger QM_AMK+90                       # StoneOfBudha
+trigger QM_AMK+91                       # StoneOfBrihaspati
+trigger QM_AMK+94                       # StoneOfShukra
+trigger QM_AMK+97                       # StoneOfShani
+trigger QM_AMK+103                      # StoneOfRahu
+trigger QM_AMK+104                      # StoneOfKetu
+trigger Goblin_Geologist                # 100 (1, 1, 0)
+finish                                  # the talisman
+trigger Goblin_Geologist                # GRANT_YOU_EASY_ENTRANCE
+finish-if-event
+warp -218.6,-1.9,23.0 ChamberOfOracles
+trigger Shimmering_Circle               # 5
+finish                                  # AMK 9 completed
+trigger Shimmering_Circle               # AMK 10
+finish-if-event

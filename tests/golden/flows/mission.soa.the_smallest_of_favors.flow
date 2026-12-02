@@ -1,0 +1,25 @@
+# The Smallest of Favors (SoA 3-2-2, mission.soa.the_smallest_of_favors): a level 99 Warrior in Western Adoulin (the
+# rival lines, The Smallest of Favors current), the mission's Timer 8001 (tomorrow). Levil plays 141. A GM warp from
+# Western Adoulin to Ceizak Battlegrounds, the Timer tomorrow: no zone-in event. The Timer 8000 (a GM: today); a GM
+# warp to Eastern Adoulin, then one to Ceizak Battlegrounds (the previous zone Eastern Adoulin): no zone-in event. A GM
+# warp to Western Adoulin, then one to Ceizak Battlegrounds (the previous zone Western Adoulin, the Timer today): 20,
+# whose finish completes the mission (Summoned by Spirits current, the Timer cleared).
+lists WesternAdoulin/Levil/onTrigger CeizakBattlegrounds/onZoneIn/1 CeizakBattlegrounds/onEventFinish/20
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa TheSmallestOfFavors current
+charvar Mission[12][44]Timer 8001
+login
+trigger Levil                           # 141
+finish
+warp 330,0,-250 CeizakBattlegrounds open       # from Western Adoulin, the Timer tomorrow: no event
+finish-if-event
+charvar Mission[12][44]Timer 8000       # a GM: today
+warp 100,-40.15,-50 EasternAdoulin
+warp 330,0,-250 CeizakBattlegrounds open       # from Eastern Adoulin: no event
+finish-if-event
+warp -85,3.35,12.6 WesternAdoulin
+warp 330,0,-250 CeizakBattlegrounds open       # from Western Adoulin, the Timer today: 20
+finish                                  # completed: Summoned by Spirits current

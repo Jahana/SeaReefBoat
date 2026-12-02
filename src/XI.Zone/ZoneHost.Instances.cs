@@ -147,7 +147,8 @@ namespace XI.Zone
         }
 
         // instanceutils::LoadInstances: the rows asked for, each script cached (an assault's from scripts/assaults,
-        // overwriting, else the zone's instances folder)
+        // overwriting, else the zone's instances folder; a bound C# instance script's proxy at its LegacyPath, quest
+        // rework C5 P1)
         private void LoadInstances(List<ushort> ids)
         {
             if (ids.Count == 0) return;
@@ -179,17 +180,39 @@ namespace XI.Zone
                 instanceData_[d.Id] = d;
                 loaded.Add(d);
             }
-            foreach (var d in loaded)
+            foreach (var d in loaded) CacheInstanceScript(d);
+        }
+
+        // CInstance::LoadInstance's cache of the run's script: the file again (an assault's overwriting), or a bound C#
+        // instance script's proxy put back (the same table: D10, quest rework C5 P1)
+        private void CacheInstanceForRun(InstanceData data)
+        {
+            if (BoundInstanceOf(data) is { } bound) PlaceInstanceScript(bound, data);
+            else scripts_.LoadLuaObjectFromFile(data.Filename, data.Filename.Contains("/assaults/"));
+        }
+
+        // the verify suites: a run's cache step of the instance (CacheInstanceForRun) with no run made
+        internal void CacheInstanceForRunForTest(ushort instanceId) => CacheInstanceForRun(InstanceDataOf(instanceId));
+
+        // LoadInstances' cache of one row's script (and the register pass's, quest rework C5 P1, for a loaded row whose
+        // C# script it bound or let go: ZoneHost.InstanceScripts)
+        private void CacheInstanceScript(InstanceData d)
+        {
+            // quest rework C5 P1: a bound C# instance script's proxy at its LegacyPath (ZoneHost.InstanceScripts)
+            if (BoundInstanceOf(d) is { } bound)
             {
-                // Determine if instance exists at new assault path
-                d.Filename = $"./scripts/assaults/{d.ZoneName}/{d.Name}.lua";
-                if (File.Exists(d.Filename)) scripts_?.LoadLuaObjectFromFile(d.Filename, true);
-                else
-                {
-                    // If not, fall back to regular instance path
-                    d.Filename = $"./scripts/zones/{d.ZoneName}/instances/{d.Name}.lua";
-                    scripts_?.LoadLuaObjectFromFile(d.Filename);
-                }
+                PlaceInstanceScript(bound, d);
+                return;
+            }
+            // Determine if instance exists at new assault path
+            d.Filename = $"./scripts/assaults/{d.ZoneName}/{d.Name}.lua";
+            if (scripts_?.ScriptFileExists(d.Filename) ?? File.Exists(d.Filename))
+                scripts_?.LoadLuaObjectFromFile(d.Filename, true);
+            else
+            {
+                // If not, fall back to regular instance path
+                d.Filename = $"./scripts/zones/{d.ZoneName}/instances/{d.Name}.lua";
+                scripts_?.LoadLuaObjectFromFile(d.Filename);
             }
         }
 
@@ -270,7 +293,7 @@ namespace XI.Zone
             run.Info.BattleParty = data.BattleMulti ?? zoneInfo.BattleParty;
             if (!instances_.TryGetValue(data.Zone, out var runs)) instances_[data.Zone] = runs = new List<Instance>();
             runs.Add(run);
-            if (data.Name.Length > 0 && scripts_ != null) scripts_.LoadLuaObjectFromFile(data.Filename, data.Filename.Contains("/assaults/"));
+            if (data.Name.Length > 0 && scripts_ != null) CacheInstanceForRun(data);
 
             // the entities instance_entities names, in the overlay zone's id range when the run has one
             var ids = new HashSet<uint>();

@@ -576,6 +576,7 @@ internal static class Program
         public string Version => _db.Version;
         public string DriverVersion => _db.DriverVersion;
         public bool Transaction(Fn transactionFn) => _db.Transaction(transactionFn);
+        public bool TransactionReadCommitted(Fn transactionFn) => _db.TransactionReadCommitted(transactionFn);
     }
 
     private static string FindRoot()

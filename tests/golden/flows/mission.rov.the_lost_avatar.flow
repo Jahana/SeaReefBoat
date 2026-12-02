@@ -1,0 +1,21 @@
+# The Lost Avatar (RoV 1-16, mission.rov.the_lost_avatar): Yuhtunga Jungle's qm11 and Siren. A level 75 Warrior of
+# Bastok with it current (status 0) by qm11. A talk: Siren pops (not shown until the next kill step's packets),
+# SENSE_OF_FOREBODING (Message priority, over qm11's DefaultActions NOTHING_OUT_OF_ORDINARY; qm11 has no script, so no
+# fallback turn). Twice again: NOW_IS_NOT_THE_TIME (Siren is up: no pop). Siren killed: its death sets status 1. qm11 at
+# status 1: 213; finished: completed (Rhapsody in Azure, KEYITEM_OBTAINED; Volto Oscuro current). Volto Oscuro has no
+# Yuhtunga handler: qm11's DefaultActions NOTHING_OUT_OF_ORDINARY.
+lists YuhtungaJungle/qm11/onTrigger YuhtungaJungle/Siren/onMobDeath YuhtungaJungle/onEventFinish/213
+char zone=YuhtungaJungle pos=-406,17.4,-380 job=WAR lvl=75 nation=1
+mission Rov TheLostAvatar current
+login
+trigger qm11                             # SENSE_OF_FOREBODING (the pop)
+finish-if-event
+trigger qm11                             # NOW_IS_NOT_THE_TIME
+finish-if-event
+trigger qm11                             # NOW_IS_NOT_THE_TIME
+finish-if-event
+kill SIREN                               # status 1
+trigger qm11                             # status 1: 213
+finish                                   # completed: Rhapsody in Azure (Volto Oscuro current)
+trigger qm11                             # NOTHING_OUT_OF_ORDINARY
+finish-if-event

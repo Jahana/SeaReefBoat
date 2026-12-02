@@ -1,0 +1,54 @@
+# Eye of the Storm (battlefield.eye_of_the_storm, Chamber of Oracles, the Lachesis Orb). The zone's entry hooks and
+# events are Cactuar Suave's [197] (the zone's first content, C#: the trace's order lines). A level 75 Warrior with a
+# Lachesis Orb and a Chunk of Copper Ore: the entry NPC triggered with no trade, the ore alone and the orb with the ore
+# traded, then the orb alone (the 32000 menu with the content's index bit); the updates with area 0 and area 4 (past the
+# zone's three) are refused, area 1 is registered and entered; in the arena, the four essential wyverns (Radiant_Wyvern,
+# Blizzard_Wyvern, Lightning_Wyvern, Chaos_Wyvern) killed: the last death puts the area's armoury crate in (it shows at
+# its trigger, the next step: the harness sends no update between steps); the crate opened: handleLootRolls, one roll
+# per loot group on the seeded RNG (the picks as recorded), the gil to the lone char and each item lotted to it at once;
+# WON, and at the sixth tick the cleanup 32001; then the won arena's cleanup and out. Warped back by a GM, the cracked
+# orb traded again: the framework's onEntryTrade checks the zone's contents in order and stops at the first that
+# requires the orb with a worn message. Step by step: trigger SC_Entrance: NO_BATTLEFIELD_ENTRY. trade SC_Entrance
+# ChunkOfCopperOre x1: NO_BATTLEFIELD_ENTRY. trade SC_Entrance LachesisOrb x1 ChunkOfCopperOre x1: NO_BATTLEFIELD_ENTRY.
+# trade SC_Entrance LachesisOrb x1: event 32000 (0,0,0,64). update 32000 option=96: REQS_NOT_MET ([5]). update 32000
+# option=100: REQS_NOT_MET ([5]). update 32000 option=97: A_CRACK_HAS_FORMED (Lachesis Orb);
+# ENTERING_THE_BATTLEFIELD_FOR (6); MEMBERS_OF_YOUR_PARTY (6); TIME_LIMIT_FOR_THIS_BATTLE_IS (30); the update
+# [2,6,0,1800]. tick 2000: effects added: BATTLEFIELD (254). GM effects 49, 50, 522 (Perfect Dodge, Invincible,
+# Elemental Sforzo: test setup). kill #17465393, kill #17465394, kill #17465395, kill #17465396: their battle messages
+# only. trigger Armoury_Crate+27: opened: gil 1000 -> 25000; the items Square of Raxa, Wyvern Wing, Wyvern Skin,
+# Woodvilles Axe, Vile Elixir, Taillefers Dagger, Ram Horn, Spool of Gold Thread. tick 2000: event 32001
+# (1,1800,0,46,168,6). tick 10000: effects removed: BATTLEFIELD (254). trade SC_Entrance LachesisOrb x1: ORB_IS_CRACKED
+# (Lachesis Orb).
+lists ChamberOfOracles/SC_Entrance/onTrigger ChamberOfOracles/SC_Entrance/onTrade ChamberOfOracles/onEventUpdate/32000 ChamberOfOracles/onEventFinish/32000 ChamberOfOracles/onEventFinish/32001
+char zone=ChamberOfOracles pos=-218.6,-1.9,23.0 job=WAR lvl=75
+item LachesisOrb
+item ChunkOfCopperOre
+login
+trigger SC_Entrance
+trade SC_Entrance ChunkOfCopperOre x1
+trade SC_Entrance LachesisOrb x1 ChunkOfCopperOre x1
+trade SC_Entrance LachesisOrb x1
+update 32000 option=96
+update 32000 option=100
+update 32000 option=97
+finish
+tick 2000
+effect 49
+effect 50
+effect 522
+kill #17465393
+kill #17465394
+kill #17465395
+kill #17465396
+trigger Armoury_Crate+27
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+tick 2000
+finish-if-event
+tick 11000
+tick 10000
+warp -218.6,-1.9,23.0 ChamberOfOracles
+trade SC_Entrance LachesisOrb x1

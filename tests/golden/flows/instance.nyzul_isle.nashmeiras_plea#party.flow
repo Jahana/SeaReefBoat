@@ -1,0 +1,63 @@
+# Nashmeira's Plea (ToAU 44), the instance run with a party, failed by time (Nyzul Isle, instance 7701, 45 minutes):
+# main (Nashmeira's Plea current, status 1 by a GM, the mirror) and bob (Path of Darkness current), level 75 Warriors by
+# the Runic Seal; main invites bob, bob accepts. The Runic Seal's own script (_20m.lua: xi.instance.onTrigger, the
+# lookup asking rows 7700, 7701 and 7702 in turn) plays 405 (59, ...) for main; its update asks the instance's
+# entryRequirements of bob: an earlier mission, refused: MEMBER_NO_REQS and _20m's 405 update; the cancelled finish ends
+# it. Bob's Path of Darkness completed and Nashmeira's Plea current (GM lines): the seal again, bob allowed; the run
+# made: bob released and played 411 (5), the instance's 405 update for each. 116's finish sends both to Nyzul Isle (each
+# login's 51 answered, finished by the instance's empty onEventFinish). The registrations: TIME_TO_COMPLETE 45 for each,
+# main's mirror taken. GM effects keep both alive (test setup). The clock moved on: TIME_REMAINING_MINUTES 10 and 5,
+# TIME_REMAINING_SECONDS 60, 30 and 10, to both; past the limit the run fails: MISSION_FAILED (10, 10) and 1 for each.
+# Each 1 finished: the instance's empty onEventFinish answers in place of the zone's (the kept quirk), so no char is
+# sent out; each login is a zone-in to Nyzul Isle again (51 answered).
+char zone=AlzadaalUnderseaRuins pos=125,-2,20 job=WAR lvl=75 nation=1
+char bob zone=AlzadaalUnderseaRuins pos=125,-2,22 job=WAR lvl=75 nation=1
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+mission Toau NashmeirasPlea current
+keyitem MythrilMirror
+bob: mission Asa BurgeoningDread current
+bob: mission Acp ACrystallineProphecyFin current
+bob: mission Rov ARhapsodyForTheAges current
+bob: mission Soa Abomination current
+bob: mission Toau PathOfDarkness current
+login
+bob: login
+missionstatus Toau 1
+invite bob
+bob: accept
+trigger _20m
+update 405 option=0
+finish option=1073741824
+bob: mission Toau PathOfDarkness completed
+bob: mission Toau NashmeirasPlea current
+trigger _20m
+update 405 option=0
+finish option=1073741824
+tick 1000
+finish option=1
+tick 400
+login
+bob: login
+tick 3000
+effect 49
+effect 50
+effect 522
+bob: effect 49
+bob: effect 50
+bob: effect 522
+tick 2100000
+tick 300000
+tick 240000
+tick 25000
+tick 20000
+tick 10000
+tick 2000
+tick 2000
+finish
+bob: finish
+tick 400
+login
+bob: login

@@ -1,0 +1,36 @@
+# Stonewalled (SoA 3-6-3, mission.soa.stonewalled): a level 99 Warrior in Western Adoulin (the rival lines, Stonewalled
+# current) with the Aureate Ball of Fur. Levil plays 152 (no Levil.lua, no default action). A GM warp to Kamihr Drifts:
+# the Crawling Cave (the ball held) sends NOTHING_OUT_OF_ORDINARY (Kamihr Drifts' DefaultActions). The ball taken (a
+# GM): the Crawling Cave gives it back (KEYITEM_OBTAINED) and plays no event. A GM warp to Cirdas Caverns at Status 0:
+# no zone-in event. The Status var 1 (a GM: what 1000's finish writes, which no play reaches; the uncovered: line); a
+# GM warp into Cirdas Caverns again: the zone-in plays 30 (left open); its update on 0 sends nothing, on 1 the 05C
+# [200,0,200,100,-365348,1957,44223] (utils.MAX_UINT32 - 365347 read as signed); its finish completes the mission (the
+# Soul Siphon, KEYITEM_OBTAINED; Salvation current, the Status var cleared) and sends the char to Kamihr Drifts (a
+# setPos: the next tick zones it out, the chars row holding the new position; the login is the zone-in, no event).
+lists WesternAdoulin/Levil/onTrigger KamihrDrifts/Crawling_Cave/onTrigger CirdasCaverns/onZoneIn/1
+lists CirdasCaverns/onEventUpdate/30 CirdasCaverns/onEventFinish/30
+uncovered: 1/-/onEventFinish:1000 -- no script starts 1000 in Cirdas Caverns [U]: scripts/zones/Cirdas_Caverns_U holds only IDs.lua and a Zone.lua that starts no event, xi.instance's registry for the zone is empty (scripts/globals/instance.lua:263-266; a Stonewalled entry is commented out at :239), no C# content and no module names the zone, and the C++ queues an event only from the Lua binding (CCharEntity::queueEvent, called from lua_base_entity.cpp:1288 alone); no statement starts an event by id. The finish's body (Status 1, the setPos to Cirdas Caverns) is pinned by the fake check c3 S4 stonewalled: 1000's finish in tests/XI.Verify.Quests/C3SoaS4.cs
+char zone=WesternAdoulin pos=-85,3.35,12.6 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Stonewalled current
+keyitem AureateBallOfFur
+login
+trigger Levil                           # 152
+finish
+warp -347.3,40.3,-379.8 KamihrDrifts
+trigger Crawling_Cave                   # the ball held: NOTHING_OUT_OF_ORDINARY (DefaultActions)
+finish-if-event
+delkeyitem AureateBallOfFur             # a GM
+trigger Crawling_Cave                   # the ball given back, no event
+finish-if-event
+warp -100.7,29.7,216.2 CirdasCaverns open            # Status 0: nothing
+finish-if-event
+charvar Mission[12][67]Status 1         # a GM: the unsent 1000's write
+warp -100.7,29.7,216.2 CirdasCaverns open            # 30
+update 30 option=0                      # nothing
+update 30 option=1                      # the update
+finish                                  # completed: the Soul Siphon, setPos to Kamihr Drifts
+tick 400
+login                                   # Kamihr Drifts

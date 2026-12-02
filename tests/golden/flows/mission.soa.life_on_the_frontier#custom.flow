@@ -1,0 +1,16 @@
+# Life on the Frontier with modules/custom/lua/soa_remove_imprimatur_gate.lua loaded (its override of
+# xi.soa.helpers.imprimaturGate answers true): a level 99 Warrior in Western Adoulin with no fame (the rival lines,
+# Life on the Frontier current). Brenton plays 4, whose finish completes the mission (Meeting of the Minds current)
+# and gives the Dinner Invitation (KEYITEM_OBTAINED 6398). Brenton then plays DefaultActions' 576.
+module modules/custom/lua/soa_remove_imprimatur_gate.lua
+lists WesternAdoulin/Brenton/onTrigger WesternAdoulin/onEventFinish/4
+char zone=WesternAdoulin pos=-84,3.35,18 job=WAR lvl=99
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa LifeOnTheFrontier current
+login
+trigger Brenton                         # the gate open: 4
+finish                                  # completed, the Dinner Invitation
+trigger Brenton                         # Meeting of the Minds current: DefaultActions' 576
+finish-if-event                         # nothing

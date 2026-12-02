@@ -1,0 +1,29 @@
+# Somber Dreams (RoV 2-18) in a party: two level 99 Warriors of Bastok (main and bob) in Grauberg [S], each with it
+# current and WotG Betrayal at Beaucedine (18), bob in main's party. Main's talk to qm_cetus: Cetus spawned,
+# SENSE_OF_FOREBODING. Main kills Cetus: its death runs the mission's handler once for each member in the zone (C++
+# OnMobDeath's ForAlliance loop): both chars Status 1 and the Abyssal Purveyor title. bob's talk: 48; finished: bob's
+# Status 2. Main's talk: 48; finished: main's Status 2.
+lists GraubergS/qm_cetus/onTrigger GraubergS/qm_conflux/onTrigger GraubergS/Cetus/onMobDeath GraubergS/onEventFinish/48 GraubergS/onEventFinish/49 WalkOfEchoes/onZoneIn/1 WalkOfEchoes/onEventUpdate/28 WalkOfEchoes/onEventFinish/28
+char zone=GraubergS pos=-140.28,-6.749,585.24 job=WAR lvl=99 nation=1
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Soa Abomination current
+mission Wotg BetrayalAtBeaucedine current
+mission Rov SomberDreams current
+char bob zone=GraubergS pos=-139,-6.749,585.24 job=WAR lvl=99 nation=1
+bob: mission Asa BurgeoningDread current
+bob: mission Acp ACrystallineProphecyFin current
+bob: mission Soa Abomination current
+bob: mission Wotg BetrayalAtBeaucedine current
+bob: mission Rov SomberDreams current
+login
+bob: login
+invite bob
+bob: accept
+trigger qm_cetus
+finish-if-event
+kill #17142452
+bob: trigger qm_cetus
+bob: finish
+trigger qm_cetus
+finish

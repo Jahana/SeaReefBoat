@@ -491,6 +491,27 @@ internal static class Program
         Check("gone for good: GetHighestEnmity strikes the ownerless entry off", "False/False",
             $"{rabbit.Enmity.HasId(LoggerId)}/{rabbit.BattleTarget == lg2}");
 
+        Console.WriteLine("a mob as an engage / enmity target: updateEnmity and engage take any battle entity, not only chars");
+        var idleMobs = new List<MobEntity>();
+        foreach (var mm in info.MobById.Values)
+        {
+            if (mm == rabbit || !mm.IsSpawned || !mm.IsAlive || mm.Engaged) continue;
+            idleMobs.Add(mm);
+            if (idleMobs.Count == 3) break;
+        }
+        Check("three idle mobs are up in West Ronfaure for the sub-test", 3, idleMobs.Count);
+        var subTarget = idleMobs[0];
+        var enmityCaller = idleMobs[1];
+        var engageCaller = idleMobs[2];
+        // lua_base_entity.cpp:13952 updateEnmity: PAI->Engage runs for any non-NPC target (TYPE != NPC), not only chars
+        Lua($"GetMobByID({enmityCaller.Id}):updateEnmity(GetMobByID({subTarget.Id}))");
+        Check("updateEnmity(mob target): the caller engages", true, enmityCaller.Engaged);
+        Check("updateEnmity(mob target): its battle target is the mob", subTarget.Id, enmityCaller.BattleTarget?.Id ?? 0u);
+        // lua_base_entity.cpp:13238 engage: GetEntity(targid) resolves any zone entity, not only chars
+        Lua($"GetMobByID({engageCaller.Id}):engage(GetMobByID({subTarget.Id}):getTargID())");
+        Check("engage(mob target's targid): the caller engages", true, engageCaller.Engaged);
+        Check("engage(mob target's targid): its battle target is the mob", subTarget.Id, engageCaller.BattleTarget?.Id ?? 0u);
+
         Console.WriteLine("CMobEntity::FadeOut: the list goes, and the mob from its targets' notoriety");
         Check("before: the rabbit in the healer's notoriety", true, h.Notoriety.Contains(rabbit));
         rabbit.FadeOut();

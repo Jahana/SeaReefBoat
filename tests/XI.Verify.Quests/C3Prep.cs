@@ -2,7 +2,9 @@
 // Prep section): the platform carries, over fakes.
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using XI.Quests;
 using XI.Quests.Authoring;
 using QC = XI.QuestContent;
@@ -84,6 +86,106 @@ internal static partial class Program
         Check("c3 proxy: a section handler is a coverage label", "True True",
               $"{s.CoverageLabels().Contains("section:onEventUpdate:1")} " +
               s.CoverageLabels().Contains("section:onEventFinish:10"));
+        // a framework name the builder leaves out for this content (no mission here, no area) is the framework's all the
+        // same: the builder's own check sees only a field it set (C3 Prep review: an unset name passed)
+        Check("c3 proxy: a framework field the content leaves unset is refused, as one it sets",
+              "proxy field area is a framework field | proxy field handleWipe is a framework field | " +
+              "proxy field missionStatus is a framework field",
+              Problems(new BattlefieldData
+              {
+                  ProxyFields = { ["missionStatus"] = 1, ["area"] = 2, ["handleWipe"] = true, ["positions"] = 3 },
+              }));
+        RunC3ProxyFrameworkFields();
+    }
+
+    // the validator's FrameworkFields against the fields the proxy's builder sets, read from its text: a field added to
+    // the builder and not to the list would let a proxy field of that name through when the content leaves it unset
+    static void RunC3ProxyFrameworkFields()
+    {
+        string root = QuestsLuaRoot();
+        string path = root == null ? null : Path.Combine(root, "src", "XI.Zone", "ZoneHost.BattlefieldScripts.cs");
+        if (path == null || !File.Exists(path))
+        {
+            Bad("c3 proxy: src/XI.Zone/ZoneHost.BattlefieldScripts.cs not found above " + AppContext.BaseDirectory);
+            return;
+        }
+        string text = File.ReadAllText(path).Replace("\r\n", "\n");
+        string Body(string signature)
+        {
+            int at = text.IndexOf(signature, StringComparison.Ordinal);
+            int end = at < 0 ? -1 : text.IndexOf("\n        }\n", at, StringComparison.Ordinal);
+            return end < 0 ? null : text.Substring(at, end - at);
+        }
+        string build = Body("private int BuildBattlefieldProxy(");
+        string methods = Body("private IEnumerable<(string Field, LuaFunction Fn)> BattlefieldProxyMethods(");
+        if (build == null || methods == null)
+        {
+            Bad("c3 proxy: BuildBattlefieldProxy or BattlefieldProxyMethods not found in ZoneHost.BattlefieldScripts.cs");
+            return;
+        }
+        var set = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (Match m in Regex.Matches(build, @"\b(?:Num|Bool|Strings)\(""(\w+)""|SetField\(proxy, ""(\w+)"""))
+            set.Add(m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value);
+        int fields = set.Count;
+        foreach (Match m in Regex.Matches(methods, @"yield return (?:Run|Get)?\(\s*""(\w+)"""))
+            set.Add(m.Groups[1].Value);
+        // the proxy is a Container:new instance: the fields Container:new sets are on it too
+        string container = Path.Combine(root, "scripts", "globals", "interaction", "container.lua");
+        string ctor = null;
+        if (File.Exists(container))
+        {
+            string lua = File.ReadAllText(container).Replace("\r\n", "\n");
+            int at = lua.IndexOf("function Container:new(", StringComparison.Ordinal);
+            int end = at < 0 ? -1 : lua.IndexOf("\nend\n", at, StringComparison.Ordinal);
+            ctor = end < 0 ? null : lua.Substring(at, end - at);
+        }
+        if (ctor == null)
+        {
+            Bad("c3 proxy: Container:new not found in scripts/globals/interaction/container.lua");
+            return;
+        }
+        int containerFields = 0;
+        foreach (Match m in Regex.Matches(ctor, @"\bobj\.(\w+)\s*="))
+            if (set.Add(m.Groups[1].Value)) containerFields++;
+        Check("c3 proxy: Container:new's fields are found (varPrefix, id)", "True", $"{containerFields >= 2}");
+        // CSharpQuests.battlefieldHooks (a Lua text in the same file) writes self.<field> on every C# proxy
+        int hooksAt = text.IndexOf("\"CSharpQuests.battlefieldHooks = function(", StringComparison.Ordinal);
+        int hooksEnd = hooksAt < 0 ? -1 : text.IndexOf("\"=CSharpQuests\")", hooksAt, StringComparison.Ordinal);
+        if (hooksEnd < 0)
+        {
+            Bad("c3 proxy: CSharpQuests.battlefieldHooks not found in ZoneHost.BattlefieldScripts.cs");
+            return;
+        }
+        var hookWrites = Regex.Matches(text.Substring(hooksAt, hooksEnd - hooksAt), @"\bself\.(\w+)\s*=(?!=)")
+            .Select(m => m.Groups[1].Value).Distinct().ToList();
+        set.UnionWith(hookWrites);
+        // the interaction lookup reads container.<field> from every container, the proxy among them; Container's own
+        // methods (getVar, ...) are the builder's check's, not this list's
+        var containerMethods = new HashSet<string>(
+            Regex.Matches(File.ReadAllText(container), @"^function Container[:.](\w+)", RegexOptions.Multiline)
+                .Select(m => m.Groups[1].Value), StringComparer.Ordinal);
+        var lookupReads = new SortedSet<string>(StringComparer.Ordinal);
+        foreach (string file in new[] { "interaction_lookup.lua", "interaction_util.lua" })
+        {
+            string f = Path.Combine(root, "scripts", "globals", "interaction", file);
+            if (!File.Exists(f))
+            {
+                Bad($"c3 proxy: scripts/globals/interaction/{file} not found");
+                return;
+            }
+            foreach (Match m in Regex.Matches(File.ReadAllText(f), @"\bcontainer[.:](\w+)"))
+                if (!containerMethods.Contains(m.Groups[1].Value)) lookupReads.Add(m.Groups[1].Value);
+        }
+        set.UnionWith(lookupReads);
+        Check("c3 proxy: the hook setup's writes and the lookup's container reads are found",
+              "hasListeners|filename,getCheckArgs,id,sections",
+              string.Join(",", hookWrites.OrderBy(x => x, StringComparer.Ordinal)) + "|" + string.Join(",", lookupReads));
+        var listed = new SortedSet<string>(BattlefieldScriptValidator.FrameworkFields, StringComparer.Ordinal);
+        Check("c3 proxy: the builder's text sets fields and methods (the scan finds them)", "True True",
+              $"{fields >= 40} {set.Count - fields >= 25}");
+        Check("c3 proxy: FrameworkFields is every field the builder sets, no more",
+              "missing [] extra []",
+              $"missing [{string.Join(",", set.Except(listed))}] extra [{string.Join(",", listed.Except(set))}]");
     }
 
     static void RunC3Groups()

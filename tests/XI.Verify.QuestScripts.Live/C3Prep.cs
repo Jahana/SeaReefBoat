@@ -423,6 +423,25 @@ internal static partial class Program
                 }
                 c3_stale_all_death(bf, {})
                 report(tostring(status))"));
+        // ... and when xi.battlefield.contents[id] holds nothing either (the content gone), the closure's read of its content
+        // fails loudly, logged as a hook's exception is, and the fight is not ended
+        Lua($"c3_stale_all_death = xi.battlefield.contents[{BfFixtureId}].groups[2].allDeath");
+        Lua("InteractionGlobal.reload(true)");
+        Lua($"xi.battlefield.contents[{BfFixtureId}] = nil");
+        int staleMark = log.Count;
+        Check("c3 group: a stale allDeath whose content is gone: the fight goes on", "none",
+              Lua(@"local status = 'none'
+                local bf = {
+                    getArmouryCrate = function(self) return 0 end,
+                    setLocalVar = function(self, name, v) end,
+                    setStatus = function(self, s) status = s end,
+                }
+                c3_stale_all_death(bf, {})
+                report(tostring(status))"));
+        Check("c3 group: ... and the error names the released proxy and the empty contents entry",
+              $"quests: {BfFixtureKey} allDeath essentialMobs:1: battlefield {BfFixtureKey}: its proxy was released by a " +
+              $"reload and xi.battlefield.contents[{BfFixtureId}] is nil",
+              string.Join(" | ", log.Skip(staleMark).Where(l => l.Contains(BfFixtureKey))));
         zone.TestQuestScripts.Clear();
     }
 
@@ -482,6 +501,12 @@ internal static partial class Program
             "s.onEventFinish[10](nil, 10, 2, nil)");
         Check("c3 proxy: each runs with (player, csid, option, npc)", "update 1 4 9,finish 10 2",
               string.Join(",", c3Events_));
+        // the proxy's own keys (not Container's methods): each a FrameworkFields name or one of the content's proxy fields
+        var rawKeys = Lua($"local keys = {{}} for k in pairs(xi.battlefield.contents[{BfFixtureId}]) do " +
+                          "keys[#keys + 1] = k end table.sort(keys) report(table.concat(keys, ','))").Split(',');
+        Check("c3 proxy: every key on the built proxy is a FrameworkFields name (or the content's own field)",
+              "positions",
+              string.Join(",", rawKeys.Where(k => !BattlefieldScriptValidator.FrameworkFields.Contains(k))));
 
         NewWorld();
         Lua($"zones[{coo}].mob.C3_MOB = 1000");
@@ -492,6 +517,17 @@ internal static partial class Program
               $"quests: {key} not registered: proxy field getVar is a framework field",
               string.Join(" | ", log.Skip(mark).Where(l => l.Contains(key))));
         Check("c3 proxy: the refused battlefield leaves the Lua file in charge", BfFixtureLuaFile,
+              Lua($"report(tostring(xi.battlefield.contents[{BfFixtureId}].filename))"));
+
+        // a framework name this content leaves unset (no mission: missionStatus is nil on its proxy) is refused as well
+        NewWorld();
+        Lua($"zones[{coo}].mob.C3_MOB = 1000");
+        zone.TestQuestScripts.Add(new ProxyBattlefield("missionStatus"));
+        mark = log.Count;
+        Lua("InteractionGlobal.reload(true)");
+        Check("c3 proxy: a framework name the content leaves unset is refused too, the Lua file left in charge",
+              $"quests: {key} not registered: proxy field missionStatus is a framework field|{BfFixtureLuaFile}",
+              string.Join(" | ", log.Skip(mark).Where(l => l.Contains(key))) + "|" +
               Lua($"report(tostring(xi.battlefield.contents[{BfFixtureId}].filename))"));
         zone.TestQuestScripts.Clear();
     }

@@ -556,7 +556,8 @@ namespace XI.Quests.Authoring
                 if (g?.Quantity is < 1) problems.Add($"loot group {i + 1}: quantity below 1");
             }
             foreach (var (field, value) in d.ProxyFields.OrderBy(f => f.Key, StringComparer.Ordinal))
-                if (ProxyValueProblem(value) is { } bad) problems.Add($"proxy field {field}: {bad}");
+                if (FrameworkFields.Contains(field)) problems.Add($"proxy field {field} is a framework field");
+                else if (ProxyValueProblem(value) is { } bad) problems.Add($"proxy field {field}: {bad}");
             foreach (int csid in d.OnEventFinish.Keys.Where(IsFrameworkEvent).OrderBy(k => k))
                 problems.Add($"onEventFinish {csid} is the framework's");
             foreach (int csid in d.OnEventUpdate.Keys.Where(IsFrameworkEvent).OrderBy(k => k))
@@ -572,6 +573,40 @@ namespace XI.Quests.Authoring
             }
             return problems;
         }
+
+        // every field the proxy's builder sets (ZoneHost.BuildBattlefieldProxy and BattlefieldProxyMethods, and
+        // Container:new before them), those it leaves out for a content that has no value (area, title, the mission's
+        // and the quest's fields) included, and the fields the zone's hook setup writes and the interaction lookup
+        // reads: a proxy field of one of these names would stand in for the framework's. The builder's own check sees
+        // only the fields that are set (and Container's methods); XI.Verify.Quests holds this list to the text of each
+        public static readonly IReadOnlySet<string> FrameworkFields = new HashSet<string>(StringComparer.Ordinal)
+        {
+            // Container:new's (scripts/globals/interaction/container.lua), on every proxy
+            "varPrefix", "id",
+            // CSharpQuests.battlefieldHooks's (ZoneHost.SetZoneBattlefieldHooks, at each register pass): read back to
+            // set the hooks, then written over
+            "hasListeners",
+            // what the interaction lookup reads from any container (interaction_lookup.lua): getCheckArgs is called
+            // when set, so a content's getCheckArgs value would break every handler of its sections
+            "getCheckArgs",
+            // BuildBattlefieldProxy: Battlefield:new's fields
+            "filename", "zoneId", "battlefieldId", "maxPlayers", "timeLimit", "index", "entryNpcs", "area", "exitNpcs",
+            "title", "grantXP", "grantXPLockout", "levelCap", "allowSubjob", "allowTrusts", "hasWipeGrace", "isMission",
+            "canLoseExp", "cleanupDebuffs", "showTimer", "delayToExit", "requiredItems", "requiredKeyItems",
+            "lossEventParams", "armouryCrates", "experimental", "allowedAreas", "csParam7", "csParam8",
+            // BattlefieldMission:new's and BattlefieldQuest:new's
+            "missionArea", "mission", "missionStatusArea", "missionStatus", "requiredMissionStatus", "skipMissionStatus",
+            "requiredVar", "requiredValue", "questArea", "quest", "repeatable", "isQuest",
+            // the tables
+            "sections", "groups", "paths", "loot", "tradeItems",
+            // BattlefieldProxyMethods
+            "checkRequirements", "entryRequirement", "checkSkipCutscene", "onEntryEventUpdate", "onEventFinishEnter",
+            "onEventFinishWin", "onExitEventUpdate", "onEventFinishLeave", "onEventFinishExit",
+            "onEventFinishBattlefield", "setupBattlefield", "onBattlefieldInitialize", "onBattlefieldTick",
+            "onBattlefieldRegister", "onBattlefieldStatusChange", "battlefieldEntry", "onBattlefieldEnter",
+            "onBattlefieldDestroy", "onBattlefieldLeave", "onBattlefieldWin", "onBattlefieldLoss", "onBattlefieldKick",
+            "handleWipe", "onBattlefieldWipe", "handleAllMonstersDefeated", "handleOpenArmouryCrate", "handleLootRolls",
+        };
 
         // Battlefield:register's event ids (battlefield.lua:514-558)
         static bool IsFrameworkEvent(int csid) => csid >= 32000 && csid <= 32005;

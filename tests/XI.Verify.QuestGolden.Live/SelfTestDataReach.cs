@@ -259,13 +259,14 @@ internal static partial class Program
     // those); the mob data's "loot" and the coverage label "loot" are other things of that name.
     // ZoneHost.SetContentGroups (quest rework C3 B7) writes "groups" on a C# battlefield's own content from that
     // content's own onBattlefieldInitialize (IBattlefieldContent.SetGroups, which refuses another content's table), so
-    // the groups it writes are used by that battlefield's flows alone
+    // the groups it writes are used by that battlefield's flows alone. BattlefieldScriptValidator.FrameworkFields names
+    // the four only to refuse a content's proxy field of that name (it reads and writes no proxy)
     internal static readonly string[] ProxyFieldReaders =
     {
         "ZoneHost.BuildBattlefieldProxy", "LiveBattlefieldView.AddGroups", "LiveBattlefieldContent.Loot",
         "LiveBattlefieldContent.HasArmouryCrates", "LiveBattlefieldContent.ArmouryCrate",
         "LiveBattlefieldContent.ResolvedPaths", "MobsFile.Load", "BattlefieldScript.LabelLoot",
-        "ZoneHost.SetContentGroups",
+        "ZoneHost.SetContentGroups", "BattlefieldScriptValidator.FrameworkFields",
     };
 
     // scripts/**/*.lua: a read of a content's groups, loot, paths or armouryCrates (file:function:receiver.field).

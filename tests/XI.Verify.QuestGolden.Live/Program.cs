@@ -994,6 +994,13 @@ internal static partial class Program
             {
                 if (key != ContainerKeys.RoeCoverage && GlobalPortOf(key) == null) probeQuests.Add(key);
             };
+        // a record's Lua run: the flow's quest and the quests its modules patch (RecordKeys, not off: a run that left
+        // them on would answer from C#, and a ported quest's C# trace is the Lua's, so the trace alone would not show
+        // it) must each be answered by its Lua; a C# handler of one of them is a problem
+        var answeredFromCSharp = new SortedSet<string>(StringComparer.Ordinal);
+        if (luaSide && !IsProbe(f.Key))
+            handlerCalled_ = LuaRunGuardHook(new HashSet<string>(RecordKeys(f), StringComparer.Ordinal),
+                                             answeredFromCSharp, coverageHook);
         // a probe's C# run: its test-only twins of the Lua quests it rides on (Twins.cs)
         if (!luaSide && IsProbe(f.Key)) twins_ = TwinsOf(f.Name, CSharpQuestKeys());
         var runTwinKeys = twins_?.Select(TwinKey).ToList() ?? new List<string>();
@@ -1102,8 +1109,29 @@ internal static partial class Program
         if (!luaSide && IsProbe(f.Key)) problems.AddRange(TwinProblems(f.Name, f.MentionsTwin, runTwinKeys, probeQuests));
         if (luaSide && probeQuests.Count > 0)
             problems.Add($"cannot record {f.Name}: C# quests answered it ({string.Join(", ", probeQuests)}); a probe records Lua only (move it to a quest still on Lua)");
+        if (LuaRunAnsweredProblem(f.Name, answeredFromCSharp) is { } answered) problems.Add(answered);
         return t;
     }
+
+    // the record's Lua-run guard: a C# handler call for a key the Lua run must take adds it to answered, then the
+    // previous hook runs. A module's call reports under "module <file>" with the label "<quest key> <label>": the quest
+    // it answers for is the label's first word
+    internal static Action<string, string> LuaRunGuardHook(ISet<string> mustBeLua, ISet<string> answered,
+                                                           Action<string, string> next) =>
+        (key, label) =>
+        {
+            string quest = key.StartsWith("module ", StringComparison.Ordinal) && label != null &&
+                           label.IndexOf(' ') is var sp and > 0 ? label[..sp] : key;
+            if (mustBeLua.Contains(quest)) answered.Add(quest);
+            next?.Invoke(key, label);
+        };
+
+    // the problem when the C# side answered keys the Lua run must take; null when none did
+    internal static string LuaRunAnsweredProblem(string flow, IEnumerable<string> answered) =>
+        answered.Any()
+            ? $"cannot record {flow}: the C# side answered {string.Join(", ", answered)}, which the Lua run must take " +
+              "(CSHARP_QUESTS_OFF): the trace would be the C# run's"
+            : null;
 
     // every char logged out, the others first, then main
     private static void LogoutAll()

@@ -17,6 +17,33 @@ internal static partial class Program
         SelfTestP4Coverage();
         SelfTestP4Loader();
         SelfTestP4RecordKeys();
+        SelfTestP4LuaRunGuard();
+    }
+
+    // the record's Lua-run guard (RunFlowBody: LuaRunGuardHook over RecordKeys, LuaRunAnsweredProblem): a C# handler
+    // call for a key the Lua run must take, directly or as a module's call naming it, is caught; other keys (another
+    // quest, RoE, a module's call for another quest) are not; the previous hook still runs for every call
+    private static void SelfTestP4LuaRunGuard()
+    {
+        var must = new HashSet<string>(StringComparer.Ordinal) { "jeuno.the_gobbiebag_part_i", "jeuno.the_gobbiebag_part_ii" };
+        var answered = new SortedSet<string>(StringComparer.Ordinal);
+        var passed = new List<string>();
+        var hook = LuaRunGuardHook(must, answered, (k, _) => passed.Add(k));
+        hook("bastok.the_quest_elsewhere", "1/LowerJeuno/Bluffnix/onTrigger");
+        hook("roe", "4019");
+        hook("module modules/era/lua/quests/jeuno/the_gobbiebag_part_1_to_10.lua", "jeuno.the_gobbiebag_part_iii 2/-/check");
+        hook("module modules/era/lua/quests/jeuno/the_gobbiebag_part_1_to_10.lua", "?");
+        Check("  record guard: calls for keys the Lua run need not take pass, and reach the previous hook", "|4",
+              string.Join(",", answered) + "|" + passed.Count);
+        Check("  ... a clean run has no problem", "True", (LuaRunAnsweredProblem("f", answered) == null).ToString());
+        hook("jeuno.the_gobbiebag_part_i", "1/LowerJeuno/Bluffnix/onTrigger");
+        hook("module modules/era/lua/quests/jeuno/the_gobbiebag_part_1_to_10.lua", "jeuno.the_gobbiebag_part_ii 3/-/check");
+        Check("  record guard: the flow's quest answered from C#, and a module's call naming a patched quest, are caught",
+              "jeuno.the_gobbiebag_part_i,jeuno.the_gobbiebag_part_ii", string.Join(",", answered));
+        Check("  ... and fail the record, naming them",
+              "cannot record f: the C# side answered jeuno.the_gobbiebag_part_i, jeuno.the_gobbiebag_part_ii, which the Lua " +
+              "run must take (CSHARP_QUESTS_OFF): the trace would be the C# run's",
+              LuaRunAnsweredProblem("f", answered));
     }
 
     private sealed class SelfTestModule : XI.Quests.Authoring.QuestModule

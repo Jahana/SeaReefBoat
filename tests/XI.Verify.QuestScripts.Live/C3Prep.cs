@@ -447,6 +447,17 @@ internal static partial class Program
 
     private static readonly List<string> c3Events_ = new();
 
+    // Lua reporting how many registry slots hold the table in the global <name>
+    private static string RegistryHolds(string name) =>
+        "do local n = 0 for _, v in pairs(debug.getregistry()) do if rawequal(v, " + name + ") then n = n + 1 end end " +
+        "report(tostring(n)) end";
+
+    // Lua reporting how many registry slots hold a table whose own filename is csharp:<key> (a C# battlefield's proxy)
+    private static string RegistryCSharpTables(string key) =>
+        "do local n = 0 for _, v in pairs(debug.getregistry()) do " +
+        "if type(v) == 'table' and rawget(v, 'filename') == 'csharp:" + key + "' then n = n + 1 end end " +
+        "report(tostring(n)) end";
+
     // positions as pulling_the_plug.lua has them, an AreaMobIds group as the Ark Angels' files read it, and
     // one_to_be_feared.lua's section handlers
     private sealed class ProxyBattlefield : BattlefieldScript
@@ -508,6 +519,19 @@ internal static partial class Program
               "positions",
               string.Join(",", rawKeys.Where(k => !BattlefieldScriptValidator.FrameworkFields.Contains(k))));
 
+        // the proxy's registry reference (BoundBattlefield.Proxy): held while bound, released (luaL_unref, its slot
+        // then a free-list number) when the next pass drops it (ReleaseBattlefield); read through debug.getregistry
+        Lua($"c3_old_proxy = xi.battlefield.contents[{BfFixtureId}]");
+        Check("c3 proxy: the built proxy is in the registry once, the only csharp:<key> table there", "1,1",
+              Lua(RegistryHolds("c3_old_proxy") + " " + RegistryCSharpTables(key)));
+        Lua("InteractionGlobal.reload(true)");
+        Check("c3 proxy: reload(true) releases the last proxy's reference; the new proxy's is held, one in all",
+              "0,1,false,1",
+              Lua($"c3_new_proxy = xi.battlefield.contents[{BfFixtureId}] " + RegistryHolds("c3_old_proxy") + " " +
+                  RegistryHolds("c3_new_proxy") + " " +
+                  "report(tostring(rawequal(c3_old_proxy, c3_new_proxy))) " + RegistryCSharpTables(key)));
+        Lua("c3_old_proxy = nil c3_new_proxy = nil");
+
         NewWorld();
         Lua($"zones[{coo}].mob.C3_MOB = 1000");
         zone.TestQuestScripts.Add(new ProxyBattlefield("getVar"));
@@ -518,6 +542,13 @@ internal static partial class Program
               string.Join(" | ", log.Skip(mark).Where(l => l.Contains(key))));
         Check("c3 proxy: the refused battlefield leaves the Lua file in charge", BfFixtureLuaFile,
               Lua($"report(tostring(xi.battlefield.contents[{BfFixtureId}].filename))"));
+        // getVar is Container's (the validator passes it), so the build took the proxy's reference before it threw:
+        // the throw releases it, no csharp:<key> table is left in the registry. (The validator's refusal reads the
+        // same, so the premise is checked: were getVar listed, the refusal would come before the reference.)
+        Check("c3 proxy: getVar is refused by the builder, not the validator (the build took the reference)", "False",
+              BattlefieldScriptValidator.FrameworkFields.Contains("getVar").ToString());
+        Check("c3 proxy: the build that threw released the proxy's registry reference", "0",
+              Lua(RegistryCSharpTables(key)));
 
         // a framework name this content leaves unset (no mission: missionStatus is nil on its proxy) is refused as well
         NewWorld();

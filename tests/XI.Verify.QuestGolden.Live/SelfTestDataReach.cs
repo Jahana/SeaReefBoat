@@ -269,10 +269,10 @@ internal static partial class Program
         "ZoneHost.SetContentGroups", "BattlefieldScriptValidator.FrameworkFields",
     };
 
-    // scripts/**/*.lua: a read of a content's groups, loot, paths or armouryCrates (file:function:receiver.field).
-    // Under scripts/battlefields a Lua content's file reading its own content (content. or self., the file indexing no
-    // xi.battlefield.contents) is not listed: it is the Lua file of a Lua-owned content, never a C# one's proxy (a C#
-    // battlefield's Lua file is not loaded while it is bound). Reviewed (design.md section 1):
+    // scripts/**/*.lua and modules/**/*.lua: a read of a content's groups, loot, paths or armouryCrates
+    // (file:function:receiver.field), every file scanned. (Until C3 B5 (02de7b834) emptied scripts/battlefields, a
+    // Lua content's own file there reading its own content was exempt; that folder is gone, so nothing is.) Reviewed
+    // (design.md section 1):
     internal static readonly string[] LuaDeferredReaders =
     {
         // the assault framework's own contents (xi.assault), not battlefields
@@ -391,12 +391,17 @@ internal static partial class Program
                 @"(\w+|\]|\))\s*\[\s*['""](groups|loot|paths|armouryCrates)['""]\s*\](?!\s*=(?!=))"),
         };
         var lua = new SortedSet<string>(StringComparer.Ordinal);
-        foreach (var file in Directory.EnumerateFiles(Path.Combine(Root, "scripts"), "*.lua", SearchOption.AllDirectories))
+        // scripts/ and modules/ (the era and custom modules patch Lua too); every file, none exempt
+        var luaFiles = new[] { "scripts", "modules" }
+            .Where(d => Directory.Exists(Path.Combine(Root, d)))
+            .SelectMany(d => Directory.EnumerateFiles(Path.Combine(Root, d), "*.lua", SearchOption.AllDirectories))
+            .ToList();
+        int modulesScanned = luaFiles.Count(f => Path.GetRelativePath(Root, f).Replace('\\', '/')
+                                                     .StartsWith("modules/", StringComparison.Ordinal));
+        foreach (var file in luaFiles)
         {
             string rel = Path.GetRelativePath(Root, file).Replace('\\', '/');
             string text = File.ReadAllText(file);
-            bool indexes = text.Contains("battlefield.contents[", StringComparison.Ordinal);
-            bool own = rel.StartsWith("scripts/battlefields/", StringComparison.Ordinal);
             string fn = "(main)";
             foreach (var raw in text.Split('\n'))
             {
@@ -410,13 +415,14 @@ internal static partial class Program
                     {
                         string recv = r.Groups[1].Value, field = r.Groups[2].Value;
                         if (recv == "xi" && field == "loot") continue;
-                        if (own && recv is "content" or "self" && !indexes) continue;
                         lua.Add($"{rel}:{fn}:{recv}.{field}");
                     }
             }
         }
+        Check("  data reach: the premise in Lua: the scan reads modules/ as well as scripts/", "True",
+              $"{modulesScanned >= 100}");
         Check("  data reach: the premise in Lua: a content's groups, loot, paths and armouryCrates are read only by " +
-              "the reviewed functions (a Lua content's own file aside)",
+              "the reviewed functions",
               string.Join(" ", LuaDeferredReaders.OrderBy(x => x, StringComparer.Ordinal)), string.Join(" ", lua));
     }
 }

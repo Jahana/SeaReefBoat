@@ -412,6 +412,47 @@ login
         Refused("an unknown quest", head + "quest Bastok.Nothing completed\nlogin\n", "t.flow:2: unknown quest Bastok.Nothing");
         Refused("an unknown statement", head + "login\ndance\n", "t.flow:3: unknown statement dance");
         Refused("hide after login", head + "login\nhide scripts/quests/bastok/Groceries\n", "t.flow:3: hide after login");
+        Refused("rides in a quest flow", "rides bastok.groceries\n" + head + "login\n",
+                "t.flow:1: rides is a probe's line (a quest flow's record runs its own quest's Lua)");
+        Refused("rides after login", head + "login\nrides bastok.groceries\n", "t.flow:3: rides after login");
+        try
+        {
+            static Flow Probe(string text) => Flow.Parse(text, "probe.t.flow", "probe.t", null);
+            var none = Probe(head + "login\n");
+            var rides = Probe("rides ahtUrhgan.embers_of_his_past mission.cop.the_savage\n" + head + "login\n");
+            Check("  rides: a probe's ridden containers, in order", "ahtUrhgan.embers_of_his_past,mission.cop.the_savage",
+                  string.Join(",", rides.Rides));
+            Check("  rides: an instance key with a hyphen", "instance.maquette_abdhaljs-legion_b.ambuscade",
+                  string.Join(",", Probe("rides instance.maquette_abdhaljs-legion_b.ambuscade\n" + head + "login\n").Rides));
+            Check("  a probe's record keys: its ridden ones (none without a rides line)",
+                  "|ahtUrhgan.embers_of_his_past,mission.cop.the_savage",
+                  $"{string.Join(",", RecordKeys(none))}|{string.Join(",", RecordKeys(rides))}");
+            Check("  a probe's record turns its ridden ones off (nothing without a rides line)",
+                  "0|ahtUrhgan.embers_of_his_past,mission.cop.the_savage",
+                  $"{RecordOff(none).Length}|{string.Join(",", RecordOff(rides))}");
+            foreach (var (what, text, message) in new[]
+            {
+                ("a ridden key with a variant", "rides ahtUrhgan.embers_of_his_past#edges\n",
+                 "probe.t.flow:1: a ridden container is its flow-name key (ahtUrhgan.embers_of_his_past): ahtUrhgan.embers_of_his_past#edges"),
+                ("a container ridden twice", "rides bastok.groceries bastok.groceries\n", "probe.t.flow:1: bastok.groceries is ridden twice"),
+                ("rides with no key", "rides\n", "probe.t.flow:1: rides takes 1 to 999 arguments"),
+            })
+            {
+                try
+                {
+                    Probe(text + head + "login\n");
+                    Fail("  " + what, "parsed");
+                }
+                catch (FormatException e)
+                {
+                    Check("  " + what, message, e.Message);
+                }
+            }
+        }
+        catch (FormatException e)
+        {
+            Fail("  rides", e.Message);
+        }
         Refused("a derived fame area", head + "fame Jeuno 1\nlogin\n", "t.flow:2: fame area Jeuno is derived, not stored");
         Refused("no login", head, "t.flow: no login");
         Refused("a trade with nothing", head + "login\ntrade Zon-Fobun\n", "t.flow:3: trade takes 2 to 999 arguments");

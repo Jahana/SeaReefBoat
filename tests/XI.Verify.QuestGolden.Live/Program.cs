@@ -958,8 +958,9 @@ internal static partial class Program
     // ---- one run of a flow -------------------------------------------------------------------------------------------
 
     // the flow on fresh chars (main's id first, CharsFor) in a new world: Lua (the quest in CSHARP_QUESTS_OFF; a probe:
-    // nothing) or C# (nothing off); the problems are the script errors and every quests: log line that is not benign (an
-    // unknown xi.cs.quest key, a quest that failed with no Lua fallback, a C# handler that threw)
+    // the quests it rides on, if any) or C# (nothing off); the problems are the script errors and every quests: log
+    // line that is not benign (an unknown xi.cs.quest key, a quest that failed with no Lua fallback, a C# handler that
+    // threw)
     private static Trace RunFlow(Flow f, IReadOnlyList<uint> charIds, bool luaSide, IReadOnlyList<Mask> masks, List<string> problems)
     {
         try
@@ -988,16 +989,20 @@ internal static partial class Program
         // a probe: the C# quests its run reaches (their handlers' calls), none of them the coverage gate's
         var probeQuests = new SortedSet<string>(StringComparer.Ordinal);
         var coverageHook = handlerCalled_;
-        // RoE is no quest: it runs on C# for every record, also on a probe's Lua side; nor is a C# Lua global port
+        // a ridden one answered from C# is the Lua-run guard's problem (answeredFromCSharp), not an unnamed quest's
+        var answeredFromCSharp = new SortedSet<string>(StringComparer.Ordinal);
         if (IsProbe(f.Key))
             handlerCalled_ = (key, _) =>
             {
-                if (key != ContainerKeys.RoeCoverage && GlobalPortOf(key) == null) probeQuests.Add(key);
+                // RoE is no quest: it runs on C# for every record, also on a probe's Lua side; nor is a C# Lua global
+                // port
+                if (key == ContainerKeys.RoeCoverage || GlobalPortOf(key) != null) return;
+                if (luaSide && f.Rides.Contains(key)) answeredFromCSharp.Add(key);
+                else probeQuests.Add(key);
             };
         // a record's Lua run: the flow's quest and the quests its modules patch (RecordKeys, not off: a run that left
         // them on would answer from C#, and a ported quest's C# trace is the Lua's, so the trace alone would not show
         // it) must each be answered by its Lua; a C# handler of one of them is a problem
-        var answeredFromCSharp = new SortedSet<string>(StringComparer.Ordinal);
         if (luaSide && !IsProbe(f.Key))
             handlerCalled_ = LuaRunGuardHook(new HashSet<string>(RecordKeys(f), StringComparer.Ordinal),
                                              answeredFromCSharp, coverageHook);
@@ -1104,11 +1109,11 @@ internal static partial class Program
         // except the benign ones of BenignQuestLines and a double finish the flow's warning: names
         problems.AddRange(QuestLineProblems(logged, declared, off));
         if (zone.QuestLoadFailures.Count > 0) problems.Add("QuestLoadFailures: " + string.Join(",", zone.QuestLoadFailures));
-        // a probe's record is a Lua recording (recorder lua) only when no C# quest answered it: it turns nothing off, so a
-        // quest it rides on that went to C# would be recorded under the Lua label
+        // a probe's record is a Lua recording (recorder lua) only when no C# quest answered it: it turns off only the quests
+        // of its rides line, so another quest it rides on that went to C# would be recorded under the Lua label
         if (!luaSide && IsProbe(f.Key)) problems.AddRange(TwinProblems(f.Name, f.MentionsTwin, runTwinKeys, probeQuests));
         if (luaSide && probeQuests.Count > 0)
-            problems.Add($"cannot record {f.Name}: C# quests answered it ({string.Join(", ", probeQuests)}); a probe records Lua only (move it to a quest still on Lua)");
+            problems.Add($"cannot record {f.Name}: C# quests answered it ({string.Join(", ", probeQuests)}); a probe records Lua only (name them on its rides line, or move it to a quest still on Lua)");
         if (LuaRunAnsweredProblem(f.Name, answeredFromCSharp) is { } answered) problems.Add(answered);
         return t;
     }
@@ -1390,8 +1395,9 @@ internal static partial class Program
                                                      Regex.Escape(fn.Path) + @"\s*\()"));
 
     // a probe flow (tests/golden/flows/probe.<name>.flow, quest rework P3): a harness check, no quest's. Its key names no
-    // quest: a record turns no quest off and runs the scripts at hand (no lua-at), a replay needs no C# quest, and the
-    // coverage gate leaves it out. Its C# runs register its test-only twins, if it has any (Twins.cs, quest rework P5)
+    // quest: a record turns off only the quests of its rides line, if any (their Lua from the lua-at commit; else the
+    // scripts at hand, no lua-at), a replay needs no C# quest, and the coverage gate leaves it out. Its C# runs
+    // register its test-only twins, if it has any (Twins.cs, quest rework P5)
     internal static bool IsProbe(string key) => key.StartsWith("probe.", StringComparison.Ordinal);
 
     // ---- record / rerecord -------------------------------------------------------------------------------------------
@@ -1414,14 +1420,21 @@ internal static partial class Program
             if (luaSide)
             {
                 string refusal = f.Hidden.Count > 0 ? $"cannot record {f.Key}: the flow hides {string.Join(", ", f.Hidden)}" : null;
-                // a probe: the scripts at hand, no quest off and no lua-at
-                if (refusal == null && IsProbe(f.Key)) luaAt = null;
+                // a probe without a rides line: the scripts at hand, no quest off and no lua-at
+                if (refusal == null && IsProbe(f.Key) && f.Rides.Count == 0) luaAt = null;
                 else if (refusal == null)
                 {
-                    // the flow's quest and the quests its modules patch: each one's Lua runs (off, from the commit)
+                    // the flow's quest (a probe: the quests it rides on) and the quests its modules patch: each one's
+                    // Lua runs (off, from the commit)
                     var keys = RecordKeys(f);
-                    var (commit, error) = LuaCommit(f.Key, luaAt_, keys.All(LuaPresentAtHead), header?.LuaAt);
-                    refusal = error;
+                    // a ridden key no C# container has: nothing to turn off (a typo would record silently); before the
+                    // commit's choice, whose refusal a typo would otherwise give
+                    if (f.Rides.FirstOrDefault(k => CSharpContainerOf(k) == null) is { } unknown)
+                        refusal = $"cannot record {f.Key}: it rides on {unknown}, which no C# container has";
+                    var (commit, error) = refusal != null ? (null, null) : LuaCommit(f.Key, luaAt_, keys.All(LuaPresentAtHead), header?.LuaAt);
+                    if (error != null && IsProbe(f.Key))
+                        error = $"cannot record {f.Key}: the Lua code of the quests it rides on is gone; use --lua-at <commit>";
+                    refusal ??= error;
                     if (commit != null)
                     {
                         luaAt = FullCommit(commit);
@@ -1430,6 +1443,7 @@ internal static partial class Program
                         else NewWorld(null, RecordOff(f));
                         if (refusal == null && keys.FirstOrDefault(LuaCodeGone) is { } gone)
                             refusal = gone == f.Key ? $"cannot record {f.Key}: its Lua code is gone; use --lua-at <commit>"
+                                : f.Rides.Contains(gone) ? $"cannot record {f.Key}: the Lua code of {gone} (the probe rides on it) is gone; use --lua-at <commit>"
                                 : $"cannot record {f.Key}: the Lua code of {gone} (a module of the flow patches it) is gone; use --lua-at <commit>";
                     }
                 }
@@ -1718,9 +1732,16 @@ internal static partial class Program
     private static string head_;
 
     // CSHARP_QUESTS_OFF of a record of the flow: its quest, the quests its modules patch, and the other quests whose Lua the
-    // overlay brought back
+    // overlay brought back; a probe's: the quests it rides on (its rides line) in place of its own, none without one
     private static string[] RecordOff(Flow f) =>
-        IsProbe(f.Key) ? Array.Empty<string>() : RecordOffKeys(f.Key, ModuleQuestKeys(f.Modules, CSharpModules()), overlayOff_);
+        IsProbe(f.Key) && f.Rides.Count == 0 ? Array.Empty<string>()
+        : RecordOffKeys(RecordFirstKey(f), RecordMoreKeys(f), overlayOff_);
+
+    // a record's first Lua container: the flow's quest, a probe's first ridden one; then the probe's other ridden ones and
+    // the quests the flow's modules patch
+    private static string RecordFirstKey(Flow f) => IsProbe(f.Key) ? f.Rides[0] : f.Key;
+    private static IEnumerable<string> RecordMoreKeys(Flow f) =>
+        (IsProbe(f.Key) ? f.Rides.Skip(1) : Enumerable.Empty<string>()).Concat(ModuleQuestKeys(f.Modules, CSharpModules()));
 
     internal static string[] RecordOffKeys(string key, IEnumerable<string> moduleKeys, IEnumerable<string> overlayOff)
     {
@@ -1730,9 +1751,11 @@ internal static partial class Program
         return off.ToArray();
     }
 
-    // the quests a record of the flow runs on Lua: its own, then those its modules patch
+    // the quests a record of the flow runs on Lua: its own (a probe: those it rides on, none without a rides line),
+    // then those its modules patch
     private static List<string> RecordKeys(Flow f) =>
-        IsProbe(f.Key) ? new List<string>() : RecordOffKeys(f.Key, ModuleQuestKeys(f.Modules, CSharpModules()), Array.Empty<string>()).ToList();
+        IsProbe(f.Key) && f.Rides.Count == 0 ? new List<string>()
+        : RecordOffKeys(RecordFirstKey(f), RecordMoreKeys(f), Array.Empty<string>()).ToList();
 
     // the quest keys the C# ports of the module files patch (QuestModule.PatchedKeys: under every xi.pre branch), in the
     // files' order: a record turns each off and runs its Lua (a module's modifyInteractionEntry of a quest whose Lua file
@@ -2128,7 +2151,7 @@ internal static partial class Program
         }
         overlayFor_ = forKeys;
         Console.WriteLine($"  lua-at {commit}: {overlaid_.Count} file(s) from it over the scripts in {Path.Combine(overlayRoot_, "scripts")}");
-        if (keys.Count > 1) Console.WriteLine($"    for {keys[0]} and the quests its modules patch: {string.Join(", ", keys.Skip(1))}");
+        if (keys.Count > 1) Console.WriteLine($"    for {keys[0]} and the others the record runs on Lua (ridden, or patched by its modules): {string.Join(", ", keys.Skip(1))}");
         foreach (var rel in overlaid_) Console.WriteLine($"    overlay {rel}");
         if (overlayOff_.Any(k => !keys.Contains(k))) Console.WriteLine($"    also off (their Lua comes back with these files): {string.Join(", ", overlayOff_.Where(k => !keys.Contains(k)))}");
         return Path.Combine(overlayRoot_, "scripts");

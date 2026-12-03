@@ -24,6 +24,10 @@ using XI.QuestContent;
 //                                         getWeaponskillPoints reads: a trial weapon's 300); only on a weapon (an
 //                                         item_weapon row: the run's parse checks it, WeaponResolver)
 //   quest <QuestKey> <available|accepted|completed> | hide <require name>
+//   rides <key> ...                       a probe's only: the containers (flow-name keys: ahtUrhgan.embers_of_his_past)
+//                                         whose Lua its run rides on. A record turns them off and runs their Lua from the
+//                                         lua-at commit, as a quest flow's record does its own quest's, so a probe whose
+//                                         quests were ported since still records from Lua; replays run them on C#
 //   module modules/<path>.lua             (quest rework P4, P11) the module that file is, loaded in this world as the
 //                                         server loads its modules at its start: once the setup is written (the flow's
 //                                         settings in effect), the server's Lua module loader runs the file on both
@@ -292,6 +296,8 @@ internal sealed class Flow
     public readonly List<string> Hidden = new();
     // module modules/<path>.lua lines, in order (quest rework P4)
     public readonly List<string> Modules = new();
+    // rides <key> ... (a probe's): the containers whose Lua a record runs
+    public readonly List<string> Rides = new();
     public readonly List<Waiver> Waivers = new();
     public readonly List<FlowWarning> Warnings = new();
 
@@ -401,7 +407,7 @@ internal sealed class Flow
     public const int MaxChars = 6;
 
     private static readonly string[] SetupVerbs = { "fame", "item", "keyitem", "charvar", "quest", "mission", "rank", "title", "setting", "skill", "levelcap", "merits", "storage", "spell", "unity", "assault", "allegiance", "opclears" };
-    private static readonly string[] HeaderVerbs = { "char", "hide", "lists", "uncovered:", "module", "warning:" };
+    private static readonly string[] HeaderVerbs = { "char", "hide", "lists", "uncovered:", "module", "warning:", "rides" };
     private static readonly string[] StepVerbs =
     {
         "login", "trigger", "trade", "finish", "finish-if-event", "update", "zoneline", "route", "warp", "rezone", "walk", "equip",
@@ -413,6 +419,8 @@ internal sealed class Flow
     private static readonly string[] WorldVerbs = { "tick", "wait", "setting" };
     // a char's name: lower case, as a flow writes it (main and the statements' verbs excluded)
     private static readonly System.Text.RegularExpressions.Regex CharNameRe = new(@"^[a-z][a-z0-9_]{0,15}$");
+    // a ridden container's key: <area or kind>.<name>, as a flow's file name begins (no #variant)
+    private static readonly System.Text.RegularExpressions.Regex RideKey = new(@"^[a-zA-Z]+(\.[a-z0-9_-]+)+$");
 
     public static Flow Load(string path, NpcResolver npcs, WeaponResolver weapons = null, ItemResolver items = null)
     {
@@ -541,7 +549,7 @@ internal sealed class Flow
             // main logs in first; a named char's steps follow its own login, and none follows its logout but a login
             if (isStep && !loggedIn && (verb != "login" || actor > 0)) throw Err("step before login");
             if (isHeader && loggedIn) throw Err($"{verb} after login");
-            if (verb != "char" && verb != "lists" && verb != "hide" && verb != "uncovered:" && verb != "module" && verb != "warning:" && f.Char == null) throw Err("the char line comes first");
+            if (verb != "char" && verb != "lists" && verb != "hide" && verb != "uncovered:" && verb != "module" && verb != "warning:" && verb != "rides" && f.Char == null) throw Err("the char line comes first");
             if (isStep && !WorldVerbs.Contains(verb) && verb != "login" && !on[actor])
                 throw Err(everOn[actor] ? $"{f.Chars[actor].Name} is logged out" : $"{f.Chars[actor].Name} has not logged in");
             // a setup statement before its char's login is a fixture row (main's before the steps, a named char's wherever it
@@ -627,6 +635,16 @@ internal sealed class Flow
                     f.Modules.Add(path);
                     continue;
                 }
+                case "rides":
+                    Args(1, 999);
+                    if (!Program.IsProbe(KeyOf(name))) throw Err("rides is a probe's line (a quest flow's record runs its own quest's Lua)");
+                    foreach (var k in w.Skip(1))
+                    {
+                        if (!RideKey.IsMatch(k)) throw Err($"a ridden container is its flow-name key (ahtUrhgan.embers_of_his_past): {k}");
+                        if (f.Rides.Contains(k)) throw Err($"{k} is ridden twice");
+                        f.Rides.Add(k);
+                    }
+                    continue;
                 case "hide":
                     Args(1, 1);
                     if (!w[1].StartsWith("scripts/", StringComparison.Ordinal) || w[1].EndsWith(".lua", StringComparison.Ordinal))

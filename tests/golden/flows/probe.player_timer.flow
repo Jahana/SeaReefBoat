@@ -7,13 +7,12 @@
 # player:timer(1000, function(playerArg) playerArg:setPos(80, -6, -123, 55, xi.zone.AHT_URHGAN_WHITEGATE) end), on C#
 # q.Player.Timer(1000, toWhitegate). 500 ms on: nothing; 1000 ms on, the deadline itself: nothing (not strictly past
 # it); 1500 ms on: the char set down in Aht Urhgan Whitegate (its zone change, 0x00B, in that tick). No login there:
-# Whitegate's zone-in runs C# quests (Such Sweet Sorrow's), and a probe records Lua only.
-# Recorded on the Lua quest in P10, before the port. It replays against EmbersOfHisPast.cs now and can no longer be
-# recorded from Lua: the quest's Lua file is gone (a probe records Lua only, and its key turns no quest off). The port
-# left P10's trace unchanged.
-# engine-small-2: re-recorded on C# (`rerecord`, the trace's recorder csharp-rerecord) when the play time
-# moved onto the steady clock and every login's 0x00A changed; a Lua record refuses, since Embers of His Past on C#
-# answers it (a probe records Lua only).
+# Whitegate's zone-in runs C# quests (Such Sweet Sorrow's), which a Lua record would have to ride on too.
+# Recorded on the Lua quest in P10, before the port; it replays against EmbersOfHisPast.cs. The port left P10's trace
+# unchanged. engine-small-2: re-recorded on C# when the play time moved onto the steady clock.
+# probe-rides (2026-12-03): recorded from Lua again (record --lua-at, the commit Embers of His Past's own traces were
+# recorded at): the rides line turns it off and runs its Lua from that commit; replays run it on C#.
+rides ahtUrhgan.embers_of_his_past
 # Not a quest port: the key names no quest (Program.IsProbe).
 lists WajaomWoodlands/onZoneIn/1 WajaomWoodlands/onEventFinish/19
 char zone=WajaomWoodlands pos=822,-18,176 job=WAR lvl=75

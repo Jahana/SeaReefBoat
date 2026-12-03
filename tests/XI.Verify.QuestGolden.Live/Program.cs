@@ -1275,6 +1275,9 @@ internal static partial class Program
             case "tick": Tick(st.Value); break;
             case "wait":
                 if (st.Name == "vana") vanaTicks += st.Value * VanaHour;
+                // sys: the wall clock alone (GetSystemTime, os.time), by seconds: tick moves the steady clock only, so a
+                // timer measured in system time (the_road_forks' jewelTimer, a Diremite's deathTime) needs it
+                else if (st.Name == "sys") unixNow += st.Value;
                 else unixNow += st.Value * 86400L;
                 break;
             case "logout": Logout(); break;

@@ -1,0 +1,20 @@
+# Darkness Named's Diremite respawn (battlefield.darkness_named#respawn). As #mites (a level 75 Warrior of San d'Oria
+# with Darkness Named current at Status 4, GMs; area 1; the first Diremite killed, then gone: its despawn sets
+# deathTime), then the wall clock moved 11 s (wait sys): onBattlefieldTick (after the base tick) finds it gone for 10 s or more and spawns it
+# again.
+lists TheShroudedMaw/MC_Entrance/onTrigger TheShroudedMaw/onEventUpdate/32000 TheShroudedMaw/onEventFinish/32000
+char zone=TheShroudedMaw pos=0,0,0 job=WAR lvl=75 nation=0
+mission Cop DarknessNamed current
+charvar Mission[6][358]Status 4
+login
+trigger MC_Entrance                     # the menu 32000
+update 32000 option=1                   # area 1: entered
+finish                                  # in the arena
+tick 2000                               # Diabolos and the Diremites spawn
+kill DIABOLOS+1                         # a Diremite dies
+tick 11000
+tick 11000                              # it fades
+tick 11000                              # it despawns: deathTime
+wait sys=11
+tick 11000                              # gone 11 s: the battlefield tick spawns it
+tick 11000                              # its 0x00E: full HP, status 1

@@ -1,0 +1,27 @@
+# The Road Forks, the Mimeo Jewel's timer run out (mission.cop.the_road_forks#jewel_time). As #jewel (a level 75 Warrior
+# of Windurst with 3-3 current, the Windurst status 8 and the Lioumere's status 1, GMs; Loose Sand at its feet: the
+# Jewel and 7340 at once), then the wall clock moved 361 s, then one 6 s tick (the timer, re-armed 3 s ahead, fires once): one message each 6 minutes,
+# then at 30 minutes the last message and the Jewel taken; nothing after.
+lists AttohwaChasm/Loose_Sand/onTrigger
+char zone=AttohwaChasm pos=478.8,20,41.7 job=WAR lvl=75 nation=2
+mission Cop TheRoadForks current
+login
+tick 1000
+tick 1000
+tick 1000
+missionstatus Cop 8 pos=1               # a GM
+charvar Mission[6][325]Status 1         # a GM
+trigger Loose_Sand here                 # the Jewel; the timer
+finish-if-event
+tick 3000
+wait sys=361
+tick 6000                               # 24 minutes left
+wait sys=361
+tick 6000                               # 18
+wait sys=361
+tick 6000                               # 12
+wait sys=361
+tick 6000                               # 6
+wait sys=361
+tick 6000                               # run out: the last message, the Jewel taken
+tick 6000                               # nothing more

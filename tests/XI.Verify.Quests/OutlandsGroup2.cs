@@ -1,9 +1,9 @@
 // XI.Verify.Quests -- quest rework B3b Outlands group 2 (Kazham: A Question of Taste, Everyone's Grudging, Cloak and
 // Dagger, You Call That a Knife, Trial by Fire): what the golden traces cannot show.
 // - You Call That a Knife's 28 finish: Chef Nonberry's local var cooldown is an NPC local var, not in a trace's DB rows,
-//   and GetSystemTime() reads the harness's wall clock, a constant (1800000000) that only `wait jst=<days>` moves, by whole
-//   days, so a flow sees the cooldown only as "ahead" or "not ahead": the fake pins the value (now + 600), that it is
-//   set only on a pop, and the pop's arguments.
+//   and GetSystemTime() reads the harness's wall clock, a constant (1800000000) that only `wait jst=<days>` (by whole days)
+//   and `wait sys=<seconds>` move (this flow uses neither), so a flow sees the cooldown only as "ahead" or "not
+//   ahead": the fake pins the value (now + 600), that it is set only on a pop, and the pop's arguments.
 // - A Question of Taste's completed Angelica reply 773 carries replaceDefault: nothing else answers Angelica at an Event
 //   priority while A Question of Taste is completed, so its packets are the same with a plain event.
 // - quest:complete's false arm: none of the five rewards has an item, so npcUtil.completeQuest cannot fail and no flow

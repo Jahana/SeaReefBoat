@@ -80,7 +80,7 @@ using XI.QuestContent;
 // zoneline <Zone>, route <Zone> ..., warp <x>,<y>,<z> <Zone> [option=<n>|open], rezone [option=<n>|open], walk <x>,<y>,<z>, equip <Item>
 // <Slot>, seekeyitem <KeyItem>, delkeyitem <KeyItem>, localvar <name> <n>, npclocalvar <Npc> <name> <n>, weather <n>,
 // animatenpc <Npc> <n>, fill-inventory, free-inventory, kill <Mob>[+<n>|-<n>], claim <Mob>[+<n>|-<n>], kill #<id>, claim #<id>, tick
-// <ms>, wait vana=<hours>, wait jst=<days>, logout, and (quest rework P8) the GM steps effect <id>, npcstatus <Npc> <normal|disappear>,
+// <ms>, wait vana=<hours>, wait jst=<days>, wait sys=<seconds>, logout, and (quest rework P8) the GM steps effect <id>, npcstatus <Npc> <normal|disappear>,
 // missionstatus <MissionLog> <value> [pos=<n>], currency <name> <n>, bfwin (each below). After the login, fame / item / keyitem /
 // charvar / quest / mission / rank / title / setting / skill / levelcap / merits / storage / spell are steps too: a GM's Lua call on
 // the char (player:setFame, addItem, addKeyItem, setCharVar, addQuest / completeQuest / delQuest, addMission /
@@ -1125,7 +1125,8 @@ internal sealed class Flow
                     Args(1, 1);
                     if (w[1].StartsWith("vana=", StringComparison.Ordinal)) st.Name = "vana";
                     else if (w[1].StartsWith("jst=", StringComparison.Ordinal)) st.Name = "jst";
-                    else throw Err($"wait takes vana=<hours> or jst=<days>: {w[1]}");
+                    else if (w[1].StartsWith("sys=", StringComparison.Ordinal)) st.Name = "sys";
+                    else throw Err($"wait takes vana=<hours>, jst=<days> or sys=<seconds>: {w[1]}");
                     st.Value = KeyInt(w[1], st.Name, Err);
                     break;
             }

@@ -348,6 +348,9 @@ login
                   string.Join(",", f.Steps.First(st => st.Verb == "route").Zones));
             Check("  warp", $"-300.5,10,20 in {Zone.Beadeaux}", string.Create(CultureInfo.InvariantCulture, $"{f.Steps[25].X},{f.Steps[25].Y},{f.Steps[25].Z} in {f.Steps[25].ZoneId}"));
             Check("  wait", "vana 2, jst 1", $"{f.Steps[13].Name} {f.Steps[13].Value}, {f.Steps[14].Name} {f.Steps[14].Value}");
+            var sys = Flow.Parse("lists BastokMarkets/Zon-Fobun/onTrigger\nchar zone=BastokMarkets pos=0,0,0 job=WAR lvl=1\nlogin\nwait sys=361\n",
+                                 "t.flow", "t", null);
+            Check("  wait sys=<seconds>: the wall clock by seconds", "sys 361", $"{sys.Steps[1].Name} {sys.Steps[1].Value}");
             Check("  kill: the mob table key", "BUGALLUG", f.Steps[24].Name);
             Check("  labels are the statements, words single-spaced, comments gone", "login", f.Steps[0].Label);
             Check("  the hash ignores CRLF", f.Sha256, Flow.Hash(every.Replace("\n", "\r\n")));

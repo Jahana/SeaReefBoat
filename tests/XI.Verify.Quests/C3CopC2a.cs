@@ -1,6 +1,6 @@
 // XI.Verify.Quests -- quest rework C3 C2a: CoP 3-1 to 3-5 and the Darkness Named battlefield. Each handler's arms one
-// at a time (the traces hold the packets of the recorded flows), the values no trace sees (the gil, the jewel timer's
-// messages, the arena boxes, the respawn clock) and the data of the battlefield against the Lua file's (as it stood at
+// at a time (the traces hold the packets of the recorded flows), the values no trace sees (the gil, the arena boxes;
+// the jewel timer's messages and the respawn clock are also traced since `wait sys`: #jewel_time, #respawn) and the data of the battlefield against the Lua file's (as it stood at
 // the recording).
 using System;
 using System.Collections.Generic;

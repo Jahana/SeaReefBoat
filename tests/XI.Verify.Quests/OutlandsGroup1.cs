@@ -1,6 +1,7 @@
 // XI.Verify.Quests -- quest rework B3b Outlands group 1, Forge Your Destiny: the two SpawnMobWithNpcCooldown calls.
-// GetSystemTime() reads the harness's wall clock, a constant (1800000000) that only `wait jst=<days>` moves, by whole
-// days, so a trace shows the qm cooldown only as "ahead of now" after the despawn; these checks pin the seconds the
+// GetSystemTime() reads the harness's wall clock, a constant (1800000000) that only `wait jst=<days>` (by whole days)
+// and `wait sys=<seconds>` move; these flows use neither, so a trace shows the qm cooldown only as "ahead of now"
+// after the despawn; these checks pin the seconds the
 // Lua's DESPAWN listeners add (Konschtat qm3: GetSystemTime() + 120; Zi'Tah qm2: + 60 * 10), the mob and the NPC var.
 // They also take the SpawnMob nil arm (the Lua's `if not mob then return xi.action.noAction`), which no flow can reach:
 // the zone's mob id always spawns once the "not spawned" test before it has passed.

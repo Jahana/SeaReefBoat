@@ -84,7 +84,7 @@ internal static partial class Program
     private static long now = StartNow;
     private static long vanaTicks = VanaStart;
     // the wall clock (unix seconds: the 0x037's dead_counter2, the char_vars expiries, GetSystemTime, the lifts) is a
-    // constant, not the process's clock; `wait jst=<days>` moves it
+    // constant, not the process's clock; `wait jst=<days>` moves it by days, `wait sys=<seconds>` by seconds (tick does not)
     private const long UnixStart = 1_800_000_000;
     private static long unixNow = UnixStart;
     private const long VanaStart = 8000 * VanaTime.DAY + 12 * VanaTime.HOUR;

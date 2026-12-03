@@ -55,11 +55,16 @@ namespace XI.Zone
             if (LocalVars(npc).TryGetValue("stopPathingOnTrigger", out var stop) && stop == 1) LocalVars(npc)["pauseNPCPathing"] = 1;
         }
 
-        // CZoneEntities::npcTick for the NPCs with an AI, then every NPC's PostTick
+        // the NPCs whose AI step is due this tick (TickNpcs picks them), stepped at their place in the zone's entity
+        // order right after their own action queue (TickEntityActionQueues)
+        private readonly List<NpcEntity> npcAiDue_ = new List<NpcEntity>();
+
+        // CZoneEntities::npcTick: an NPC with an AI whose step is due waits for its place in TickEntityActionQueues
+        // (CAIContainer::Tick: its queue, then its path, its state and its PostTick); every other NPC's PostTick here
         private void TickNpcs()
         {
             long now = NowMs();
-            // a script may load another zone or add an NPC while this runs
+            npcAiDue_.Clear();
             foreach (var (info, _, _) in AllAreas())
             {
                 var npcs = info.Npcs;
@@ -76,21 +81,35 @@ namespace XI.Zone
                     if ((npc.PathFind != null || npc.Inactive != null) && now >= npc.NextAiTickMs)
                     {
                         npc.NextAiTickMs = now + MobAiTickMs;
-                        if (npc.PathFind != null) NpcFollowPath(npc, now);
-                        // CInactiveState::Update for an NPC: done once past its duration (never without one), then the
-                        // state it was stacked on
-                        while (npc.Inactive is { DurationMs: > 0 } w && now > w.EntryMs + w.DurationMs) npc.Inactive = w.Below;
+                        npcAiDue_.Add(npc);
+                        continue;
                     }
-                    if (npc.UpdateMask != 0 && npc.Status != NpcEntity.StatusDisappear && now > npc.NextUpdateMs)
-                    {
-                        npc.NextUpdateMs = now + 250;
-                        BroadcastNpcUpdate(npc, npc.UpdateMask);
-                        npc.UpdateMask = 0;
-                    }
+                    NpcPostTick(npc, now);
                 }
                 if (released != null)
                     foreach (var npc in released) DeleteDynamicNpc(info, npc, now);
                 info.EraseStaleDynamicTargIds(now);
+            }
+        }
+
+        // the rest of CAIContainer::Tick for an NPC after its action queue: the path, the state, then its PostTick
+        private void NpcAiStep(NpcEntity npc, long now)
+        {
+            if (npc.PathFind != null) NpcFollowPath(npc, now);
+            // CInactiveState::Update for an NPC: done once past its duration (never without one), then the state it
+            // was stacked on
+            while (npc.Inactive is { DurationMs: > 0 } w && now > w.EntryMs + w.DurationMs) npc.Inactive = w.Below;
+            NpcPostTick(npc, now);
+        }
+
+        // CNpcEntity::PostTick: the update mask sent, at most every 250 ms
+        private void NpcPostTick(NpcEntity npc, long now)
+        {
+            if (npc.UpdateMask != 0 && npc.Status != NpcEntity.StatusDisappear && now > npc.NextUpdateMs)
+            {
+                npc.NextUpdateMs = now + 250;
+                BroadcastNpcUpdate(npc, npc.UpdateMask);
+                npc.UpdateMask = 0;
             }
         }
 

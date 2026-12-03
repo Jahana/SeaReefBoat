@@ -2,7 +2,8 @@
 # other flows tick that window in two or three steps, which the trigger's CTriggerState hold (two AI ticks) covers;
 # here ticks of 400 ms each: the hold ends 800 ms after the trigger, and then a Tebhi walking his patrol would show in
 # a position update each tick. Paused, he shows none but tebhiFade's ('kesu', 2001 ms) until tebhiGone (4001 ms:
-# CUTSCENE_ONLY and continuePath).
+# CUTSCENE_ONLY and continuePath); that timer runs before his path step in the same tick (CAIContainer::Tick:
+# checkAction, then FollowPath), so he steps on in it.
 lists CastleOztroja/Tebhi/onTrade
 char zone=CastleOztroja pos=-134.5,24,-21 job=BST lvl=50
 quest Jeuno.WingsOfGold completed
@@ -23,4 +24,4 @@ tick 400                                    # paused
 tick 400                                    # paused
 tick 400                                    # paused
 tick 400                                    # paused
-tick 400                                    # tebhiGone: CUTSCENE_ONLY, continuePath
+tick 400                                    # tebhiGone: CUTSCENE_ONLY, continuePath, and a step

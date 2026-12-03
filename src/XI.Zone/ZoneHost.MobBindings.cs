@@ -36,12 +36,18 @@ namespace XI.Zone
 
         // CAIContainer::Tick's ActionQueue.checkAction for every entity with something queued, in
         // CZoneEntities::ZoneServer's order (TickKind, then targid) zone by zone; a char's TICK listeners run right
-        // before its queue. A char gone from its zone (SendToZone: the C++ removes it from the zone's char list at the
-        // end of that tick) no longer ticks. The deviations left: TODO.md's tick order row (ZoneHost.Listeners.cs)
+        // before its queue, an NPC's due AI step (TickNpcs: its path, state and PostTick) right after it. A char gone
+        // from its zone (SendToZone: the C++ removes it from the zone's char list at the end of that tick) no longer
+        // ticks. The deviations left: TODO.md's tick order row (ZoneHost.Listeners.cs)
         private void TickEntityActionQueues()
         {
-            if (lua_ == null) return;
             long now = NowMs();
+            if (lua_ == null)
+            {
+                foreach (var npc in npcAiDue_) NpcAiStep(npc, now);
+                npcAiDue_.Clear();
+                return;
+            }
             var areas = AllAreas();
             var areaIndex = new Dictionary<ZoneInfo, int>(ReferenceEqualityComparer.Instance);
             for (int i = 0; i < areas.Count; i++) areaIndex[areas[i].Info] = i;
@@ -59,6 +65,10 @@ namespace XI.Zone
             }
             foreach (var entity in actionQueues_.Keys)
                 if (entity is not CharData) Add(entity);
+            var aiDueOrder = new List<NpcEntity>(npcAiDue_);
+            var aiDue = new HashSet<NpcEntity>(aiDueOrder, ReferenceEqualityComparer.Instance);
+            npcAiDue_.Clear();
+            foreach (var npc in aiDueOrder) Add(npc);
             foreach (var c in charSessions_.Keys)
                 if (!c.ZonedOut) Add(c);
             work.Sort((a, b) => a.Area != b.Area ? a.Area.CompareTo(b.Area)
@@ -73,6 +83,7 @@ namespace XI.Zone
                     TickCharListeners(c, now);
                 }
                 if (actionQueues_.TryGetValue(entity, out var queue)) CheckActions(entity, queue, now);
+                if (entity is NpcEntity npc && aiDue.Remove(npc)) NpcAiStep(npc, now);
             }
 
             // what is in no area of AllAreas (an instance run already gone, a zone not loaded): the non-chars' queues
@@ -81,6 +92,9 @@ namespace XI.Zone
             // teardown)
             foreach (var (entity, queue) in new List<KeyValuePair<object, AiActionQueue>>(actionQueues_))
                 if (entity is not CharData && !seen.Contains(entity)) CheckActions(entity, queue, now);
+            // an NPC picked for its AI step whose area went meanwhile: stepped anyway, as TickNpcs stepped it before
+            foreach (var npc in aiDueOrder)
+                if (aiDue.Remove(npc)) NpcAiStep(npc, now);
             foreach (var c in new List<CharData>(charSessions_.Keys))
             {
                 if (seen.Contains(c) || c.ZonedOut || !charSessions_.ContainsKey(c)) continue;

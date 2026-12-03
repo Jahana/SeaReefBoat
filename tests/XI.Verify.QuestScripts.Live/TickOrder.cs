@@ -8,7 +8,8 @@ using XI.Zone;
 // lane engine-infra-1: the zone tick's entity order against CZoneEntities::ZoneServer (zone_entities.cpp:1942) and
 // CAIContainer::Tick (ai_container.cpp:480). Timers (entity:timer) due in the same tick run mob by mob, then NPC by
 // NPC, each list in targid order, whatever order they were queued in; the chars' timers and TICK listeners run char
-// by char in targid order; a char that zoned out (SendToZone) ticks no more
+// by char in targid order; a char that zoned out (SendToZone) ticks no more; an NPC's path step comes after its own
+// timers (CAIContainer::Tick: checkAction, then FollowPath)
 internal static partial class Program
 {
     private static void RunTickOrder()
@@ -16,6 +17,7 @@ internal static partial class Program
         RunTickOrderNonChars();
         RunTickOrderChars();
         RunTickOrderZonedOut();
+        RunTickOrderNpcPath();
     }
 
     // a timer due now on each of the entities (Lua expressions), queued in the given order; the order they ran in
@@ -150,6 +152,57 @@ internal static partial class Program
         finally
         {
             Lua("__ei1zoned = nil");
+            Logout();
+            Cleanup(db, id);
+        }
+    }
+
+    // 4. Glenne in Southern San d'Oria (one step a 400 ms logic tick), given a straight 20-yalm path with no wait (her
+    // patrol waits 1 s at each end, so its phase would hang on every earlier check's ticks of the shared clock): a
+    // timer due in the tick of a step runs before it, so a timer that pauses the path (pauseNPCPathing, as
+    // clearPath(true) sets it) holds that very step; her patrol is given back after
+    private static void RunTickOrderNpcPath()
+    {
+        const uint glenneId = 17719328;
+        uint id = CharIds[6];
+        Cleanup(db, id);
+        Fixture(id, Zone.SouthernSanDoria, -121.5f, -2.0f, 14.5f, 0);
+        Login();
+        try
+        {
+            var glenne = Npc(glenneId);
+            Lua($"local n = GetNPCByID({glenneId}) n:setPos(-121.5, -2.0, 14.5) " +
+                "n:pathThrough({ { x = -141.5, y = -2.0, z = 14.5 } }, xi.path.flag.COORDS)");
+            // 100 ms ticks until Glenne steps: the next step is then 400 ms away
+            bool Stepped(int maxTicks, out int ticks)
+            {
+                float x = glenne.X, z = glenne.Z;
+                for (ticks = 1; ticks <= maxTicks; ticks++)
+                {
+                    Tick(100);
+                    if (glenne.X != x || glenne.Z != z) return true;
+                }
+                return false;
+            }
+            Check("tick order: Glenne walks her new path, a step within a logic tick", true, Stepped(4, out _));
+            // three ticks with no step, then a timer due in the fourth (the step's): a no-op one, and the step happens
+            Tick(100); Tick(100); Tick(100);
+            Lua($"GetNPCByID({glenneId}):timer(0, function() end)");
+            Check("  a timer that does nothing: the step comes in its tick", "True/1",
+                  $"{Stepped(1, out int t1)}/{t1}");
+            Tick(100); Tick(100); Tick(100);
+            Lua($"GetNPCByID({glenneId}):timer(0, function(npc) npc:setLocalVar('pauseNPCPathing', 1) end)");
+            Check("  a timer that pauses the path: that tick's step held (the timer runs first)", false, Stepped(1, out _));
+            Lua($"GetNPCByID({glenneId}):setLocalVar('pauseNPCPathing', 0)");
+            Check("  unpaused: she walks on at her next step", true, Stepped(4, out _));
+        }
+        finally
+        {
+            // her patrol back, as her onSpawn gives it
+            Lua($"local n = GetNPCByID({glenneId}) n:setLocalVar('pauseNPCPathing', 0) " +
+                "local nodes = { { x = -121.512833, y = -2.000000, z = 14.492509, wait = 1000 }, " +
+                "{ x = -126.7060, z = 14.492509, wait = 1000 } } " +
+                "n:setPos(xi.path.first(nodes)) n:pathThrough(nodes, xi.path.flag.PATROL)");
             Logout();
             Cleanup(db, id);
         }

@@ -641,6 +641,9 @@ internal static partial class Program
             StandBeside(Here.MobById[StatementMob(st)]);
             StandBeside(Here.MobById[StatementMob(st)]);
         }
+        // on oneself or a char: a zero move only when the last move was one (a walk, a kill, a swing), as a client
+        // standing still reports it; otherwise none, so a cast that began standing still keeps its packets
+        else if (NeedsZeroMove(c.LastMoveDistance)) StandStill();
         var (id, targ) = CastTarget(st);
         Send(0x01A, 28, b =>
         {
@@ -650,8 +653,8 @@ internal static partial class Program
             C2sAction.SetSpellId(b, (uint)st.Value);
         });
         if (CastProblem(st.Value, c.MagicState != null) is { } problem) throw new InvalidOperationException(problem);
-        // a cast on oneself or a char gets no zero move (a 0x015 would change the step's packets), so one that begins
-        // with a move, after a walk, a kill or a swing, fails here rather than pin a spell the engine interrupts
+        // a cast that still begins with a move (the zero moves above did not settle it) fails here rather than pin a
+        // spell the engine interrupts
         if (MovedCastProblem(st.Value, c.MagicState.StartedMoving) is { } moved) throw new InvalidOperationException(moved);
         for (int ticks = 0; c.MagicState != null; ticks++)
         {
@@ -659,8 +662,12 @@ internal static partial class Program
             Tick(400);
         }
     }
+    // ZoneHost.Magic's MagicMovementThreshold (the C++ movementThreshold): a cast whose char's last move was longer
+    // begins moving (m_startedMoving) and is interrupted at its end
+    internal const float CastMoveThreshold = 0.3f;
+    internal static bool NeedsZeroMove(float lastMoveDistance) => lastMoveDistance > CastMoveThreshold;
     internal static string MovedCastProblem(int spell, bool startedMoving) => !startedMoving ? null
-        : $"cast {spell}: it begins with a move and is interrupted at its end; tick or stand still before the cast";
+        : $"cast {spell}: it begins with a move and is interrupted at its end (the zero move did not land: a pending position update?)";
     internal static string CastProblem(int spell, bool casting) => casting ? null
         : $"cast {spell}: the char is not casting after the 0x01A (MP, level, range, recast, target?)";
 
@@ -1220,6 +1227,17 @@ internal static partial class Program
             BitConverter.GetBytes(m.Y).CopyTo(b, C2sPos.OffZ);
             BitConverter.GetBytes(m.Z).CopyTo(b, C2sPos.OffY);
             b[C2sPos.OffDir] = 0;
+        });
+    // the char where it stands, facing as it faces, its move flag as it is: a client's GP_CLI_COMMAND_POS with no move
+    private static void StandStill() =>
+        Send(0x015, 32, b =>
+        {
+            C2sPos.SetMoveFlame(b, c.Moving);
+            BitConverter.GetBytes(c.X).CopyTo(b, C2sPos.OffX);
+            BitConverter.GetBytes(c.Y).CopyTo(b, C2sPos.OffZ);
+            BitConverter.GetBytes(c.Z).CopyTo(b, C2sPos.OffY);
+            BitConverter.GetBytes(c.FaceTarget).CopyTo(b, C2sPos.OffFacetarget);
+            b[C2sPos.OffDir] = c.Rotation;
         });
     private static void SwingAt(MobEntity m)
     {

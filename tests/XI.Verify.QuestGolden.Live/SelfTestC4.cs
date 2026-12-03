@@ -62,8 +62,13 @@ internal static partial class Program
 
         Check("c4 read-back: a cast that started", null, CastProblem(1, true));
         Check("c4 read-back: a cast that began standing still", null, MovedCastProblem(1, false));
+        Check("c4 cast: a zero move after a move past the threshold only", "False/False/True",
+              $"{NeedsZeroMove(0f)}/{NeedsZeroMove(CastMoveThreshold)}/{NeedsZeroMove(CastMoveThreshold + 0.01f)}");
+        Check("c4 cast: the zero-move threshold is the engine's MagicMovementThreshold", CastMoveThreshold,
+              (float)typeof(XI.Zone.ZoneHost).GetField("MagicMovementThreshold",
+                  System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.GetValue(null)!);
         Check("c4 read-back: a cast that began with a move fails",
-              "cast 1: it begins with a move and is interrupted at its end; tick or stand still before the cast",
+              "cast 1: it begins with a move and is interrupted at its end (the zero move did not land: a pending position update?)",
               MovedCastProblem(1, true));
         Check("c4 read-back: a refused cast fails the step",
               "cast 1: the char is not casting after the 0x01A (MP, level, range, recast, target?)",

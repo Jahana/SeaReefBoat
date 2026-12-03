@@ -1248,7 +1248,7 @@ internal static partial class Program
             case "route": Route(st.Zones); break;
             case "warp": Warp(st.X, st.Y, st.Z, st.ZoneId, OptionOf(st), st.Open); break;
             // a GM !pos to the char's own spot in its own zone: a zone change out and back in
-            case "rezone": Warp(c.X, c.Y, c.Z, c.Zone, OptionOf(st), st.Open); break;
+            case "rezone": Warp(c.X, c.Y, c.Z, c.Zone, OptionOf(st), st.Open, zoningOk: true); break;
             case "walk": WalkTo(st.X, st.Y, st.Z); break;
             case "equip": Equip(InventorySlotOf(st.Value), (byte)st.Amount); break;
             case "seekeyitem": SeeKeyItem(st.Value); break;

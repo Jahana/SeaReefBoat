@@ -441,6 +441,9 @@ namespace XI.Zone
         // char -> destination zone, for the chars whose status is Disappear
         private readonly Dictionary<MapSession, ushort> zoneChanges_ = new Dictionary<MapSession, ushort>();
 
+        // the harness: the destination of a zone change requested and not yet taken by the zone tick
+        internal ushort? PendingZoneChange(MapSession s) => zoneChanges_.TryGetValue(s, out var zone) ? zone : null;
+
         // GP_SERV_COMMAND_WPOS2
         private static BasicPacket Wpos2(CharData c, byte mode)
         {
@@ -736,6 +739,9 @@ namespace XI.Zone
             CloseTrades(c);
             LeaveNominate(c);
             s.PacketList.Clear();
+            // SendDisconnect's SaveCharPosition. A char zoning is Disappear in the C++, but its forced logout still saves:
+            // the first ForceLogout is a no-op, the zone tick's second runs once Shutdown overwrote Disappear (and the
+            // leave-game path's zone change is already off zoneChanges_ when this runs)
             SavePosition(c);
             s.PacketList.AddLast(LogoutPacket.Create(LogoutState.Logout, 0));
 
@@ -800,6 +806,10 @@ namespace XI.Zone
             s.PacketList.Clear();
             // CZone::IncreaseZoneCounter, once per zone-in: an act index of its own, then the chars nearby see it
             bool entering = !s.InZone;
+            // the char is Disappear (CBaseEntity's constructor, or the zone change that brought it) until the login
+            // packets go: already for the home point dumps and the instance attach below (zone_instance's
+            // SaveCharPosition is a no-op then)
+            if (entering) c.Status = NpcEntity.StatusDisappear;
             // GP_CLI_COMMAND_LOGIN: a zone this process does not hold (another map process's; under --lazy one that
             // EnsureZoneLoaded did not load) cannot be entered; the char is meant to go to its home point, but it is in
             // no zone for the zone tick to warp it (the C++ TODO)
@@ -829,9 +839,6 @@ namespace XI.Zone
             var (zone, zoneIp, _) = Zone(c.Zone);
             if (entering)
             {
-                // the char is Disappear (CBaseEntity's constructor, or the zone change that brought it) until the
-                // login packets go
-                c.Status = NpcEntity.StatusDisappear;
                 CheckMogHouseHostOnLogin(c);
                 c.TargId = NewCharTargId(c);
                 c.SpawnPcList.Clear();
@@ -948,8 +955,18 @@ namespace XI.Zone
             }
         }
 
-        // charutils::SaveCharPosition
+        // charutils::SaveCharPosition: a no-op for a char whose status is Disappear (from the 0x00A's zone-in to its
+        // login packets: the login's own save, an instance whose load failed). The C++ char is also Disappear while a
+        // zone change is in flight; here that is zoneChanges_ or a session out of its zone, which the callers test
+        // (OnCharTimeout, the sub-map change; Logout saves, as the C++ forced logout does in the end)
         public void SavePosition(CharData c)
+        {
+            if (c.Status == NpcEntity.StatusDisappear) return;
+            WritePosition(c);
+        }
+
+        // the position row as it stands (persist::flush's batch, PersistBatch::add: no status check)
+        private void WritePosition(CharData c)
         {
             // newer than a persist sweep batch still on its way to the database (ZoneHost.StatusEffects WriteBatch)
             lock (persistLock_)
@@ -1015,7 +1032,9 @@ namespace XI.Zone
             ClearActionQueues(c);
             ReleaseListeners(c);
             ResetEntityData(c, destroyed: true);
-            SavePosition(c);
+            // cleanupSessions: the position only for a char still on this process, logging out or simply gone
+            // (shuttingDown 0 or 1), and SaveCharPosition skips a char zoning (Disappear in the C++)
+            if (!otherMap && s.ShuttingDown is 0 or 1 && !zoneChanges_.ContainsKey(s)) SavePosition(c);
             // persist::flush on the way out, unless the char went on to another map server that now owns it
             if (!otherMap) SaveStatusEffects(c, true);
             SaveOnZoneOut(c);

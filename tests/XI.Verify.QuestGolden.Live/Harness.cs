@@ -1025,8 +1025,16 @@ internal static partial class Program
     }
     // a GM !pos: the char set down at the place, in another zone through the tick that zones it and the next login (the
     // numbers written invariantly: Lua reads 1.5, never 1,5)
-    private static void Warp(float x, float y, float z, ushort zoneId, uint option = 0, bool open = false)
+    private static void Warp(float x, float y, float z, ushort zoneId, uint option = 0, bool open = false, bool zoningOk = false)
     {
+        // a char zoning is Disappear: once the zone tick took it out the logout keeps the position SendToZone wrote, so
+        // the warp is lost; with the change still pending setPos sets the position but keeps the destination, so a warp
+        // to another zone lands in the wrong one. A rezone is the char's own position: a zoning char's rezone is its
+        // login wherever the change takes it (zoningOk)
+        if (!zoningOk && s != null && !s.InZone)
+            throw new InvalidOperationException($"warp: the char is out of its zone (zoned out to {c.Destination}, or put out to its home point): the warp would be lost; log in first");
+        if (!zoningOk && s != null && zone.PendingZoneChange(s) is ushort pending && pending != zoneId)
+            throw new InvalidOperationException($"warp: the char is zoning to zone {pending}, not {zoneId}: the warp would land there; tick and log in first");
         Lua(string.Format(CultureInfo.InvariantCulture, "player:setPos({0}, {1}, {2}, 0, {3})", x, y, z, zoneId));
         Tick(400);
         Login(option, open);

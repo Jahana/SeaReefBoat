@@ -2,7 +2,8 @@
 # containers (the trace order line: Mission[4][39] first, Embers of His Past [6][48] x4, Saga of the Skyserpent
 # [6][43], The Prince and the Hopper [6][67], then this quest last). Embers at Prog 2 (zone-in 17, then 510 once its
 # finish moved Prog on), Saga at Prog 1 (12, twice), Unraveling Reason current with status 1 (11, then 21, 22 as the
-# status advances); each char zones in twice.
+# status advances: their finishes set the char down in Wajaom again, so its zone-ins after the first come from
+# Wajaom itself); the others zone in twice from Whitegate.
 lists WajaomWoodlands/onZoneIn/1 WajaomWoodlands/onEventFinish/510
 char zone=AhtUrhganWhitegate pos=23.257,0,21.532 job=WAR lvl=75
 char bob zone=AhtUrhganWhitegate pos=23.257,0,21.532 job=WAR lvl=75
@@ -31,9 +32,11 @@ bob: finish-if-event
 bob: warp 23.257,0,23 AhtUrhganWhitegate
 carl: login
 carl: missionstatus Toau 1
-carl: warp 610.542,-28.547,356.247 WajaomWoodlands open
-carl: finish-if-event
-carl: warp 23.257,0,23 AhtUrhganWhitegate
-carl: warp 610.542,-28.547,356.247 WajaomWoodlands open
-carl: finish-if-event
+carl: warp 610.542,-28.547,356.247 WajaomWoodlands open # from Whitegate, status 1: 11, left open
+carl: finish-if-event                   # status 2, set down in Wajaom again
+tick 400                                # that zone change
+carl: login open                        # its zone-in, status 2: 21, left open
+carl: finish-if-event                   # status 3, set down again
+tick 400
+carl: login                             # its zone-in, status 3: 22, finished: the mission completes
 carl: warp 23.257,0,23 AhtUrhganWhitegate

@@ -437,7 +437,7 @@ namespace XI.Zone
             AddToBatch(batch, c, logout);
             lock (persistLock_)
             {
-                if (batch.Positions.Count > 0) SavePosition(c);
+                if (batch.Positions.Count > 0) WritePosition(c);
                 foreach (var (id, rows) in batch.Effects)
                 {
                     WriteEffects(id, rows);

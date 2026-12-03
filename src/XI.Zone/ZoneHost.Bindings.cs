@@ -896,9 +896,10 @@ namespace XI.Zone
             var c = (CharData)e;
             var s = SessionOf(c);
             (c.X, c.Y, c.Z, c.Rotation) = (x, y, z, rot);
-            // the char's Disappear: a zone change in flight, or a char still loading in (its 0x00A, where the zone's
-            // onZoneIn runs); a char already zoning keeps its destination, and gets no 0x05B
-            bool disappeared = c.Status == NpcEntity.StatusDisappear || s != null && zoneChanges_.ContainsKey(s);
+            // the char's Disappear: a zone change in flight (pending, or SendToZone already took the char out: its
+            // session is out of the zone until the next 0x00A loads a new char), or a char still loading in (its 0x00A,
+            // where the zone's onZoneIn runs); a char already zoning keeps its destination, and gets no 0x05B
+            bool disappeared = c.Status == NpcEntity.StatusDisappear || s != null && (zoneChanges_.ContainsKey(s) || !s.InZone);
             if (l.IsNumber(6) && disappeared) return 0;
             if (s == null) return 0;
             if (l.IsNumber(6))

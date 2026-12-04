@@ -669,8 +669,10 @@ namespace XI.Zone
             TickPets();
             TickTrusts();
             TickCombat();
-            TickBattlefields();
             TickEntityActionQueues();
+            // CZone::ZoneServer: HandleBattlefields after the whole CZoneEntities::ZoneServer pass (zone.cpp:1007), so a
+            // battlefield's final cleanup this tick comes after its mobs' timers ran (mobTick), not before
+            TickBattlefields();
             TickRoe();
             TickGardening();
             TickTreasurePools();

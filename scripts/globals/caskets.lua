@@ -304,9 +304,11 @@ local function checkRemainingAttempts(player, npc, remaining, correctNumber)
     local ID          = zones[zoneId]
     local baseMessage = ID.text.PLAYER_OBTAINS_TEMP_ITEM
 
+    -- retail: UNABLE_TO_OPEN_LOCK first, then CORRECT_NUMBER_WAS (retailtap-20261120-185713 19:27:38 Batallia,
+    -- 20:27:40 Crawlers' Nest); LSB sent them the other way round
     if remaining == 1 then
-        player:messageSpecial(baseMessage + casketInfo.messageOffset.CORRECT_NUMBER_WAS, correctNumber, 0, 0, 0, 0)
         messageChest(player, 'UNABLE_TO_OPEN_LOCK', 0, 0, 0, 0, npc)
+        player:messageSpecial(baseMessage + casketInfo.messageOffset.CORRECT_NUMBER_WAS, correctNumber, 0, 0, 0, 0)
         removeChest(npc)
     end
 end
@@ -862,10 +864,18 @@ xi.caskets.onEventFinish = function(player, csid, option, npc)
                 else
                     local isGreater = inputNumber > correctNumber and 1 or 0
 
-                    player:messageSpecial(baseMessage + casketInfo.messageOffset.HUNCH_GREATER_LESS, inputNumber, isGreater, 0, 0, 0)
+                    -- retail gives no hunch on the last attempt, only the failure (checkRemainingAttempts)
+                    if remainingAttempts ~= 1 then
+                        player:messageSpecial(baseMessage + casketInfo.messageOffset.HUNCH_GREATER_LESS, inputNumber, isGreater, 0, 0, 0)
+                    end
+
                     chestObj:setLocalVar('[caskets]FAILED_ATEMPTS', failedAtempts + 1)
                     checkRemainingAttempts(player, chestObj, remainingAttempts, correctNumber)
                 end
+            else
+                -- the entry cancelled (9999) or out of range: retail answers NO_COMBINATION from the casket (0x036, no
+                -- name, type 6) and uses no attempt (retailtap-20261120-185713 19:03:11 Batallia); LSB said nothing
+                player:messageText(chestObj, baseMessage + casketInfo.messageOffset.NO_COMBINATION, false, 6)
             end
         end
 

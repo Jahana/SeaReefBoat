@@ -305,6 +305,35 @@ internal static class Program
         Settle(2500);
         Check("empty: gone", "2", chest.Status);
 
+        Console.WriteLine("a locked chest: a cancelled entry, then a wrong number on the last attempt (retail)");
+        Kill();
+        Lua($@"local npc = GetNPCByID({chest.Id})
+              npc:setLocalVar('[caskets]LOCKED', 1) npc:setLocalVar('[caskets]LOOT_TYPE', 2) npc:setLocalVar('[caskets]ITEMS_SET', 1)
+              npc:setLocalVar('[caskets]CORRECT_NUM', 42) npc:setLocalVar('[caskets]ATTEMPTS', 5) npc:setLocalVar('[caskets]FAILED_ATEMPTS', 4)
+              npc:setLocalVar('[caskets]ITEM1', {ring}) npc:setLocalVar('[caskets]ITEM2', 0) npc:setLocalVar('[caskets]ITEM3', 0)
+              npc:setLocalVar('[caskets]ITEM4', 0)");
+        Talk();
+        Check("the locked cs (1002) with 1 attempt left", "1002:1", Event());
+        s.PacketList.Clear();
+        EventEnd(1002, 9999u << 16 | 0x0101);
+        var talk = Of(0x036);
+        Check("the entry cancelled (9999): NO_COMBINATION from the casket (0x036, 0x8000 no name, type 6), no attempt used",
+              $"{chest.Id}/{chest.TargId}/{(TempMsg + 6) | 0x8000}/6/4",
+              talk.Count == 0 ? "none" : $"{BitConverter.ToUInt32(talk[0].Buffer, 4)}/{BitConverter.ToUInt16(talk[0].Buffer, 8)}/" +
+              $"{BitConverter.ToUInt16(talk[0].Buffer, 10)}/" +
+              $"{talk[0].Buffer[12]}/{V("FAILED_ATEMPTS")}");
+        Talk();
+        Check("still 1 attempt left", "1002:1", Event());
+        s.PacketList.Clear();
+        EventEnd(1002, 90u << 16 | 1);
+        var failOrder = new List<BasicPacket>(s.PacketList).FindAll(p => Opcode(p) is 0x027 or 0x02A)
+            .ConvertAll(p => Opcode(p) == 0x027 ? $"027:{BitConverter.ToUInt16(p.Buffer, 10) & 0x7FFF}" :
+                                                  $"02A:{BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF}:{BitConverter.ToUInt32(p.Buffer, 8)}");
+        Check("90 on the last attempt: no hunch; UNABLE_TO_OPEN_LOCK, then CORRECT_NUMBER_WAS 42",
+              $"027:{TempMsg + 8} 02A:{TempMsg + 9}:42", string.Join(" ", failOrder));
+        Settle(2500);
+        Check("the chest is gone", "2", chest.Status);
+
         Console.WriteLine("someone else's chest, and the 3 minute despawn");
         Kill();
         Lua($"GetNPCByID({chest.Id}):setLocalVar('[caskets]PARTYID', 1)");

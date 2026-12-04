@@ -25,9 +25,9 @@ namespace XI.Zone
     // getTraverserEpoch / setTraverserEpoch, addGearSetMod / clearGearSetMods.
     // Not ported: m_isPCHidden (the HideFlag of the char packets: an OnZoneIn cutscene does not hide the char from the
     // others), ReportErrorToPlayer (errors go to the log only),
-    // the isTestServer switch that leaves the trigger-area timer out (there is no such config here),
-    // CLuaZone::reloadNavmesh / rebuildNavmesh (the navmesh builder is not ported;
-    // getBattlefieldByInitiator and insertDynamicEntity are in ZoneHost.Battlefield.cs / DynamicEntities.cs). The mog
+    // the isTestServer switch that leaves the trigger-area timer out (there is no such config here).
+    // CLuaZone::reloadNavmesh / rebuildNavmesh are CZone::RebuildNavMesh (ZoneHost.NavMesh.cs);
+    // getBattlefieldByInitiator and insertDynamicEntity are in ZoneHost.Battlefield.cs / DynamicEntities.cs. The mog
     // house enter / leave runs through the cities' onZoneIn (xi.moghouse.onMoghouseZoneEvent; getMoghouseFlag /
     // setMoghouseFlag / getPreviousZoneLineID / findItem are in ZoneHost.ZoneLuaGaps.cs).
     // CZone::CharZoneOut's other steps keep their own ports (the seal timer and moduleutils are not ported, the level
@@ -69,6 +69,65 @@ namespace XI.Zone
         }
 
         private ZoneLuaCharState ZoneLuaChar(CharData c) => zoneLuaChars_.GetValue(c, _ => new ZoneLuaCharState());
+
+        // CLuaZone::rebuildNavmesh's NavMeshConfig from the table at idx
+        private static NavMeshConfig ZoneLuaNavMeshConfig(LuaState l, int idx)
+        {
+            var c = new NavMeshConfig();
+            if (!l.IsTable(idx)) return c;
+            float F(string key, float def) => (float)FieldNumber(l, idx, key, def);
+            int I(string key, int def) => (int)FieldNumber(l, idx, key, def);
+            c.CellSize = F("cellSize", c.CellSize);
+            c.CellHeight = F("cellHeight", c.CellHeight);
+            c.WalkableSlopeAngle = F("walkableSlopeAngle", c.WalkableSlopeAngle);
+            c.AgentHeight = F("agentHeight", c.AgentHeight);
+            c.AgentRadius = F("agentRadius", c.AgentRadius);
+            c.AgentMaxClimb = F("agentMaxClimb", c.AgentMaxClimb);
+            c.MaxEdgeLen = F("maxEdgeLen", c.MaxEdgeLen);
+            c.MaxSimplificationError = F("maxSimplificationError", c.MaxSimplificationError);
+            c.MinRegionArea = I("minRegionArea", c.MinRegionArea);
+            c.MergeRegionArea = I("mergeRegionArea", c.MergeRegionArea);
+            c.MaxVertsPerPoly = I("maxVertsPerPoly", c.MaxVertsPerPoly);
+            c.DetailSampleDist = F("detailSampleDist", c.DetailSampleDist);
+            c.DetailSampleMaxError = F("detailSampleMaxError", c.DetailSampleMaxError);
+            c.TileSize = I("tileSize", c.TileSize);
+            c.FilterLowHangingObstacles = FieldBoolOr(l, idx, "filterLowHangingObstacles", c.FilterLowHangingObstacles);
+            c.FilterLedgeSpans = FieldBoolOr(l, idx, "filterLedgeSpans", c.FilterLedgeSpans);
+            c.FilterWalkableLowHeightSpans = FieldBoolOr(l, idx, "filterWalkableLowHeightSpans", c.FilterWalkableLowHeightSpans);
+            c.GenerateOffMeshLinks = FieldBoolOr(l, idx, "generateOffMeshLinks", c.GenerateOffMeshLinks);
+            c.OffMeshMaxDrop = F("offMeshMaxDrop", c.OffMeshMaxDrop);
+            c.OffMeshHorizReach = F("offMeshHorizReach", c.OffMeshHorizReach);
+
+            // ySkipPlanes: each value; skipSpheres: each {x, y, z, radius} (0 for a missing one)
+            l.GetField(idx, "ySkipPlanes");
+            if (l.IsTable(-1))
+            {
+                l.PushNil();
+                while (l.Next(-2))
+                {
+                    c.YSkipPlanes.Add((float)l.ToNumber(-1));
+                    l.Pop(1);
+                }
+            }
+            l.Pop(1);
+            l.GetField(idx, "skipSpheres");
+            if (l.IsTable(-1))
+            {
+                l.PushNil();
+                while (l.Next(-2))
+                {
+                    if (l.IsTable(-1))
+                        c.SkipSpheres.Add(new NavMeshSkipSphere
+                        {
+                            X = (float)FieldNumber(l, -1, "x", 0), Y = (float)FieldNumber(l, -1, "y", 0),
+                            Z = (float)FieldNumber(l, -1, "z", 0), Radius = (float)FieldNumber(l, -1, "radius", 0),
+                        });
+                    l.Pop(1);
+                }
+            }
+            l.Pop(1);
+            return c;
+        }
 
         // CZone::m_triggerAreaList, for the verify suites
         public IReadOnlyList<TriggerArea> TriggerAreasOf(ushort zoneId)
@@ -477,6 +536,19 @@ namespace XI.Zone
                 var nav = NavMeshOf(Self(l).Id);
                 bool valid = nav == null || nav.ValidPosition((float)FieldNumber(l, 2, "x", 0), (float)FieldNumber(l, 2, "y", 0), (float)FieldNumber(l, 2, "z", 0));
                 return Ret(l, valid);
+            };
+            // CLuaZone::reloadNavmesh: CZone::RebuildNavMesh with the default config (the GM !reloadnavmesh)
+            m["reloadNavmesh"] = l =>
+            {
+                RebuildNavMesh(Self(l).Id, new NavMeshConfig());
+                return 0;
+            };
+            // CLuaZone::rebuildNavmesh(table): the table's knobs over the default config (sol's get_or: a field that is
+            // not a number or a boolean keeps the default), its ySkipPlanes and skipSpheres added (the GM !rebuildnavmesh)
+            m["rebuildNavmesh"] = l =>
+            {
+                RebuildNavMesh(Self(l).Id, ZoneLuaNavMeshConfig(l, 2));
+                return 0;
             };
             // CLuaZone::getTerrainType / getFloorId(position): the collision mesh under the point (None / 0 without one)
             m["getTerrainType"] = l => Ret(l, (int)(XiMeshOf(Self(l).Id)?.GetTerrainAt((float)FieldNumber(l, 2, "x", 0),

@@ -104,6 +104,18 @@ namespace XI.Zone
         public int BlockCount => blocks_.Count;
         public int PlacementCount => placements_.Count;
 
+        // blocks() / placements() / entries() / cells(), for the NavMeshBuilder: a cell's (offset, count) run of entries,
+        // an entry's (block, placement), a block's local vertices, indices and per-triangle metas, a placement's 3x3
+        // column-major rotation and translation
+        internal int CellCount => cells_.Length;
+        internal (int Offset, int Count) CellAt(int cell) => cells_[cell];
+        internal (ushort Block, ushort Placement) EntryAt(int entry) => entries_[entry];
+        internal float[] BlockVertices(int block) => blocks_[block].Vertices;
+        internal ushort[] BlockIndices(int block) => blocks_[block].Indices;
+        internal byte[] BlockMetas(int block) => blocks_[block].Metas;
+        internal float[] PlacementRotation(int placement) => placements_[placement].Rotation;
+        internal float[] PlacementTranslation(int placement) => placements_[placement].Translation;
+
         // XiMeshImpl(filename): throws when the file cannot be read or parsed
         public static XiMesh Load(string filename)
         {

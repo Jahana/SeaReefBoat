@@ -18,8 +18,7 @@ namespace XI.Zone
     // navmesh/detour_navmesh.cpp: a zone's navmesh/<name>.nav (the MSET set of Detour tiles, 32-bit poly refs) and
     // the queries the pathfinder, roam regions and scripts run on it, through DotRecast (the C# port of the same
     // recastnavigation Detour). Detour is right-handed Y-up and FFXI left-handed, so Y and Z flip on the way in and
-    // out. Not ported: the NavMeshBuilder (baking a mesh from the zone's collision mesh when no file exists, save,
-    // installNavMesh, rebuildNavmesh): a zone without a file has no navmesh and the pathfinder walks straight lines.
+    // out. A mesh baked from the zone's collision mesh (NavMeshBuilder) is installed and saved here as the C++ does.
     public sealed class DetourNavMesh
     {
         private const int NavmeshSetMagic = 'M' << 24 | 'S' << 16 | 'E' << 8 | 'T'; // 'MSET'
@@ -76,6 +75,165 @@ namespace XI.Zone
                 log?.Invoke($"DetourNavMesh::load Could not initialize detour for ({filename}): {e.Message}");
                 return null;
             }
+        }
+
+        // installNavMesh: a freshly baked mesh, its query made and its links flagged (null when there is none)
+        public static DetourNavMesh Install(DtNavMesh navMesh, ushort zoneId, Action<string> log) =>
+            navMesh == null ? null : new DetourNavMesh(zoneId, navMesh, log);
+
+        // save: the MSET set as the C++ writes it (32-bit refs, RECASTNAVIGATION_DT_POLYREF64 off): the header and the
+        // mesh params, then each tile in slot order, its ref and size, then its data as Detour lays it out in memory,
+        // the live links and the poly flags (the disabled and jump bits) with it. False when it cannot be written.
+        public bool Save(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return false;
+            try
+            {
+                var p = navMesh_.GetParams();
+                int tileBits = DtUtils.Ilog2(DtUtils.NextPow2(p.maxTiles));
+                int polyBits = DtUtils.Ilog2(DtUtils.NextPow2(p.maxPolys));
+                var tiles = new List<(uint Ref, byte[] Data)>();
+                for (int i = 0; i < navMesh_.GetMaxTiles(); i++)
+                {
+                    var tile = navMesh_.GetTile(i);
+                    if (tile?.data?.header == null) continue;
+                    tiles.Add((To32BitRef(navMesh_.GetTileRef(tile), tileBits, polyBits), TileData(tile, tileBits, polyBits)));
+                }
+
+                using var stream = File.Create(path);
+                using var w = new BinaryWriter(stream);
+                w.Write(NavmeshSetMagic);
+                w.Write(NavmeshSetVersion);
+                w.Write(tiles.Count);
+                w.Write(p.orig.X);
+                w.Write(p.orig.Y);
+                w.Write(p.orig.Z);
+                w.Write(p.tileWidth);
+                w.Write(p.tileHeight);
+                w.Write(p.maxTiles);
+                w.Write(p.maxPolys);
+                foreach (var (tileRef, data) in tiles)
+                {
+                    w.Write(tileRef);
+                    w.Write(data.Length);
+                    w.Write(data);
+                }
+                return true;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                log_($"DetourNavMesh::save: Could not open file for writing ({path}): {e.Message}");
+                return false;
+            }
+        }
+
+        // dtNavMesh::encodePolyId with 32-bit refs: the salt over the tile index over the poly index
+        private static uint To32BitRef(long polyRef, int tileBits, int polyBits)
+        {
+            if (polyRef == 0) return 0;
+            DtDetour.DecodePolyId(polyRef, out int salt, out int it, out int ip);
+            int saltBits = Math.Min(31, 32 - tileBits - polyBits);
+            return (uint)(salt & ((1 << saltBits) - 1)) << (polyBits + tileBits) | (uint)it << polyBits | (uint)ip;
+        }
+
+        // a tile's data as dtCreateNavMeshData lays it out (every section 4-aligned already): the header, verts, polys,
+        // links, detail meshes, detail verts, detail tris, BV tree, off-mesh connections
+        private static byte[] TileData(DtMeshTile tile, int tileBits, int polyBits)
+        {
+            var d = tile.data;
+            var h = d.header;
+            using var ms = new MemoryStream();
+            using var w = new BinaryWriter(ms);
+            w.Write(h.magic);
+            w.Write(h.version);
+            w.Write(h.x);
+            w.Write(h.y);
+            w.Write(h.layer);
+            w.Write(h.userId);
+            w.Write(h.polyCount);
+            w.Write(h.vertCount);
+            w.Write(h.maxLinkCount);
+            w.Write(h.detailMeshCount);
+            w.Write(h.detailVertCount);
+            w.Write(h.detailTriCount);
+            w.Write(h.bvNodeCount);
+            w.Write(h.offMeshConCount);
+            w.Write(h.offMeshBase);
+            w.Write(h.walkableHeight);
+            w.Write(h.walkableRadius);
+            w.Write(h.walkableClimb);
+            w.Write(h.bmin.X);
+            w.Write(h.bmin.Y);
+            w.Write(h.bmin.Z);
+            w.Write(h.bmax.X);
+            w.Write(h.bmax.Y);
+            w.Write(h.bmax.Z);
+            w.Write(h.bvQuantFactor);
+            for (int i = 0; i < h.vertCount * 3; i++) w.Write(d.verts[i]);
+            // dtPoly: firstLink, verts[6], neis[6], flags, vertCount, areaAndtype
+            for (int i = 0; i < h.polyCount; i++)
+            {
+                var poly = d.polys[i];
+                w.Write(poly.firstLink);
+                for (int j = 0; j < DtDetour.DT_VERTS_PER_POLYGON; j++) w.Write((ushort)poly.verts[j]);
+                for (int j = 0; j < DtDetour.DT_VERTS_PER_POLYGON; j++) w.Write((ushort)poly.neis[j]);
+                w.Write((ushort)poly.flags);
+                w.Write((byte)poly.vertCount);
+                w.Write((byte)poly.areaAndtype);
+            }
+            // dtLink: ref, next, edge, side, bmin, bmax
+            for (int i = 0; i < h.maxLinkCount; i++)
+            {
+                var link = tile.links[i];
+                w.Write(To32BitRef(link.refs, tileBits, polyBits));
+                w.Write(link.next);
+                w.Write(link.edge);
+                w.Write(link.side);
+                w.Write(link.bmin);
+                w.Write(link.bmax);
+            }
+            // dtPolyDetail: vertBase, triBase, vertCount, triCount, 2 bytes of padding
+            for (int i = 0; i < h.detailMeshCount; i++)
+            {
+                var dm = d.detailMeshes[i];
+                w.Write(dm.vertBase);
+                w.Write(dm.triBase);
+                w.Write(dm.vertCount);
+                w.Write(dm.triCount);
+                w.Write((ushort)0);
+            }
+            for (int i = 0; i < h.detailVertCount * 3; i++) w.Write(d.detailVerts[i]);
+            for (int i = 0; i < h.detailTriCount * 4; i++) w.Write((byte)d.detailTris[i]);
+            // dtBVNode: bmin[3], bmax[3] (unsigned short), i
+            for (int i = 0; i < h.bvNodeCount; i++)
+            {
+                var node = d.bvTree[i];
+                w.Write((ushort)node.bmin.X);
+                w.Write((ushort)node.bmin.Y);
+                w.Write((ushort)node.bmin.Z);
+                w.Write((ushort)node.bmax.X);
+                w.Write((ushort)node.bmax.Y);
+                w.Write((ushort)node.bmax.Z);
+                w.Write(node.i);
+            }
+            // dtOffMeshConnection: pos[6], rad, poly, flags, side, userId
+            for (int i = 0; i < h.offMeshConCount; i++)
+            {
+                var con = d.offMeshCons[i];
+                for (int j = 0; j < 2; j++)
+                {
+                    w.Write(con.pos[j].X);
+                    w.Write(con.pos[j].Y);
+                    w.Write(con.pos[j].Z);
+                }
+                w.Write(con.rad);
+                w.Write((ushort)con.poly);
+                w.Write((byte)con.flags);
+                w.Write((byte)con.side);
+                w.Write(con.userId);
+            }
+            w.Flush();
+            return ms.ToArray();
         }
 
         // toDetour / fromDetour: Y and Z are sign-flipped between the two

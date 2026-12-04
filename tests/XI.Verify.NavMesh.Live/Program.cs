@@ -14,8 +14,9 @@ using XI.Zone;
 // findClosestValidPoint, snapToValidPosition, moveAlongSurface, findRandomPosition and findFurthestValidPoint;
 // the zone's navmesh made once, none with NavMeshDir off; a region roam on the mesh; the chase on a navmesh path
 // (IsPathDirect, ChunkCount), WarpTo, the idle mob off the mesh despawned, zone:isNavigablePoint,
-// GetFurthestValidPosition and DrawIn snapping onto the mesh. A Wild Rabbit of West Ronfaure and one WAR 75, with the
-// real MariaDB (xidb).
+// GetFurthestValidPosition and DrawIn snapping onto the mesh; zone.yaml's navmesh block, the bake (NavMeshBuilder,
+// --rebuild-navmeshes) matching the C++ xi_map's own files byte for byte, and zone:reloadNavmesh / rebuildNavmesh baking
+// on a worker. A Wild Rabbit of West Ronfaure and one WAR 75, with the real MariaDB ([port] [--db name], default xidb).
 //
 // Exit codes: 0 = all checks passed; 1 = a check failed; 3 = DB not reachable (prerequisite).
 internal static class Program
@@ -74,8 +75,11 @@ internal static class Program
     private static int Main(string[] argv)
     {
         System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
-        int dbPort = argv.Length > 0 ? int.Parse(argv[0]) : 3307;
-        var settings = new NetworkSettings { SqlHost = "127.0.0.1", SqlPort = dbPort, SqlLogin = "root", SqlPassword = "root", SqlDatabase = "xidb" };
+        // [port] [--db <name>]: the database to run on (default xidb)
+        int dbAt = Array.IndexOf(argv, "--db");
+        string dbName = dbAt >= 0 && dbAt + 1 < argv.Length ? argv[dbAt + 1] : "xidb";
+        int dbPort = argv.Length > 0 && dbAt != 0 ? int.Parse(argv[0]) : 3307;
+        var settings = new NetworkSettings { SqlHost = "127.0.0.1", SqlPort = dbPort, SqlLogin = "root", SqlPassword = "root", SqlDatabase = dbName };
         using var db = new MySqlDatabase(settings);
 
         try
@@ -126,11 +130,17 @@ internal static class Program
         string navDir = Path.GetFullPath(Path.Combine(dataDir, "..", "navmeshes"));
 
         Console.WriteLine("DetourNavMesh: loading");
-        var log = new List<string>();
-        var nav = DetourNavMesh.Load(Path.Combine(navDir, "West_Ronfaure.nav"), WestRonfaure, log.Add);
+        var logLines = new List<string>();
+        // the zone logs from the rebuild worker and the bake's tile workers too
+        void Log(string s)
+        {
+            lock (logLines) logLines.Add(s);
+        }
+        Action<string> log = Log;
+        var nav = DetourNavMesh.Load(Path.Combine(navDir, "West_Ronfaure.nav"), WestRonfaure, log);
         Check("West_Ronfaure.nav loads", true, nav != null);
-        Check("a missing file: none", true, DetourNavMesh.Load(Path.Combine(navDir, "Nowhere.nav"), 0, log.Add) == null);
-        Check("not a navmesh set (grades.yaml): none", true, DetourNavMesh.Load(Path.Combine(dataDir, "grades.yaml"), 0, log.Add) == null);
+        Check("a missing file: none", true, DetourNavMesh.Load(Path.Combine(navDir, "Nowhere.nav"), 0, log) == null);
+        Check("not a navmesh set (grades.yaml): none", true, DetourNavMesh.Load(Path.Combine(dataDir, "grades.yaml"), 0, log) == null);
 
         Console.WriteLine("DetourNavMesh: queries");
         Check("validPosition at a spawn point", true, nav.ValidPosition(A.X, A.Y + 1.2f, A.Z));
@@ -199,7 +209,7 @@ internal static class Program
         Sql(db, "INSERT IGNORE INTO char_storage(charid) VALUES (?)", BoundValue.Of(CharId));
         Sql(db, "REPLACE INTO char_look(charid, race) VALUES (?, 1)", BoundValue.Of(CharId));
 
-        var zone = new ZoneHost(db, new CharLoader(db, grades, new AbilityTable(), stats), dataDir, true, log.Add);
+        var zone = new ZoneHost(db, new CharLoader(db, grades, new AbilityTable(), stats), dataDir, true, log);
         long now = 1_000_000;
         zone.NowMs = () => now;
         zone.VanaTicksNow = () => 8000 * VanaTime.DAY + 12 * VanaTime.HOUR;
@@ -215,7 +225,7 @@ internal static class Program
                 if (queue.Count == 0) return;
             }
         }
-        using var scripts = new ScriptEngine(Path.GetDirectoryName(dataDir), log.Add, log.Add);
+        using var scripts = new ScriptEngine(Path.GetDirectoryName(dataDir), log, log);
         zone.InitScripts(scripts);
 
         var zoneNav = zone.NavMeshOf(WestRonfaure);
@@ -418,5 +428,82 @@ internal static class Program
             Lua("player:despawnPet() player:changeJob(xi.job.WAR) player:setLevel(75)");
             Tick(20);
         }
+
+        Console.WriteLine("zone.yaml's navmesh block (convertNavMesh)");
+        var flames = zone.ZoneInfoOf(CloisterOfFlames).NavMeshData;
+        Check("Cloister of Flames: skip_planes", "-60,0,60", flames == null ? "" : string.Join(",", flames.SkipPlanes));
+        var ceizak = zone.ZoneInfoOf(CeizakBattlegrounds).NavMeshData;
+        // -9932914.5 as a float (the C++ reads it into one too): the nearest is -9932914
+        Check("Ceizak Battlegrounds: skip_spheres", "-496,-6.5,-9932914,100",
+            ceizak == null || ceizak.SkipSpheres.Count != 1 ? "" : $"{ceizak.SkipSpheres[0].X},{ceizak.SkipSpheres[0].Y},{ceizak.SkipSpheres[0].Z},{ceizak.SkipSpheres[0].Radius}");
+        Check("West Ronfaure: no navmesh block", true, zone.ZoneInfoOf(WestRonfaure).NavMeshData == null);
+
+        Console.WriteLine("NavMeshBuilder: a zone baked from its collision mesh, byte for byte xi_map --rebuild-navmeshes' own file");
+        string bakeDir = Path.Combine(Path.GetTempPath(), $"xi-navbake-{Environment.ProcessId}");
+        Directory.CreateDirectory(bakeDir);
+        try
+        {
+            zone.NavMeshDir = bakeDir;
+            zone.RebuildNavMeshes = true;
+            foreach (var (id, name, sha) in Bakes)
+            {
+                // a zone loaded above has its mesh already (read from navmeshes/): asked for again, it bakes
+                zone.ZoneInfoOf(id).NavMeshLoaded = false;
+                var baked = zone.NavMeshOf(id);
+                string file = Path.Combine(bakeDir, name + ".nav");
+                Check($"{name}: baked and saved", true, baked != null && File.Exists(file));
+                Check($"{name}: the C++'s bytes", sha, File.Exists(file) ? Sha(file) : "");
+                Check($"{name}: the saved file loads", true, DetourNavMesh.Load(file, id, log) != null);
+            }
+            zone.RebuildNavMeshes = false;
+
+            Console.WriteLine("reloadNavmesh / rebuildNavmesh: baked on a worker, taken at a later tick's start, saved");
+            var westBefore = zone.NavMeshOf(WestRonfaure);
+            Lua("zone:reloadNavmesh()");
+            Check("reloadNavmesh: baking, the zone keeps its mesh meanwhile", true, zone.NavMeshRebuildPending && ReferenceEquals(westBefore, zone.NavMeshOf(WestRonfaure)));
+            WaitRebuild();
+            string westFile = Path.Combine(bakeDir, "West_Ronfaure.nav");
+            Check("reloadNavmesh: the zone's new mesh", true, zone.NavMeshOf(WestRonfaure) is { } rebuilt && !ReferenceEquals(westBefore, rebuilt));
+            Check("reloadNavmesh: saved, the C++'s bytes (the default config and the zone's overrides)", WestRonfaureSha, File.Exists(westFile) ? Sha(westFile) : "");
+            var reloaded = zone.NavMeshOf(WestRonfaure);
+            Lua("zone:rebuildNavmesh({ agentRadius = 0.5, offMeshMaxDrop = 3, ySkipPlanes = { 1000 }, skipSpheres = { { x = 0, y = 0, z = 0, radius = 1 } } })");
+            WaitRebuild();
+            Check("rebuildNavmesh(config): another mesh, saved, not the default one", true,
+                !ReferenceEquals(reloaded, zone.NavMeshOf(WestRonfaure)) && File.Exists(westFile) && Sha(westFile) != WestRonfaureSha);
+            Check("rebuildNavmesh(config): the rabbit's spawn still on it", true, zone.NavMeshOf(WestRonfaure).ValidPosition(A.X, A.Y + 1.2f, A.Z));
+        }
+        finally
+        {
+            zone.RebuildNavMeshes = false;
+            zone.NavMeshDir = navDir;
+            Directory.Delete(bakeDir, true);
+        }
+
+        void WaitRebuild()
+        {
+            var deadline = DateTime.UtcNow.AddMinutes(3);
+            while (zone.NavMeshRebuildPending && DateTime.UtcNow < deadline)
+            {
+                System.Threading.Thread.Sleep(20);
+                Tick();
+            }
+            Check("the rebuild done within 3 minutes", false, zone.NavMeshRebuildPending);
+        }
     }
+
+    private const ushort CloisterOfFlames = 207, CeizakBattlegrounds = 261;
+
+    // the SHA-256 of xi_map --rebuild-navmeshes' own files (the C++ at 7b98d2b2 on this repo's data and ximeshes,
+    // 2026-12-04): a ship with drop links and buried polys, a zone with skip_planes, one with skip_spheres
+    private static readonly (ushort Id, string Name, string Sha)[] Bakes =
+    {
+        (1, "Phanauet_Channel", "9a69a5a12fe8232d9591878ecf3e3e05e6004666dbfb6969cd74f8738f342f04"),
+        (CloisterOfFlames, "Cloister_of_Flames", "3886dc21dc841a0d1079105a7951bd8fe981dc0ee74381d212b1808d51892ced"),
+        (CeizakBattlegrounds, "Ceizak_Battlegrounds", "2c3eae3c51cb01a60745f1f64b0a001348094adf8014b2157e064ac575572272"),
+    };
+
+    private const string WestRonfaureSha = "17351ea650ccb876703ee8f7d2a69f6d889f6e5b33d4accfd50511e69964b131";
+
+    private static string Sha(string file) =>
+        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(file))).ToLowerInvariant();
 }

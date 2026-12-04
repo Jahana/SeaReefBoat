@@ -24,6 +24,9 @@
 //                                         port is also the UDP port (map.port without it)
 //   lazy=0                                (map) --lazy: a zone loads when a char logs into it or zones to it, not at
 //                                         startup; no ships (development only, as in the C++)
+//   rebuild-navmeshes=0                   (map) --rebuild-navmeshes: every zone's navmesh baked from its collision mesh
+//                                         into navmeshes/<zone>.nav (a file there is not read), then exit; with
+//                                         lazy=1 no zone is loaded, so none is baked (as in the C++)
 //   watch=0                               (map) the file watcher (luautils.cpp:578, opt-in here): a .lua file added or
 //                                         changed under scripts/, modules/ or settings/ is reloaded on the next
 //                                         2400 ms time server tick, as the C++ TryReloadFilewatchList does; an
@@ -409,6 +412,19 @@ internal static class Program
         zone.InitScripts(scripts);
         // MapEngine::do_init: the synth and synergy recipes
         zone.LoadRecipes();
+        // MapApplication: --rebuild-navmeshes (MapConfig::rebuildNavmeshes): xi_map as a tool, each zone's navmesh baked
+        // as the zone loads and saved, then MapEngine::init's exit. Under --lazy zoneutils loads no zone, so nothing is
+        // baked. The C++ exits only at the end of its init (instances, ships, OnServerStart and the expired
+        // char_vars / server_variables cleanup have run by then); here it exits before them, the bake being all a
+        // tool run is for.
+        if (get("rebuild-navmeshes", "0") != "0")
+        {
+            zone.RebuildNavMeshes = true;
+            if (!zone.LazyZones)
+                foreach (var id in zone.ZonesAssignedToThisProcess().OrderBy(id => id)) zone.NavMeshOf(id);
+            log("map: Navmeshes rebuilt, exiting...");
+            return 0;
+        }
         // luautils::Terminate's std::exit(1), once the chars are written; ForceCrash's crash()
         zone.ExitProcess = code =>
         {

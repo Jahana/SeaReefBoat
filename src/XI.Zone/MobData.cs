@@ -581,6 +581,9 @@ namespace XI.Zone
         private readonly List<(int A, int B, int C, float AreaSum)> triangles_ = new List<(int, int, int, float)>();
         private readonly float minX_, maxX_, minZ_, maxZ_;
 
+        // the region's Outer ring (the navmesh bake seeds its corners)
+        public IReadOnlyList<(float X, float Y, float Z)> OuterRing => outer_;
+
         public RoamRegion(string name, List<(float X, float Y, float Z)> outer, List<List<(float X, float Y, float Z)>> holes)
         {
             Name = name;

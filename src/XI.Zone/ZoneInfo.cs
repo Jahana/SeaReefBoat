@@ -34,6 +34,8 @@ namespace XI.Zone
         // navMesh_: navmeshes/<name>.nav, loaded on first use (ZoneHost.NavMesh.cs); null when the zone has none
         public DetourNavMesh NavMesh;
         public bool NavMeshLoaded;
+        // zone.yaml's navmesh block, the bake's overrides (ZoneHost.NavMesh.cs); null without one
+        public ZoneNavMeshData NavMeshData;
         // xiMesh_: ximeshes/<name>.ximesh, the collision mesh, loaded on first use (ZoneHost.XiMesh.cs)
         public XiMesh XiMesh;
         public bool XiMeshLoaded;
@@ -181,6 +183,7 @@ namespace XI.Zone
                 info.BattleParty = U16(music.Str("battle_party"));
             }
             if (doc.Str("tax") is string tax) info.Tax = (ushort)(float.Parse(tax, CultureInfo.InvariantCulture) * 100);
+            if (doc.MapOrNull("navmesh") is { } navMesh) info.NavMeshData = ZoneNavMeshData.Parse(navMesh);
 
             // convertZoneLines
             var lines = doc.MapOrNull("zonelines");

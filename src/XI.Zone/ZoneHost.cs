@@ -645,6 +645,8 @@ namespace XI.Zone
         // changes, the chars that left the game log out, then the battlefields
         public void Tick()
         {
+            // CZone::RebuildNavMesh's postToMainThread: a finished rebuild's mesh, before anything paths on it
+            InstallRebuiltNavMeshes();
             SnapshotHeldMobs();
             TickListeners();
             TickZoneScripts();

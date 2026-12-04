@@ -57,3 +57,6 @@ License v3.0, the same license as LandSandBoat. See `LICENSE`.
 The C# code is a port of LandSandBoat's C++ server. The Lua scripts, SQL and data files come from
 LandSandBoat and its contributors, with changes. Final Fantasy XI is a trademark of Square Enix;
 this project is not affiliated with Square Enix.
+
+`src/DotRecast` is an altered copy of DotRecast (ikpil/DotRecast) under its own zlib license: see
+`src/DotRecast/LICENSE.txt` and `src/DotRecast/README.md`.

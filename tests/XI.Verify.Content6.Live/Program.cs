@@ -490,7 +490,7 @@ internal static class Program
               $"{Ev()}/{Cur()}/{Special()}/{Of(0x052).Count}");
         uint confluence = NpcId("Undulating_Confluence");
         TalkTo("Undulating_Confluence");
-        Check("the Undulating Confluence: event 4", EvStr(confluence, 4), Ev());
+        Check("the Undulating Confluence: event 4 with the zone id in num[0] (retail)", EvStr(confluence, 4, EschaZiTah), Ev());
         EventEnd(4, 1);
         Rezone();
         Check("  option 1: xi.teleport.to(QUFIM_CONFLUENCE): Qufim Island at (-203, -20, 81)", $"{QufimIsland}/-203/-20/81",

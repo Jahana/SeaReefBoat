@@ -347,13 +347,15 @@ internal static partial class Program
         string Tp((ushort Zone, string Npc, int Csid) t, bool ghost)
         {
             var f = C3R1Fake(pu, pu);
+            f.Zone = t.Zone;
             if (ghost) f.CompletedMissions.Add($"{zil}/{nexus}");
             return C2MReply(C2MHandler(d, 0, trig, t.Zone, t.Npc), f);
         }
-        Check("c3 R1 the path untraveled: Konschtat 3, La Theine 14, Tahrongi 41 at priority 1005, option 7 " +
-              "isLionGhost (The Celestial Nexus completed: 1; not: 0)",
+        Check("c3 R1 the path untraveled: Konschtat 3, La Theine 14, Tahrongi 41 at priority 1005, option 0 the " +
+              "zone id (retail), option 7 isLionGhost (The Celestial Nexus completed: 1; not: 0)",
               string.Join("|", tps.Select(t =>
-                  $"Event({t.Csid},{{[7]=0}}):setPriority(1005)/Event({t.Csid},{{[7]=1}}):setPriority(1005)")),
+                  $"Event({t.Csid},{{[0]={t.Zone},[7]=0}}):setPriority(1005)/" +
+                  $"Event({t.Csid},{{[0]={t.Zone},[7]=1}}):setPriority(1005)")),
               string.Join("|", tps.Select(t => $"{Tp(t, false)}/{Tp(t, true)}")));
         Check("c3 R1 the path untraveled: isLionGhost reads Zilart's The Celestial Nexus (28), log 3",
               "3 28", $"{zil} {nexus}");
@@ -374,6 +376,7 @@ internal static partial class Program
         Fake G(int mission, bool ghost, int option = 0)
         {
             var f = C3R1Fake(mission, mission, 0, option);
+            f.Zone = QC.Zone.QufimIsland;
             if (ghost) f.CompletedMissions.Add($"{zil}/{nexus}");
             return f;
         }
@@ -383,9 +386,10 @@ internal static partial class Program
         string Conf(MissionScriptDefinition d, int mission, bool ghost) =>
             C2MReply(C2MHandler(d, 0, trig, QC.Zone.QufimIsland, QC.Npc.QufimIsland.UndulatingConfluence),
                      G(mission, ghost));
-        Check("c3 R1 at heaven's door: the Undulating Confluence: 63 at priority 1005, option 7 isLionGhost (0, 1); " +
-              "63's finish completes",
-              "Event(63,{[7]=0}):setPriority(1005)|Event(63,{[7]=1}):setPriority(1005)|Mission.Complete()",
+        Check("c3 R1 at heaven's door: the Undulating Confluence: 63 at priority 1005, option 0 the zone id (126, " +
+              "retail), option 7 isLionGhost (0, 1); 63's finish completes",
+              "Event(63,{[0]=126,[7]=0}):setPriority(1005)|Event(63,{[0]=126,[7]=1}):setPriority(1005)|" +
+              "Mission.Complete()",
               $"{Conf(hdDef, hd, false)}|{Conf(hdDef, hd, true)}|" +
               C2MRun(C2MHandler(hdDef, 0, fin, QC.Zone.QufimIsland, id: 63), G(hd, false, 2)));
 
@@ -411,9 +415,10 @@ internal static partial class Program
 
         int ed = QC.Mission.Rov.EddiesOfDespairI;
         var edDef = new R.EddiesOfDespairI().Compile();
-        Check("c3 R1 eddies of despair: the Undulating Confluence: 64 at priority 1005, option 7 isLionGhost (0, 1); " +
-              "64's finish teleports to ESCHA_ZITAH (64) on any option",
-              "Event(64,{[7]=0}):setPriority(1005)|Event(64,{[7]=1}):setPriority(1005)|Player.TeleportTo(64)|" +
+        Check("c3 R1 eddies of despair: the Undulating Confluence: 64 at priority 1005, option 0 the zone id (126, " +
+              "retail), option 7 isLionGhost (0, 1); 64's finish teleports to ESCHA_ZITAH (64) on any option",
+              "Event(64,{[0]=126,[7]=0}):setPriority(1005)|Event(64,{[0]=126,[7]=1}):setPriority(1005)|" +
+              "Player.TeleportTo(64)|" +
               "Player.TeleportTo(64)",
               $"{Conf(edDef, ed, false)}|{Conf(edDef, ed, true)}|" +
               $"{C2MRun(C2MHandler(edDef, 0, fin, QC.Zone.QufimIsland, id: 64), G(ed, false, 0))}|" +

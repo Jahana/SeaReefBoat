@@ -7,7 +7,8 @@
 local entity = {}
 
 entity.onTrigger = function(player, npc)
-    player:startEvent(4)
+    -- retail sends the zone id in num[0] (retailtap-20261121-184455 19:49:19: cs 4 num[0] = 288)
+    player:startEvent(4, player:getZoneID())
 end
 
 entity.onEventFinish = function(player, csid, option, npc)

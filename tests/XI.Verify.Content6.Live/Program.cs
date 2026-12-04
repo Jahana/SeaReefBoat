@@ -493,7 +493,8 @@ internal static class Program
         Check("the Undulating Confluence: event 4 with the zone id in num[0] (retail)", EvStr(confluence, 4, EschaZiTah), Ev());
         EventEnd(4, 1);
         Rezone();
-        Check("  option 1: xi.teleport.to(QUFIM_CONFLUENCE): Qufim Island at (-203, -20, 81)", $"{QufimIsland}/-203/-20/81",
+        Check("  option 1: xi.teleport.to(QUFIM_CONFLUENCE): Qufim Island at retail's (-201.964, -19.964, 75.270)",
+              $"{QufimIsland}/-202/-20/75",
               $"{c.Zone}/{c.X:F0}/{c.Y:F0}/{c.Z:F0}");
         Check("no script errors", "", string.Join(" | ", ScriptErrors()));
 

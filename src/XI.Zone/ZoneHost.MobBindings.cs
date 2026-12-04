@@ -27,6 +27,24 @@ namespace XI.Zone
             _ => 4,
         };
 
+        // CZoneEntities::ZoneServer skips the whole mobTick of a mob (the zone's mob list: no pet, no trust) whose
+        // battlefield CanCleanup (flagged for cleanup, or nobody inside): no recasts, effects or regen, TICK listeners,
+        // action queue, AI, despawn or release, nor PostTick's update; RemoveEntity (its cleanup) lets it go. The list
+        // is taken once, before any mob ticks and before HandleBattlefields: a cleanup flagged (cleanup(true)) or done
+        // during the tick holds or lets go the mobs from the next one
+        private readonly HashSet<MobEntity> heldMobs_ = new HashSet<MobEntity>(ReferenceEqualityComparer.Instance);
+
+        private void SnapshotHeldMobs()
+        {
+            heldMobs_.Clear();
+            foreach (var (info, _, _) in AllAreas())
+                foreach (var m in info.Mobs)
+                    if (m is not PetEntity && m is not TrustEntity && m.PBattlefield is { } bf && bf.CanCleanup())
+                        heldMobs_.Add(m);
+        }
+
+        private bool HeldByBattlefield(MobEntity m) => heldMobs_.Contains(m);
+
         private static ushort TickTargId(object e) => e switch
         {
             BattleEntity b => b.TargId,
@@ -60,6 +78,13 @@ namespace XI.Zone
             var seen = new HashSet<object>(ReferenceEqualityComparer.Instance);
             void Add(object e)
             {
+                // a held mob's queue waits, as does a ship's (m_TransportList, never ticked); seen: not the leftover
+                // pass's either
+                if (e is MobEntity m && HeldByBattlefield(m) || e is NpcEntity { Model: ModelType.Ship })
+                {
+                    seen.Add(e);
+                    return;
+                }
                 int area = AreaRank(e);
                 if (area >= 0 && seen.Add(e)) work.Add((area, TickKind(e), TickTargId(e), work.Count, e));
             }
@@ -283,6 +308,8 @@ namespace XI.Zone
             m["clearTimerQueue"] = l =>
             {
                 if (actionQueues_.TryGetValue(Entity(l), out var queue)) queue.ClearTimers(l);
+                // CAIContainer::ClearTimerQueue: a dead mob's pending defeat is one of its timers (see ClearTimerQueue)
+                if (Entity(l) is MobEntity dead) dead.DefeatMsgAtMs = 0;
                 return 0;
             };
             m["spawn"] = l =>

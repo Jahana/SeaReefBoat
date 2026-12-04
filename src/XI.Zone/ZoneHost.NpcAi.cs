@@ -72,6 +72,9 @@ namespace XI.Zone
                 for (int i = 0; i < npcs.Count; i++)
                 {
                     var npc = npcs[i];
+                    // InsertNPC keeps a ship (MODEL_SHIP) in m_TransportList, which ZoneServer does not tick: the
+                    // transports send its updates (ZoneHost.Transports.cs)
+                    if (npc.Model == ModelType.Ship) continue;
                     // This is only valid for dynamic entities
                     if (npc.Status == NpcEntity.StatusDisappear && npc.ReleaseTargIdOnDisappear)
                     {

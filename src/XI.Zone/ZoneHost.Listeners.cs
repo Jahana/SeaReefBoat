@@ -35,8 +35,10 @@ namespace XI.Zone
             }
             foreach (var (info, _, _) in AllAreas())
             {
-                foreach (var m in info.Mobs) Visit(m);
-                foreach (var n in info.Npcs) Visit(n);
+                foreach (var m in info.Mobs)
+                    if (!HeldByBattlefield(m)) Visit(m);
+                foreach (var n in info.Npcs)
+                    if (n.Model != ModelType.Ship) Visit(n);
                 foreach (var p in info.Pets) Visit(p);
                 foreach (var t in info.Trusts) Visit(t);
             }

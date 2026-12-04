@@ -755,8 +755,7 @@ namespace XI.Zone
                 {
                     var m = info.Mobs[i];
                     if (!m.IsSpawned) continue;
-                    // a battlefield being cleaned up holds its mobs still
-                    if (m.PBattlefield != null && m.PBattlefield.CanCleanup()) continue;
+                    if (HeldByBattlefield(m)) continue;
                     if (m.Hp == 0 && !m.IsDead) MobDie(m, now);
                     if (m.DefeatMsgAtMs != 0 && now >= m.DefeatMsgAtMs) MobDefeated(info, m, now);
                     if (m.OwnerId != 0 && !m.IsDead && m.DeclaimTimeMs != 0 && now >= m.DeclaimTimeMs + 3000 &&

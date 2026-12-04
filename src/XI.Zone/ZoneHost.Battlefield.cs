@@ -502,10 +502,13 @@ namespace XI.Zone
             return null;
         }
 
-        // CAIContainer::ClearTimerQueue: the entity's queued timers (queueTimer / timer) dropped, its actions kept
+        // CAIContainer::ClearTimerQueue: the entity's queued timers (queueTimer / timer) dropped, its actions kept. A
+        // dead mob's defeat (CMobEntity::Die's m_DropItemTime queueAction_t, checkState false: a timer) goes with them,
+        // so a mob a battlefield's cleanup removes before its drop time never runs DistributeRewards / onMobDeath
         private void ClearTimerQueue(object e)
         {
             if (actionQueues_.TryGetValue(e, out var queue)) queue.ClearTimers(lua_);
+            if (e is MobEntity m) m.DefeatMsgAtMs = 0;
         }
 
         // CBattlefield::RemoveEntity

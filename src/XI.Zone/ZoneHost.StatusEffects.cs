@@ -163,7 +163,7 @@ namespace XI.Zone
                 if (info.Spawner == null && info.Mobs.Count == 0) continue;
                 foreach (var m in info.Mobs)
                 {
-                    if (!m.IsSpawned) continue;
+                    if (!m.IsSpawned || HeldByBattlefield(m)) continue;
                     m.StatusEffects.CheckEffectsExpiry(now);
                     if (effectTick)
                     {

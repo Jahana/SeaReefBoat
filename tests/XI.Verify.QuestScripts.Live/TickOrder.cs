@@ -9,7 +9,8 @@ using XI.Zone;
 // CAIContainer::Tick (ai_container.cpp:480). Timers (entity:timer) due in the same tick run mob by mob, then NPC by
 // NPC, each list in targid order, whatever order they were queued in; the chars' timers and TICK listeners run char
 // by char in targid order; a char that zoned out (SendToZone) ticks no more; an NPC's path step comes after its own
-// timers (CAIContainer::Tick: checkAction, then FollowPath)
+// timers (CAIContainer::Tick: checkAction, then FollowPath); a ship is never ticked (InsertNPC keeps it in
+// m_TransportList, which ZoneServer does not visit)
 internal static partial class Program
 {
     private static void RunTickOrder()
@@ -18,6 +19,7 @@ internal static partial class Program
         RunTickOrderChars();
         RunTickOrderZonedOut();
         RunTickOrderNpcPath();
+        RunTickOrderShip();
     }
 
     // a timer due now on each of the entities (Lua expressions), queued in the given order; the order they ran in
@@ -203,6 +205,44 @@ internal static partial class Program
                 "local nodes = { { x = -121.512833, y = -2.000000, z = 14.492509, wait = 1000 }, " +
                 "{ x = -126.7060, z = 14.492509, wait = 1000 } } " +
                 "n:setPos(xi.path.first(nodes)) n:pathThrough(nodes, xi.path.flag.PATROL)");
+            Logout();
+            Cleanup(db, id);
+        }
+    }
+
+    // 5. a ship of Selbina (MODEL_SHIP) and a plain NPC there, a timer due now on each: only the NPC's runs, then or
+    // later (the ship's queue is never checked); a TICK listener on each: only the NPC's is heard
+    private static void RunTickOrderShip()
+    {
+        uint id = CharIds[7];
+        Cleanup(db, id);
+        Fixture(id, Zone.Selbina, 14.078f, -7.287f, -7.576f, 0);
+        Login();
+        NpcEntity ship = null;
+        try
+        {
+            ship = Here.Npcs.FirstOrDefault(n => n.Model == ModelType.Ship);
+            Check("tick order: Selbina has a ship", true, ship != null);
+            if (ship == null) return;
+            var npc = Here.Npcs.First(n => n.Status == NpcEntity.StatusNormal && n.Model == ModelType.Standard);
+            Check("  a ship's timer never runs, a plain NPC's does", "npc",
+                  TimersRun(($"GetNPCByID({ship.Id})", "ship"), ($"GetNPCByID({npc.Id})", "npc")));
+            Lua("__ei1order = {}");
+            Tick(1000);
+            Tick(1000);
+            Check("  nor later", "", Lua("report(table.concat(__ei1order, ',')) __ei1order = nil"));
+            Lua("__ei1heard = { ship = false, npc = false } " +
+                $"GetNPCByID({ship.Id}):addListener('TICK', 'EI1_SHIP', function() __ei1heard.ship = true end) " +
+                $"GetNPCByID({npc.Id}):addListener('TICK', 'EI1_SHIP', function() __ei1heard.npc = true end)");
+            Tick(1000);
+            Tick(1000);
+            Check("  a TICK listener: the NPC's heard, the ship's not (ship/npc)", "false/true",
+                  Lua("report(tostring(__ei1heard.ship) .. '/' .. tostring(__ei1heard.npc))"));
+            Lua($"GetNPCByID({npc.Id}):removeListener('EI1_SHIP')");
+        }
+        finally
+        {
+            if (ship != null) Lua($"local s = GetNPCByID({ship.Id}) s:clearTimerQueue() s:removeListener('EI1_SHIP') __ei1heard = nil");
             Logout();
             Cleanup(db, id);
         }

@@ -645,6 +645,7 @@ namespace XI.Zone
         // changes, then the chars that left the game log out
         public void Tick()
         {
+            SnapshotHeldMobs();
             TickListeners();
             TickZoneScripts();
             TickDoors();

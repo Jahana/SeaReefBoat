@@ -277,6 +277,7 @@ namespace XI.Zone
                 for (int i = 0; i < info.Mobs.Count; i++)
                 {
                     var m = info.Mobs[i];
+                    if (HeldByBattlefield(m)) continue;
                     // This is only valid for dynamic entities
                     if (m.Status == NpcEntity.StatusDisappear && m.ReleaseTargIdOnDisappear)
                     {

@@ -654,6 +654,11 @@ namespace XI.Verify.ZoneIn
                 foreach (var line in log) if (!line.StartsWith("lua: 7")) Console.WriteLine("       " + line);
                 return;
             }
+            // retail over the C++: the home point event's num[0] is 0 on retail (homepoint.lua, every home point event of
+            // the retailtap captures 2026-11-20 to 2026-11-22), where the captured C++ server sent 1
+            Check("the captured C++ home point event sent num[0] = 1", wantEventNum[8], 1);
+            wantEventNum = (byte[])wantEventNum.Clone();
+            wantEventNum[8] = 0;
             Compare("0x034 EVENTNUM", eventNum, wantEventNum);
             Check("event animation", c.Animation, 4);
 

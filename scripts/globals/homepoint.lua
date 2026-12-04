@@ -207,7 +207,9 @@ xi.homepoint.onTrigger = function(player, csid, index)
     player:setLocalVar('originIndex', index)
 
     local g1, g2, g3, g4 = unpack(player:getTeleportTable(xi.teleport.type.HOMEPOINT))
-    player:startEvent(csid, 1, g1, g2, g3, g4, player:getGil(), 4095, params)
+    -- param 1 is 0 on retail, with teleports working (every home point event in the retailtap captures of
+    -- 2026-11-20 to 2026-11-22, e.g. retailtap-20261120-185713 18:59:47 Windurst Woods cs 8702); LSB sends 1
+    player:startEvent(csid, 0, g1, g2, g3, g4, player:getGil(), 4095, params)
 end
 
 xi.homepoint.onEventUpdate = function(player, csid, option, npc)

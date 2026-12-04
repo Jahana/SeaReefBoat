@@ -86,8 +86,12 @@ xi.survivalGuide.onTrigger = function(player)
     -- Params 4, 5, 6 and 7
     local g1, g2, g3, g4 = unpack(player:getTeleportTable(xi.teleport.type.SURVIVAL))
 
-    -- Param 8
-    local expansions = 3 + 4 * xi.settings.main.ENABLE_COP + 8 * xi.settings.main.ENABLE_TOAU + 16 * xi.settings.main.ENABLE_WOTG + 2048 * xi.settings.main.ENABLE_SOA
+    -- Param 8: the login's expansion display bits (0x20 ACP, 0x40 AMK, 0x80 ASA, 0x100 / 0x200 / 0x400 the three Abyssea
+    -- add-ons); retail sends 4095 with everything enabled (every survival guide event in the retailtap captures of
+    -- 2026-11-20 to 2026-11-22, e.g. retailtap-20261120-185713 19:10:55 Eldieme); LSB leaves out bits 5-10 (2079)
+    local expansions = 3 + 4 * xi.settings.main.ENABLE_COP + 8 * xi.settings.main.ENABLE_TOAU + 16 * xi.settings.main.ENABLE_WOTG +
+        32 * xi.settings.main.ENABLE_ACP + 64 * xi.settings.main.ENABLE_AMK + 128 * xi.settings.main.ENABLE_ASA +
+        1792 * xi.settings.main.ENABLE_ABYSSEA + 2048 * xi.settings.main.ENABLE_SOA
 
     -- param 1 = Does nothing.
     -- param 2 = current area, player amount of tabs, fee reducer(s) and menu layout (region/content).

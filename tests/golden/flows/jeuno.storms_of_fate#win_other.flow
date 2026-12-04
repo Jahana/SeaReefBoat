@@ -20,7 +20,8 @@ kill BAHAMUT                            # won: battlefieldWin 896, 32001 opens
 localvar battlefieldWin 895             # a GM
 finish                                  # 32001, battlefieldWin 895: nothing (Prog 2, no key item)
 warp -611.3,1.8,693.2 RiverneSiteB01    # a GM: out of the arena
-tick 10000                              # the battlefield closes (an entry right after a win is refused)
+tick 10000                              # the battlefield closed at the warp's zone-out; the orphan kick falls due
+finish                                  # 32002: onBattlefieldKick 5 s after the zone-in (the zone-out kept the BATTLEFIELD effect, WARPDC, and the emptied battlefield closed that tick: an orphan)
 trigger Unstable_Displacement           # Prog 2: the 32000 menu
 update 32000 option=1
 finish
@@ -29,6 +30,7 @@ localvar battlefieldWin 897             # a GM
 finish                                  # 32001, battlefieldWin 897: nothing
 warp -611.3,1.8,693.2 RiverneSiteB01
 tick 10000
+finish                                  # 32002: onBattlefieldKick, as above
 trigger Unstable_Displacement
 update 32000 option=1
 finish
@@ -38,6 +40,7 @@ finish                                  # 32001, Prog 1: nothing (no key item)
 charvar Quest[3][86]Prog 2              # a GM
 warp -611.3,1.8,693.2 RiverneSiteB01
 tick 10000
+finish                                  # 32002: onBattlefieldKick, as above
 trigger Unstable_Displacement
 update 32000 option=1
 finish
@@ -47,6 +50,7 @@ finish                                  # 32001, Prog 3: nothing (no key item, P
 charvar Quest[3][86]Prog 2              # a GM
 warp -611.3,1.8,693.2 RiverneSiteB01
 tick 10000
+finish                                  # 32002: onBattlefieldKick, as above
 trigger Unstable_Displacement
 update 32000 option=1
 finish

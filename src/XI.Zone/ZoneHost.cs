@@ -642,7 +642,7 @@ namespace XI.Zone
         }
 
         // The zone tick: the effects (LEAVEGAME's ticks count down 25..5 and the sixth leaves the game), the zone
-        // changes, then the chars that left the game log out
+        // changes, the chars that left the game log out, then the battlefields
         public void Tick()
         {
             SnapshotHeldMobs();
@@ -670,9 +670,6 @@ namespace XI.Zone
             TickTrusts();
             TickCombat();
             TickEntityActionQueues();
-            // CZone::ZoneServer: HandleBattlefields after the whole CZoneEntities::ZoneServer pass (zone.cpp:1007), so a
-            // battlefield's final cleanup this tick comes after its mobs' timers ran (mobTick), not before
-            TickBattlefields();
             TickRoe();
             TickGardening();
             TickTreasurePools();
@@ -711,6 +708,12 @@ namespace XI.Zone
                 s.PacketList.Clear();
                 Logout(s, c);
             }
+
+            // CZone::ZoneServer: HandleBattlefields after the whole CZoneEntities::ZoneServer pass (zone.cpp:1007): after
+            // its mobs' timers ran (mobTick), so its final cleanup comes after them, and after the chars' zone changes,
+            // home-point warps and logouts (m_charsToChangeZone, zone_entities.cpp:2113-2174), so a char leaving an
+            // entered battlefield is out of it (removeCharFromZone's RemoveFromBattlefield) by this tick's check
+            TickBattlefields();
         }
 
         // charutils::ForceLogout (SendDisconnect) + removeCharFromZone for a shutting-down char: the client gets 0x00B,

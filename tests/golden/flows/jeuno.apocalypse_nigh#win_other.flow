@@ -50,7 +50,8 @@ p3: charvar Quest[3][89]Prog 2          # a GM, while 32001 is open
 p3: finish                              # 32001, Prog 2: nothing; the set-down
 tick 400
 p3: login                               # the zone-in at Prog 2: no event
-tick 10000                              # the first battlefields close
+tick 10000                              # the first battlefields closed at the zone-outs; the orphan kicks fall due
+finish                                  # 32002: onBattlefieldKick 5 s after the zone-in (the zone-out kept the BATTLEFIELD effect, WARPDC, and the emptied battlefield closed that tick: an orphan)
 trigger TR_Entrance                     # main, Prog 3: the 32000 menu
 update 32000 option=17                  # area 1 again
 finish
@@ -62,6 +63,7 @@ tick 400
 login                                   # the zone-in at Prog 4: 7, answered: Breaker of the Chains, set down in Al'Taieu
 tick 400
 login                                   # in Al'Taieu
+p2: finish                              # 32002: onBattlefieldKick, as above
 p2: trigger TR_Entrance                 # Prog 3: the 32000 menu
 p2: update 32000 option=18              # area 2 again
 p2: finish

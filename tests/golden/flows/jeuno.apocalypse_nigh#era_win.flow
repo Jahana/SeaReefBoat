@@ -52,7 +52,8 @@ p3: localvar battlefieldWin 1058        # a GM
 p3: finish                              # battlefieldWin 1058: nothing; the set-down
 tick 400
 p3: login
-tick 10000                              # the battlefields close
+tick 10000                              # the battlefields closed at the zone-outs; the orphan kicks fall due
+p2: finish                              # 32002: onBattlefieldKick 5 s after the zone-in (the zone-out kept the BATTLEFIELD effect, WARPDC, and the emptied battlefield closed that tick: an orphan)
 p2: trigger TR_Entrance                 # Prog 3: the 32000 menu
 p2: update 32000 option=18              # area 2 again
 p2: finish
@@ -62,6 +63,7 @@ p2: charvar Quest[3][89]Prog 2          # a GM, while 32001 is open
 p2: finish                              # the module's 32001, Prog 2: nothing; the set-down
 tick 400
 p2: login
+p3: finish                              # 32002: onBattlefieldKick, as above
 p3: trigger TR_Entrance                 # Prog 3: the 32000 menu
 p3: update 32000 option=19              # area 3 again
 p3: finish

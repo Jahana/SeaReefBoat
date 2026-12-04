@@ -345,10 +345,11 @@ end
 -----------------------------------
 -- Desc: Sets the temp items id in a local variable for the casket.
 -----------------------------------
-local function setTempItems(npc, temp1, temp2, temp3)
+local function setTempItems(npc, temp1, temp2, temp3, temp4)
     npc:setLocalVar('[caskets]TEMP1', temp1)
     npc:setLocalVar('[caskets]TEMP2', temp2)
     npc:setLocalVar('[caskets]TEMP3', temp3)
+    npc:setLocalVar('[caskets]TEMP4', temp4)
     npc:setLocalVar('[caskets]ITEMS_SET', 1)
 end
 
@@ -375,18 +376,20 @@ local function getDrops(npc, dropType, zoneId)
             end
         end
 
-        -- Get number of items in casket.
-        local randomTable = { 1, 3, 1, 2, 1, 2, 1, 1, 3, 1, 2, 1 }
+        -- Get number of items in casket. Retail temp caskets hold up to 4 (LSB: 3, from { 1, 3, 1, 2, 1, 2, 1, 1, 3, 1,
+        -- 2, 1 }); the counts are the 7 temp caskets of the retailtap captures (2026-11-14 Sauromugue 2, Jugner 2;
+        -- 11-15 Middle Delkfutt's 1; 11-20 Batallia 4; 11-21 Crawlers' Nest 1; 11-22 Xarcabard 4; 11-26 La Theine 2)
+        local randomTable = { 2, 2, 1, 4, 1, 4, 2 }
         local itemCount = utils.randomEntry(randomTable)
 
-        local temps = { 0, 0, 0 }
+        local temps = { 0, 0, 0, 0 }
 
         -- roll for items
         for i = 1, itemCount do
             temps[i] = xi.itemUtils.pickItemRandom(tempDrops)
         end
 
-        setTempItems(npc, temps[1], temps[2], temps[3])
+        setTempItems(npc, temps[1], temps[2], temps[3], temps[4])
     -----------------------------------
     -- Item drops
     -----------------------------------
@@ -455,8 +458,9 @@ local function checkTempChestIsEmpty(npc)
     local temp1 = npc:getLocalVar('[caskets]TEMP1')
     local temp2 = npc:getLocalVar('[caskets]TEMP2')
     local temp3 = npc:getLocalVar('[caskets]TEMP3')
+    local temp4 = npc:getLocalVar('[caskets]TEMP4')
 
-    if temp1 == 0 and temp2 == 0 and temp3 == 0 then
+    if temp1 == 0 and temp2 == 0 and temp3 == 0 and temp4 == 0 then
         removeChest(npc)
     end
 end
@@ -641,7 +645,8 @@ xi.caskets.onTrigger = function(player, npc)
                 getTempDrop(npc, 1),
                 getTempDrop(npc, 2),
                 getTempDrop(npc, 3),
-                0, 0, 0, 0, 0)
+                getTempDrop(npc, 4),
+                0, 0, 0, 0)
         elseif dropType == casketInfo.dropTypes.ITEM then
             player:startEvent(unlockedEvent,
                 getChestItem(npc, 1),

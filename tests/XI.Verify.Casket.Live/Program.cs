@@ -263,18 +263,28 @@ internal static class Program
         Check("closed, owned by the char's id, the mob level kept", $"1/{CharId}/{rabbit.MLvl}", $"{V("SPAWNSTATUS")}/{V("PARTYID")}/{V("MOBLVL")}");
         Check("MONSTER_CONCEALED_CHEST to the alliance in the zone", true, Special().Contains($"{TempMsg + 21}:0"));
 
-        Console.WriteLine("an unlocked chest of temporary items:");
-        int potion = Item("POTION");
+        Console.WriteLine("an unlocked chest of temporary items (retail: up to 4):");
+        int potion = Item("POTION"), hiPotion = Item("HI_POTION");
         Lua($@"local npc = GetNPCByID({chest.Id})
               npc:setLocalVar('[caskets]LOCKED', 0) npc:setLocalVar('[caskets]LOOT_TYPE', 1) npc:setLocalVar('[caskets]ITEMS_SET', 1)
-              npc:setLocalVar('[caskets]TEMP1', {potion}) npc:setLocalVar('[caskets]TEMP2', 0) npc:setLocalVar('[caskets]TEMP3', 0)");
+              npc:setLocalVar('[caskets]TEMP1', {potion}) npc:setLocalVar('[caskets]TEMP2', 0) npc:setLocalVar('[caskets]TEMP3', 0)
+              npc:setLocalVar('[caskets]TEMP4', {hiPotion})");
         Talk();
-        Check("the temp cs (1001) with the temp items", $"1001:{potion}", Event());
+        Check("the temp cs (1001) with the temp items, the 4th slot in num[3]", $"1001:{potion}/{hiPotion}",
+              $"{Event()}/{(c.IsInEvent ? c.CurrentEvent.Params.GetValueOrDefault(3) : -1)}");
         Check("the chest opens", "1/2", $"{chest.AnimationSub}/{V("SPAWNSTATUS")}");
         EventEnd(1001, 1u << 16 | 1);
         Check("the potion lands in the temporary items", "true", Has("POTION", "TEMPITEMS"));
         Check("PLAYER_OBTAINS_TEMP_ITEM by name, from the char (no sender shown)", true, Named().Contains($"{TempMsg | 0x8000}:{potion}"));
         Check("the slot emptied", "0", V("TEMP1"));
+        Settle(2500);
+        Check("the chest stays while slot 4 holds an item (no fade-out, vars kept)", "0/2/" + hiPotion,
+              $"{chest.Status}/{V("SPAWNSTATUS")}/{V("TEMP4")}");
+        Talk();
+        Check("and offers what is left", "1001:0", Event());
+        EventEnd(1001, 1u << 16 | 4);
+        Check("slot 4 taken: the hi-potion in the temporary items, the slot emptied", "true/0",
+              $"{Has("HI_POTION", "TEMPITEMS")}/{V("TEMP4")}");
         Settle(2500);
         Check("empty: the chest fades out and its vars reset", "2/0/0", $"{chest.Status}/{V("SPAWNSTATUS")}/{V("PARTYID")}");
 

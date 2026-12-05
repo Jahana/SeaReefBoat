@@ -249,7 +249,10 @@ xi.crafting.guildMasterOnTrigger = function(player, npc)
     local nextRank = player:getSkillRank(skillId) + 1
 
     -- Event parameters
-    local testItem       = GetSystemTime()                                     -- Parameter 1: Current time OR Test Item if applicable.
+    -- retail sends VanadielTime() (seconds since 2001-12-31 15:00 UTC) when no test item applies, where LSB sent the unix
+    -- time (Peshi Yohnts cs 10016, retailtap-20261115-160607 16:20:28 and retailtap-20261121-133607 13:56:45 / 13:57:15,
+    -- RD1 G6)
+    local testItem       = VanadielTime()                                      -- Parameter 1: Current time OR Test Item if applicable.
     local skillLevel     = xi.crafting.getRealSkill(player, skillId)     -- Parameter 2: Player real level on concrete craft.
     local skillCap       = xi.crafting.getCraftSkillCap(player, skillId) -- Parameter 3: Player max level on concrete craft.
     local guildsJoined   = player:getCharVar('Guild_Member')             -- Parameter 4: Bitmask with guilds joined.

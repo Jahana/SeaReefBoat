@@ -44,6 +44,7 @@ zones[xi.zone.UPPER_JEUNO] =
         YOU_OBTAIN_ITEM                  = 11204, -- You obtain <item>!
         FINBARR_TRADE_TICKET_AND_CARDS   = 11748, -- When you're ready, trade your ticket and both of the chocobo's chococards to me.
         UNLOCK_DANCER                    = 11863, -- You can now become a dancer!
+        GOBBIE_DAILY_TALLY_USED          = 13609, -- You have used <number> point[/s] of your daily tally!
     },
     mob =
     {

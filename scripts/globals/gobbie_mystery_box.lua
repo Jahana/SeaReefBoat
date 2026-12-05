@@ -200,13 +200,18 @@ local gobbieJunk =
 }
 
 -- RoE 3779 Gobbie Mystery Box (M): a special dial spin (tally points or an SP Gobbie Key) counts once its item is
--- received; retail ticks the record with the item, not with the spin's result (capture 20261130-141917)
-local function giveHeldItem(player, itemID)
+-- received; retail ticks the record with the item, not with the spin's result (capture 20261130-141917).
+-- beforeRoe (optional) sends what retail sends between the item and the record's messages
+local function giveHeldItem(player, itemID, beforeRoe)
     if not npcUtil.giveItem(player, itemID) then
         return false
     end
 
     player:setCharVar('gobbieBoxHoldingItem', 0)
+    if beforeRoe then
+        beforeRoe()
+    end
+
     if player:getCharVar('gobbieBoxSpecialHeld') == 1 then
         player:setCharVar('gobbieBoxSpecialHeld', 0)
         player:triggerRoeEvent(xi.roeTrigger.GOBBIE_SPECIAL_DIAL)
@@ -360,6 +365,18 @@ xi.gobbieMysteryBox.onEventUpdate = function(player, csid, option, events)
                     if player:getFreeSlotsCount() == 0 then
                         player:updateEvent(holdingItem, 0, 0, 1) -- inventory full, exit event
                         player:messageSpecial(zones[player:getZoneID()].text.ITEM_CANNOT_BE_OBTAINED + 2) -- generic 'Cannot obtain the item.'
+                    elseif holdingItem > 0 and dialCost then
+                        -- retail gives the item on this update: ITEM_OBTAINED, "You have used 50 points of your daily
+                        -- tally!", the RoE 3779 messages, then [item, 50]; the take (type 5) then finds nothing held
+                        -- (special dial, 22 spins: retailtap-20261122-052431 07:17:04 Lower Jeuno 10936,
+                        -- 20261120-185713 18:59:19 Windurst Woods 14316, Southern San d'Oria 15823, Upper Jeuno 13609;
+                        -- RoE order 20261130-141917 14:42:26; RD1 R3/G1). LSB gave nothing here and the item at
+                        -- type 5. The other dials are not captured and take the same path with their own cost
+                        if giveHeldItem(player, holdingItem, function()
+                            player:messageSpecial(zones[player:getZoneID()].text.GOBBIE_DAILY_TALLY_USED, holdingItem, dialCost)
+                        end) then
+                            player:updateEvent(holdingItem, dialCost)
+                        end
                     end
                 end,
 

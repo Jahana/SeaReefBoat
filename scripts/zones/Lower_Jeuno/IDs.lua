@@ -67,6 +67,7 @@ zones[xi.zone.LOWER_JEUNO] =
         ARTIFACT_HAS_BEEN_CHARGED     = 10381, -- Your artifact has been charged with <number> kinetic unit[/s]. Your current stock of kinetic units totals <number>.
         ARTIFACT_TERMINAL_VOLUME      = 10382, -- Your artifact has been charged to its terminal volume of kinetic units.
         SURPLUS_LOST_TO_AETHER        = 10383, -- A surplus of <number> kinetic unit[/s] has been lost to the aether.
+        GOBBIE_DAILY_TALLY_USED       = 10936, -- You have used <number> point[/s] of your daily tally!
     },
     mob =
     {

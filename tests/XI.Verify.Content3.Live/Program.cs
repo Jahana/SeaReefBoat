@@ -1041,14 +1041,19 @@ internal static class Program
         Check("  update 9 (the Materials dial): its item (aH 38-44 or 50, flags & 4), dial 1, 0; held as gobbieBoxHoldingItem, 10 points spent",
               $"True/{held}/1/40", $"{DbScalar(db, $"SELECT (aH IN (38,39,40,41,42,43,44,50) AND flags & 4 > 0) FROM item_basic WHERE itemid = {dial1[0]}") == "1"}/{dial1[0]}/" +
                                    $"{(dial1.Length > 1 ? dial1[1] : "")}/{Currency("daily_tally")}");
-        EventEnd(6001, 2 + 8 * 1, 1);
-        Check("  update 10 (take it?) with room: no update", "", Upds());
         ushort heldItem = ushort.Parse(held);
-        int heldBefore = InvCount(heldItem) > 0 ? (int)InvItem(heldItem).Quantity : 0;
+        int HeldCount() => c.Items.Where(i => i.Location == Container.Inventory && i.ItemId == heldItem).Sum(i => (int)i.Quantity);
+        int heldBefore = HeldCount();
+        EventEnd(6001, 2 + 8 * 1, 1);
+        // retail gives the item on this update (special dial: retailtap-20261120-185713 18:59:19, RD1 G1)
+        Check("  update 10 (take it?) with room: the item, ITEM_OBTAINED, GOBBIE_DAILY_TALLY_USED (14316) with the dial's 10 points; the holding var cleared; item, 10",
+              $"True/True/{Text(WindurstWoods, "GOBBIE_DAILY_TALLY_USED")}:{heldItem}:10/14316/0/{heldItem},10",
+              $"{HeldCount() > heldBefore}/{Special().Contains($"{Text(WindurstWoods, "ITEM_OBTAINED")}:{heldItem}")}/" +
+              $"{Special().Split(',').LastOrDefault()}/{Text(WindurstWoods, "GOBBIE_DAILY_TALLY_USED")}/{Var("gobbieBoxHoldingItem")}/{Upds()}");
+        int heldAfter = HeldCount();
         EventEnd(6001, 5 + 8 * 1, 1);
-        Check("  update 13 (take it): npcUtil.giveItem: the item, ITEM_OBTAINED; the holding var cleared; the menu again (40 points)",
-              $"True/True/0/0,0,0,0,0,0,{hideFlags},40", $"{c.Items.Where(i => i.Location == Container.Inventory && i.ItemId == heldItem).Sum(i => (int)i.Quantity) > heldBefore}/" +
-                                                        $"{Special().Contains($"{Text(WindurstWoods, "ITEM_OBTAINED")}:{heldItem}")}/{Var("gobbieBoxHoldingItem")}/{Upds()}");
+        Check("  update 13 (take it): nothing more given (nothing held), no message; the menu again (40 points)",
+              $"True//0,0,0,0,0,0,{hideFlags},40", $"{HeldCount() == heldAfter}/{Special()}/{Upds()}");
         EventEnd(6001, 1 + 8 * 6, 1);
         Check("  update 49 (the special dial, 50 points) with 40: 1, 6, 1 (not enough)", "1,6,1/40", $"{Upds()}/{Currency("daily_tally")}");
         Lua("player:setCurrency('daily_tally', 60)");
@@ -1071,6 +1076,24 @@ internal static class Program
         Check("event 6001 with the special dial used: its flag 1, 60 points", EvStr(funtrox, 6001, 1, 0, 0, 0, 0, 0, hideFlags, 60), Ev());
         EventEnd(6001, 1 + 8 * 6, 1);
         Check("  update 49 again: 1, 6, 2 (already used), nothing spent", "1,6,2/60", $"{Upds()}/{Currency("daily_tally")}");
+        EventEnd(6001, 0);
+
+        Console.WriteLine("Gobbie Mystery Box: the special dial taken in the event (retail 18:59:05-18:59:22, RD1 G1)");
+        Lua("player:setCharVar('gobbieBoxUsed', 0)");
+        Talk(funtrox);
+        Check("event 6001: the special dial free again, 60 points", EvStr(funtrox, 6001, 0, 0, 0, 0, 0, 0, hideFlags, 60), Ev());
+        EventEnd(6001, 1 + 8 * 6, 1);
+        var spin = Upds().Split(',');
+        ushort spun = ushort.Parse(spin[0]);
+        int spunBefore = c.Items.Where(i => i.Location == Container.Inventory && i.ItemId == spun).Sum(i => (int)i.Quantity);
+        EventEnd(6001, 2 + 8 * 6, 1);
+        Check("  update 50: the item, ITEM_OBTAINED, \"You have used 50 points\", then item, 50 (retail [1119, 50, ...])",
+              $"True/True/{Text(WindurstWoods, "GOBBIE_DAILY_TALLY_USED")}:{spun}:50/0/{spun},50",
+              $"{c.Items.Where(i => i.Location == Container.Inventory && i.ItemId == spun).Sum(i => (int)i.Quantity) > spunBefore}/" +
+              $"{Special().Contains($"{Text(WindurstWoods, "ITEM_OBTAINED")}:{spun}")}/{Special().Split(',').LastOrDefault()}/{Var("gobbieBoxHoldingItem")}/{Upds()}");
+        EventEnd(6001, 5 + 8 * 6, 1);
+        Check("  update 53: the menu, the special dial used, 10 points left (retail [1, 0, 0, 0, *, 0, 4480, 650])",
+              $"/1,0,0,0,0,0,{hideFlags},10", $"{Special()}/{Upds()}");
         EventEnd(6001, 0);
         Check("no script errors", "", string.Join(" | ", ScriptErrors()));
 

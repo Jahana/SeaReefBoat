@@ -462,7 +462,24 @@ internal static class Program
               Gobbie("player:setCharVar('gobbieBoxUsed', 0) xi.gobbieMysteryBox.onEventUpdate(player, events.DEFAULT, 6 * 8 + 1, events) " +
                      "player:setLocalVar('gobbieBoxKey', 9218) xi.gobbieMysteryBox.onEventUpdate(player, events.KEY_TRADE, 1, events) " +
                      "xi.gobbieMysteryBox.onEventUpdate(player, events.KEY_TRADE, 2, events)"));
-        Lua("player:setCharVar('gobbieBoxHoldingItem', 0)");
+        // retail gives the item on the type-2 update and ticks 3779 there: ITEM_OBTAINED, the daily-tally text, the
+        // record's messages (697/698), then the update (capture 20261130-141917 14:42:26; RD1 G1). Retail sends 697/698 as
+        // 0x02D where C# (as the C++) sends 0x029: booked under RD1 M0. The char stands in Port Windurst, which has no
+        // box, so the call borrows Windurst Woods' text id and puts it back
+        Lua("player:setCharVar('gobbieBoxHoldingItem', 0) player:setEminenceProgress(3779, 1)"); // under the goal of 3
+        Clear();
+        string gobbieTake = Gobbie("local pw = zones[xi.zone.PORT_WINDURST].text " +
+                                   "pw.GOBBIE_DAILY_TALLY_USED = zones[xi.zone.WINDURST_WOODS].text.GOBBIE_DAILY_TALLY_USED " +
+                                   "player:setCharVar('gobbieBoxUsed', 0) xi.gobbieMysteryBox.onEventUpdate(player, events.DEFAULT, 6 * 8 + 1, events) " +
+                                   "xi.gobbieMysteryBox.onEventUpdate(player, events.DEFAULT, 6 * 8 + 2, events) pw.GOBBIE_DAILY_TALLY_USED = nil");
+        var take = new List<BasicPacket>(s.PacketList);
+        int tallyId = int.Parse(Lua("report(zones[xi.zone.WINDURST_WOODS].text.GOBBIE_DAILY_TALLY_USED)"));
+        int tally = take.FindIndex(p => Opcode(p) == 0x02A && (BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF) == tallyId), roeMsg = take.FindIndex(p => Opcode(p) == 0x029 && BitConverter.ToUInt16(p.Buffer, 24) == 697),
+            upd = take.FindLastIndex(p => Opcode(p) == 0x05C);
+        Check("3779: the special dial taken on the type-2 update: counts; the tally text, then the record's messages, then the update",
+              "2/True/True", $"{gobbieTake}/{tally >= 0 && tally < roeMsg}/{roeMsg >= 0 && roeMsg < upd}");
+        Check("3779: ... the take (type 5) after it: nothing held, no second count", "2/0",
+              Gobbie("xi.gobbieMysteryBox.onEventUpdate(player, events.DEFAULT, 6 * 8 + 5, events)") + "/" + Lua("report(player:getCharVar('gobbieBoxHoldingItem'))"));
         Lua("player:setEminenceProgress(3779, 3)");
         string deedsBefore = Q1(db, "SELECT deeds FROM char_points WHERE charid = ?");
         Roe(0x10E, 3779);

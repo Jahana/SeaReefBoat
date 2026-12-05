@@ -721,6 +721,7 @@ namespace XI.QuestContent
             public static readonly ZoneText SINGLE_TALLY = new ZoneText(50, "SINGLE_TALLY");
             public static readonly ZoneText MASTER_FORBID = new ZoneText(50, "MASTER_FORBID");
             public static readonly ZoneText RETRIEVE_DIALOG_ID = new ZoneText(50, "RETRIEVE_DIALOG_ID");
+            public static readonly ZoneText GOBBIE_DAILY_TALLY_USED = new ZoneText(50, "GOBBIE_DAILY_TALLY_USED");
             public static readonly ZoneText COMMON_SENSE_SURVIVAL = new ZoneText(50, "COMMON_SENSE_SURVIVAL");
         }
         public static class AlZahbi
@@ -1099,6 +1100,7 @@ namespace XI.QuestContent
             public static readonly ZoneText NOT_ENOUGH_SPARKS = new ZoneText(235, "NOT_ENOUGH_SPARKS");
             public static readonly ZoneText MAX_SPARKS_LIMIT_REACHED = new ZoneText(235, "MAX_SPARKS_LIMIT_REACHED");
             public static readonly ZoneText YOU_NOW_HAVE_AMT_CURRENCY = new ZoneText(235, "YOU_NOW_HAVE_AMT_CURRENCY");
+            public static readonly ZoneText GOBBIE_DAILY_TALLY_USED = new ZoneText(235, "GOBBIE_DAILY_TALLY_USED");
             public static readonly ZoneText YOU_HAVE_JOINED_UNITY = new ZoneText(235, "YOU_HAVE_JOINED_UNITY");
             public static readonly ZoneText HAVE_ALREADY_CHANGED_UNITY = new ZoneText(235, "HAVE_ALREADY_CHANGED_UNITY");
         }
@@ -1220,6 +1222,7 @@ namespace XI.QuestContent
             public static readonly ZoneText CHOCOBO_FEEDING_STILL_EGG = new ZoneText(234, "CHOCOBO_FEEDING_STILL_EGG");
             public static readonly ZoneText CHOCOBO_FEEDING_ITEM = new ZoneText(234, "CHOCOBO_FEEDING_ITEM");
             public static readonly ZoneText COMMON_SENSE_SURVIVAL = new ZoneText(234, "COMMON_SENSE_SURVIVAL");
+            public static readonly ZoneText GOBBIE_DAILY_TALLY_USED = new ZoneText(234, "GOBBIE_DAILY_TALLY_USED");
             public static readonly ZoneText TEAR_IN_FABRIC_OF_SPACE = new ZoneText(234, "TEAR_IN_FABRIC_OF_SPACE");
             public static readonly ZoneText LINK_CONCIERGE_GOODBYE = new ZoneText(234, "LINK_CONCIERGE_GOODBYE");
             public static readonly ZoneText LINK_CONCIERGE_ONE_PER_DAY = new ZoneText(234, "LINK_CONCIERGE_ONE_PER_DAY");
@@ -4455,6 +4458,7 @@ namespace XI.QuestContent
             public static readonly ZoneText ARTIFACT_HAS_BEEN_CHARGED = new ZoneText(245, "ARTIFACT_HAS_BEEN_CHARGED");
             public static readonly ZoneText ARTIFACT_TERMINAL_VOLUME = new ZoneText(245, "ARTIFACT_TERMINAL_VOLUME");
             public static readonly ZoneText SURPLUS_LOST_TO_AETHER = new ZoneText(245, "SURPLUS_LOST_TO_AETHER");
+            public static readonly ZoneText GOBBIE_DAILY_TALLY_USED = new ZoneText(245, "GOBBIE_DAILY_TALLY_USED");
         }
         public static class LufaiseMeadows
         {
@@ -6165,6 +6169,7 @@ namespace XI.QuestContent
             public static readonly ZoneText EARNED_ALLIED_NOTES = new ZoneText(232, "EARNED_ALLIED_NOTES");
             public static readonly ZoneText OBTAINED_GUILD_POINTS = new ZoneText(232, "OBTAINED_GUILD_POINTS");
             public static readonly ZoneText MOG_HOUSE_NOT_OPEN = new ZoneText(232, "MOG_HOUSE_NOT_OPEN");
+            public static readonly ZoneText GOBBIE_DAILY_TALLY_USED = new ZoneText(232, "GOBBIE_DAILY_TALLY_USED");
             public static readonly ZoneText FRAGMENT_FAR_TOO_SMALL = new ZoneText(232, "FRAGMENT_FAR_TOO_SMALL");
             public static readonly ZoneText FRAGMENTS_MELD = new ZoneText(232, "FRAGMENTS_MELD");
             public static readonly ZoneText OBTAINED_NUM_KEYITEMS = new ZoneText(232, "OBTAINED_NUM_KEYITEMS");
@@ -7522,6 +7527,7 @@ namespace XI.QuestContent
             public static readonly ZoneText MAX_SPARKS_LIMIT_REACHED = new ZoneText(230, "MAX_SPARKS_LIMIT_REACHED");
             public static readonly ZoneText YOU_NOW_HAVE_AMT_CURRENCY = new ZoneText(230, "YOU_NOW_HAVE_AMT_CURRENCY");
             public static readonly ZoneText MAP_MARKER_TUTORIAL = new ZoneText(230, "MAP_MARKER_TUTORIAL");
+            public static readonly ZoneText GOBBIE_DAILY_TALLY_USED = new ZoneText(230, "GOBBIE_DAILY_TALLY_USED");
             public static readonly ZoneText YOU_HAVE_JOINED_UNITY = new ZoneText(230, "YOU_HAVE_JOINED_UNITY");
             public static readonly ZoneText HAVE_ALREADY_CHANGED_UNITY = new ZoneText(230, "HAVE_ALREADY_CHANGED_UNITY");
             public static readonly ZoneText TEAR_IN_FABRIC_OF_SPACE = new ZoneText(230, "TEAR_IN_FABRIC_OF_SPACE");
@@ -8404,6 +8410,7 @@ namespace XI.QuestContent
             public static readonly ZoneText YOU_OBTAIN_ITEM = new ZoneText(244, "YOU_OBTAIN_ITEM");
             public static readonly ZoneText FINBARR_TRADE_TICKET_AND_CARDS = new ZoneText(244, "FINBARR_TRADE_TICKET_AND_CARDS");
             public static readonly ZoneText UNLOCK_DANCER = new ZoneText(244, "UNLOCK_DANCER");
+            public static readonly ZoneText GOBBIE_DAILY_TALLY_USED = new ZoneText(244, "GOBBIE_DAILY_TALLY_USED");
         }
         public static class ValkurmDunes
         {
@@ -8931,6 +8938,7 @@ namespace XI.QuestContent
             public static readonly ZoneText EARNED_ALLIED_NOTES = new ZoneText(239, "EARNED_ALLIED_NOTES");
             public static readonly ZoneText OBTAINED_GUILD_POINTS = new ZoneText(239, "OBTAINED_GUILD_POINTS");
             public static readonly ZoneText MOG_HOUSE_NOT_OPEN = new ZoneText(239, "MOG_HOUSE_NOT_OPEN");
+            public static readonly ZoneText GOBBIE_DAILY_TALLY_USED = new ZoneText(239, "GOBBIE_DAILY_TALLY_USED");
             public static readonly ZoneText TEAR_IN_FABRIC_OF_SPACE = new ZoneText(239, "TEAR_IN_FABRIC_OF_SPACE");
             public static readonly ZoneText UNABLE_RACE_CHANGE = new ZoneText(239, "UNABLE_RACE_CHANGE");
             public static readonly ZoneText LINK_CONCIERGE_GOODBYE = new ZoneText(239, "LINK_CONCIERGE_GOODBYE");
@@ -9129,6 +9137,7 @@ namespace XI.QuestContent
             public static readonly ZoneText NOT_ENOUGH_SPARKS = new ZoneText(241, "NOT_ENOUGH_SPARKS");
             public static readonly ZoneText MAX_SPARKS_LIMIT_REACHED = new ZoneText(241, "MAX_SPARKS_LIMIT_REACHED");
             public static readonly ZoneText YOU_NOW_HAVE_AMT_CURRENCY = new ZoneText(241, "YOU_NOW_HAVE_AMT_CURRENCY");
+            public static readonly ZoneText GOBBIE_DAILY_TALLY_USED = new ZoneText(241, "GOBBIE_DAILY_TALLY_USED");
             public static readonly ZoneText YOU_HAVE_JOINED_UNITY = new ZoneText(241, "YOU_HAVE_JOINED_UNITY");
             public static readonly ZoneText HAVE_ALREADY_CHANGED_UNITY = new ZoneText(241, "HAVE_ALREADY_CHANGED_UNITY");
         }

@@ -99,6 +99,7 @@ zones[xi.zone.AHT_URHGAN_WHITEGATE] =
         SINGLE_TALLY                  = 13191, -- A single tally seal is proof positive of your prowess as an adventurer. You shan't be requiring another.
         MASTER_FORBID                 = 13192, -- Ah, please forgive me. My master, Sanraku, whom I respect and revere, has forbidden me from engaging in conversation, as it will disrupt my attunement with nature.
         RETRIEVE_DIALOG_ID            = 13563, -- You retrieve <item> from the porter moogle's care.
+        GOBBIE_DAILY_TALLY_USED       = 14330, -- You have used <number> point[/s] of your daily tally!
         COMMON_SENSE_SURVIVAL         = 14355, -- It appears that you have arrived at a new survival guide provided by the Adventurers' Mutual Aid Network. Common sense dictates that you should now be able to teleport here from similar tomes throughout the world.
     },
     mob =

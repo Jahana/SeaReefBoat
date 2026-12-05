@@ -2,8 +2,7 @@
 # Pashhow Marshlands [S] by the Corroded Door (the Crystal War lines of the quest's own flows, Light in the Darkness
 # accepted, the Mine Shaft Key; GMs) at Prog 4, and bob (a level 99 Warrior with no quest and no key); main invites bob,
 # bob accepts. The Corroded Door plays 3 for main; its update asks the instance's entryRequirements of bob: no key,
-# refused; xi.instance then raises at instance.lua:395 (Pashhow Marshlands [S]'s IDs have no MEMBER_NO_REQS: the step's
-# expect-error, a Lua bug kept), 3 finished on 0. Bob given the key (a GM): the door again, bob allowed; the run made:
+# refused: MEMBER_NO_REQS (7906, from the client's dialog DAT) from the door and instanceEntry 1, 3 finished on 0. Bob given the key (a GM): the door again, bob allowed; the run made:
 # bob released and played the member event 4 (1), set on the run. 3's finish on option 4 sends both in. The
 # registrations: each key taken; 4 for main only (bob has no quest), finished. GM effects keep both alive (test setup).
 # Seven Quadav killed by main: the run completes: Prog 5 for main, 10000 for both, then again each second (10000
@@ -29,7 +28,7 @@ bob: login
 invite bob
 bob: accept
 trigger Corroded_Door
-update 3 option=0 expect-error "instance.lua:395"
+update 3 option=0
 finish option=0
 bob: keyitem MineShaftKey
 trigger Corroded_Door

@@ -5299,6 +5299,7 @@ namespace XI.QuestContent
             public static readonly ZoneText FISHING_MESSAGE_OFFSET = new ZoneText(88, "FISHING_MESSAGE_OFFSET");
             public static readonly ZoneText FOUND_ITEM_WITH_EASE = new ZoneText(88, "FOUND_ITEM_WITH_EASE");
             public static readonly ZoneText MINING_IS_POSSIBLE_HERE = new ZoneText(88, "MINING_IS_POSSIBLE_HERE");
+            public static readonly ZoneText MEMBER_NO_REQS = new ZoneText(88, "MEMBER_NO_REQS");
             public static readonly ZoneText NO_WAY_PAST_BARRIER = new ZoneText(88, "NO_WAY_PAST_BARRIER");
             public static readonly ZoneText VOIDWALKER_DESPAWN = new ZoneText(88, "VOIDWALKER_DESPAWN");
             public static readonly ZoneText VOIDWALKER_NO_MOB = new ZoneText(88, "VOIDWALKER_NO_MOB");
@@ -5851,6 +5852,7 @@ namespace XI.QuestContent
             public static readonly ZoneText FOUND_ITEM_WITH_EASE = new ZoneText(90, "FOUND_ITEM_WITH_EASE");
             public static readonly ZoneText CAMPAIGN_RESULTS_TALLIED = new ZoneText(90, "CAMPAIGN_RESULTS_TALLIED");
             public static readonly ZoneText ALREADY_OBTAINED_TELE = new ZoneText(90, "ALREADY_OBTAINED_TELE");
+            public static readonly ZoneText MEMBER_NO_REQS = new ZoneText(90, "MEMBER_NO_REQS");
             public static readonly ZoneText VOIDWALKER_DESPAWN = new ZoneText(90, "VOIDWALKER_DESPAWN");
             public static readonly ZoneText VOIDWALKER_NO_MOB = new ZoneText(90, "VOIDWALKER_NO_MOB");
             public static readonly ZoneText VOIDWALKER_MOB_TOO_FAR = new ZoneText(90, "VOIDWALKER_MOB_TOO_FAR");
@@ -6589,6 +6591,7 @@ namespace XI.QuestContent
             public static readonly ZoneText LOGIN_NUMBER = new ZoneText(258, "LOGIN_NUMBER");
             public static readonly ZoneText BAYLD_OBTAINED = new ZoneText(258, "BAYLD_OBTAINED");
             public static readonly ZoneText MEMBERS_LEVELS_ARE_RESTRICTED = new ZoneText(258, "MEMBERS_LEVELS_ARE_RESTRICTED");
+            public static readonly ZoneText MEMBER_NO_REQS = new ZoneText(258, "MEMBER_NO_REQS");
             public static readonly ZoneText NOTHING_HAPPENS = new ZoneText(258, "NOTHING_HAPPENS");
             public static readonly ZoneText PERHAPS_THE_WISEST = new ZoneText(258, "PERHAPS_THE_WISEST");
             public static readonly ZoneText A_QUICK_GLANCE_REVEALS = new ZoneText(258, "A_QUICK_GLANCE_REVEALS");

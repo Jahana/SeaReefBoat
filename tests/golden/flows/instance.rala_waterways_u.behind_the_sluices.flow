@@ -3,9 +3,8 @@
 # the Waterway Facility Crank, status 2 by a GM: 361's option 1) and bob (the same mission, status 0, no crank), level
 # 99 Warriors in Rala Waterways; main invites bob, bob accepts. The Antiquated Sluice Gate's own script
 # (xi.instance.onTrigger; the instance's registryRequirements: the crank and status 2) plays 5511 (258, 8). Its update
-# (xi.instance.onEventUpdate) asks the instance's entryRequirements of bob: no crank, refused, and the refusal's
-# messageText raises (Rala Waterways' IDs have no MEMBER_NO_REQS: instance.lua:395, the step's expect-error, a Lua bug
-# of xi.instance kept); 5511 finished on option 0. Bob given the crank (a GM): the gate again, the update asks bob's
+# (xi.instance.onEventUpdate) asks the instance's entryRequirements of bob: no crank, refused: MEMBER_NO_REQS (8078,
+# from the client's dialog DAT) from the gate and instanceEntry 1; 5511 finished on option 0. Bob given the crank (a GM): the gate again, the update asks bob's
 # entryRequirements (the crank: allowed) and requests the instance; the run made, the instance's
 # onInstanceCreatedCallback (xi.instance.onInstanceCreatedCallback) releases bob and plays him the member event 258 (8),
 # sets him on the run, instanceEntry 4 for each (the 0BFs), and onInstanceCreated spawns the six. 5511's finish on
@@ -35,7 +34,7 @@ invite bob
 bob: accept
 missionstatus Soa 2
 trigger Antiquated_Sluice_Gate
-update 5511 option=0 expect-error "instance.lua:395: bad argument #3 (number expected, got nil)"
+update 5511 option=0
 finish option=0
 bob: keyitem WaterwayFacilityCrank
 trigger Antiquated_Sluice_Gate

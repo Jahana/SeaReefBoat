@@ -20,6 +20,7 @@ zones[xi.zone.NORTH_GUSTABERG_S] =
         FISHING_MESSAGE_OFFSET        = 7379, -- You can't fish here.
         FOUND_ITEM_WITH_EASE          = 7469, -- It appears your chocobo found this item with ease.
         MINING_IS_POSSIBLE_HERE       = 7569, -- Mining is possible here if you have <item>.
+        MEMBER_NO_REQS                = 7750, -- Not all of your party members meet the requirements for this objective. Unable to enter area.
         NO_WAY_PAST_BARRIER           = 7937, -- It seems there is no way past this imposing barrier...
         VOIDWALKER_DESPAWN            = 8154, -- The monster fades before your eyes, a look of disappointment on its face.
         VOIDWALKER_NO_MOB             = 8201, -- The <keyitem> quivers ever so slightly, but emits no light. There seem to be no monsters in the area.

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using XI.Common;
 using XI.Map;
 using XI.Ipc;
@@ -343,6 +344,71 @@ internal static class Program
               $"027:{TempMsg + 8} 02A:{TempMsg + 9}:42", string.Join(" ", failOrder));
         Settle(2500);
         Check("the chest is gone", "2", chest.Status);
+
+        Console.WriteLine("a locked chest: the examine hints (retail: single bounds, the digit anywhere in its window)");
+        Kill();
+        var hints = new List<string>();
+        void Hints(int answer, int hint, int tries)
+        {
+            hints.Clear();
+            Lua($@"local npc = GetNPCByID({chest.Id})
+                  npc:setLocalVar('[caskets]LOCKED', 1) npc:setLocalVar('[caskets]LOOT_TYPE', 2) npc:setLocalVar('[caskets]ITEMS_SET', 1)
+                  npc:setLocalVar('[caskets]CORRECT_NUM', {answer}) npc:setLocalVar('[caskets]ATTEMPTS', 99)
+                  npc:setLocalVar('[caskets]FAILED_ATEMPTS', 0) npc:setLocalVar('[caskets]HINTS_TABLE', {hint})
+                  npc:setLocalVar('[caskets]ITEM1', {ring}) npc:setLocalVar('[caskets]ITEM2', 0) npc:setLocalVar('[caskets]ITEM3', 0)
+                  npc:setLocalVar('[caskets]ITEM4', 0)");
+            for (int i = 0; i < tries; i++)
+            {
+                // a hint type is used once per chest (removeHint): seed it again for each examine
+                Lua($"GetNPCByID({chest.Id}):setLocalVar('[caskets]HINTS_TABLE', {hint})");
+                Talk();
+                EventEnd(1002, 258);
+                foreach (var p in Of(0x02A))
+                    hints.Add($"{(BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF) - TempMsg}:{BitConverter.ToUInt32(p.Buffer, 8)}:" +
+                              $"{BitConverter.ToUInt32(p.Buffer, 12)}:{BitConverter.ToUInt32(p.Buffer, 16)}");
+            }
+        }
+        // a range keeps both bounds in 10-99 and each bound is at most 20 away; a single bound only when the other
+        // would have left 10-99
+        bool BoundTrue(string h, int answer)
+        {
+            var f = Array.ConvertAll(h.Split(':'), int.Parse);
+            return f[0] switch
+            {
+                13 => f[1] < answer && answer < f[2] && f[1] >= 10 && f[2] <= 99 && answer - f[1] <= 20 && f[2] - answer <= 20,
+                14 => answer < f[1] && f[1] - answer <= 20 && answer <= 29,
+                15 => f[1] < answer && answer - f[1] <= 20 && answer >= 80,
+                _ => false,
+            };
+        }
+        string Forms() => string.Join(" ", hints.ConvertAll(h => h.Split(':')[0]).Distinct().OrderBy(x => x));
+        Hints(25, 7, 40);
+        Check("hint 7 on 25, 40 examines: true ranges, or less-than when the low bound would be under 10", "40/True/13 14",
+              $"{hints.Count}/{hints.TrueForAll(h => BoundTrue(h, 25))}/{Forms()}");
+        Hints(85, 7, 40);
+        Check("hint 7 on 85, 40 examines: true ranges, or greater-than when the high bound would be over 99", "40/True/13 15",
+              $"{hints.Count}/{hints.TrueForAll(h => BoundTrue(h, 85))}/{Forms()}");
+        Hints(50, 7, 30);
+        Check("hint 7 on 50: always a range (both bounds stay in 30-70)", "30/True/13",
+              $"{hints.Count}/{hints.TrueForAll(h => BoundTrue(h, 50))}/{Forms()}");
+        Hints(55, 4, 30);
+        Check("hint 4 on 55, 30 examines: SECOND_DIGIT_IS, a window of three holding 5, at every position", "30/True/3 4 5",
+              $"{hints.Count}/{hints.TrueForAll(h => h.StartsWith("17:") && h.Split(':')[1] is "3" or "4" or "5" &&
+                                                    int.Parse(h.Split(':')[2]) == int.Parse(h.Split(':')[1]) + 1 &&
+                                                    int.Parse(h.Split(':')[3]) == int.Parse(h.Split(':')[1]) + 2)}/" +
+              string.Join(" ", hints.ConvertAll(h => h.Split(':')[1]).Distinct().OrderBy(x => x)));
+        Hints(95, 3, 10);
+        Check("hint 3 on 95: FIRST_DIGIT_IS 7, 8, 9 (the window stays within 0-9)", "10/18:7:8:9",
+              $"{hints.Count}/{string.Join(" ", hints.Distinct())}");
+        Hints(15, 3, 10);
+        Check("hint 3 on 15: FIRST_DIGIT_IS 1, 2, 3 (a first digit is never 0)", "10/18:1:2:3",
+              $"{hints.Count}/{string.Join(" ", hints.Distinct())}");
+        // done: a wrong number on the last attempt despawns the chest, so the next section's Kill() reuses this slot
+        Lua($"GetNPCByID({chest.Id}):setLocalVar('[caskets]FAILED_ATEMPTS', 98)");
+        Talk();
+        EventEnd(1002, 90u << 16 | 1);
+        Settle(2500);
+        Check("the hints chest is gone", "2", chest.Status);
 
         Console.WriteLine("someone else's chest, and the 3 minute despawn");
         Kill();

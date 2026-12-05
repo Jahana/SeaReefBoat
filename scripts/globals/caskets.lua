@@ -800,22 +800,12 @@ xi.caskets.onEventFinish = function(player, csid, option, npc)
                     local splitIndex = randText - 2
                     local messageId = baseMessage + casketInfo.messageOffset.SECOND_DIGIT_IS - (splitIndex - 2)
 
-                    if splitNumbers[splitIndex] <= 6 then
-                        player:messageSpecial(messageId,
-                            splitNumbers[splitIndex],
-                            splitNumbers[splitIndex] + 1,
-                            splitNumbers[splitIndex] + 2, 0)
-                    elseif splitNumbers[splitIndex] == 9 then
-                        player:messageSpecial(messageId,
-                            splitNumbers[splitIndex] - 2,
-                            splitNumbers[splitIndex] - 1,
-                            splitNumbers[splitIndex], 0)
-                    else
-                        player:messageSpecial(messageId,
-                            splitNumbers[splitIndex] - 1,
-                            splitNumbers[splitIndex],
-                            splitNumbers[splitIndex] + 1, 0)
-                    end
+                    -- retail puts the digit anywhere in its window of three ([2,3,4] for 3, [6,7,8] for 8, [0,1,2] for 2,
+                    -- [4,5,6] for 5: retailtap-20261120-185713 to 20261122-113841, RD1 C5); LSB put it first unless
+                    -- it was 7 or more. The first digit's window starts at 1 (no combination starts with 0)
+                    local lowest = splitIndex == 1 and 1 or 0
+                    local first  = math.max(lowest, math.min(7, splitNumbers[splitIndex] - math.randomInt(0, 2)))
+                    player:messageSpecial(messageId, first, first + 1, first + 2, 0)
 
                     chestObj:setLocalVar('[caskets]FAILED_ATEMPTS', failedAtempts + 1)
                 elseif randText <= 6 then
@@ -824,21 +814,21 @@ xi.caskets.onEventFinish = function(player, csid, option, npc)
                     player:messageSpecial(baseMessage + casketInfo.messageOffset.ONE_OF_TWO_DIGITS_IS, splitNumbers[splitIndex], 0, 0, 0)
                     chestObj:setLocalVar('[caskets]FAILED_ATEMPTS', failedAtempts + 1)
                 elseif randText == 7 then
-                    local highNum = 0
-                    local lowNum  = 0
+                    -- retail draws each bound up to 20 from the combination ([36, 62] for 48, [24, 59] for 44) and
+                    -- gives a single bound when the other would leave 10-99: "less than 34" for 16, "less than 19"
+                    -- for 12, "greater than 76" for 94, "greater than 87" for 97. The captures hold 25 ranges, all
+                    -- within 11-97, and 7 single bounds, all at such answers (RD1 C4; retailtap-20261113-192151 to
+                    -- 20261127-124256). LSB only gave the range, within the tens either side
+                    local lowNum  = correctNumber - math.randomInt(1, 20)
+                    local highNum = correctNumber + math.randomInt(1, 20)
 
-                    if splitNumbers[1] == 1 then
-                        lowNum  = 10
-                        highNum = 20 + math.randomInt(1, 9)
-                    elseif splitNumbers[1] == 9 then
-                        lowNum  = 80 + math.randomInt(1, 9)
-                        highNum = 99
+                    if lowNum < 10 then
+                        player:messageSpecial(baseMessage + casketInfo.messageOffset.COMBINATION_LESS_THAN, highNum, 0, 0, 0)
+                    elseif highNum > 99 then
+                        player:messageSpecial(baseMessage + casketInfo.messageOffset.COMBINATION_GREATER_THAN, lowNum, 0, 0, 0)
                     else
-                        lowNum  = splitNumbers[1] * 10 - 10 + math.randomInt(1, 9)
-                        highNum = splitNumbers[1] * 10 + 10 + math.randomInt(1, 9)
+                        player:messageSpecial(baseMessage + casketInfo.messageOffset.COMBINATION_GREATER_LESS, lowNum, highNum, 0, 0)
                     end
-
-                    player:messageSpecial(baseMessage + casketInfo.messageOffset.COMBINATION_GREATER_LESS, lowNum, highNum, 0, 0)
                     chestObj:setLocalVar('[caskets]FAILED_ATEMPTS', failedAtempts + 1)
                 else
                     player:messageSpecial(baseMessage + casketInfo.messageOffset.UNABLE_TO_GET_HINT, 0, 0, 0, 0)

@@ -8,12 +8,12 @@
 //   updateEvent(option);
 // - 1538's finish gives rewardItems[option] (Adoulin's Refuge +1, Ygnas's Resolve +1, Arciela's Grace +1 for 1 to 3)
 //   with npcUtil.giveItem; when that answers true it completes the mission (Royal Blessings next), else it sets the
-//   Option var to 1; then it raises at its exp line; 1548's finish completes the mission when the give answers true,
+//   Option var to 1; then it gives 500 exp at EXP_RATE; 1548's finish completes the mission when the give answers true,
 //   and does nothing on false.
-// Kept as the Lua has it (Lua bugs): 1538's finish reads xi.settings.EXP_RATE, which is nil (the setting is
-// xi.settings.main.EXP_RATE), so `500 * xi.settings.EXP_RATE` raises "attempt to perform arithmetic on field
-// 'EXP_RATE' (a nil value)" after the item, the completion and the var, and no exp is ever given; ported as a throw
-// of that text at the same place (The Lightsland, 4-3-8, has the same line). An option outside 1 to 3 indexes past
+// Fixed from the Lua (2026-12-05): 1538's finish read xi.settings.EXP_RATE, which is nil (the setting is
+// xi.settings.main.EXP_RATE), so `500 * xi.settings.EXP_RATE` raised after the item, the completion and the var and
+// no exp was ever given (The Lightsland, 4-3-8, had the same line); the port gives 500 * xi.settings.main.EXP_RATE.
+// Kept as the Lua has it (Lua bugs): an option outside 1 to 3 indexes past
 // rewardItems: npcUtil.giveItem of nil gives nothing and answers true, so the mission completes with no item. The
 // completion's answer is not read.
 using XI.Quests.Authoring;
@@ -94,10 +94,10 @@ namespace XI.QuestContent.Missions.Soa
                         q.Mission.SetVar("Option", 1);
                     }
 
-                    // Experience is given after this cutscene regardless of mission complete.
-                    // (the Lua's player:addExp(500 * xi.settings.EXP_RATE) raises here: the field is nil)
-                    throw new System.InvalidOperationException(
-                        "attempt to perform arithmetic on field 'EXP_RATE' (a nil value)");
+                    // Experience is given after this cutscene regardless of mission complete. (The Lua's
+                    // `500 * xi.settings.EXP_RATE` read a nil field and raised here, so no exp was ever given:
+                    // fixed to the setting it meant, xi.settings.main.EXP_RATE.)
+                    q.Player.AddExp(RateAmount(500, q.Settings.MainNumber("EXP_RATE")));
                 })
                 .OnEventFinish(Zone.EasternAdoulin, 1548, q =>
                 {
@@ -107,5 +107,8 @@ namespace XI.QuestContent.Missions.Soa
                     }
                 });
         }
+
+        private static int RateAmount(int n, double rate) =>
+            (int)System.Math.Round(n * rate, System.MidpointRounding.AwayFromZero);
     }
 }

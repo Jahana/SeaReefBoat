@@ -4,8 +4,8 @@
 // the reads it branches on (its kind printed); each update and finish on its option, on complete's answer and on the
 // vars and key items it reads; Anagnorisis' findRewardItem on every set of necklaces; Balamor's Ruse's death handler on
 // the killer flags, the roll's bound and each part of the party loop's condition; The Charlatan's rewardItems[option]
-// on every side, with the raise at its exp line. Every handler is looked up null-safe (S5Npc, S5Find): a mutant that
-// moves one prints a [FAIL], never a throw.
+// on every side, with the exp at its end (the Lua's nil EXP_RATE raise fixed). Every handler is looked up null-safe
+// (S5Npc, S5Find): a mutant that moves one prints a [FAIL], never a throw.
 using System.Linq;
 using XI.Quests;
 using XI.Quests.Authoring;
@@ -289,21 +289,22 @@ internal static partial class Program
         {
             var f = S5F(id, option);
             f.GiveResult = gives;
+            f.MainNumbers["EXP_RATE"] = 1.125;
             return S6Run(S5Find(d, S1Fin, S6East, csid), f);
         }
-        const string raise = "threw: attempt to perform arithmetic on field 'EXP_RATE' (a nil value)";
+        const string exp = "Player.AddExp(563)"; // 500 * xi.settings.main.EXP_RATE 1.125, half away from zero
         int[] opts = { 0, 1, 2, 3, 4 };
         Check("c3 S7 charlatan: 1538's finish gives rewardItems[option] (Adoulin's Refuge +1, Ygnas's Resolve +1, " +
-              "Arciela's Grace +1 for 1 to 3, nil else: giveItem answers true), and on true completes; then raises " +
-              "at the exp line (xi.settings.EXP_RATE is nil)",
-              string.Join("|", opts.Select(o => $"{Give(o)},Mission.Complete(),{raise}")),
+              "Arciela's Grace +1 for 1 to 3, nil else: giveItem answers true), and on true completes; then gives " +
+              "500 exp at EXP_RATE (the Lua's nil xi.settings.EXP_RATE raised there: fixed)",
+              string.Join("|", opts.Select(o => $"{Give(o)},Mission.Complete(),{exp}")),
               string.Join("|", opts.Select(o => Fin(1538, o, true))));
         Check("c3 S7 charlatan: 1538's finish when the give fails (the bag full: options 1 to 3) sets Option 1, then " +
-              "raises at the exp line all the same",
-              string.Join("|", new[] { 1, 2, 3 }.Select(o => $"{Give(o)},Mission.SetVar(Option,1),{raise}")),
+              "gives the exp all the same",
+              string.Join("|", new[] { 1, 2, 3 }.Select(o => $"{Give(o)},Mission.SetVar(Option,1),{exp}")),
               string.Join("|", new[] { 1, 2, 3 }.Select(o => Fin(1538, o, false))));
         Check("c3 S7 charlatan: 1548's finish gives rewardItems[option] and on true completes; on false (options 1 " +
-              "to 3) nothing after the give; no raise",
+              "to 3) nothing after the give; no exp",
               string.Join("|", opts.Select(o => $"{Give(o)},Mission.Complete()")) + "|" +
               string.Join("|", new[] { 1, 2, 3 }.Select(Give)),
               string.Join("|", opts.Select(o => Fin(1548, o, true))) + "|" +

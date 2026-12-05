@@ -3,8 +3,9 @@
 // Lua files had them: each mission's key, LegacyPath and reward; each section check on the current mission; each
 // reply on the reads it branches on (its kind printed); each update and finish on its option, on complete's answer
 // and on the vars and key items it reads; The Gates' unsent 1000; A New Force Arises' scale count on every
-// combination of the three scales; The Lightsland's rewardItems[option] on every side, with the raise at its exp line.
-// Every handler is looked up null-safe (S5Npc, S5Find): a mutant that moves one prints a [FAIL], never a throw.
+// combination of the three scales; The Lightsland's rewardItems[option] on every side, with the exp at its end
+// (the Lua's nil EXP_RATE raise fixed). Every handler is looked up null-safe (S5Npc, S5Find): a mutant that moves
+// one prints a [FAIL], never a throw.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -378,24 +379,25 @@ internal static partial class Program
         {
             var f = S5F(id, option);
             f.GiveResult = gives;
+            f.MainNumbers["EXP_RATE"] = 1.125;
             return S6Run(S5Find(d, S1Fin, S6East, csid), f);
         }
-        const string raise = "threw: attempt to perform arithmetic on field 'EXP_RATE' (a nil value)";
+        const string exp = "Player.AddExp(563)"; // 500 * xi.settings.main.EXP_RATE 1.125, half away from zero
         string timer = $"Player.SetMissionVar(12,{next},Timer,8001)";
         // rewardItems[option]: options 1 to 3 the three items, 0 and 4 nil (npcUtil.giveItem of nil answers true)
         int[] opts = { 0, 1, 2, 3, 4 };
         Check("c3 S6 lightsland: 1529's finish gives rewardItems[option] (Adoulin's Refuge, Ygnas's Resolve, " +
               "Arciela's Grace for 1 to 3, nil else: giveItem answers true), and on true completes and sets The " +
-              "Light of Dawn Comes' Timer to tomorrow (8001); then raises at the exp line (xi.settings.EXP_RATE is " +
-              "nil)",
-              string.Join("|", opts.Select(o => $"{Give(o)},Mission.Complete(),{timer},{raise}")),
+              "Light of Dawn Comes' Timer to tomorrow (8001); then gives 500 exp at EXP_RATE (the Lua's nil " +
+              "xi.settings.EXP_RATE raised there: fixed)",
+              string.Join("|", opts.Select(o => $"{Give(o)},Mission.Complete(),{timer},{exp}")),
               string.Join("|", opts.Select(o => Fin(1529, o, true))));
         Check("c3 S6 lightsland: 1529's finish when the give fails (the bag full: options 1 to 3) sets Option 1, " +
-              "then raises at the exp line all the same",
-              string.Join("|", new[] { 1, 2, 3 }.Select(o => $"{Give(o)},Mission.SetVar(Option,1),{raise}")),
+              "then gives the exp all the same",
+              string.Join("|", new[] { 1, 2, 3 }.Select(o => $"{Give(o)},Mission.SetVar(Option,1),{exp}")),
               string.Join("|", new[] { 1, 2, 3 }.Select(o => Fin(1529, o, false))));
         Check("c3 S6 lightsland: 1531's finish gives rewardItems[option] and on true completes and sets the Timer; " +
-              "on false (options 1 to 3) nothing after the give; no raise",
+              "on false (options 1 to 3) nothing after the give; no exp",
               string.Join("|", opts.Select(o => $"{Give(o)},Mission.Complete(),{timer}")) + "|" +
               string.Join("|", new[] { 1, 2, 3 }.Select(Give)),
               string.Join("|", opts.Select(o => Fin(1531, o, true))) + "|" +

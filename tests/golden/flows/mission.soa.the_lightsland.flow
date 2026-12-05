@@ -3,8 +3,8 @@
 # play 5 (281, 0, 1756, 0, 58029558, 583232, 4095, 131184). A GM warp to Eastern Adoulin; the bag filled (a GM). Ploh
 # Trishbahk (Option 0) plays 1529 (257, 16744959, -1024, 0, 0, 1228, 327, 0); its update on 4 sends the 05C
 # [257,0,5,-1415568508, -964509702,201326591,3,4], on 2 the 05C [2]; its finish on 1 cannot give Adoulin's Refuge
-# (ITEM_CANNOT_BE_OBTAINED), so sets the Option var 1, then raises at the exp line (xi.settings.EXP_RATE is nil: no
-# exp). Ploh Trishbahk (Option 1) plays 1531 (257, 23, 2964, 0, 0, 1999, 1999, 0), finished on 1 with the bag full:
+# (ITEM_CANNOT_BE_OBTAINED), so sets the Option var 1, then gives 500 exp at EXP_RATE (the Lua's nil
+# xi.settings.EXP_RATE raise, fixed). Ploh Trishbahk (Option 1) plays 1531 (257, 23, 2964, 0, 0, 1999, 1999, 0), finished on 1 with the bag full:
 # ITEM_CANNOT_BE_OBTAINED, nothing else. The bag emptied (a GM); 1531 again; its update on 4 sends the 05C
 # [257,1,2,0,0,1999,1999,4], on 0 a 05C of zeros (updateEvent(0)); its finish on 2 gives Ygnas's Resolve (ITEM_OBTAINED)
 # and completes the mission (The Light of Dawn Comes current, its Timer var 8001: the day, 8000, + 1; the Option var
@@ -28,7 +28,7 @@ fill-inventory
 trigger Ploh_Trishbahk                  # Option 0: 1529
 update 1529 option=4                    # 05C [257,0,5,-1415568508,-964509702,201326591,3,4]
 update 1529 option=2                    # 05C [2]
-finish option=1 expect-error "attempt to perform arithmetic on field 'EXP_RATE'"
+finish option=1
 trigger Ploh_Trishbahk                  # Option 1: 1531
 finish option=1                         # the bag full: ITEM_CANNOT_BE_OBTAINED
 free-inventory

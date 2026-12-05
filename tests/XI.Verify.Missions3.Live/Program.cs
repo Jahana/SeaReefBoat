@@ -2571,18 +2571,16 @@ internal static class Program
         Check("  1529's update (option 4)", $"257,0,5,{uint.MaxValue - 1415568507},{uint.MaxValue - 964509701},201326591,3,4", Upd());
         EventEnd(1529, 2, 1);
         Check("  option 2: updateEvent(2)", "2", Upd());
+        string ExpLvl() => string.Join(",", c.JobExp); // every job's exp: a level-up changes it as well
+        string exp1529 = ExpLvl();
         EventEnd(1529, 1);
-        // the finish's addExp(500 * xi.settings.EXP_RATE): EXP_RATE lives in xi.settings.main, the product of a nil is the
-        // script's own error, after the reward and the complete, caught by the interaction framework's handler pcall
-        // ("Error running handler") on Lua, by the C# handler runner on C# (quest rework C3 S6: "quests:
-        // mission.soa.the_lightsland <handler>: attempt to perform arithmetic on field 'EXP_RATE' (a nil value)")
+        // the finish's addExp(500 * xi.settings.main.EXP_RATE), after the reward and the complete (the Lua read
+        // xi.settings.EXP_RATE, nil, and raised there, so no exp was given: fixed 2026-12-05)
         ushort refuge = ushort.Parse(Lua("report(xi.item.ADOULINS_REFUGE)"));
-        bool ExpRateError(string l) =>
-            (l.Contains("Error running handler") || l.Contains("quests: mission.soa.the_lightsland ")) &&
-            l.Contains("EXP_RATE");
-        Check("  option 1: Adoulin's Refuge, The Lightsland complete, The Light of Dawn Comes current with its Timer; addExp's nil EXP_RATE errors",
-              $"1/{SoaId("THE_LIGHT_OF_DAWN_COMES")},0/{VanaTime.CountDays(vanaTicks) + 1}/True",
-              $"{Qty(refuge)}/{Mission(LogSoa)}/{AVar(SoaId("THE_LIGHT_OF_DAWN_COMES"), "Timer")}/{log.Any(ExpRateError)}");
+        bool ExpRateError(string l) => l.Contains("EXP_RATE");
+        Check("  option 1: Adoulin's Refuge, The Lightsland complete, The Light of Dawn Comes current with its Timer; exp given, no EXP_RATE error",
+              $"1/{SoaId("THE_LIGHT_OF_DAWN_COMES")},0/{VanaTime.CountDays(vanaTicks) + 1}/False/True",
+              $"{Qty(refuge)}/{Mission(LogSoa)}/{AVar(SoaId("THE_LIGHT_OF_DAWN_COMES"), "Timer")}/{log.Any(ExpRateError)}/{ExpLvl() != exp1529}");
 
         Console.WriteLine("SoA 4-3-9 The Light of Dawn Comes from the East");
         Warp(-87.2f, 3.35f, 14.7f, WesternAdoulin);
@@ -2748,10 +2746,11 @@ internal static class Program
         Check("Ploh Trishbahk: event 1538", $"034:{NpcId("Ploh_Trishbahk")}:1538:257,16744959,{uint.MaxValue - 1},0,0,1487,1997", Ev());
         EventEnd(1538, 4, 1);
         Check("  1538's update (option 4): updateEvent(0, 0, 65535, 900)", "0,0,65535,900", Upd());
+        string exp1538 = ExpLvl();
         EventEnd(1538, 3);
         ushort graceP1 = ushort.Parse(Lua("report(xi.item.ARCIELAS_GRACE_P1)"));
-        Check("  option 3: Arciela's Grace +1, The Charlatan complete, Royal Blessings current", $"1/{SoaId("ROYAL_BLESSINGS")},0",
-              $"{Qty(graceP1)}/{Mission(LogSoa)}");
+        Check("  option 3: Arciela's Grace +1, The Charlatan complete, Royal Blessings current; exp given (fixed 2026-12-05)",
+              $"1/{SoaId("ROYAL_BLESSINGS")},0/True", $"{Qty(graceP1)}/{Mission(LogSoa)}/{ExpLvl() != exp1538}");
 
         Console.WriteLine("SoA 4-6-2 Royal Blessings");
         Warp(-87.2f, 3.35f, 14.7f, WesternAdoulin);

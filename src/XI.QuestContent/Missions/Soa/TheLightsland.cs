@@ -8,14 +8,14 @@
 //   4), on any other updateEvent(option);
 // - 1529's finish gives rewardItems[option] (Adoulin's Refuge, Ygnas's Resolve, Arciela's Grace for 1 to 3) with
 //   npcUtil.giveItem; when that answers true it completes the mission (The Light of Dawn Comes next) and sets The Light
-//   of Dawn Comes' Timer var to tomorrow (VanadielUniqueDay() + 1), else it sets the Option var to 1; then it raises
-//   at its exp line; 1531's finish does the same as 1529's on true, and nothing on false;
+//   of Dawn Comes' Timer var to tomorrow (VanadielUniqueDay() + 1), else it sets the Option var to 1; then it gives
+//   500 exp at EXP_RATE; 1531's finish does the same as 1529's on true, and nothing on false;
 // - Western Adoulin's Levil plays a progressEvent 166; Leafallia's Heroic Footprints play a progressEvent 5 (281, 0,
 //   1756, 0, 58029558, 583232, 4095, 131184).
-// Kept as the Lua has it (Lua bugs): 1529's finish reads xi.settings.EXP_RATE, which is nil (the setting is
-// xi.settings.main.EXP_RATE), so `500 * xi.settings.EXP_RATE` raises "attempt to perform arithmetic on field
-// 'EXP_RATE' (a nil value)" after the item, the completion and the vars, and no exp is ever given; ported as a throw
-// of that text at the same place. An option outside 1 to 3 indexes past rewardItems: npcUtil.giveItem of nil gives
+// Fixed from the Lua (2026-12-05): 1529's finish read xi.settings.EXP_RATE, which is nil (the setting is
+// xi.settings.main.EXP_RATE), so `500 * xi.settings.EXP_RATE` raised after the item, the completion and the vars and
+// no exp was ever given; the port gives 500 * xi.settings.main.EXP_RATE there.
+// Kept as the Lua has it (Lua bugs): an option outside 1 to 3 indexes past rewardItems: npcUtil.giveItem of nil gives
 // nothing and answers true, so the mission completes with no item. The completion's answer is not read.
 using XI.Quests.Authoring;
 
@@ -96,10 +96,10 @@ namespace XI.QuestContent.Missions.Soa
                         q.Mission.SetVar("Option", 1);
                     }
 
-                    // Experience is given after this cutscene regardless of mission complete.
-                    // (the Lua's player:addExp(500 * xi.settings.EXP_RATE) raises here: the field is nil)
-                    throw new System.InvalidOperationException(
-                        "attempt to perform arithmetic on field 'EXP_RATE' (a nil value)");
+                    // Experience is given after this cutscene regardless of mission complete. (The Lua's
+                    // `500 * xi.settings.EXP_RATE` read a nil field and raised here, so no exp was ever given:
+                    // fixed to the setting it meant, xi.settings.main.EXP_RATE.)
+                    q.Player.AddExp(RateAmount(500, q.Settings.MainNumber("EXP_RATE")));
                 })
                 .OnEventFinish(Zone.EasternAdoulin, 1531, q =>
                 {
@@ -114,5 +114,8 @@ namespace XI.QuestContent.Missions.Soa
                 .Npc(Zone.Leafallia, Npc.Leafallia.HeroicFootprints)
                 .OnTrigger(QuestReply.ProgressEvent(5, 281, 0, 1756, 0, 58029558, 583232, 4095, 131184));
         }
+
+        private static int RateAmount(int n, double rate) =>
+            (int)System.Math.Round(n * rate, System.MidpointRounding.AwayFromZero);
     }
 }

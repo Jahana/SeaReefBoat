@@ -21,8 +21,13 @@ end
 
 entity.onEventUpdate = function(player, csid, option, npc)
     if csid == 1080 or csid == 1081 then
-        if option == 1 and player:getGil() >= 10000 then
+        if option == 1 and player:getGil() >= 10000 and not player:hasKeyItem(xi.keyItem.MAGICKED_ASTROLABE) then
+            -- retail takes the gil and gives the key item here, with the update (the gil packet follows it, the key
+            -- item's after the update's release), and only names it at the finish (retailtap-20261120-185713
+            -- 19:42:28, RD1 G4). Held already (a second option 1 in the same event): nothing taken twice
             player:updateEvent(xi.keyItem.MAGICKED_ASTROLABE)
+            player:delGil(10000)
+            player:addKeyItem(xi.keyItem.MAGICKED_ASTROLABE)
         else
             player:updateEvent(0)
         end
@@ -35,10 +40,9 @@ entity.onEventFinish = function(player, csid, option, npc)
     elseif
         (csid == 1080 or csid == 1081) and
         option == xi.keyItem.MAGICKED_ASTROLABE and
-        player:getGil() >= 10000
+        player:hasKeyItem(xi.keyItem.MAGICKED_ASTROLABE)
     then
-        npcUtil.giveKeyItem(player, xi.keyItem.MAGICKED_ASTROLABE)
-        player:delGil(10000)
+        player:messageSpecial(zones[xi.zone.WINDURST_WATERS].text.KEYITEM_OBTAINED, xi.keyItem.MAGICKED_ASTROLABE)
     end
 end
 

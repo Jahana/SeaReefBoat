@@ -1401,6 +1401,26 @@ internal static class Program
         // retailtap-20261120-185713 20:19:07: PENDNUM {3, 3, 0, 0, 197, 40, 44, 687}; LSB sent 0 for the zone
         Check("  page 1 asked for (option 18): its regime with the zone id in num[4]", "3,3,0,0,197,40,44,687", Upds());
         EventEnd(100, 0);
+
+        Console.WriteLine("Churano-Shurano (Windurst Waters): the Magicked Astrolabe's gil and key item come with the update (retail, RD1 G4)");
+        const ushort WindurstWaters = 238;
+        WarpTo(WindurstWaters, -60.8f, -11.2f, 98.9f);
+        Check("in Windurst Waters", WindurstWaters, c.Zone);
+        Lua("player:delKeyItem(xi.keyItem.MAGICKED_ASTROLABE) player:setGil(20000) player:setLocalVar('Astrolabe', 0)");
+        int astrolabe = int.Parse(Lua("report(xi.keyItem.MAGICKED_ASTROLABE)"));
+        TalkTo("Churano-Shurano");
+        Check("Churano-Shurano: 1080 for 10000 gil", EvStr(NpcId("Churano-Shurano"), 1080, 10000), Ev());
+        EventEnd(1080, 1, 1);
+        // retailtap-20261120-185713 19:42:28: the 0x05C [2578], then the gil (0x01E) and the key item (0x055), no message
+        Check("  bought (update, option 1): the update names the key item; the gil taken and the key item given now, unnamed",
+              $"{astrolabe}/10000/true/", $"{Upds()}/{Lua("report(player:getGil())")}/" +
+              $"{Lua("report(tostring(player:hasKeyItem(xi.keyItem.MAGICKED_ASTROLABE)))")}/{Special()}");
+        EventEnd(1080, 1, 1);
+        Check("  option 1 again in the same event: nothing taken twice (the update answers 0)", "/10000", $"{Upds()}/{Lua("report(player:getGil())")}");
+        EventEnd(1080, (uint)astrolabe);
+        int kiObtained = int.Parse(Lua("report(zones[xi.zone.WINDURST_WATERS].text.KEYITEM_OBTAINED)"));
+        Check("  the finish (endpara 2578): KEYITEM_OBTAINED, nothing more taken", $"{kiObtained}:{astrolabe}/10000",
+              $"{Special()}/{Lua("report(player:getGil())")}");
         Check("no script errors", "", string.Join(" | ", ScriptErrors()));
 
         if (Environment.GetEnvironmentVariable("CONTENT6_DUMP_LOG") == "1") foreach (var l in log.Distinct()) Console.WriteLine("  log: " + l);

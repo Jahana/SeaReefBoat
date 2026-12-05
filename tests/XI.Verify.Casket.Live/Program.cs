@@ -403,6 +403,42 @@ internal static class Program
         Hints(15, 3, 10);
         Check("hint 3 on 15: FIRST_DIGIT_IS 1, 2, 3 (a first digit is never 0)", "10/18:1:2:3",
               $"{hints.Count}/{string.Join(" ", hints.Distinct())}");
+
+        // a THF trading Thief's Tools: the first trade on a chest always gives a range, which must hold the combination
+        // (LSB said "greater than 10" for 10 and "less than 99" for 99)
+        Lua("player:changeJob(xi.job.THF)");
+        string ToolHints(int answer, int tries)
+        {
+            var got = new List<string>();
+            for (int i = 0; i < tries; i++)
+            {
+                Lua($@"local npc = GetNPCByID({chest.Id})
+                      npc:setLocalVar('[caskets]CORRECT_NUM', {answer}) npc:setLocalVar('[caskets]HINT_TRADE', 0)
+                      player:addItem(xi.item.SET_OF_THIEFS_TOOLS)");
+                byte slot = byte.Parse(Lua("report(player:findItem(xi.item.SET_OF_THIEFS_TOOLS, xi.inventoryLocation.INVENTORY):getSlotID())"));
+                s.PacketList.Clear();
+                Send(0x036, 64, b =>
+                {
+                    BitConverter.GetBytes(chest.Id).CopyTo(b, 4);
+                    BitConverter.GetBytes(1u).CopyTo(b, 8);
+                    b[48] = slot;
+                    BitConverter.GetBytes(chest.TargId).CopyTo(b, 58);
+                    b[60] = 1;
+                });
+                foreach (var p in Of(0x02A))
+                {
+                    int msg = (BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF) - TempMsg;
+                    uint lo = BitConverter.ToUInt32(p.Buffer, 8), hi = BitConverter.ToUInt32(p.Buffer, 12);
+                    got.Add(msg == 13 && lo < answer && answer < hi ? "ok" : $"{msg}:{lo}:{hi}");
+                }
+            }
+            return $"{got.Count}/{string.Join(" ", got.Distinct())}";
+        }
+        Check("Thief's Tools on 10: every range holds it", "20/ok", ToolHints(10, 20));
+        Check("Thief's Tools on 99: every range holds it", "20/ok", ToolHints(99, 20));
+        Check("Thief's Tools on 47: every range holds it (unchanged)", "20/ok", ToolHints(47, 20));
+        Check("the tools are taken by the trade", "false", Has("SET_OF_THIEFS_TOOLS", "INVENTORY"));
+        Lua("player:changeJob(xi.job.WAR)");
         // done: a wrong number on the last attempt despawns the chest, so the next section's Kill() reuses this slot
         Lua($"GetNPCByID({chest.Id}):setLocalVar('[caskets]FAILED_ATEMPTS', 98)");
         Talk();

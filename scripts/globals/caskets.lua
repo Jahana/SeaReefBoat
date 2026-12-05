@@ -722,6 +722,11 @@ xi.caskets.onTrade = function(player, npc, trade)
                     highNum = 99
                 end
 
+                -- LSB's bounds said "greater than 10" for 10 and "less than 99" for 99, a false hint: keep the
+                -- combination strictly inside
+                lowNum  = math.min(lowNum, correctNumber - 1)
+                highNum = math.max(highNum, correctNumber + 1)
+
                 player:messageSpecial(baseMessage + casketInfo.messageOffset.COMBINATION_GREATER_LESS, lowNum, highNum, 0, 0)
             else
                 player:messageSpecial(baseMessage + casketInfo.messageOffset.UNABLE_TO_GET_HINT, 0, 0, 0, 0)

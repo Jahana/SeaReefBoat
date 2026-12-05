@@ -3,9 +3,13 @@
 // 61: the talk draws the four nations' NPC indexes (npcSandoria, npcBastok, npcWindurst, npcOtherlands: math.randomInt(0,
 // 7) each, in that order) and sends them with 180; option 1 begins, any other option sets the four back to 0. Accepted:
 // a Kindred's Seal traded alone to the NPC its nation's var names (8 per nation: the var's index in the Lua file's order)
-// sets that var to 8, takes the seal and gives the nation's stone (San d'Oria Scowling, Bastok Smiling, Windurst
-// Spirited, Selbina / Mhaura Somber). Maat: 90 with the four stones (completed, Cloud Breaker, the stones taken, level cap
-// 70, YOUR_LEVEL_LIMIT_IS_NOW_70), else the reminder 89 with the four vars and 180.
+// sets that var to 8, takes the seal and gives that var's stone. The stones follow the order Maat names the four NPCs in
+// (88's and 89's params: San d'Oria, Bastok, Windurst, Otherlands) in key item order: Smiling (466), Scowling (467),
+// Somber (468), Spirited (469). Retail, retailtap-20261205-094434: Hilda (Port Bastok) gave the Scowling Stone at
+// 10:26:14, Sobane (Southern San d'Oria) the Smiling at 10:28:16, Boizo-Naizo (Windurst Woods) the Somber at 10:30:23,
+// Mathilde (Selbina) the Spirited at 10:39:21; the Lua swapped each pair (San d'Oria Scowling, Bastok Smiling, Windurst
+// Spirited, Otherlands Somber). Maat: 90 with the four stones (completed, Cloud Breaker, the stones taken, level cap 70,
+// YOUR_LEVEL_LIMIT_IS_NOW_70), else the reminder 89 with the four vars and 180.
 // Kept Lua quirks: every NPC trade handler returns nil, also when it gives the stone (the NPC's own onTrade then runs
 // on the same trade, the lookup's fallback); a var already 8 (stone given) answers no NPC of that nation; the stone is
 // given again when a GM sets the var back (npcUtil.giveKeyItem on a held key item).
@@ -32,10 +36,11 @@ namespace XI.QuestContent.Jeuno
             }
         }
 
-        static void HandleSandoriaTrade(IQuestContext q) => HandleTrade(q, "npcSandoria", KeyItem.ScowlingStone);
-        static void HandleBastokTrade(IQuestContext q) => HandleTrade(q, "npcBastok", KeyItem.SmilingStone);
-        static void HandleWindurstTrade(IQuestContext q) => HandleTrade(q, "npcWindurst", KeyItem.SpiritedStone);
-        static void HandleOtherlandsTrade(IQuestContext q) => HandleTrade(q, "npcOtherlands", KeyItem.SomberStone);
+        // Maat's order, the stones' (retail: see the header)
+        static void HandleSandoriaTrade(IQuestContext q) => HandleTrade(q, "npcSandoria", KeyItem.SmilingStone);
+        static void HandleBastokTrade(IQuestContext q) => HandleTrade(q, "npcBastok", KeyItem.ScowlingStone);
+        static void HandleWindurstTrade(IQuestContext q) => HandleTrade(q, "npcWindurst", KeyItem.SomberStone);
+        static void HandleOtherlandsTrade(IQuestContext q) => HandleTrade(q, "npcOtherlands", KeyItem.SpiritedStone);
 
         protected override void Build(QuestScriptBuilder b)
         {

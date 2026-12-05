@@ -3892,7 +3892,9 @@ internal static class Program
         Lua("player:addKeyItem(xi.keyItem.CHOCOBO_COMPANION) player:addItem(xi.item.BUNCH_OF_GYSAHL_GREENS, 12)");
         Warp(0.0f, 0.0f, 0.0f, dz);
         int spot = int.Parse(Lua("report(player:getLocalVar('Mission[10][6]diggingSpot'))"));
-        Check($"  into the dig zone {dz}: a spot placed by its zone-in (1-10)", "True", spot >= 1 && spot <= 10);
+        // the zone's own spot count: Tahrongi Canyon has 12, Yhoator Jungle 7 (a fixed 1-10 failed on Tahrongi's 11 and 12)
+        int spots = int.Parse(Lua($"report(#xi.amk.helpers.digSites[{dz}].spots)"));
+        Check($"  into the dig zone {dz}: a spot placed by its zone-in (1-{spots}, math.randomInt over the zone's spots)", "True", spot >= 1 && spot <= spots);
         float spotX = float.Parse(Lua($"report(xi.amk.helpers.digSites[{dz}].spots[{spot}].x)"), System.Globalization.CultureInfo.InvariantCulture);
         float spotZ = float.Parse(Lua($"report(xi.amk.helpers.digSites[{dz}].spots[{spot}].z)"), System.Globalization.CultureInfo.InvariantCulture);
         Act(ActionId.Mount, 0);

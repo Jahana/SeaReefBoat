@@ -283,12 +283,13 @@ namespace XI.Zone
 
         // ---- quests and missions ----------------------------------------------------------------------------------
 
-        // Quests whose current bit survives completion (retail captures, 2026-11-15; non-exhaustive — extend as
-        // captured). (QuestLog area, quest id): Sandoria Trust 119, Windurst Trust 96, Jeuno Lakeside Minuet 95 /
-        // Road to Aht Urhgan 91 / Gobbiebag I 27, Other Areas The Old Lady 10, Abyssea A Journey Begins 160 /
-        // The Truth Beckons 161. Everything else clears the current bit (matches C++/LSB).
+        // Quests whose current bit survives completion (retail captures, 2026-11-15 and 2026-12-05; non-exhaustive —
+        // extend as captured). (QuestLog area, quest id): Sandoria The Trader in the Forest 7 (retailtap-20261205-094434)
+        // / Trust 119, Windurst Trust 96, Jeuno Lakeside Minuet 95 / Road to Aht Urhgan 91 / Gobbiebag I 27, Other Areas
+        // The Old Lady 10, Abyssea A Journey Begins 160 / The Truth Beckons 161. Everything else clears the current bit
+        // (matches C++/LSB).
         private static readonly HashSet<(int Log, int Quest)> KeepCurrentOnComplete = new()
-        { (0, 119), (2, 96), (3, 95), (3, 91), (3, 27), (4, 10), (8, 160), (8, 161) };
+        { (0, 7), (0, 119), (2, 96), (3, 95), (3, 91), (3, 27), (4, 10), (8, 160), (8, 161) };
 
         // addQuest / delQuest / delCurrentQuest / completeQuest: the bit flips, then SendPartialQuestLog and SaveQuestsList
         private int QuestWrite(LuaState l, string method)

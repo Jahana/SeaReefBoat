@@ -3654,8 +3654,14 @@ internal static class Program
               "1/True/False/2/True/1", $"{dawnBf.Area}/{prom1.IsSpawned && prom1.IsAlive}/{prom2.IsSpawned}/{allies.Count}/" +
               $"{allies.All(a => a.IsSpawned && a.MLvl == 75)}/{Lua("report(player:getBattlefield():getLocalVar('initRace'))")}");
         FightTo(prom1.Id, 85);
-        Check("  Promathia at 85%: onMobFight's Prishe reaction (prisheReact 1), the next Chains breakpoint 80", "1/80",
-              $"{Lua("report(player:getBattlefield():getLocalVar('prisheReact'))")}/{Lua($"report(GetMobByID({prom1.Id}):getLocalVar('nextBreakpoint'))")}");
+        // Promathia's onMobFight sets prisheReact on its first damage; Prishe, an ally fighting it since allies engage any
+        // battle entity (5efe76220), takes it in her own onMobFight within the same seconds: PRISHE_TEXT, NO_MOVE for 3 s
+        var prisheAlly = allies.First(a => a.Name == "Prishe");
+        Check("  Promathia at 85%: the Prishe reaction (prisheReact set and taken by Prishe's onMobFight: PRISHE_TEXT, NO_MOVE), the next Chains breakpoint 80",
+              "0/True/1/80",
+              $"{Lua("report(player:getBattlefield():getLocalVar('prisheReact'))")}/" +
+              $"{Of(0x02A).Any(p => BitConverter.ToUInt32(p.Buffer, 4) == prisheAlly.Id && (BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF) == int.Parse(Text(EmpyrealParadox, "PRISHE_TEXT")))}/" +
+              $"{Lua($"report(GetMobByID({prisheAlly.Id}):getMobMod(xi.mobMod.NO_MOVE))")}/{Lua($"report(GetMobByID({prom1.Id}):getLocalVar('nextBreakpoint'))")}");
         KillByChar(prom1.Id);
         for (int i = 0; i < 10 && Cur() != "32004"; i++) Tick(1000);
         // luautils::OnMobDeath leaves the mob as the event preparation's target: the event is Promathia's

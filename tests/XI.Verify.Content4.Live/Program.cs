@@ -758,9 +758,10 @@ internal static class Program
         string TalkNums() => string.Join(",", Of(0x036).Select(p => U16(p, 10) & 0x7FFF));
         uint master = NpcId("Cheupirudaux");
         Near(master);
-        long t0 = EarthNow();
+        // RD1 G6 (#30): num[0] is VanadielTime() (unix - 1009810800, 2001-12-31 15:00 UTC), as retail sends it
+        long t0 = EarthNow() - VanaTime.EpochUnixSec;
         Talk(master);
-        Check("not a member: event 621 (GetSystemTime, skill 0, cap 10, no guilds, no quest, no renounce params)",
+        Check("not a member: event 621 (VanadielTime, skill 0, cap 10, no guilds, no quest, no renounce params)",
               $"{EvStr(master, 621, t0, 0, 10)}/621", $"{Ev()}/{Cur()}");
         EventEnd(621, 1);
         int nsText(string n) => Text(NorthernSandoria, n);
@@ -793,7 +794,7 @@ internal static class Program
         Check("event 622 finished: the Workbench taken (CompleteTrade), char_skills rank 1, the new cap 20", "0/80 1/0",
               $"{InvQty(workbench)}/{DbSkill(Woodworking)}/{Lua("report(player:getLocalVar('CompleteTrade'))")}");
         Talk(master);
-        Check("  the master's cap param 20 now (the renounce params skipped this time)", EvStr(master, 621, EarthNow(), 8, 20, 2), Ev());
+        Check("  the master's cap param 20 now (the renounce params skipped this time)", EvStr(master, 621, EarthNow() - VanaTime.EpochUnixSec, 8, 20, 2), Ev());
         EventEnd(621, 0);
         Check("no script errors", "", string.Join(" | ", ScriptErrors()));
 
@@ -1424,8 +1425,9 @@ internal static class Program
         Lua("player:addKeyItem(xi.keyItem.MEMORANDOLL) player:addCurrency('spark_of_eminence', 1000)");
         Check("the char not on Records of Eminence record 1 (getEminenceProgress)", "nil", Lua("report(tostring(player:getEminenceProgress(1)))"));
         Talk(rolandienne);
-        Check("talked to with the Memorandoll: YOU_WISH_TO_EXCHANGE_SPARKS, event 995 (0, 1000 sparks, no vouchers, 0, no campaign, the week's 100000 left)",
-              $"{ssText("YOU_WISH_TO_EXCHANGE_SPARKS")}/{EvStr(rolandienne, 995, 0, 1000, 0, 0, 0, 100000)}/995",
+        // RD1 G2 (#28): the zone id in num[0], as retail sends it
+        Check("talked to with the Memorandoll: YOU_WISH_TO_EXCHANGE_SPARKS, event 995 (the zone id, 1000 sparks, no vouchers, 0, no campaign, the week's 100000 left)",
+              $"{ssText("YOU_WISH_TO_EXCHANGE_SPARKS")}/{EvStr(rolandienne, 995, SouthernSandoria, 1000, 0, 0, 0, 100000)}/995",
               $"{string.Join(",", Of(0x02A).Select(p => U16(p, 26) & 0x7FFF))}/{Ev()}/{Cur()}");
         EventEnd(995, 1, 1);
         ushort instantWarp = 4181;

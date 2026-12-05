@@ -1389,6 +1389,20 @@ internal static class Program
         Lua("player:setUnkillable(false)");
         Check("no script errors", "", string.Join(" | ", ScriptErrors()));
 
+        Console.WriteLine("Grounds Tome (Crawlers' Nest): a page's update carries the zone id (retail, RD1 G5)");
+        const ushort CrawlersNest = 197;
+        WarpTo(CrawlersNest, 353.5f, -32.4f, -23.8f);
+        Check("in Crawlers' Nest", CrawlersNest, c.Zone);
+        var tome = Npc(NpcId("Grounds_Tome"));
+        Near(tome.Id);
+        Talk(tome.Id);
+        Check("the Grounds Tome: its menu 100", "100", Cur());
+        EventEnd(100, 18, 1);
+        // retailtap-20261120-185713 20:19:07: PENDNUM {3, 3, 0, 0, 197, 40, 44, 687}; LSB sent 0 for the zone
+        Check("  page 1 asked for (option 18): its regime with the zone id in num[4]", "3,3,0,0,197,40,44,687", Upds());
+        EventEnd(100, 0);
+        Check("no script errors", "", string.Join(" | ", ScriptErrors()));
+
         if (Environment.GetEnvironmentVariable("CONTENT6_DUMP_LOG") == "1") foreach (var l in log.Distinct()) Console.WriteLine("  log: " + l);
     }
 }

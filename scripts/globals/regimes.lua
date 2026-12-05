@@ -1130,7 +1130,10 @@ xi.regime.bookOnEventUpdate = function(player, option, regimeType)
     elseif opt.page then
         page = getPageByNum(regimeType, player:getZoneID(), opt.page)
         if page then
-            player:updateEvent(page[1], page[2], page[3], page[4], 0, page[5], page[6], page[8])
+            -- retail sends the zone id in num[4] (LSB 0): field manuals and grounds tomes alike, e.g. Batallia
+            -- {9, 0, 0, 0, 105, 31, 32, 75}, Crawlers' Nest {3, 3, 0, 0, 197, 40, 44, 687} (retailtap-20261114-141639
+            -- 14:23:59, 20261120-185713 20:19:07, RD1 G5)
+            player:updateEvent(page[1], page[2], page[3], page[4], player:getZoneID(), page[5], page[6], page[8])
         end
     end
 end

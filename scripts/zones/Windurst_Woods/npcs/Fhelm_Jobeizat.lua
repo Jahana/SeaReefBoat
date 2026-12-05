@@ -4,8 +4,6 @@
 -- Records of Eminence NPC
 -- !pos 89.049 -4.108 -46.195 241
 -----------------------------------
-local ID = zones[xi.zone.WINDURST_WOODS]
------------------------------------
 ---@type TNpcEntity
 local entity = {}
 
@@ -19,8 +17,9 @@ entity.onTrigger = function(player, npc)
     elseif not player:hasKeyItem(xi.keyItem.MEMORANDOLL) then
         player:startEvent(849)
     else
+        -- retail sends no TRRRADE_IN_SPARKS line before the shop (the 0x034 follows the talk directly in all five
+        -- captured opens, RD1 G2)
         player:triggerRoeEvent(xi.roeTrigger.TRIGGER_NPC)
-        player:messageSpecial(ID.text.TRRRADE_IN_SPARKS)
         xi.sparkshop.onTrigger(player, npc, 850)
     end
 end

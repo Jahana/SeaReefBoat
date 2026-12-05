@@ -642,8 +642,18 @@ function xi.sparkshop.onTrigger(player, npc, event)
     local cipher = xi.extravaganza.campaignActive() * 16 * 65536 -- Trust Alter Ego Extravaganza
     local naakual = 0 -- TODO: Naakual Seven Treasures Item Logic
 
-    -- opens shop and lists available sparks
-    player:startEvent(event, 0, sparks, vouchers, naakual, cipher, remainingLimit)
+    -- opens shop and lists available sparks. Retail opens it with Mode 0x1A and the zone id in num[0] (Fhelm Jobeizat
+    -- cs 850, all five captured opens: retailtap-20261113-045236 to 20261121-133607, RD1 G2); LSB sent Mode 8 and 0.
+    -- The other spark NPCs are uncaptured and share this shop
+    player:startEvent(event, {
+        [0] = player:getZoneID(),
+        [1] = sparks,
+        [2] = vouchers,
+        [3] = naakual,
+        [4] = cipher,
+        [5] = remainingLimit,
+        flags = bit.bor(xi.cutsceneFlag.NO_PCS, xi.cutsceneFlag.UNKNOWN_0008, xi.cutsceneFlag.NO_NPCS),
+    })
 end
 
 function xi.sparkshop.onEventUpdate(player, csid, option, npc)

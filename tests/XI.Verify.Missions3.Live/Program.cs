@@ -3103,14 +3103,15 @@ internal static class Program
         Check("the door: DOOR_IS_LOCKED", $"none/{Text(Norg, "DOOR_IS_LOCKED")}", $"{Cur()}/{Special().Split(':')[0]}");
         Warp(-260.0f, 7.0f, -300.0f, LaTheinePlateau);
         TalkTo("Shattered_Telepoint");
-        Check("La Theine's Shattered Telepoint: event 14 (no Celestial Nexus: param 7 = 0)", $"032:{NpcId("Shattered_Telepoint")}:14", Ev());
+        // RD1 R3 (#18): the zone id in num[0], so a 0x034 where LSB sent a 0x032
+        Check("La Theine's Shattered Telepoint: event 14, the zone id in param 0 (no Celestial Nexus: param 7 = 0)", $"034:{NpcId("Shattered_Telepoint")}:14:{LaTheinePlateau}", Ev());
         EventEnd(14);
         Check("  complete, At the Heaven's Door current", $"{RovId("AT_THE_HEAVENS_DOOR")},0", Mission(LogRov));
 
         Console.WriteLine("RoV 1-8 At the Heaven's Door");
         Warp(-250.0f, -20.0f, 300.0f, QufimIsland);
         TalkTo("Undulating_Confluence");
-        Check("Qufim's Undulating Confluence: event 63", $"032:{NpcId("Undulating_Confluence")}:63", Ev());
+        Check("Qufim's Undulating Confluence: event 63, the zone id in param 0 (RD1 R3)", $"034:{NpcId("Undulating_Confluence")}:63:{QufimIsland}", Ev());
         EventEnd(63);
         Check("  complete, The Lion's Roar current", $"{RovId("THE_LIONS_ROAR")},0", Mission(LogRov));
 
@@ -3132,7 +3133,7 @@ internal static class Program
 
         Console.WriteLine("RoV 1-10 Eddies of Despair I");
         TalkTo("Undulating_Confluence");
-        Check("the Confluence: event 64", $"032:{NpcId("Undulating_Confluence")}:64", Ev());
+        Check("the Confluence: event 64, the zone id in param 0 (RD1 R3)", $"034:{NpcId("Undulating_Confluence")}:64:{QufimIsland}", Ev());
         EventEnd(64);
         Rezone(false);
         Check("  xi.teleport.to Escha - Zi'Tah: the zone-in cutscene 1", $"{EschaZitah}/1", $"{c.Zone}/{Cur()}");

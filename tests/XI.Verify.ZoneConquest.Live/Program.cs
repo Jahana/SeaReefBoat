@@ -20,7 +20,8 @@ using XI.Zone;
 // xi.conquest's guards driven through their events (a city guard's signet, CP shop and supply run, an outpost
 // teleporter, the outpost guard taking the supplies, an outpost vendor's shop and home warp) and CLuaItem isType /
 // getCurrentCharges; the campaign state and handlers, and 0x05A's reply with the campaign map as retail sends it (quest
-// rework C5 CO1: 0x05E, CAMPAIGN half 0, COLONIZATION, CAMPAIGN half 13 after CAMPAIGN_0071_HALF13_DELAY_MS). West
+// rework C5 CO1: 0x05E, CAMPAIGN half 0, COLONIZATION, CAMPAIGN half 13 after CAMPAIGN_0071_HALF13_DELAY_MS), which a
+// guard's menu also sends unasked after its release, but not when the client leaves it (0x40000000). West
 // Ronfaure (Ronfaure, region 0) with a Hume Bastokan, Northern San d'Oria with a San d'Orian; conquest_system and the
 // campaign rows touched are set for the run and restored.
 // (XI.Verify.Conquest.Live is the world side's suite.)
@@ -646,6 +647,28 @@ internal static class Program
               Lua($"{Me} local e = p:getStatusEffect(xi.effect.SIGNET) report(e ~= nil) report(e and math.floor(e:getDuration() / 1000) or 0)") +
               $",{s.PacketList.Count(p => Opcode(p) == 0x02A)},{c.CurrentEvent.EventId}");
 
+        // retail sends the 0x05A answer unasked once a guard's menu is released (RetailTap 2026-11-13..29: 39 of 40)
+        string Kinds(IEnumerable<BasicPacket> list) => string.Join(",", list.Where(p => Opcode(p) is 0x05E or 0x071).Select(p =>
+            Opcode(p) == 0x05E ? "05E" : p.Buffer[4] == 2 ? $"CAMPAIGN{p.Buffer[9]}" : p.Buffer[4] == 3 ? "COLONIZATION" : "071?"));
+        string AfterRelease(MapSession ss)
+        {
+            var list = ss.PacketList.ToList();
+            int i = list.FindLastIndex(p => Opcode(p) == 0x052);
+            return i < 0 ? "no release" : Kinds(list.Skip(i + 1));
+        }
+        Check("the signet's release: then 0x05E, CAMPAIGN half 0 and COLONIZATION, as a 0x05A is answered (retail)",
+              "05E,CAMPAIGN0,COLONIZATION", AfterRelease(s));
+        Tick(1000);
+        // each release queues its own half 13: the two option-0 closes of the detour above (option 0 sends the map too,
+        // retail) and the signet's, all due at this tick
+        Check("  then CAMPAIGN half 13 after CAMPAIGN_0071_HALF13_DELAY_MS, one per release (the detour's two option-0 closes too)",
+              "05E,CAMPAIGN0,COLONIZATION,CAMPAIGN13,CAMPAIGN13,CAMPAIGN13", AfterRelease(s));
+        Talk(s, achantere);
+        Event(s, 32762, 0x40000000, 0);
+        Check("the menu left with 0x40000000 (no choice made): the release only, no map (retail)", "-1/", $"{c.CurrentEvent.EventId}/{AfterRelease(s)}");
+        Tick(1000);
+        Check("  and no half 13 later", "", AfterRelease(s));
+
         // the CP shop: option 32929 a Scroll of Instant Warp for 10 CP; the update answers (u1, u2 0 = enough CP, the item)
         Talk(s, achantere);
         Event(s, 32762, 32929, 1);
@@ -654,6 +677,11 @@ internal static class Program
         Event(s, 32762, 32929, 0);
         Check("CP shop finish: the scroll given, 10 CP spent", "true,4990",
               Lua($"{Me} report(p:hasItem(xi.item.SCROLL_OF_INSTANT_WARP)) report(p:getCP())"));
+        // the CP spent in the event defers a 0x05E; the map's own carries the new CP, so one 0x05E (retail: the CP
+        // shop's option 0x8027 at retailtap-20261126-073140 08:08:50, one 0x05E with the CP 95082 -> 91082)
+        var cpMap = s.PacketList.LastOrDefault(p => Opcode(p) == 0x05E);
+        Check("  the release: one 0x05E (the deferred one folded into the map's), with the 4990 CP, then the campaign map",
+              "05E,CAMPAIGN0,COLONIZATION/4990", $"{AfterRelease(s)}/{(cpMap == null ? -1 : BitConverter.ToInt32(cpMap.Buffer, 4 + 0x8C))}");
 
         // a supply run to Zulkheim (option 65541 + region): the supplies key item and the run's vars
         Talk(s, achantere);

@@ -354,7 +354,10 @@ namespace XI.Zone
         // campaign map's first half, the colonization overview and the campaign map's second half a moment later. The
         // C++ has the campaign reply commented out (0x05a_reqconquest.cpp:36-41) and sends the other two only: retail
         // over C++.
-        private void OnReqConquest(MapSession s, CharData c, BasicPacket p)
+        private void OnReqConquest(MapSession s, CharData c, BasicPacket p) => SendConquestMap(s, c);
+
+        // the 0x05A answer, also sent unasked when a conquest guard's menu closes (OnEventEnd)
+        private void SendConquestMap(MapSession s, CharData c)
         {
             var state = GetConquestData();
             Push(s, ConquestPackets.Conquest(state, ZoneRegions.Of(c.Zone), UnixNow() * 1000,

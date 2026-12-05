@@ -458,8 +458,26 @@ namespace XI.Zone
                 if (c.CurrentEvent.EventId == eventId) EndCurrentEvent(s, c);
             }
             s.PacketList.AddLast(EventPackets.Eventucoff(c, EventucoffMode.EventRecvPending));
+            if (mode == 0 && IsConquestGuardMenu(eventId) && endPara != MenuLeft)
+            {
+                // the map's 0x05E stands for a deferred one (one 0x05E after a CP purchase in retail too)
+                c.DeferredLog.Conquest = false;
+                SendConquestMap(s, c);
+            }
             FlushDeferredState(c); // retail: 0x055/0x056/0x05E state packets follow the 0x052 release, folded
         }
+
+        // Retail sends the conquest and campaign maps, as it answers a 0x05A (0x05E, CAMPAIGN half 0, COLONIZATION,
+        // then half 13), right after the release of a conquest guard's menu, unasked: 39 of the 40 guard menus closed
+        // in the RetailTap captures of 2026-11-13 to 2026-11-29 (events 32758, 32759 and 32763; options 0, 1, 2,
+        // eight supply-run starts 0x10005-0x10013 and a CP purchase 0x8027), all but the one the client left with
+        // 0x40000000 (retailtap-20261121-184455 19:12:24).
+        // The C++ sends them only on 0x05A. Events 32758-32763 are xi.conquest's overseer menus (every guardEvent in
+        // scripts/zones/*/npcs); 32760-32762 are not in a capture and are taken to behave as the other three [A].
+        private static bool IsConquestGuardMenu(ushort eventId) => eventId >= 32758 && eventId <= 32763;
+
+        // the option a menu returns when the client leaves it any other way than by a choice (event_storage.lua)
+        private const uint MenuLeft = 0x40000000;
 
         // ---- GP_CLI_COMMAND_EVENTENDXZY -----------------------------------------------------------------------------
         // An event update that carries a position (a telepoint warp and the like). The script's onEventUpdate

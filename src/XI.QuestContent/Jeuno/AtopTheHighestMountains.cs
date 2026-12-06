@@ -2,9 +2,11 @@
 // scripts/quests/jeuno/LB02_Atop_the_Highest_Mountains.lua (quest rework B3b). Maat : !pos 8 3 118 243; the three ??? in
 // Xarcabard (qm_boreal_tiger, qm_boreal_coeurl, qm_boreal_hound). At level cap 55 (MAX_LEVEL 60 or more) Maat offers 82
 // from level 51 (option 1: begun), else MAAT_LB2_PLACEHOLDER. Accepted: Maat 83, 84 with the three frigicites
-// (completed, Summit Breaker, the frigicites taken, level cap 60, YOUR_LEVEL_LIMIT_IS_NOW_60); each ??? gives its
+// (YOUR_LEVEL_LIMIT_IS_NOW_60, completed, Summit Breaker, the frigicites taken, level cap 60); each ??? gives its
 // frigicite when it is not held (with OLDSCHOOL_G2, only while its Boreal NM is dead). The Lua file has no known bug to
-// keep.
+// keep. Retail (retailtap-20261122-113841, 13:29:58; RD1 P1-7) sends the level limit line first, as Maat's 0x036
+// without his name in mode 6 (the Lua: the char's messageSpecial, after the rest), as for Riding on the Clouds; the
+// reward is a title only, so the completion it now precedes cannot fail.
 using XI.Quests;
 using XI.Quests.Authoring;
 
@@ -66,13 +68,13 @@ namespace XI.QuestContent.Jeuno
                 })
                 .OnEventFinish(Zone.RuludeGardens, 84, q =>
                 {
+                    q.Text.MessageText(Text.RuludeGardens.YOUR_LEVEL_LIMIT_IS_NOW_60, false, 6); // retail: see the header
                     if (q.Quest.Complete())
                     {
                         q.Player.DelKeyItem(KeyItem.RoundFrigicite);
                         q.Player.DelKeyItem(KeyItem.SquareFrigicite);
                         q.Player.DelKeyItem(KeyItem.TriangularFrigicite);
                         q.Player.SetLevelCap(60);
-                        q.Text.Special(Text.RuludeGardens.YOUR_LEVEL_LIMIT_IS_NOW_60);
                     }
                 })
                 .Npc(Zone.Xarcabard, Npc.Xarcabard.qmborealtiger).OnTrigger(q =>

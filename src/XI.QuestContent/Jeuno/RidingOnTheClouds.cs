@@ -8,8 +8,10 @@
 // Somber (468), Spirited (469). Retail, retailtap-20261205-094434: Hilda (Port Bastok) gave the Scowling Stone at
 // 10:26:14, Sobane (Southern San d'Oria) the Smiling at 10:28:16, Boizo-Naizo (Windurst Woods) the Somber at 10:30:23,
 // Mathilde (Selbina) the Spirited at 10:39:21; the Lua swapped each pair (San d'Oria Scowling, Bastok Smiling, Windurst
-// Spirited, Otherlands Somber). Maat: 90 with the four stones (completed, Cloud Breaker, the stones taken, level cap 70,
-// YOUR_LEVEL_LIMIT_IS_NOW_70), else the reminder 89 with the four vars and 180.
+// Spirited, Otherlands Somber). Maat: 90 with the four stones (YOUR_LEVEL_LIMIT_IS_NOW_70, completed, Cloud Breaker,
+// the stones taken, level cap 70), else the reminder 89 with the four vars and 180. Retail (same capture, 10:40:37)
+// sends the level limit line first, as Maat's 0x036 without his name in mode 6 (the Lua: the char's messageSpecial,
+// after the rest); the reward is a title only, so the completion it now precedes cannot fail.
 // Kept Lua quirks: every NPC trade handler returns nil, also when it gives the stone (the NPC's own onTrade then runs
 // on the same trade, the lookup's fallback); a var already 8 (stone given) answers no NPC of that nation; the stone is
 // given again when a GM sets the var back (npcUtil.giveKeyItem on a held key item).
@@ -102,6 +104,7 @@ namespace XI.QuestContent.Jeuno
                 })
                 .OnEventFinish(Zone.RuludeGardens, 90, q =>
                 {
+                    q.Text.MessageText(Text.RuludeGardens.YOUR_LEVEL_LIMIT_IS_NOW_70, false, 6); // retail: see the header
                     if (q.Quest.Complete())
                     {
                         q.Player.DelKeyItem(KeyItem.ScowlingStone);
@@ -109,7 +112,6 @@ namespace XI.QuestContent.Jeuno
                         q.Player.DelKeyItem(KeyItem.SomberStone);
                         q.Player.DelKeyItem(KeyItem.SpiritedStone);
                         q.Player.SetLevelCap(70);
-                        q.Text.Special(Text.RuludeGardens.YOUR_LEVEL_LIMIT_IS_NOW_70);
                     }
                 })
 

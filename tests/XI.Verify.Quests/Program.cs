@@ -3327,6 +3327,17 @@ internal static partial class Program
         var btsq = new XI.QuestContent.Jeuno.BeyondTheSun().Compile();
         Check("lb:the five clean", "////",
               string.Join("/", new[] { idcq, athmq, wbtwq, ssq, btsq }.Select(def => string.Join(" | ", QuestScriptValidator.Validate(def)))));
+        // retail (retailtap-20261122-113841): Maat's level limit line comes first, as his own 0x036 in mode 6, no name
+        var athmDone = new Fake { Status = global::XI.Quests.QuestStatus.Accepted };
+        athmq.States[1].Handlers.Single(h => h.Kind == QuestHandlerKind.OnEventFinish && h.Id == 84).Run(athmDone);
+        Check("lb:Atop the Highest Mountains' 84 finish: the level limit line from Maat (no name, mode 6) before the completion",
+              "Text.MessageText(243:YOUR_LEVEL_LIMIT_IS_NOW_60,False,6),Quest.Complete()",
+              string.Join(",", athmDone.Calls.Take(2)));
+        var wbtwDone = new Fake { Status = global::XI.Quests.QuestStatus.Accepted };
+        wbtwq.States[1].Handlers.Single(h => h.Kind == QuestHandlerKind.OnEventFinish && h.Id == 87).Run(wbtwDone);
+        Check("lb:Whence Blows the Wind's 87 finish: the level limit line from Maat (no name, mode 6) before the completion (retailtap-20261129-132023)",
+              "Text.MessageText(243:YOUR_LEVEL_LIMIT_IS_NOW_65,False,6),Quest.Complete()",
+              string.Join(",", wbtwDone.Calls.Take(2)));
         string Win(ushort zone, int win, int job, QuestStatus status, int mask)
         {
             var wf = new Fake { Zone = zone, MainJob = job };
@@ -3447,6 +3458,12 @@ internal static partial class Program
               (rotcq.States[1].Handlers.Where(h => h.Kind == QuestHandlerKind.OnTrade)
                   .Select(h => { var f = new Fake(); f.TradeItems[XI.QuestContent.Item.KindredsSeal] = 1; return h.Reply(f)?.Id.ToString() ?? "null"; })
                   .Distinct().Single()));
+        // retail (retailtap-20261205-094434): Maat's level limit line comes first, as his own 0x036 in mode 6, no name
+        var rotcDone = new Fake { Status = global::XI.Quests.QuestStatus.Accepted };
+        rotcq.States[1].Handlers.Single(h => h.Kind == QuestHandlerKind.OnEventFinish && h.Id == 90).Run(rotcDone);
+        Check("lb9:Riding on the Clouds' 90 finish: the level limit line from Maat (no name, mode 6) before the completion",
+              "Text.MessageText(243:YOUR_LEVEL_LIMIT_IS_NOW_70,False,6),Quest.Complete()",
+              string.Join(",", rotcDone.Calls.Take(2)));
         Check("lb9:Beyond Infinity's 32001 handlers in the four Atori-Tutori arenas, accepted",
               $"{XI.QuestContent.Zone.BalgasDais},{XI.QuestContent.Zone.HorlaisPeak},{XI.QuestContent.Zone.QubiaArena},{XI.QuestContent.Zone.WaughroonShrine}/Accepted",
               string.Join(",", biq.States[2].Handlers.Where(h => h.Id == 32001).Select(h => h.Zone)) + "/" +

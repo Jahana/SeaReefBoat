@@ -6,9 +6,11 @@
 //
 //     Project(ToCells(Import(legacyBlob)))  ==  canonical(legacyBlob)
 //
-// for every engine-reachable blob (the sole exception is the documented (current=1,
-// complete=1) raw pair, which the byte-proven QuestWireCodec also collapses to Completed
-// -- the importer inherits that exact lossy edge, asserts it, and never hides it).
+// for every engine-reachable blob, where canonical() is QuestWireCodec's: the identity,
+// except that a (current=1, complete=1) raw pair collapses to Completed (0,1) and a quest
+// retail keeps current after completion (QuestWireCodec.KeepsCurrentOnComplete) comes back
+// (1,1) even when stored (0,1) -- the importer inherits those exact edges, asserts the
+// lossy one, and never hides them).
 //
 // The importer's whole point is what the bitmask CANNOT represent: per-quest progression
 // (Quest[area][id]Prog) and arbitrary soft vars (mustZone, ...). Those live only in

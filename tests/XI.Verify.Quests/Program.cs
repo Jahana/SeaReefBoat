@@ -275,6 +275,23 @@ internal static partial class Program
             Check($"idempotent {sc.Name}", projected.ToHex(), projected2.ToHex());
         }
 
+        // A quest retail keeps current after completion projects its current bit too, so a login keeps it (retail
+        // retailtap-20261205-094434: The Trader in the Forest still current at every later login); any other completed
+        // quest projects complete-only. San d'Oria 7 is kept, San d'Oria 8 is not.
+        {
+            var kept = QuestWireCodec.Project(new[]
+            {
+                new QuestCell(QuestLog.Sandoria, 7, QuestStatus.Completed),
+                new QuestCell(QuestLog.Sandoria, 8, QuestStatus.Completed),
+            }).Bytes;
+            Check("project keep-current: Sandoria 7 current+complete, 8 complete only", "80/80/00/01",
+                $"{kept[0]:x2}/{kept[32]:x2}/{kept[1]:x2}/{kept[33]:x2}");
+            var keptBlob = new QuestBitBlob();
+            keptBlob.LoadFromBlob(kept);
+            Check("project keep-current: Project(Extract) gives the same blob", keptBlob.ToHex(),
+                QuestWireCodec.Project(QuestWireCodec.Extract(keptBlob)).ToHex());
+        }
+
         Guard(nameof(RunAuthoringGate), RunAuthoringGate);
         Guard(nameof(RunImporterGate), () => RunImporterGate(scenarios));
         Guard(nameof(RunExpiryGate), RunExpiryGate);
@@ -2155,9 +2172,12 @@ internal static partial class Program
 
     static bool HasOneOnePair(Scen sc)
     {
-        // A (current=1, complete=1) pair only ever comes from a RAW op (the ops never make one).
+        // A (current=1, complete=1) pair only ever comes from a RAW op (the ops never make one). It projects as it is for
+        // a quest retail keeps current after completion (QuestWireCodec.KeepsCurrentOnComplete): lossy only for the rest.
+        // No golden scenario touches a kept quest today; one that did would also project differently from a complete-only
+        // pair (ADD+COMPLETE, or RAW (0,1): Project gives (1,1)), which this predicate does not flag.
         foreach (var o in sc.Ops)
-            if (o.Kind == OpKind.Raw && o.Cur && o.Comp) return true;
+            if (o.Kind == OpKind.Raw && o.Cur && o.Comp && !QuestWireCodec.KeepsCurrentOnComplete(o.Area, o.Quest)) return true;
         return false;
     }
 

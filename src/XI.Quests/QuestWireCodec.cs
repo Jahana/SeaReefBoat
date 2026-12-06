@@ -6,18 +6,21 @@
 // 0x05F/0x056 quest-log packets memcpy straight to the socket).
 //
 // Invariant the migration relies on:
-//   Project(Extract(legacyBlob)) == legacyBlob   for every blob the ENGINE can produce.
-// The engine's ops (addQuest/completeQuest/delQuest) never leave a quest in the
-// (current=1, complete=1) state -- completeQuest clears current when it sets complete --
-// so every reachable bit-pair is canonical:
+//   Project(Extract(legacyBlob)) == canonical(legacyBlob)   for every blob the ENGINE can produce.
+// completeQuest clears current when it sets complete, except for the quests retail keeps
+// current after completion (KeepCurrentOnComplete below). canonical() is the identity
+// except there: a keep-current quest stored complete-only (0,1) -- an LSB/C++ save, a save
+// from before the login fix, or a completion without a prior addQuest (GM !setbag, flow
+// fixtures) -- comes back (1,1), as retail shows it. The pairs:
 //   (cur,comp)  ->  status      ->  canonical (cur,comp)
 //   (0,0)       ->  Available   ->  (0,0)
 //   (1,0)       ->  Accepted    ->  (1,0)
-//   (0,1)       ->  Completed   ->  (0,1)
-//   (1,1)       ->  Completed   ->  (0,1)   <-- LOSSY: only rawSet produces this,
-//                                              so Extract/Project is not identity here.
-// QuestWireCodec therefore projects canonical pairs; the (1,1) case is asserted as a
-// documented lossy edge in the verifier, not silently hidden.
+//   (0,1)       ->  Completed   ->  (0,1), or (1,1) for a keep-current quest
+//   (1,1)       ->  Completed   ->  the same: (1,1) for a keep-current quest, else (0,1)
+//                                  <-- LOSSY for any other quest: only rawSet produces
+//                                      that, so Extract/Project is not identity there.
+// QuestWireCodec therefore projects canonical pairs; the (1,1) case of the other quests is
+// asserted as a documented lossy edge in the verifier, not silently hidden.
 using System.Collections.Generic;
 
 namespace XI.Quests
@@ -39,6 +42,16 @@ namespace XI.Quests
 
     public static class QuestWireCodec
     {
+        // Quests whose current bit survives completion (retail captures, 2026-11-15 and 2026-12-05; non-exhaustive —
+        // extend as captured). (QuestLog area, quest id): Sandoria The Trader in the Forest 7 (retailtap-20261205-094434)
+        // / Trust 119, Windurst Trust 96, Jeuno Lakeside Minuet 95 / Road to Aht Urhgan 91 / Gobbiebag I 27, Other Areas
+        // The Old Lady 10, Abyssea A Journey Begins 160 / The Truth Beckons 161. Everything else clears the current bit
+        // (matches C++/LSB). completeQuest (ZoneHost.Progress.cs) keeps the bit, and Project keeps it at the next login.
+        private static readonly HashSet<(int Area, int Id)> KeepCurrentOnComplete = new()
+        { (0, 7), (0, 119), (2, 96), (3, 95), (3, 91), (3, 27), (4, 10), (8, 160), (8, 161) };
+
+        public static bool KeepsCurrentOnComplete(int area, int id) => KeepCurrentOnComplete.Contains((area, id));
+
         // Project a set of normalized cells onto a fresh canonical 704-byte blob.
         // Only Accepted/Completed carry wire bits; Available is the zero state.
         public static QuestBitBlob Project(IEnumerable<QuestCell> cells)
@@ -54,7 +67,7 @@ namespace XI.Quests
                         blob.RawSet(area, id, current: true, complete: false);
                         break;
                     case QuestStatus.Completed:
-                        blob.RawSet(area, id, current: false, complete: true);
+                        blob.RawSet(area, id, current: KeepsCurrentOnComplete(area, id), complete: true);
                         break;
                     case QuestStatus.Available:
                         blob.RawSet(area, id, current: false, complete: false);

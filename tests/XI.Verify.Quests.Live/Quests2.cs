@@ -569,7 +569,7 @@ internal static partial class Program
         Check("the four: event 73 with the new size + 1", $"034:{bluffnix}:73:36", Ev());
         EventEnd(bluffnix, 73);
         var sizes = Of(0x01C);
-        // the current bit stays on completion (retail, ZoneHost KeepCurrentOnComplete: Jeuno 27)
+        // the current bit stays on completion (retail, QuestWireCodec.KeepsCurrentOnComplete: Jeuno 27)
         Check("event 73 finished: completed (the current bit kept), the items taken, the inventory 35 (getContainerSize, char_storage, a 0x01C's 1 + 35)",
               $"2/11/0/35/35/True/{Text(LowerJeuno, "INVENTORY_INCREASED")}:0",
               $"{QStat(LogJeuno, gobbie)}/{Qty(peridot)}/{Lua("report(player:getContainerSize(xi.inv.INVENTORY))")}/" +
@@ -787,7 +787,7 @@ internal static partial class Program
         TradeItems(vera, (robe, 1));
         Check("the robe: event 137 (no next item)", $"032:{vera}:137", Ev());
         EventEnd(vera, 137);
-        // the current bit stays on completion (retail, ZoneHost KeepCurrentOnComplete: Other Areas 10)
+        // the current bit stays on completion (retail, QuestWireCodec.KeepsCurrentOnComplete: Other Areas 10)
         Check("event 137 finished: completed (the current bit kept), the robe taken, SUBJOB_UNLOCKED, the subjob unlocked (char_jobs.unlocked bit 0)",
               $"2/11/0/{Text(Mhaura, "SUBJOB_UNLOCKED")}:0/true/True",
               $"{QStat(LogOther, oldLady)}/{Qty(robe)}/{Special()}/{Lua("report(tostring(player:hasJob(0)))")}/" +

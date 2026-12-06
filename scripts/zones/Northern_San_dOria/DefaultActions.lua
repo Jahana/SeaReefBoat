@@ -56,7 +56,7 @@ return {
     ['Prerivon']          = { text = ID.text.PRERIVON_DIALOG },
     ['Pursuivant']        = { event = 760 },
     ['Rodaillece']        = { text = ID.text.RODAILLECE_DIALOG },
-    ['Rondipur']          = { event = 721 },
+    ['Rondipur']          = { event = 725 }, -- retail capture retailtap-20261205-094434 09:48:10 (LSB had 721)
     ['Ronpaurege']        = { event = 669 },
     ['Secodiand']         = { event =  17 },
     ['Shakir']            = { event = 538 },

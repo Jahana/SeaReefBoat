@@ -1182,6 +1182,20 @@ internal static class Program
         Check("  Easy: the GM sent to Batallia Downs, into the easy game", "105:457.73,8.8,-159.41/1/3/true",
               Pos(gm) + "/" + Lua("report(player:getStatusEffect(xi.effect.FULL_SPEED_AHEAD):getPower())") + "/" + Lua("report(player:getCharVar('[QUEST]FullSpeedAhead'))")
               + "/" + Has("player", "hasStatusEffect", "xi.effect.MOUNTED"));
+        // the race tuned to retail (capture retailtap-20261205-094434): ticks every second; Normal Mode (power 0): Motivation (kept
+        // in hundredths) drains 0.82 + 0.0073 * Pep a tick, Pep (kept in thirds) grows 4 a tick up to 100; food +30; a cheer Pep / 2
+        Check("  the race: a 1 s tick, 601 s", "1000/601000",
+              Lua("report(player:getStatusEffect(xi.effect.FULL_SPEED_AHEAD):getTick())") + "/" + Lua("report(player:getStatusEffect(xi.effect.FULL_SPEED_AHEAD):getDuration())"));
+        Check("  the race: seven Normal Mode ticks (Motivation:Pep after each)", "99:1 98:2 97:4 96:5 95:6 94:8 94:9",
+              Lua("local e = player:getStatusEffect(xi.effect.FULL_SPEED_AHEAD) e:setPower(0) player:setLocalVar('FSA_Motivation', 10000) " +
+                  "player:setLocalVar('FSA_Pep', 0) local out = {} for i = 1, 7 do xi.fsa.tick(player, e) " +
+                  "table.insert(out, math.floor(player:getLocalVar('FSA_Motivation') / 100) .. ':' .. math.floor(player:getLocalVar('FSA_Pep') / 3)) end " +
+                  "report(table.concat(out, ' '))"));
+        Check("  the race: food at 50 gives 80, a cheer at 29 with Pep 64 gives 61 and Pep 0", "8000/6100/0",
+              Lua("player:setLocalVar('FSA_Motivation', 5000) player:setLocalVar('FSA_Food', 0xFF) player:setLocalVar('FSA_FoodCount', 0) " +
+                  "xi.fsa.onTriggerAreaEnter(player, 1) report(player:getLocalVar('FSA_Motivation'))") + "/" +
+              Lua("player:setLocalVar('FSA_Motivation', 2900) player:setLocalVar('FSA_Pep', 192) xi.fsa.onCheer(player) " +
+                  "report(player:getLocalVar('FSA_Motivation') .. '/' .. player:getLocalVar('FSA_Pep'))"));
         Lua("player:setCharVar('[QUEST]FullSpeedAhead', 4) player:delStatusEffect(xi.effect.FULL_SPEED_AHEAD) player:setCharVar('[QUEST]FullSpeedAhead', 0)");
         Check("no unexpected script errors", "", TakeErrors());
 

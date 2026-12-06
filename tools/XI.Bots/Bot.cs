@@ -39,6 +39,9 @@ namespace XI.Bots
         public readonly List<(byte Kind, string From, string Text)> Chat = new List<(byte, string, string)>();
         public readonly HashSet<uint> EmotesFrom = new HashSet<uint>();
         public (LogoutState State, uint Ip, ushort Port)? ZoneOut;
+        // when each 0x00B came (UTC; read under its lock): a zone change's or the logout's save is the map's tick before it,
+        // the session's own queries (zone-out mark, history, the logout's session delete) just before it goes out
+        public readonly List<DateTime> ZoneOutsAt = new List<DateTime>();
         public int ZoneIns, EventsSkipped;
         public readonly Dictionary<string, (bool Ok, string Detail)> Checks = new Dictionary<string, (bool, string)>();
 
@@ -208,6 +211,7 @@ namespace XI.Bots
                 {
                     var body = new ReadOnlySpan<byte>(p, 4, S2cLogout.SizeOf);
                     ZoneOut = (S2cLogout.GetLogoutState(body), S2cLogout.GetIp(body), (ushort)S2cLogout.GetPort(body));
+                    lock (ZoneOutsAt) ZoneOutsAt.Add(DateTime.UtcNow);
                     InZone = false;
                     break;
                 }

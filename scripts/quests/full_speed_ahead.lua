@@ -25,14 +25,43 @@ FULL_SPEED_AHEAD effect power:
 xi = xi or {}
 xi.full_speed_ahead = xi.full_speed_ahead or {}
 
-xi.full_speed_ahead.duration              = 600
-xi.full_speed_ahead.motivation_decay      = 2
-xi.full_speed_ahead.motivation_food_bonus = 15
-xi.full_speed_ahead.pep_growth            = 1
+-- Tuned to retail capture retailtap-20261205-094434 (one Normal Mode race, 10:18-10:22: the 0x075 packets):
+-- - the objective updates every second; its duration field is 601
+-- - Pep grows 4 every 3 seconds (shown 0, 1, 2, 4, 5, 6, 8, ...) and stops at 100; it is kept in thirds
+-- - Motivation drains from about 0.5/s early to 2.5/s late in a race. A least-squares fit over the race gives
+--   0.82 + 0.0073 * Pep per second; the rest of the variation (terrain? race time?) is not modelled. It is kept in
+--   hundredths.
+-- - food gives +30 Motivation; a cheer gives Pep / 2 and empties Pep (as before)
+-- Easy Mode (effect power 1) keeps its old bonus: +1 Motivation and +1 Pep every 3 seconds.
+xi.full_speed_ahead.duration              = 601
+xi.full_speed_ahead.tick_seconds          = 1
+xi.full_speed_ahead.motivation_decay      = 82   -- hundredths of a point per tick
+xi.full_speed_ahead.motivation_decay_pep  = 0.73 -- hundredths per tick per point of Pep
+xi.full_speed_ahead.motivation_food_bonus = 30
+xi.full_speed_ahead.pep_growth            = 4    -- thirds of a point per tick
+xi.full_speed_ahead.pep_max               = 100
+
+local function getMotivation(player)
+    return math.floor(player:getLocalVar('FSA_Motivation') / 100)
+end
+
+local function setMotivation(player, points)
+    player:setLocalVar('FSA_Motivation', utils.clamp(points * 100, 0, 10000))
+end
+
+-- adds points to the kept hundredths (the fraction stays), capped at 100; returns the Motivation shown
+local function addMotivation(player, points)
+    player:setLocalVar('FSA_Motivation', utils.clamp(player:getLocalVar('FSA_Motivation') + points * 100, 0, 10000))
+    return getMotivation(player)
+end
+
+local function getPep(player)
+    return math.floor(player:getLocalVar('FSA_Pep') / 3)
+end
 
 xi.full_speed_ahead.onEffectGain = function(player, effect)
     player:setLocalVar('FSA_Time', GetSystemTime() + xi.full_speed_ahead.duration)
-    player:setLocalVar('FSA_Motivation', 100)
+    setMotivation(player, 100)
     player:setLocalVar('FSA_Pep', 0)
     player:setLocalVar('FSA_Food', 0xFF)
     player:setLocalVar('FSA_FoodCount', 0)
@@ -58,12 +87,15 @@ end
 xi.full_speed_ahead.tick = function(player, effect)
     -- TODO: slow mount speed under 50% motivation
     -- TODO: motivation drains faster when climbing steep hills, red exclamation mark and sweat animation
-    player:setLocalVar('FSA_Motivation', player:getLocalVar('FSA_Motivation') - xi.full_speed_ahead.motivation_decay + effect:getPower())
-    player:setLocalVar('FSA_Pep', player:getLocalVar('FSA_Pep') + xi.full_speed_ahead.pep_growth + effect:getPower())
+    -- Motivation drains by the Pep held now; the update shows Pep before this tick's growth (retail: 0, 0, 1, 2, 4)
+    local power = effect:getPower()
+    local pep   = getPep(player)
+    local drain = xi.full_speed_ahead.motivation_decay + math.floor(xi.full_speed_ahead.motivation_decay_pep * pep)
+    player:setLocalVar('FSA_Motivation', utils.clamp(player:getLocalVar('FSA_Motivation') - drain + power * 33, 0, 10000))
+    player:setLocalVar('FSA_Pep', math.min(player:getLocalVar('FSA_Pep') + xi.full_speed_ahead.pep_growth + power, xi.full_speed_ahead.pep_max * 3))
 
     local timeLeft   = player:getLocalVar('FSA_Time') - GetSystemTime()
-    local motivation = player:getLocalVar('FSA_Motivation')
-    local pep        = player:getLocalVar('FSA_Pep')
+    local motivation = getMotivation(player)
     local foodByte   = player:getLocalVar('FSA_Food')
     -- local food_count = player:getLocalVar('FSA_FoodCount')
 
@@ -103,7 +135,6 @@ end
 xi.full_speed_ahead.onTriggerAreaEnter = function(player, index)
     local foodByte   = player:getLocalVar('FSA_Food')
     local foodCount  = player:getLocalVar('FSA_FoodCount')
-    local motivation = player:getLocalVar('FSA_Motivation')
 
     if index == 9 and foodCount >= 5 then -- Syrillia
         player:startEvent(24) -- End CS and teleport
@@ -113,8 +144,7 @@ xi.full_speed_ahead.onTriggerAreaEnter = function(player, index)
         player:setLocalVar('FSA_FoodCount', foodCount + 1)
 
         local newFoodCount  = player:getLocalVar('FSA_FoodCount')
-        local newMotivation = utils.clamp(motivation + xi.full_speed_ahead.motivation_food_bonus, 0, 100)
-        player:setLocalVar('FSA_Motivation', newMotivation)
+        addMotivation(player, xi.full_speed_ahead.motivation_food_bonus)
 
         -- Hearts
         player:independentAnimation(player, 251, 4)
@@ -129,10 +159,7 @@ end
 
 xi.full_speed_ahead.onCheer = function(player)
     local timeLeft   = player:getLocalVar('FSA_Time') - GetSystemTime()
-    local motivation = player:getLocalVar('FSA_Motivation')
-    local pep        = player:getLocalVar('FSA_Pep')
-
-    local newMotivation = utils.clamp(motivation + (pep / 2), 0, 100)
+    local newMotivation = addMotivation(player, getPep(player) / 2)
 
     local objective = {
         countdown = timeLeft,
@@ -148,7 +175,6 @@ xi.full_speed_ahead.onCheer = function(player)
         }
     }
 
-    player:setLocalVar('FSA_Motivation', newMotivation)
     player:setLocalVar('FSA_Pep', 0)
 
     player:messageSpecial(batalliaID.text.RAPTOR_SECOND_WIND)

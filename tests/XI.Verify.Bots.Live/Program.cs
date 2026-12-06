@@ -11,6 +11,8 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using MySqlConnector;
 using XI.Bots;
+using StatsRow = (long Ticks, double P50, double P99, double Max, long Dropped, long Sessions, long Pending, long Chars, long HeapMb,
+                  long WsMb, System.DateTime At);
 
 // XI.Verify.Bots.Live -- a load / soak run of the whole C# stack against bots that speak the real protocol
 // (tools/XI.Bots): XI.Host world, search, profile, login and two map processes as child processes, on a port block of
@@ -37,6 +39,46 @@ internal static class Program
 
     private const string Db = "xidb_bots", Source = "xidb";
     private const int DbPort = 3307;
+    // a steady window holds no bot's 0x00B within this of its ends (the stats line and the packet each take a moment to come in)
+    private static readonly TimeSpan ZoneOutSlack = TimeSpan.FromSeconds(1);
+    // a host-wide stall's signs in one map's window: idle (no session, none pending) and ticking under HostStallRate of its
+    // idle windows' median rate, or a tick of HostStallMs or more. An idle map's rate is a clock (WaitForIngress(2) rounds up
+    // to the 15.625 ms timer: about 64 a second); a rate, not a count, as a window closes at the first tick past its 5 s, so a
+    // stall across its end makes it longer, not shorter of ticks
+    private const double HostStallRate = 0.85;
+    private const double HostStallMs = 1000;
+
+    private static bool Idle(StatsRow x) => x.Sessions == 0 && x.Pending == 0;
+
+    // ticks a second over window i (stats[i-1].At to stats[i].At); the first window's start is not known
+    private static double Rate(List<StatsRow> stats, int i) =>
+        i < 1 ? double.NaN : stats[i].Ticks / Math.Max(0.001, (stats[i].At - stats[i - 1].At).TotalSeconds);
+
+    // per window: its stall sign, and what shows it (for the check's detail)
+    private static (bool Sign, string Why)[] StallSigns(List<StatsRow> stats)
+    {
+        var rates = Enumerable.Range(1, Math.Max(0, stats.Count - 1)).Where(i => Idle(stats[i])).Select(i => Rate(stats, i)).OrderBy(r => r).ToList();
+        double median = rates.Count < 5 ? 0 : rates[rates.Count / 2]; // 5 idle windows at least, else the rate tells nothing
+        return stats.Select((x, i) =>
+        {
+            double rate = Rate(stats, i);
+            bool slowIdle = Idle(x) && median > 0 && rate < HostStallRate * median;
+            return (x.Max >= HostStallMs || slowIdle,
+                    FormattableString.Invariant($"{x.Ticks} ticks, {rate:0.0}/s (idle median {median:0.0}/s), max {x.Max:0.0} ms"));
+        }).ToArray();
+    }
+
+    // a window of one map set aside for a stall of the whole host: it shows a stall's sign and so does a window of the other
+    // map overlapping it; one map slow alone is never set aside. Returns the other map's window that shows it, or null
+    private static string HostStalled(List<StatsRow> stats, int i, List<StatsRow> other)
+    {
+        if (i < 1 || !StallSigns(stats)[i].Sign) return null;
+        var signs = StallSigns(other);
+        DateTime from = stats[i - 1].At, to = stats[i].At;
+        for (int j = 1; j < other.Count; j++)
+            if (other[j].At > from && other[j - 1].At < to && signs[j].Sign) return signs[j].Why;
+        return null;
+    }
     private const int World = 55003, Search = 55002, Profile = 55220, Irc = 55240, MapA = 55232, MapB = 55233,
                       Auth = 55231, Data = 55230, View = 55001, Nowhere = 55299;
     private const ushort WestRonfaure = 100, NorthernSandoria = 231;
@@ -192,9 +234,10 @@ internal static class Program
             }
 
             // the map tick and memory: what MapStatistics would report, from the "map: stats" lines of the play phase
+            var statsOf = new[] { mapA, mapB }.ToDictionary(m => m, m => m.Stats());
             foreach (var m in new[] { mapA, mapB })
             {
-                var stats = m.Stats();
+                var stats = statsOf[m];
                 if (stats.Count == 0)
                 {
                     Check($"{m.Name}: tick statistics", false, "no map: stats line");
@@ -207,14 +250,30 @@ internal static class Program
                 // it, and a herd's zone-ins still have their game-OK packets and zoneutils::AfterZoneIn, 4 s on, in the
                 // window after its last login); the others hold a login or logout herd, whose ticks wait on the database
                 // (the saves are synchronous queries in the C++ too; the loads read ahead on a worker unless prefetch=0)
+                // Nor a window holding a bot's 0x00B (a zone change or the logout: the save is the tick before it goes out,
+                // the session's own queries just before it), ZoneOutSlack either side, any bot's (a zone-out of one map
+                // loads the other): what the counts already catch, said outright.
+                var zoneOuts = swarm.Bots.SelectMany(b => { lock (b.ZoneOutsAt) return b.ZoneOutsAt.ToList(); }).ToList();
                 var steady = stats.Where((s, i) => i > 1 && i < stats.Count - 1 && s.Pending == 0 && s.Sessions == s.Chars &&
                                                    s.Sessions == stats[i - 1].Sessions && s.Sessions == stats[i - 2].Sessions &&
-                                                   s.Sessions == stats[i + 1].Sessions).ToList();
-                var herd = stats.Except(steady).ToList();
+                                                   s.Sessions == stats[i + 1].Sessions &&
+                                                   !zoneOuts.Any(t => t > stats[i - 1].At - ZoneOutSlack && t < s.At + ZoneOutSlack)).ToList();
+                // A steady window the whole host stalled in is set aside (neither steady nor herd): both maps show a
+                // stall's sign in overlapping windows (HostStalled). The 2026-11-06 failure was such a window (mapA steady, max
+                // 3303 ms, while mapB with no char lost a third of its ticks); so was 2026-12-05's (mapA idle at 111 ticks,
+                // p99 45.8 ms, while mapB stalled 3204 ms).
+                var otherMap = m == mapA ? mapB : mapA;
+                var stalls = steady.Select(s => (Row: s, Why: HostStalled(stats, stats.IndexOf(s), statsOf[otherMap])))
+                                   .Where(x => x.Why != null).ToList();
+                var hostStalled = stalls.Select(x => x.Row).ToList();
+                steady = steady.Except(hostStalled).ToList();
+                var herd = stats.Except(steady).Except(hostStalled).ToList();
                 double steadyP99 = steady.Count == 0 ? 0 : steady.Max(s => s.P99), steadyMax = steady.Count == 0 ? 0 : steady.Max(s => s.Max);
                 double herdMax = herd.Count == 0 ? 0 : herd.Max(s => s.Max);
                 Check($"{m.Name}: map tick bounded while steady", steady.Count > 0 && steadyP99 < 25 && steadyMax < 250,
-                      FormattableString.Invariant($"tick p50 {p50:0.00} ms; {steady.Count} steady windows: p99 {steadyP99:0.00} ms, max {steadyMax:0.0} ms; {stats.Sum(s => s.Ticks)} ticks"));
+                      FormattableString.Invariant($"tick p50 {p50:0.00} ms; {zoneOuts.Count} 0x00B; {steady.Count} steady windows: p99 {steadyP99:0.00} ms, max {steadyMax:0.0} ms; {stats.Sum(s => s.Ticks)} ticks") +
+                      string.Concat(stalls.Select(x => FormattableString.Invariant(
+                          $"; set aside for a host-wide stall: {x.Row.Ticks} ticks, max {x.Row.Max:0.0} ms, with {otherMap.Name} {x.Why}"))));
                 // the C++ watchdog (INACTIVITY_WATCHDOG_PERIOD, 2000 ms) would kill a map stalled that long, but only
                 // between ticks: a herd of N logins in one tick is N loads long there as well (about 200 ms each here, on
                 // docker). With the loads' reads ahead (MapNetwork.PrefetchLogin) the held logins go a budget's worth per
@@ -362,6 +421,9 @@ internal static class Program
         public readonly ConcurrentQueue<string> Lines = new ConcurrentQueue<string>();
         private readonly StreamWriter _file;
         private int _baseline;
+        private DateTime _baselineAt;
+        // the "map: stats" lines with when they came in (UTC): the end of the window each one closes
+        private readonly ConcurrentQueue<(DateTime At, string Line)> _statsLines = new ConcurrentQueue<(DateTime, string)>();
 
         public HostProc(string name, string dll, string root, string args, string logFile)
         {
@@ -390,13 +452,18 @@ internal static class Program
         {
             if (line == null) return;
             Lines.Enqueue(tag + line);
+            if (line.Contains("map: stats ")) _statsLines.Enqueue((DateTime.UtcNow, line));
             lock (_file) _file.WriteLine(tag + line);
         }
 
         public bool Saw(string text) => Lines.Any(l => l.Contains(text));
 
         // the start-up lines are not the run's
-        public void MarkBaseline() => _baseline = Lines.Count;
+        public void MarkBaseline()
+        {
+            _baseline = Lines.Count;
+            _baselineAt = DateTime.UtcNow;
+        }
 
         private static readonly Regex Bad = new Regex(
             @"exception|error|query failed|\bfail|unhandled|invalid|bad packet|traceback|stack overflow|nullreference|lua:|\[stderr\]",
@@ -416,16 +483,16 @@ internal static class Program
             @"map: stats ticks (\d+) tick_ms p50 ([\d.]+) p99 ([\d.]+) max ([\d.]+) datagrams_in (\d+) dropped (\d+) sessions (\d+) pending (\d+) chars (\d+) heap_mb (\d+) ws_mb (\d+)",
             RegexOptions.Compiled);
 
-        public List<(long Ticks, double P50, double P99, double Max, long Dropped, long Sessions, long Pending, long Chars, long HeapMb, long WsMb)> Stats()
+        public List<StatsRow> Stats()
         {
-            var list = new List<(long, double, double, double, long, long, long, long, long, long)>();
-            foreach (var l in Lines.Skip(_baseline))
+            var list = new List<StatsRow>();
+            foreach (var (at, l) in _statsLines.Where(x => x.At >= _baselineAt))
             {
                 var m = StatsLine.Match(l);
                 if (!m.Success) continue;
                 double D(int i) => double.Parse(m.Groups[i].Value, CultureInfo.InvariantCulture);
                 long L(int i) => long.Parse(m.Groups[i].Value, CultureInfo.InvariantCulture);
-                list.Add((L(1), D(2), D(3), D(4), L(6), L(7), L(8), L(9), L(10), L(11)));
+                list.Add((L(1), D(2), D(3), D(4), L(6), L(7), L(8), L(9), L(10), L(11), at));
             }
             return list;
         }

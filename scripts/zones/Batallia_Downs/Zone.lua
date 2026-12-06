@@ -93,13 +93,13 @@ zoneObject.onEventFinish = function(player, csid, option, npc)
         option == 0
     then
         player:setCharVar('[QUEST]FullSpeedAhead', 1)
-        player:setPos(475, 8.8, -159, 128, 105)
+        player:setPos(457.73, 8.8, -159.41, 149, 105)
     elseif
         csid == 26 and
         option == 1
     then
         player:setCharVar('[QUEST]FullSpeedAhead', 2)
-        player:setPos(475, 8.8, -159, 128, 105)
+        player:setPos(457.73, 8.8, -159.41, 149, 105)
     end
 
     xi.chocoboGame.onEventFinish(player, csid)

@@ -5,8 +5,9 @@
 // (Trainer's Whistle, 15533, ID.npc.MAPITOTO) (its finish: the var 0, completed, fame +7 in San d'Oria, Bastok and
 // Windurst, Trainer's Whistle and Raptor Companion by npcUtil.giveKeyItem). Accepted: 10224 (1). Available with the
 // Chocobo License and the Map of the Jeuno Area at main level 20 or more: 10223 (0, 0, 4). Else nothing (his default
-// 10222 plays). 10223 / 10224 option 1: begun (addQuest: again when accepted), the var 1, setPos(475, 8.8, -159, 128,
-// Batallia Downs): the race starts at the zone-in; 10223 option 2: begun.
+// 10222 plays). 10223 / 10224 option 1: begun (addQuest: again when accepted), the var 1, setPos(457.73, 8.8, -159.41,
+// 149, Batallia Downs; retail's start, retailtap-20261205-094434 10:18:08: the Lua had (475, 8.8, -159, 128)): the race
+// starts at the zone-in; 10223 option 2: begun.
 // The race (scripts/quests/full_speed_ahead.lua, a helper with no Quest:new container; Batallia Downs Zone.lua's zone-in,
 // trigger areas and events 24 / 26; effects/full_speed_ahead.lua) moves the var 1 / 2 -> 3 -> 4 and never names the
 // quest: it stays in Lua. Mapitoto's mount trades (the Trainer's Whistle held: 10227 and its finish) never name the
@@ -85,7 +86,7 @@ namespace XI.QuestContent.Jeuno
         {
             q.Quest.Begin();
             q.Player.SetCharVar(Var, 1);
-            q.Player.SetPos(475, 8.8, -159, 128, Zone.BatalliaDowns);
+            q.Player.SetPos(457.73, 8.8, -159.41, 149, Zone.BatalliaDowns);
         }
     }
 }

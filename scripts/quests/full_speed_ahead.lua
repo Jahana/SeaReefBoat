@@ -162,7 +162,7 @@ end
 xi.full_speed_ahead.completeGame = function(player)
     player:setCharVar('[QUEST]FullSpeedAhead', 4)
     player:delStatusEffectSilent(xi.effect.FULL_SPEED_AHEAD)
-    player:setPos(-104.5, 0, 187.4, 64, 244)
+    player:setPos(-100, 0, 180, 43, 244)
 end
 
 xi.fsa = xi.full_speed_ahead

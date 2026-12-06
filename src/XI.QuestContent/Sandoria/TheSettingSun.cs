@@ -1,8 +1,10 @@
 // The Setting Sun (Log ID 0, Quest ID 72), a line-for-line port of scripts/quests/sandoria/The_Setting_Sun.lua (quest
 // rework B3b, San d'Oria group 7). Vamorcote : !pos -137.070 10.999 161.855 231. Offered at San d'Oria fame level 5 with
-// Blackmail completed: Vamorcote's 654 (options [1] and [2] the Engraved Key; option 1: begun). Accepted: his 655 (option
-// [2] the key); a trade of exactly the Engraved Key plays 658 (completed: 10000 gil, fame +50; the key taken; needToZone
-// set). Completed while needToZone: his 659, which replaces his default 651. No outside reference.
+// Blackmail completed: Vamorcote's 654 ([1] the Copy of the Castle Floor Plans, [2] the Engraved Key; option 1: begun).
+// Accepted: his 655 (option [2] the key); a trade of exactly the Engraved Key plays 658 (completed: 10000 gil, fame +50;
+// the key taken; needToZone set). Completed while needToZone: his 659, which replaces his default 651. No outside
+// reference. Retail (retailtap-20261205-094434 09:48:17): 654's [1] is 530, the floor plans; the Lua sent the key (535)
+// in both. Its [0] (786674912) and [6] (99) are not explained and not sent here.
 using XI.Quests;
 using XI.Quests.Authoring;
 
@@ -23,7 +25,8 @@ namespace XI.QuestContent.Sandoria
                     q.Player.FameLevel(FameArea.Sandoria) >= 5 &&
                     q.Player.HasCompletedQuest(QuestLog.Sandoria, "BLACKMAIL"))
                 .Npc(Zone.NorthernSanDoria, Npc.NorthernSanDoria.Vamorcote)
-                    .OnTrigger(QuestReply.ProgressEvent(654).Option(1, Item.EngravedKey).Option(2, Item.EngravedKey))
+                    .OnTrigger(QuestReply.ProgressEvent(654)
+                        .Option(1, Item.CopyOfTheCastleFloorPlans).Option(2, Item.EngravedKey))
                 .OnEventFinish(Zone.NorthernSanDoria, 654, q =>
                 {
                     if (q.Option == 1)

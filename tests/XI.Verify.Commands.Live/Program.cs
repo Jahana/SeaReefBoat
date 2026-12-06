@@ -1179,7 +1179,7 @@ internal static class Program
         Rezone(GmId);
         gm = Char(GmId);
         // the var 2 sends it on to the zone-in's Full Speed Ahead! (easy, power 1), whose onEffectGain sets 3 and mounts the raptor
-        Check("  Easy: the GM sent to Batallia Downs, into the easy game", "105:475,8.8,-159/1/3/true",
+        Check("  Easy: the GM sent to Batallia Downs, into the easy game", "105:457.73,8.8,-159.41/1/3/true",
               Pos(gm) + "/" + Lua("report(player:getStatusEffect(xi.effect.FULL_SPEED_AHEAD):getPower())") + "/" + Lua("report(player:getCharVar('[QUEST]FullSpeedAhead'))")
               + "/" + Has("player", "hasStatusEffect", "xi.effect.MOUNTED"));
         Lua("player:setCharVar('[QUEST]FullSpeedAhead', 4) player:delStatusEffect(xi.effect.FULL_SPEED_AHEAD) player:setCharVar('[QUEST]FullSpeedAhead', 0)");

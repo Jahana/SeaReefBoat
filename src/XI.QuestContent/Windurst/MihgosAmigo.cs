@@ -6,7 +6,12 @@
 // the four taken, Norg fame +30, 200 gil). Completed, the same trade plays 494 (repeatable: completed again, the four
 // taken, the quest's mustZone set, Norg fame +15, 200 gil); while that mustZone holds, Nanaa Mihgo's 89 and Cha
 // Lebagta's 91. Kept as the Lua file has it: the first completion (88) sets no mustZone, only the repeat (494) does;
-// the reward is a title only, so neither completion can fail.
+// the reward is a title only, so neither completion can fail. Retail (capture retailtap-20261205-094434, one sample
+// each; retail's event params are one buffer, an event writing only some slots and the rest left from the packet
+// before): 80 wrote (VanadielTime(), the necklace, 5), its slots 3-7 those of the 865 just before; 82 wrote
+// VanadielTime(), 1 in slot 2, 117678495 in slot 4 and 15 in slot 6, its 498 (slot 1) maybe left from 80, here
+// sent as the necklace. Sent: 80 (VanadielTime(), the necklace, 5), 82 (VanadielTime(), the necklace, 1); 82's
+// slots 4 and 6 are unexplained and not sent (TODO). What 5 / 1 mean is not known; 81 (not captured) keeps none.
 using XI.Quests;
 using XI.Quests.Authoring;
 
@@ -34,7 +39,7 @@ namespace XI.QuestContent.Windurst
                     }
                     else
                     {
-                        return QuestReply.ProgressEvent(80);
+                        return QuestReply.ProgressEvent(80, q.Player.VanadielTime, Item.YagudoBeadNecklace, 5); // retail capture
                     }
                 })
                 .OnEventFinish(Zone.WindurstWoods, 80, q => q.Quest.Begin())
@@ -42,7 +47,7 @@ namespace XI.QuestContent.Windurst
 
             b.State(QuestStatus.Accepted)
                 .Npc(Zone.WindurstWoods, Npc.WindurstWoods.NanaaMihgo)
-                    .OnTrigger(q => QuestReply.Event(82))
+                    .OnTrigger(q => QuestReply.Event(82, q.Player.VanadielTime, Item.YagudoBeadNecklace, 1)) // retail capture
                     .OnTrade(q =>
                     {
                         // npcUtil.tradeHas(trade, { { xi.item.YAGUDO_BEAD_NECKLACE, 4 } }): at least four; confirms the four

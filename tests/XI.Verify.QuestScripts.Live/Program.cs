@@ -1075,7 +1075,7 @@ internal static partial class Program
         {
             Collect();
             TalkTo("Samia");
-            var said = Said(0x02A);
+            var said = Said(0x036); // a messageSpecial with no params is a 0x036 (RD1 M0)
             Check("a ZoneText reply resolves in its own zone: Metalworks' YOU_ACCEPT_THE_MISSION (9), not Bastok Markets' (6532)",
                   "True/False", $"{said.Contains(9)}/{said.Contains(6532)}");
         });

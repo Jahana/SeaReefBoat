@@ -422,6 +422,9 @@ namespace XI.Zone
         // State packets deferred until the event release (see DeferredLogState / ZoneHost.FlushDeferredState).
         public readonly DeferredLogState DeferredLog = new();
         public EventInfo EventPreparation = new EventInfo();
+        // the NPC whose onTrigger / onTrade / onEventUpdate / onEventFinish is running for this char (null outside them):
+        // retail's messageSpecial speaker (RD1 M0)
+        public NpcEntity InteractionNpc;
         public readonly List<EventInfo> EventQueue = new List<EventInfo>();
         public bool InSequence, GotMessage, Locked;
         // jailutils::Add: the player controller gone (PAI->SetController(nullptr)), so CAIContainer's Engage, Cast,

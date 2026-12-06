@@ -390,6 +390,8 @@ namespace XI.Zone
             c.EventPreparation.ScriptFile = file;
 
             int top = lua_.Top;
+            var outerNpc = c.InteractionNpc;
+            c.InteractionNpc = npc;
             try
             {
                 lua_.GetPath("InteractionGlobal.onTrigger");
@@ -407,6 +409,7 @@ namespace XI.Zone
             finally
             {
                 lua_.SetTop(top);
+                c.InteractionNpc = outerNpc;
             }
         }
 
@@ -568,6 +571,8 @@ namespace XI.Zone
             var previous = c.EventPreparation;
             c.EventPreparation = c.CurrentEvent;
             int top = lua_.Top;
+            var outerNpc = c.InteractionNpc;
+            c.InteractionNpc = c.CurrentEvent.TargetEntity as NpcEntity;
             try
             {
                 lua_.GetPath("InteractionGlobal." + entry);
@@ -588,6 +593,7 @@ namespace XI.Zone
             {
                 lua_.SetTop(top);
                 c.EventPreparation = previous;
+                c.InteractionNpc = outerNpc;
             }
         }
 

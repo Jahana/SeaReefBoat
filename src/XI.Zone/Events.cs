@@ -145,6 +145,33 @@ namespace XI.Zone
             return w.Packet;
         }
 
+        // GP_SERV_COMMAND_TALKNUMWORK (0x02A) as retail sends a messageSpecial with params (RD1 M0, every 0x02A of 31
+        // captures): Type 6, the name-hidden flag always, 0x20 bytes; with the char's name in String (0x1E) the size
+        // is 0x1E + the name and its NUL, padded to 4 (retail: 8 letters 0x28, 12 letters 0x2C)
+        public static BasicPacket MessageSpecial(uint id, ushort targId, ushort message, uint p0, uint p1, uint p2, uint p3,
+                                                 string name)
+        {
+            var w = new PacketWriter(0x02A, 0x40);
+            w.U32(4, id);
+            w.U32(8, p0);
+            w.U32(12, p1);
+            w.U32(16, p2);
+            w.U32(20, p3);
+            w.U16(24, targId);
+            w.U16(26, message | 0x8000);
+            w.U8(28, 6);
+            if (name == null)
+            {
+                w.SetSize(0x20);
+            }
+            else
+            {
+                w.Name(30, name, 31);
+                w.SetSize((uint)((0x1E + System.Math.Min(name.Length, 31) + 1 + 3) & ~3));
+            }
+            return w.Packet;
+        }
+
         // GP_SERV_COMMAND_TALKNUM (0x036)
         public static BasicPacket TalkNum(uint id, ushort targId, bool isChar, ushort message, bool showName, byte mode)
         {

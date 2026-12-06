@@ -1475,8 +1475,9 @@ login
         Check("  the offer's step: its flow line with the comment, the event decoded", "True",
               (offer > 0 && steps.Any(l => l.EndsWith(offerLine, StringComparison.Ordinal)) &&
                text.Contains("032 [event 108, entity ")).ToString());
-        Check("  the completion's gil message: Bastok Mines' GIL_OBTAINED (6396) to $char with 150", "True",
-              text.Contains("02A [message 6396, entity $char params [150]]").ToString());
+        // spoken by Gerbaum (17735693), the NPC whose onTrade runs (RD1 M0)
+        Check("  the completion's gil message: Bastok Mines' GIL_OBTAINED (6396) from Gerbaum with 150", "True",
+              text.Contains("02A [message 6396, entity 17735693 params [150]]").ToString());
         Check("  the DB changes and returns as written", "True",
               (text.Contains("  char_profile + fame_bastok=10") && text.Contains("  ret onTrade=number:0") &&
                text.Contains("  order 234/Gerbaum/onTrade=Quest[1][39]")).ToString());

@@ -643,7 +643,18 @@ namespace XI.Zone
                 return 0;
             }
             bool showName = l.Type(7) == 1 && l.ToBoolean(7);
-            PushTo(c, EventPackets.TalkNumWork(c.Id, c.TargId, c.Name, true, id, OptU32(l, 3), OptU32(l, 4), OptU32(l, 5), OptU32(l, 6), showName));
+            // retail (RD1 M0, 31 captures): the speaker is the NPC of the interaction running (its trigger, trade, event
+            // update or finish), else the char; a message with params is a 0x02A (Type 6, name hidden), one without a
+            // 0x036 in mode 6, name hidden. The C++ sends every one as a 0x02A from the char, Type 0, 0x40 bytes
+            var npc = c.InteractionNpc;
+            uint sid = npc?.Id ?? c.Id;
+            ushort starg = npc?.TargId ?? c.TargId;
+            bool hasParams = l.IsNumber(3) || l.IsNumber(4) || l.IsNumber(5) || l.IsNumber(6);
+            if (!hasParams && !showName)
+                PushTo(c, EventPackets.TalkNum(sid, starg, false, id, false, 6));
+            else
+                PushTo(c, EventPackets.MessageSpecial(sid, starg, id, OptU32(l, 3), OptU32(l, 4), OptU32(l, 5), OptU32(l, 6),
+                                                      showName ? c.Name : null));
             return 0;
         }
 

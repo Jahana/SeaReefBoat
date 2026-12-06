@@ -304,6 +304,8 @@ namespace XI.Zone
             c.EventPreparation.ScriptFile = file;
 
             int top = lua_.Top;
+            var outerNpc = c.InteractionNpc;
+            c.InteractionNpc = npc as NpcEntity;
             try
             {
                 lua_.GetPath("InteractionGlobal.onTrade");
@@ -320,6 +322,7 @@ namespace XI.Zone
             finally
             {
                 lua_.SetTop(top);
+                c.InteractionNpc = outerNpc;
             }
         }
 

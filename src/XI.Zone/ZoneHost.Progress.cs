@@ -248,17 +248,33 @@ namespace XI.Zone
         }
 
         // ---- deferred log/state flush -----------------------------------------------------------------------------
-        // Retail emits the key-item (0x055), quest/mission log (0x056) and conquest (0x05E) state packets AFTER the
-        // event's 0x052 release, folded to one packet per dirty table/page/conquest. While a char is mid-event the
+        // Retail emits the key-item (0x055), quest/mission log (0x056), conquest (0x05E) and status menu (0x061 and the
+        // rest of SendLocalPlayerPackets) state packets AFTER the event's 0x052 release, folded to one packet per dirty
+        // table/page/conquest and one status group. While a char is mid-event the
         // writers below mark the char's DeferredLog instead of pushing; this flush replays them in retail order right
         // after the 0x052 is queued, then clears. Outside an event the writers push immediately (unchanged).
         private static bool InActiveEvent(CharData c) => c.IsInEvent;
+
+        // a lone 0x061 CLISTATUS (a title, exp or unity points changed): mid-event it waits for the release, where
+        // FlushDeferredState sends it with the other status menus as retail does
+        private void PushCliStatus(CharData c)
+        {
+            if (loader_.Stats is not CharStats stats) return;
+            if (InActiveEvent(c)) c.DeferredLog.Status = true;
+            else PushTo(c, SelfPackets.CliStatus(c, stats, UnityStatus(c)));
+        }
 
         private void FlushDeferredState(CharData c)
         {
             var d = c.DeferredLog;
             if (d.IsEmpty) return;
             if (d.Conquest) ConquestPushPacket(c, GetConquestData());
+            // the status menus, as retail sends them after the release of an event that changed the char's title, exp
+            // or unity points: 0x0DF, 0x061, 0x062, 0x119, then 0x063 merits / Monstrosity 1 / job points, before the
+            // 0x055 and 0x056 (retailtap-20261205-094434 10:40:37 Riding on the Clouds cs 90; retailtap-20261122-113841
+            // 13:29:58 Maat cs 84, RD1 P1-7); the C++ pushes the lone 0x061 where the title or exp changes
+            if (d.Status && loader_.Stats is CharStats stats)
+                foreach (var p in LocalPlayerPackets(c, stats)) PushTo(c, p);
             foreach (int table in d.KeyItemTables.OrderBy(t => t))
             {
                 PushTo(c, GameOkPackets.ScenarioItem(c, table));
@@ -619,7 +635,7 @@ namespace XI.Zone
             int title = (ushort)l.ToIntArg(2);
             if (Pc(l, method) is not CharData c) return 0;
             c.Title = (ushort)title;
-            if (loader_.Stats != null) PushTo(c, SelfPackets.CliStatus(c, loader_.Stats, UnityStatus(c)));
+            PushCliStatus(c);
             if (title / 8 < c.Titles.Length) c.Titles[title / 8] |= (byte)(1 << title % 8);
             Exec("UPDATE chars LEFT JOIN char_stats USING(charid) SET titles = ?, title = ? WHERE charid = ? LIMIT 1",
                  BoundValue.Of(c.Titles), BoundValue.Of(c.Title), BoundValue.Of(c.Id));

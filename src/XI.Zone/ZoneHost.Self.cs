@@ -340,13 +340,19 @@ namespace XI.Zone
                 log_($"zone: status menu for {c.Name} needs the stat tables");
                 return;
             }
-            Push(s, LoginPackets.GroupAttr(c));
-            Push(s, SelfPackets.CliStatus(c, stats, UnityStatus(c)));
-            Push(s, SelfPackets.CliStatus2(c));
-            Push(s, AbilRecast(c));
-            Push(s, SelfPackets.Merits(c, stats));
-            Push(s, MonPage1(c));
-            Push(s, SelfPackets.JobPoints(c));
+            foreach (var p in LocalPlayerPackets(c, stats)) Push(s, p);
+        }
+
+        // the group itself: also what FlushDeferredState sends after the release of an event that changed the status
+        private IEnumerable<BasicPacket> LocalPlayerPackets(CharData c, CharStats stats)
+        {
+            yield return LoginPackets.GroupAttr(c);
+            yield return SelfPackets.CliStatus(c, stats, UnityStatus(c));
+            yield return SelfPackets.CliStatus2(c);
+            yield return AbilRecast(c);
+            yield return SelfPackets.Merits(c, stats);
+            yield return MonPage1(c);
+            yield return SelfPackets.JobPoints(c);
         }
 
         // GP_CLI_COMMAND_REQCONQUEST: the conquest map from the map's ConquestData cache (conquest::GetConquestData),

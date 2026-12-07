@@ -217,7 +217,7 @@ namespace XI.Zone
                 ushort title = (ushort)l.ToIntArg(2);
                 if (!DelBit(c.Titles, title)) return 0;
                 if (c.Title == title) c.Title = 0;
-                if (loader_.Stats != null) PushTo(c, SelfPackets.CliStatus(c, loader_.Stats, UnityStatus(c)));
+                PushCliStatus(c);
                 Exec("UPDATE chars LEFT JOIN char_stats USING(charid) SET titles = ?, title = ? WHERE charid = ? LIMIT 1",
                      BoundValue.Of(c.Titles), BoundValue.Of(c.Title), BoundValue.Of(c.Id));
                 return 0;

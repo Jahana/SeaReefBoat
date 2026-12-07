@@ -588,7 +588,7 @@ namespace XI.Zone
                 Exec("UPDATE unity_system SET points_current = points_current + ? WHERE leader = ?",
                      BoundValue.Of(amount / 1000f), BoundValue.Of(c.UnityLeader));
                 UpdateUnityTrust(c, true);
-                if (loader_.Stats != null) PushTo(c, SelfPackets.CliStatus(c, loader_.Stats, UnityStatus(c)));
+                PushCliStatus(c);
             }
         }
 
@@ -952,19 +952,28 @@ namespace XI.Zone
             SaveCharStats(c);
             SaveCharJob(c, job);
             SaveCharExp(c, job);
-            PushTo(c, SelfPackets.CliStatus(c, stats, UnityStatus(c)));
+            PushCliStatus(c);
+            // mid-event the status menus after the release (FlushDeferredState) carry the 0x062, merits, Monstrosity 1
+            // and job points, so only what that group lacks goes now
+            bool menusAfterRelease = InActiveEvent(c);
             if (c.Monstrosity != null)
             {
                 // retail refreshes the infamy shown in the Monstrosity menu on every gain
-                PushTo(c, SelfPackets.CliStatus2(c));
-                PushTo(c, SelfPackets.Merits(c, stats));
-                PushTo(c, MonPage1(c));
-                PushTo(c, SelfPackets.JobPoints(c));
+                if (!menusAfterRelease)
+                {
+                    PushTo(c, SelfPackets.CliStatus2(c));
+                    PushTo(c, SelfPackets.Merits(c, stats));
+                    PushTo(c, MonPage1(c));
+                    PushTo(c, SelfPackets.JobPoints(c));
+                }
             }
             else if (onLimitMode)
             {
-                PushTo(c, SelfPackets.Merits(c, stats));
-                PushTo(c, MonPage1(c));
+                if (!menusAfterRelease)
+                {
+                    PushTo(c, SelfPackets.Merits(c, stats));
+                    PushTo(c, MonPage1(c));
+                }
                 PushTo(c, GameOkPackets.Monstrosity2(c));
             }
             if (mob != c) RoeEvent(RoeEventExpGain, c, new (string, object)[] { ("exp", exp) });

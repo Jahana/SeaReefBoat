@@ -404,7 +404,7 @@ namespace XI.Zone
                 c.JobExp[job] = (ushort)(c.JobExp[job] - exploss);
             }
             SaveCharExp(c, job);
-            PushTo(c, SelfPackets.CliStatus(c, stats, UnityStatus(c)));
+            PushCliStatus(c);
         }
 
         // DelExperiencePoints' de-level, as LevelUp without restoring HP / MP: the gift mods refreshed, the traits rebuilt

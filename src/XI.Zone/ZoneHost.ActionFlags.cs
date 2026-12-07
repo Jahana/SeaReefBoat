@@ -50,7 +50,7 @@ namespace XI.Zone
                 s.PacketList.AddLast(EventPackets.TalkNum(id, targId, isChar, (ushort)c.CurrentEvent.InterruptText, false, 0));
             }
             EndCurrentEvent(s, c);
-            FlushDeferredState(c); // retail: 0x055/0x056/0x05E state packets follow the 0x052 release, folded
+            FlushDeferredState(c); // retail: 0x055/0x056/0x05E/status state packets follow the 0x052 release, folded
         }
     }
 }

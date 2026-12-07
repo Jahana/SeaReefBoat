@@ -467,7 +467,7 @@ namespace XI.Zone
                 c.DeferredLog.Conquest = false;
                 SendConquestMap(s, c);
             }
-            FlushDeferredState(c); // retail: 0x055/0x056/0x05E state packets follow the 0x052 release, folded
+            FlushDeferredState(c); // retail: 0x055/0x056/0x05E/status state packets follow the 0x052 release, folded
         }
 
         // Retail sends the conquest and campaign maps, as it answers a 0x05A (0x05E, CAMPAIGN half 0, COLONIZATION,
@@ -524,7 +524,7 @@ namespace XI.Zone
                 foreach (var mob in pet.Notoriety) mob.Enmity.Clear(pet.Id);
             }
             s.PacketList.AddLast(EventPackets.Eventucoff(c, EventucoffMode.EventRecvPending));
-            FlushDeferredState(c); // retail: 0x055/0x056/0x05E state packets follow the 0x052 release, folded
+            FlushDeferredState(c); // retail: 0x055/0x056/0x05E/status state packets follow the 0x052 release, folded
         }
 
         // ---- GP_CLI_COMMAND_PASSWARDS ------------------------------------------------------------------------------
@@ -539,7 +539,7 @@ namespace XI.Zone
             log_($"event: {c.Name} update {c.CurrentEvent.EventId} string {System.Text.Encoding.Latin1.GetString(input)}");
             RunEventScript(c, "onEventUpdate", (ushort)c.CurrentEvent.EventId, () => lua_.PushBytes(input));
             s.PacketList.AddLast(EventPackets.Eventucoff(c, EventucoffMode.EventRecvPending));
-            FlushDeferredState(c); // retail: 0x055/0x056/0x05E state packets follow the 0x052 release, folded
+            FlushDeferredState(c); // retail: 0x055/0x056/0x05E/status state packets follow the 0x052 release, folded
             s.PacketList.AddLast(EventPackets.Eventucoff(c, EventucoffMode.CancelInput));
         }
 

@@ -617,7 +617,7 @@ namespace XI.Zone
             s.PacketList.AddLast(EventPackets.Eventucoff(c, mode));
             s.PacketList.AddLast(EventPackets.Eventucoff(c, EventucoffMode.EventRecvPending));
             EndCurrentEvent(s, c);
-            FlushDeferredState(c); // retail: 0x055/0x056/0x05E state packets follow the 0x052 release, folded
+            FlushDeferredState(c); // retail: 0x055/0x056/0x05E/status state packets follow the 0x052 release, folded
             return 0;
         }
 

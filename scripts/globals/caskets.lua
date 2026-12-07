@@ -291,7 +291,8 @@ local function messageChest(player, messageString, param1, param2, param3, param
     local alliance = player:getAlliance()
     for _, member in pairs(alliance) do
         if member:getZoneID() == player:getZoneID() then
-            member:messageName(msg, player, param1, param2, param3, param4, nil)
+            -- retail: a 0x02A from the casket with the opener's name (RD1 C9, C11; messageCasket, a C# binding)
+            member:messageCasket(msg, npc, player, param1, param2, param3, param4)
         end
     end
 end
@@ -494,7 +495,7 @@ local function giveTempItem(player, npc, tempNum, subOption)
             return player:messageSpecial(ID.text.ALREADY_POSSESS_TEMP)
         else
             if player:addTempItem(tempID) then
-                messageChest(player, 'PLAYER_OBTAINS_TEMP_ITEM', tempID, 0, 0, 0)
+                messageChest(player, 'PLAYER_OBTAINS_TEMP_ITEM', tempID, 0, 0, 0, npc)
                 npc:setLocalVar(tempQuery, 0)
                 checkTempChestIsEmpty(npc)
             end
@@ -557,7 +558,7 @@ local function giveItem(player, npc, itemNum, subOption)
 
                 if player:addItem(itemID, quantity) then
                     -- TODO is the message supposed to give some indication if quantity > 1?
-                    messageChest(player, 'PLAYER_OBTAINS_ITEM', itemID, 0, 0, 0)
+                    messageChest(player, 'PLAYER_OBTAINS_ITEM', itemID, 0, 0, 0, npc)
                     npc:setLocalVar(itemQuery, 0)
                     checkItemChestIsEmpty(npc)
                 end

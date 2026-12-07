@@ -7,8 +7,8 @@ namespace XI.Zone
 {
     // The CLuaBaseEntity methods xi.caskets (the treasure caskets lv-appropriate kills leave) reaches that had no binding:
     // getLeaderID, getAlliance, messageName (GP_SERV_COMMAND_TALKNUMWORK2's name constructor), addTempItem, setModelId
-    // and getEventTarget. Not ported: ItemClaimTransaction::start's refusal while another transaction is open (the
-    // temp item goes through a fresh one).
+    // and getEventTarget; and messageCasket, not a C++ method (retail's shape of the casket's named lines). Not ported:
+    // ItemClaimTransaction::start's refusal while another transaction is open (the temp item goes through a fresh one).
     public sealed partial class ZoneHost
     {
         private void RegisterCasketBindings(Dictionary<string, LuaFunction> m)
@@ -60,6 +60,24 @@ namespace XI.Zone
                 {
                     PushCharsNear(self, TalkNumWork2Name(self, messageId, nameEntity, p0, p1, p2, p3, chatType, false));
                 }
+                return 0;
+            };
+
+            // messageCasket(messageID, speaker, nameEntity, p0..p3): not a C++ method. Retail sends the casket's named lines
+            // (OPENED_LOCK, UNABLE_TO_OPEN_LOCK, PLAYER_OBTAINS_ITEM / _TEMP_ITEM: RD1 C9, C11) as a 0x02A from the
+            // casket, Type 6, the name hidden, the opener's name in String (retailtap-20261120-185713 19:03:21, 19:03:27,
+            // 19:03:33 Batallia; no 0x027 in any capture), where xi.caskets' messageName sends a 0x027 from the char.
+            // To the char it is called on; no speaker: the char
+            m["messageCasket"] = l =>
+            {
+                if (Pc(l, "messageCasket") is not CharData c) return 0;
+                ushort messageId = (ushort)l.ToIntArg(2);
+                object speaker = l.IsNil(3) ? null : l.ToObject(3);
+                object nameEntity = l.IsNil(4) ? null : l.ToObject(4);
+                uint Param(int i) => l.IsNil(i) ? 0 : unchecked((uint)l.ToIntegral(i));
+                object from = speaker ?? c;
+                PushTo(c, EventPackets.MessageSpecial(IdOf(from), TargIdOf(from), messageId, Param(5), Param(6), Param(7), Param(8),
+                                                      NameOf(nameEntity ?? c)));
                 return 0;
             };
 

@@ -215,9 +215,11 @@ internal static class Program
             zone.Tick();
             Pump();
         }
-        // 0x02A messages as msg:param0, 0x027 as msg:param0
+        // 0x02A messages as msg:param0; the named lines (a 0x02A with a name in String, retail's for the casket's named
+        // lines: RD1 C9, C11) as msg (with 0x8000):param0
         List<string> Special() => Of(0x02A).ConvertAll(p => $"{BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF}:{BitConverter.ToUInt32(p.Buffer, 8)}");
-        List<string> Named() => Of(0x027).ConvertAll(p => $"{BitConverter.ToUInt16(p.Buffer, 10)}:{BitConverter.ToUInt32(p.Buffer, 16)}");
+        List<BasicPacket> NamedOf() => Of(0x02A).FindAll(p => p.Buffer[30] != 0);
+        List<string> Named() => NamedOf().ConvertAll(p => $"{BitConverter.ToUInt16(p.Buffer, 26)}:{BitConverter.ToUInt32(p.Buffer, 8)}");
         void Talk()
         {
             s.PacketList.Clear();
@@ -276,7 +278,10 @@ internal static class Program
         Check("the chest opens", "1/2", $"{chest.AnimationSub}/{V("SPAWNSTATUS")}");
         EventEnd(1001, 1u << 16 | 1);
         Check("the potion lands in the temporary items", "true", Has("POTION", "TEMPITEMS"));
-        Check("PLAYER_OBTAINS_TEMP_ITEM by name, from the char (no sender shown)", true, Named().Contains($"{TempMsg | 0x8000}:{potion}"));
+        Check("PLAYER_OBTAINS_TEMP_ITEM by name: a 0x02A from the casket, Type 6, the char's name (retail)", $"True/{chest.Id}/6/{c.Name}",
+              $"{Named().Contains($"{TempMsg | 0x8000}:{potion}")}/{NamedOf().Select(p => BitConverter.ToUInt32(p.Buffer, 4)).FirstOrDefault()}/" +
+              $"{NamedOf().Select(p => p.Buffer[28]).FirstOrDefault()}/{NamedOf().Select(p => System.Text.Encoding.ASCII.GetString(p.Buffer, 30, c.Name.Length)).FirstOrDefault()}");
+        Check("  no 0x027", 0, Of(0x027).Count);
         Check("the slot emptied", "0", V("TEMP1"));
         Settle(2500);
         Check("the chest stays while slot 4 holds an item (no fade-out, vars kept)", "0/2/" + hiPotion,
@@ -339,9 +344,9 @@ internal static class Program
         EventEnd(1002, 90u << 16 | 1);
         var failOrder = new List<BasicPacket>(s.PacketList).FindAll(p => Opcode(p) is 0x027 or 0x02A)
             .ConvertAll(p => Opcode(p) == 0x027 ? $"027:{BitConverter.ToUInt16(p.Buffer, 10) & 0x7FFF}" :
-                                                  $"02A:{BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF}:{BitConverter.ToUInt32(p.Buffer, 8)}");
-        Check("90 on the last attempt: no hunch; UNABLE_TO_OPEN_LOCK, then CORRECT_NUMBER_WAS 42",
-              $"027:{TempMsg + 8} 02A:{TempMsg + 9}:42", string.Join(" ", failOrder));
+                                                  $"02A:{BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF}:{BitConverter.ToUInt32(p.Buffer, 8)}{(p.Buffer[30] != 0 ? ":named" : "")}");
+        Check("90 on the last attempt: no hunch; UNABLE_TO_OPEN_LOCK (named), then CORRECT_NUMBER_WAS 42",
+              $"02A:{TempMsg + 8}:0:named 02A:{TempMsg + 9}:42", string.Join(" ", failOrder));
         Settle(2500);
         Check("the chest is gone", "2", chest.Status);
 

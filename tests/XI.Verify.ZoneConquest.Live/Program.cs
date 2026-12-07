@@ -640,12 +640,14 @@ internal static class Program
         Event(s, 32762, 0, 0);
         Lua($"{Me} p:setCharVar('supplyQuest_started', 0)");
         Talk(s, achantere); // reopen the trigger for the rest of the flow
-        int talk = s.PacketList.Count(p => Opcode(p) == 0x02A);
+        // a messageSpecial line as retail sends it (RD1 M0): a 0x02A with params, a 0x036 in mode 6 with the name hidden without
+        bool IsSpecial(BasicPacket p) => Opcode(p) == 0x02A || (Opcode(p) == 0x036 && p.Buffer[12] == 6 && (BitConverter.ToUInt16(p.Buffer, 10) & 0x8000) != 0);
+        int talk = s.PacketList.Count(IsSpecial);
         Event(s, 32762, 1, 0);
         Check("option 1, the signet: SIGNET for (rank 3 + nation rank 1 + 3) hours, 'You've received your nation's Signet!'",
               $"true,{(3 + 1 + 3) * 3600},{talk + 1},-1",
               Lua($"{Me} local e = p:getStatusEffect(xi.effect.SIGNET) report(e ~= nil) report(e and math.floor(e:getDuration() / 1000) or 0)") +
-              $",{s.PacketList.Count(p => Opcode(p) == 0x02A)},{c.CurrentEvent.EventId}");
+              $",{s.PacketList.Count(IsSpecial)},{c.CurrentEvent.EventId}");
 
         // retail sends the 0x05A answer unasked once a guard's menu is released (RetailTap 2026-11-13..29: 39 of 40)
         string Kinds(IEnumerable<BasicPacket> list) => string.Join(",", list.Where(p => Opcode(p) is 0x05E or 0x071).Select(p =>

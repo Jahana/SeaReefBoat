@@ -470,13 +470,18 @@ internal static class Program
         int Item(string name) => int.Parse(Lua($"report(xi.item.{name})"));
         int TitleId(string name) => int.Parse(Lua($"report(xi.title.{name})"));
         bool HasKi(string name) => Lua($"report(tostring(player:hasKeyItem(xi.keyItem.{name})))") == "true";
-        // the 0x02A TALKNUMWORK messages as message:param0
-        string SpecialOf(IEnumerable<BasicPacket> from) => string.Join(",", from.Where(p => Opcode(p) == 0x02A)
-            .Select(p => $"{BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF}:{BitConverter.ToUInt32(p.Buffer, 8)}"));
+        // a messageSpecial line as retail sends it (RD1 M0): a 0x02A with params (Type 6, name hidden), a 0x036 in mode 6 with the name hidden without; SpecialMsg / SpecialPar read either (a 0x036 has no params: 0)
+        bool IsSpecial(BasicPacket p) => Opcode(p) == 0x02A || (Opcode(p) == 0x036 && p.Buffer[12] == 6 && (BitConverter.ToUInt16(p.Buffer, 10) & 0x8000) != 0);
+        int SpecialMsg(BasicPacket p) => BitConverter.ToUInt16(p.Buffer, Opcode(p) == 0x02A ? 26 : 10) & 0x7FFF;
+        uint SpecialPar(BasicPacket p, int i) => Opcode(p) == 0x02A ? BitConverter.ToUInt32(p.Buffer, 8 + 4 * i) : 0;
+        List<BasicPacket> Specials() => new List<BasicPacket>(s.PacketList).FindAll(IsSpecial);
+        // the messageSpecial lines (IsSpecial) as message:param0
+        string SpecialOf(IEnumerable<BasicPacket> from) => string.Join(",", from.Where(p => IsSpecial(p))
+            .Select(p => $"{SpecialMsg(p)}:{SpecialPar(p, 0)}"));
         string Special() => SpecialOf(s.PacketList);
-        // the 0x02A messages with their first two params
-        string Special2Of(IEnumerable<BasicPacket> from) => string.Join(",", from.Where(p => Opcode(p) == 0x02A)
-            .Select(p => $"{BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF}:{BitConverter.ToUInt32(p.Buffer, 8)}:{BitConverter.ToUInt32(p.Buffer, 12)}"));
+        // the messageSpecial lines (IsSpecial) with their first two params
+        string Special2Of(IEnumerable<BasicPacket> from) => string.Join(",", from.Where(p => IsSpecial(p))
+            .Select(p => $"{SpecialMsg(p)}:{SpecialPar(p, 0)}:{SpecialPar(p, 1)}"));
         int Text(ushort zoneId, string name) => int.Parse(Lua($"report(zones[{zoneId}].text.{name})"));
         // the char's position as x/z when within a yalm and a half of the one given (a beastman's blow may move it as it
         // zones out of a fight), else its own
@@ -783,7 +788,7 @@ internal static class Program
             int u1 = Text(DynamisSandoria, "DYNAMIS_TIME_UPDATE_1"), u2 = Text(DynamisSandoria, "DYNAMIS_TIME_UPDATE_2");
             Check("the DYNAMIS effect's ticks: 10 and 5 minutes, 1 minute (UPDATE_1), 30 and 10 seconds, then DYNAMIS_TIME_EXPIRED",
                   $"{u2}:10:1,{u2}:5:1,{u1}:1:1,{u2}:30:0,{u2}:10:0,{Text(DynamisSandoria, "DYNAMIS_TIME_EXPIRED")}:0:0",
-                  Special2Of(warnings.Where(p => Opcode(p) != 0x02A || (BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF) is not (6395 or 6398))));
+                  Special2Of(warnings.Where(p => !IsSpecial(p) || SpecialMsg(p) is not (6395 or 6398))));
             Check("  onEffectLose: the effect gone, the granules taken, event 100 (startCutscene)", "false/00,00,00,00,00/100",
                   $"{Has("DYNAMIS")}/{string.Join(",", new[] { "CRIMSON", "AZURE", "AMBER", "ALABASTER", "OBSIDIAN" }.Select(g => DbKeyItem(Ki(g + "_GRANULES_OF_TIME"))).Select(k => k == "01" ? "00" : k))}/{Cur()}");
             EventEnd(100);
@@ -1139,7 +1144,7 @@ internal static class Program
             int tw = Text(Hazhalm, "TIMEOUT_WARNING"), tws = Text(Hazhalm, "TIMEOUT_WARNING_SECONDS");
             Check("TIMEOUT_WARNING 10 and 5 minutes, TIMEOUT_WARNING_SECONDS 30, then expelled at the end (LAMP_POWER_FADED, event 4, the ichor for the dead)",
                   $"{tw}:10,{tw}:5,{tws}:30,{Text(Hazhalm, "LAMP_POWER_FADED")}:{glowing},{Text(Hazhalm, "AMPOULES_OBTAINED")}:{ichor}/4/-/true",
-                  $"{SpecialOf(warn.Where(p => Opcode(p) == 0x02A && (BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF) is not (6395 or 6398 or 6387)))}/{Cur()}/{Var("[ein]chamber")}/" +
+                  $"{SpecialOf(warn.Where(p => IsSpecial(p) && SpecialMsg(p) is not (6395 or 6398 or 6387)))}/{Cur()}/{Var("[ein]chamber")}/" +
                   $"{Lua("report(tostring(xi.einherjar.getChamber(2) == nil))")}");
             EventEnd(4);
             Lua("player:setUnkillable(false)");
@@ -1462,7 +1467,7 @@ internal static class Program
             int min = Text(Zhayolm, "TIME_REMAINING_MINUTES"), sec = Text(Zhayolm, "TIME_REMAINING_SECONDS");
             Check("updateInstanceTime: 10 and 5 minutes, then 60, 30 and 10 seconds; the failure (MISSION_FAILED, the mobs despawned, cutscene 1)",
                   $"{min}:10:0,{min}:5:0,{sec}:60:0,{sec}:30:0,{sec}:10:0,{Text(Zhayolm, "MISSION_FAILED")}:10:10/0/1",
-                  $"{Special2Of(warn.Where(p => Opcode(p) == 0x02A && (BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF) is var m && (m == min || m == sec || m == Text(Zhayolm, "MISSION_FAILED"))))}/" +
+                  $"{Special2Of(warn.Where(p => IsSpecial(p) && SpecialMsg(p) is var m && (m == min || m == sec || m == Text(Zhayolm, "MISSION_FAILED"))))}/" +
                   $"{Lua("local n = 0 for _, m in pairs(player:getInstance():getMobs()) do if m:isSpawned() then n = n + 1 end end report(n)")}/{Cur()}");
             EventEnd(1);
             Rezone();

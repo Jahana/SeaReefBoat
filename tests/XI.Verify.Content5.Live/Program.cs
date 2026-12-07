@@ -365,12 +365,17 @@ internal static class Program
             return string.Join(",", pars);
         }));
         string Cur() => c.IsInEvent ? c.CurrentEvent.EventId.ToString() : "none";
-        // the 0x02A TALKNUMWORK messages as message:param0[:param1..]
-        string SpecialOf(IEnumerable<BasicPacket> from) => string.Join(",", from.Where(p => Opcode(p) == 0x02A).Select(p =>
+        // a messageSpecial line as retail sends it (RD1 M0): a 0x02A with params (Type 6, name hidden), a 0x036 in mode 6 with the name hidden without; SpecialMsg / SpecialPar read either (a 0x036 has no params: 0)
+        bool IsSpecial(BasicPacket p) => Opcode(p) == 0x02A || (Opcode(p) == 0x036 && p.Buffer[12] == 6 && (BitConverter.ToUInt16(p.Buffer, 10) & 0x8000) != 0);
+        int SpecialMsg(BasicPacket p) => BitConverter.ToUInt16(p.Buffer, Opcode(p) == 0x02A ? 26 : 10) & 0x7FFF;
+        uint SpecialPar(BasicPacket p, int i) => Opcode(p) == 0x02A ? BitConverter.ToUInt32(p.Buffer, 8 + 4 * i) : 0;
+        List<BasicPacket> Specials() => new List<BasicPacket>(s.PacketList).FindAll(IsSpecial);
+        // the messageSpecial lines (IsSpecial) as message:param0[:param1..]
+        string SpecialOf(IEnumerable<BasicPacket> from) => string.Join(",", from.Where(p => IsSpecial(p)).Select(p =>
         {
-            var pars = Enumerable.Range(0, 4).Select(i => BitConverter.ToUInt32(p.Buffer, 8 + i * 4)).ToList();
+            var pars = Enumerable.Range(0, 4).Select(i => SpecialPar(p, i)).ToList();
             while (pars.Count > 1 && pars[^1] == 0) pars.RemoveAt(pars.Count - 1);
-            return $"{BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF}:" + string.Join(":", pars);
+            return $"{SpecialMsg(p)}:" + string.Join(":", pars);
         }));
         string Special() => SpecialOf(s.PacketList);
         // the 0x029 battle messages as message:param:value
@@ -1076,7 +1081,7 @@ internal static class Program
         // addItem never stacks onto the traded core: a second stack of 1 beside the 1 left
         Check("core + blue chip (not the zone's): the core given back (a new stack), the chip lost, SYS_OVERLOAD, YOU_LOST_THE, the doctor status erased",
               $"1+1/0/{Text(DangrufWadi, "SYS_OVERLOAD")}:0,{Text(DangrufWadi, "YOU_LOST_THE")}:{BlueChip}/0/none",
-              $"{string.Join("+", c.Items.Where(i => i.Location == Container.Inventory && i.ItemId == InfinityCore && i.Quantity > 0).Select(i => i.Quantity))}/{InvCount(BlueChip)}/{SpecialOf(s.PacketList.Where(p => BitConverter.ToUInt16(p.Buffer, 26) != Text(DangrufWadi, "ITEM_OBTAINED")))}/" +
+              $"{string.Join("+", c.Items.Where(i => i.Location == Container.Inventory && i.ItemId == InfinityCore && i.Quantity > 0).Select(i => i.Quantity))}/{InvCount(BlueChip)}/{SpecialOf(s.PacketList.Where(p => SpecialMsg(p) != Text(DangrufWadi, "ITEM_OBTAINED")))}/" +
               $"{Var("StrangeApparatusDoctorStatusDW")}/{Cur()}");
         Tick(400);
         var fireEl = Mob(elemental);
@@ -1454,7 +1459,7 @@ internal static class Program
         int efKill = Text(Valkurm, "EXP_FORCE_KILL_SANDORIA") + efNation, regionPts = Text(Valkurm, "REGION_POINTS_SANDORIA") + efNation;
         Check("  the zone's players: EXP_FORCE_KILL (the nation's, messageText) each kill; REGION_POINTS (the nation's) each kill", "4/4",
               $"{efPackets.Count(p => Opcode(p) == 0x036 && (BitConverter.ToUInt16(p.Buffer, 10) & 0x7FFF) == efKill)}/" +
-              $"{efPackets.Count(p => Opcode(p) == 0x02A && (BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF) == regionPts)}");
+              $"{efPackets.Count(p => IsSpecial(p) && SpecialMsg(p) == regionPts)}");
         Check("  the title EXPEDITIONARY_TROOPER, the participation bit for Zulkheim (1 << 1)", "true/2",
               $"{Lua("report(tostring(player:hasTitle(xi.title.EXPEDITIONARY_TROOPER)))")}/{Var("[ExpForce]Participation")}");
         Check("the last killed: the banner CLEARED", "2", NpcLocal(banner, "State"));

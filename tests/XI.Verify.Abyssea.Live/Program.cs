@@ -342,9 +342,14 @@ internal static class Program
             return $"{(has ? 1 : 0)}{(seen ? 1 : 0)}";
         }
         string Var(string name) => DbRow(db, "value", $"FROM char_vars WHERE charid = ? AND varname = '{name}'");
-        // the 0x02A TALKNUMWORK messages as message:param0[:param1..3], the 0x027 TALKNUMWORK2 ones the same
-        string SpecialOf(IEnumerable<BasicPacket> from) => string.Join(",", from.Where(p => Opcode(p) == 0x02A)
-            .Select(p => $"{BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF}:{BitConverter.ToUInt32(p.Buffer, 8)}"));
+        // a messageSpecial line as retail sends it (RD1 M0): a 0x02A with params (Type 6, name hidden), a 0x036 in mode 6 with the name hidden without; SpecialMsg / SpecialPar read either (a 0x036 has no params: 0)
+        bool IsSpecial(BasicPacket p) => Opcode(p) == 0x02A || (Opcode(p) == 0x036 && p.Buffer[12] == 6 && (BitConverter.ToUInt16(p.Buffer, 10) & 0x8000) != 0);
+        int SpecialMsg(BasicPacket p) => BitConverter.ToUInt16(p.Buffer, Opcode(p) == 0x02A ? 26 : 10) & 0x7FFF;
+        uint SpecialPar(BasicPacket p, int i) => Opcode(p) == 0x02A ? BitConverter.ToUInt32(p.Buffer, 8 + 4 * i) : 0;
+        List<BasicPacket> Specials() => new List<BasicPacket>(s.PacketList).FindAll(IsSpecial);
+        // the messageSpecial lines (IsSpecial) as message:param0[:param1..3], the 0x027 TALKNUMWORK2 ones the same
+        string SpecialOf(IEnumerable<BasicPacket> from) => string.Join(",", from.Where(p => IsSpecial(p))
+            .Select(p => $"{SpecialMsg(p)}:{SpecialPar(p, 0)}"));
         string Special() => SpecialOf(s.PacketList);
         string NamesOf(IEnumerable<BasicPacket> from) => string.Join(",", from.Where(p => Opcode(p) == 0x027)
             .Select(p => $"{BitConverter.ToUInt16(p.Buffer, 10) & 0x7FFF}:{BitConverter.ToInt32(p.Buffer, 16)}"));
@@ -407,7 +412,7 @@ internal static class Program
             tether.AddRange(s.PacketList);
         }
         // the first effect tick also gives the five-minute warning
-        tether.RemoveAll(p => Opcode(p) == 0x02A && (BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF) == Text(AbysseaKonschtat, "ABYSSEA_TIME_OFFSET") + 4);
+        tether.RemoveAll(p => IsSpecial(p) && SpecialMsg(p) == Text(AbysseaKonschtat, "ABYSSEA_TIME_OFFSET") + 4);
         Check("the effect's tick: searingWardTimer's countdown every 1.5 s (RETURNING_TO_SEARING_IN 5..1), RETURNING_TO_WARD",
               $"{returning}:5,{returning}:4,{returning}:3,{returning}:2,{returning}:1,{Text(AbysseaKonschtat, "RETURNING_TO_WARD")}:0",
               SpecialOf(tether));
@@ -770,9 +775,9 @@ internal static class Program
         void SetLights(int pearl, int azure, int ruby, int amber) =>
             Lua($"xi.abyssea.resetPlayerLights(player) xi.abyssea.addPlayerLights(player, 1, {pearl}) xi.abyssea.addPlayerLights(player, 5, {azure}) " +
                 $"xi.abyssea.addPlayerLights(player, 6, {ruby}) xi.abyssea.addPlayerLights(player, 7, {amber})");
-        // the 0x02A / 0x027 messages with their four numbers
-        string SpecialFull() => string.Join(",", Of(0x02A).Select(p => $"{BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF}:{BitConverter.ToUInt32(p.Buffer, 8)}:" +
-                                                                       $"{BitConverter.ToUInt32(p.Buffer, 12)}:{BitConverter.ToUInt32(p.Buffer, 16)}:{BitConverter.ToUInt32(p.Buffer, 20)}"));
+        // the messageSpecial lines (IsSpecial) with their four numbers
+        string SpecialFull() => string.Join(",", Specials().Select(p => $"{SpecialMsg(p)}:{SpecialPar(p, 0)}:" +
+                                                                       $"{SpecialPar(p, 1)}:{SpecialPar(p, 2)}:{SpecialPar(p, 3)}"));
         string NamesFull() => string.Join(",", Of(0x027).Select(p => $"{BitConverter.ToUInt16(p.Buffer, 10) & 0x7FFF}:{BitConverter.ToInt32(p.Buffer, 16)}:" +
                                                                      $"{BitConverter.ToInt32(p.Buffer, 20)}:{BitConverter.ToInt32(p.Buffer, 24)}:{BitConverter.ToInt32(p.Buffer, 28)}"));
         // an 0x034 as Ev() prints it
@@ -1314,7 +1319,7 @@ internal static class Program
             var p2 = new List<BasicPacket>(s2.PacketList);
             Check("another char's chest (canOpenChest: not in the owner's party, the owner in the zone): PARTY_NOT_OWN_CHEST, no event",
                   $"{c2.Zone}/True/False/False",
-                  $"{AbysseaKonschtat}/{p2.Any(p => Opcode(p) == 0x02A && (BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF) == Text(AbysseaKonschtat, "PARTY_NOT_OWN_CHEST"))}/" +
+                  $"{AbysseaKonschtat}/{p2.Any(p => IsSpecial(p) && SpecialMsg(p) == Text(AbysseaKonschtat, "PARTY_NOT_OWN_CHEST"))}/" +
                   $"{p2.Any(p => Opcode(p) is 0x032 or 0x034)}/{c2.IsInEvent}");
             zone.OnCharTimeout(s2, false);
             for (int i = 0; i < 175; i++) Tick(1000);

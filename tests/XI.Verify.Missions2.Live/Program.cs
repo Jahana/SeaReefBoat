@@ -450,9 +450,14 @@ internal static class Program
         }
         int Ki(string name) => int.Parse(Lua($"report(xi.keyItem.{name})"));
         int TitleId(string name) => int.Parse(Lua($"report(xi.title.{name})"));
-        // the 0x02A TALKNUMWORK messages as message:param0
-        string SpecialOf(List<BasicPacket> from) => string.Join(",", from.FindAll(p => Opcode(p) == 0x02A).ConvertAll(p => $"{BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF}:{BitConverter.ToUInt32(p.Buffer, 8)}"));
-        string Special() => string.Join(",", Of(0x02A).ConvertAll(p => $"{BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF}:{BitConverter.ToUInt32(p.Buffer, 8)}"));
+        // a messageSpecial line as retail sends it (RD1 M0): a 0x02A with params (Type 6, name hidden), a 0x036 in mode 6 with the name hidden without; SpecialMsg / SpecialPar read either (a 0x036 has no params: 0)
+        bool IsSpecial(BasicPacket p) => Opcode(p) == 0x02A || (Opcode(p) == 0x036 && p.Buffer[12] == 6 && (BitConverter.ToUInt16(p.Buffer, 10) & 0x8000) != 0);
+        int SpecialMsg(BasicPacket p) => BitConverter.ToUInt16(p.Buffer, Opcode(p) == 0x02A ? 26 : 10) & 0x7FFF;
+        uint SpecialPar(BasicPacket p, int i) => Opcode(p) == 0x02A ? BitConverter.ToUInt32(p.Buffer, 8 + 4 * i) : 0;
+        List<BasicPacket> Specials() => new List<BasicPacket>(s.PacketList).FindAll(IsSpecial);
+        // the messageSpecial lines (IsSpecial) as message:param0
+        string SpecialOf(List<BasicPacket> from) => string.Join(",", from.FindAll(p => IsSpecial(p)).ConvertAll(p => $"{SpecialMsg(p)}:{SpecialPar(p, 0)}"));
+        string Special() => string.Join(",", Specials().ConvertAll(p => $"{SpecialMsg(p)}:{SpecialPar(p, 0)}"));
         string Text(ushort zoneId, string name) => Lua($"report(zones[{zoneId}].text.{name})");
         bool DbTitle(int title)
         {

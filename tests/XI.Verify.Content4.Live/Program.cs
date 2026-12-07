@@ -415,9 +415,14 @@ internal static class Program
             return string.Join(",", pars);
         }));
         string Cur() => c.IsInEvent ? c.CurrentEvent.EventId.ToString() : "none";
-        // the 0x02A TALKNUMWORK messages as message:param0[:param1]
-        string Special() => string.Join(",", Of(0x02A).Select(p => $"{BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF}:{BitConverter.ToUInt32(p.Buffer, 8)}" +
-                                                                  (BitConverter.ToUInt32(p.Buffer, 12) != 0 ? $":{BitConverter.ToUInt32(p.Buffer, 12)}" : "")));
+        // a messageSpecial line as retail sends it (RD1 M0): a 0x02A with params (Type 6, name hidden), a 0x036 in mode 6 with the name hidden without; SpecialMsg / SpecialPar read either (a 0x036 has no params: 0)
+        bool IsSpecial(BasicPacket p) => Opcode(p) == 0x02A || (Opcode(p) == 0x036 && p.Buffer[12] == 6 && (BitConverter.ToUInt16(p.Buffer, 10) & 0x8000) != 0);
+        int SpecialMsg(BasicPacket p) => BitConverter.ToUInt16(p.Buffer, Opcode(p) == 0x02A ? 26 : 10) & 0x7FFF;
+        uint SpecialPar(BasicPacket p, int i) => Opcode(p) == 0x02A ? BitConverter.ToUInt32(p.Buffer, 8 + 4 * i) : 0;
+        List<BasicPacket> Specials() => new List<BasicPacket>(s.PacketList).FindAll(IsSpecial);
+        // the messageSpecial lines (IsSpecial) as message:param0[:param1]
+        string Special() => string.Join(",", Specials().Select(p => $"{SpecialMsg(p)}:{SpecialPar(p, 0)}" +
+                                                                  (SpecialPar(p, 1) != 0 ? $":{SpecialPar(p, 1)}" : "")));
         // the 0x029 battle messages as message:param:value
         string BasicOf(MapSession ss) => string.Join(",", OfOn(ss, 0x029).Select(p => $"{U16(p, 24)}:{U32(p, 12)}:{U32(p, 16)}"));
         string Basic() => BasicOf(s);
@@ -1407,7 +1412,7 @@ internal static class Program
         Login();
         Check("leaving Bibiki Bay with the kit (the zone's onZoneOut): the kit dropped, YOU_DROPPED_THE, the vars reset",
               $"{SouthernSandoria}/False/0/True", $"{c.Zone}/{Lua($"report(tostring(player:hasKeyItem({clammingKit})))") == "true"}/{Var("[Clam]KitSize")}/" +
-              $"{zoneOut.Any(p => Opcode(p) == 0x02A && (U16(p, 26) & 0x7FFF) == bbText("YOU_DROPPED_THE") && U32(p, 8) == clammingKit)}");
+              $"{zoneOut.Any(p => IsSpecial(p) && SpecialMsg(p) == bbText("YOU_DROPPED_THE") && SpecialPar(p, 0) == clammingKit)}");
         Check("no script errors", "", string.Join(" | ", ScriptErrors()));
 
         // ---- Sparks shop ----
@@ -1428,7 +1433,7 @@ internal static class Program
         // RD1 G2 (#28): the zone id in num[0], as retail sends it
         Check("talked to with the Memorandoll: YOU_WISH_TO_EXCHANGE_SPARKS, event 995 (the zone id, 1000 sparks, no vouchers, 0, no campaign, the week's 100000 left)",
               $"{ssText("YOU_WISH_TO_EXCHANGE_SPARKS")}/{EvStr(rolandienne, 995, SouthernSandoria, 1000, 0, 0, 0, 100000)}/995",
-              $"{string.Join(",", Of(0x02A).Select(p => U16(p, 26) & 0x7FFF))}/{Ev()}/{Cur()}");
+              $"{string.Join(",", Specials().Select(p => SpecialMsg(p)))}/{Ev()}/{Cur()}");
         EventEnd(995, 1, 1);
         ushort instantWarp = 4181;
         Check("update 1 (items, the first: a Scroll of Instant Warp for 10): ITEM_OBTAINED, 990 sparks, 10 of the week spent, the update",

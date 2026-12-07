@@ -361,9 +361,14 @@ internal static class Program
             return string.Join(",", pars);
         }));
         string Cur() => c.IsInEvent ? c.CurrentEvent.EventId.ToString() : "none";
-        // the 0x02A TALKNUMWORK messages as message:param0[:param1]
-        string Special() => string.Join(",", Of(0x02A).Select(p => $"{BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF}:{BitConverter.ToUInt32(p.Buffer, 8)}" +
-                                                                  (BitConverter.ToUInt32(p.Buffer, 12) != 0 ? $":{BitConverter.ToUInt32(p.Buffer, 12)}" : "")));
+        // a messageSpecial line as retail sends it (RD1 M0): a 0x02A with params (Type 6, name hidden), a 0x036 in mode 6 with the name hidden without; SpecialMsg / SpecialPar read either (a 0x036 has no params: 0)
+        bool IsSpecial(BasicPacket p) => Opcode(p) == 0x02A || (Opcode(p) == 0x036 && p.Buffer[12] == 6 && (BitConverter.ToUInt16(p.Buffer, 10) & 0x8000) != 0);
+        int SpecialMsg(BasicPacket p) => BitConverter.ToUInt16(p.Buffer, Opcode(p) == 0x02A ? 26 : 10) & 0x7FFF;
+        uint SpecialPar(BasicPacket p, int i) => Opcode(p) == 0x02A ? BitConverter.ToUInt32(p.Buffer, 8 + 4 * i) : 0;
+        List<BasicPacket> Specials() => new List<BasicPacket>(s.PacketList).FindAll(IsSpecial);
+        // the messageSpecial lines (IsSpecial) as message:param0[:param1]
+        string Special() => string.Join(",", Specials().Select(p => $"{SpecialMsg(p)}:{SpecialPar(p, 0)}" +
+                                                                  (SpecialPar(p, 1) != 0 ? $":{SpecialPar(p, 1)}" : "")));
         // the 0x029 battle messages as message:param:value
         string Basic() => string.Join(",", Of(0x029).Select(p => $"{BitConverter.ToUInt16(p.Buffer, 24)}:{BitConverter.ToUInt32(p.Buffer, 12)}:{BitConverter.ToUInt32(p.Buffer, 16)}"));
         // the 0x02D battle messages (an RoE record's lines, as retail sends them) as message:param:value
@@ -899,7 +904,7 @@ internal static class Program
               win.States.Any(w => w.StartsWith("true/1/3/4/1/6")) && win.States.Any(w => w.StartsWith("true/1/4/5/1/8")) &&
               win.States.Any(w => w.StartsWith("true/1/4/5/1/9")));
         Check("  the mobs capped at 20 with no exp and hating the ally", "True/True/True", $"{win.Capped}/{win.NoExp}/{win.HateAlly}");
-        string gilMsgs = string.Join(",", win.Packets.Where(p => Opcode(p) == 0x02A).Select(p => $"{BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF}:{BitConverter.ToUInt32(p.Buffer, 8)}"));
+        string gilMsgs = string.Join(",", win.Packets.Where(p => IsSpecial(p)).Select(p => $"{SpecialMsg(p)}:{SpecialPar(p, 0)}"));
         Check("all dead: GRANT_LOOT: GARRISON_BASE + 36, GIL_OBTAINED 2000 (GIL_RATE x 20 x 100 x 1), the gil given (with the orcs' own gil drops)",
               $"{garrisonBase + 36}/True/True", $"{TalksOf(win.Packets)}/{gilMsgs.Contains($"{Text(WestRonfaure, "GIL_OBTAINED")}:2000")}/{long.Parse(Lua("report(player:getGil())")) >= gilBefore + 2000}");
         Check("  ENDED: stopped, LEVEL_RESTRICTION gone", "false/75", $"{Running()}/{c.MLvl}");

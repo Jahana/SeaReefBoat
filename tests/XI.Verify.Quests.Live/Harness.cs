@@ -352,8 +352,13 @@ internal static partial class Program
     private static int QuestId(string area, string name) => int.Parse(Lua($"report(xi.quest.id.{area}.{name})"));
     // the 0x036 TALKNUM lines as message:mode (an NPC's talk line: mode 2, its name shown, as retail)
     private static string TalkLines() => string.Join(",", Of(0x036).ConvertAll(p => $"{BitConverter.ToUInt16(p.Buffer, 10) & 0x7FFF}:{p.Buffer[12]}"));
-    // the 0x02A TALKNUMWORK messages as message:param0
-    private static string Special() => string.Join(",", Of(0x02A).ConvertAll(p => $"{BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF}:{BitConverter.ToUInt32(p.Buffer, 8)}"));
+    // a messageSpecial line as retail sends it (RD1 M0): a 0x02A with params (Type 6, name hidden), a 0x036 in mode 6 with the name hidden without; SpecialMsg / SpecialPar read either (a 0x036 has no params: 0)
+    private static bool IsSpecial(BasicPacket p) => Opcode(p) == 0x02A || (Opcode(p) == 0x036 && p.Buffer[12] == 6 && (BitConverter.ToUInt16(p.Buffer, 10) & 0x8000) != 0);
+    private static int SpecialMsg(BasicPacket p) => BitConverter.ToUInt16(p.Buffer, Opcode(p) == 0x02A ? 26 : 10) & 0x7FFF;
+    private static uint SpecialPar(BasicPacket p, int i) => Opcode(p) == 0x02A ? BitConverter.ToUInt32(p.Buffer, 8 + 4 * i) : 0;
+    private static List<BasicPacket> Specials() => new List<BasicPacket>(s.PacketList).FindAll(IsSpecial);
+    // the messageSpecial lines (IsSpecial) as message:param0
+    private static string Special() => string.Join(",", Specials().ConvertAll(p => $"{SpecialMsg(p)}:{SpecialPar(p, 0)}"));
     private static string Text(ushort zoneId, string name) => Lua($"report(zones[{zoneId}].text.{name})");
     private static bool DbTitle(int title)
     {

@@ -389,12 +389,17 @@ internal static class Program
             return string.Join(",", pars);
         }));
         string Cur() => c.IsInEvent ? c.CurrentEvent.EventId.ToString() : "none";
-        // the 0x02A TALKNUMWORK messages as message:param0[:param1..]
-        string SpecialOf(IEnumerable<BasicPacket> from) => string.Join(",", from.Where(p => Opcode(p) == 0x02A).Select(p =>
+        // a messageSpecial line as retail sends it (RD1 M0): a 0x02A with params (Type 6, name hidden), a 0x036 in mode 6 with the name hidden without; SpecialMsg / SpecialPar read either (a 0x036 has no params: 0)
+        bool IsSpecial(BasicPacket p) => Opcode(p) == 0x02A || (Opcode(p) == 0x036 && p.Buffer[12] == 6 && (BitConverter.ToUInt16(p.Buffer, 10) & 0x8000) != 0);
+        int SpecialMsg(BasicPacket p) => BitConverter.ToUInt16(p.Buffer, Opcode(p) == 0x02A ? 26 : 10) & 0x7FFF;
+        uint SpecialPar(BasicPacket p, int i) => Opcode(p) == 0x02A ? BitConverter.ToUInt32(p.Buffer, 8 + 4 * i) : 0;
+        List<BasicPacket> Specials() => new List<BasicPacket>(s.PacketList).FindAll(IsSpecial);
+        // the messageSpecial lines (IsSpecial) as message:param0[:param1..]
+        string SpecialOf(IEnumerable<BasicPacket> from) => string.Join(",", from.Where(p => IsSpecial(p)).Select(p =>
         {
-            var pars = Enumerable.Range(0, 4).Select(i => BitConverter.ToUInt32(p.Buffer, 8 + i * 4)).ToList();
+            var pars = Enumerable.Range(0, 4).Select(i => SpecialPar(p, i)).ToList();
             while (pars.Count > 1 && pars[^1] == 0) pars.RemoveAt(pars.Count - 1);
-            return $"{BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF}:" + string.Join(":", pars);
+            return $"{SpecialMsg(p)}:" + string.Join(":", pars);
         }));
         string Special() => SpecialOf(s.PacketList);
         int Text(ushort zoneId, string name) => int.Parse(Lua($"report(zones[{zoneId}].text.{name})"));

@@ -586,7 +586,7 @@ internal static partial class Program
         Check("Mertaire: The Old Monument's event 102 (a progress event over the message)", $"032:{mertaire}:102", Ev());
         EventEnd(mertaire, 102);
         Talk(mertaire);
-        var said = Of(0x02A);
+        var said = Specials();
         Check("Mertaire again: two messages on offer, the first's: messageName's showText COULD_HE_BE from him", $"none/{Text(LowerJeuno, "COULD_HE_BE")}:0/{mertaire}",
               $"{Ev()}/{Special()}/{(said.Count == 1 ? BitConverter.ToUInt32(said[0].Buffer, 4) : 0)}");
         string gil = Gil();

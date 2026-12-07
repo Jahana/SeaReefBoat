@@ -14,7 +14,7 @@ using XI.Zone;
 // (onEventFinish) and updates (onEventUpdate -> updateEvent's 0x05C), 0x036 trades (InteractionGlobal.onTrade with the
 // CLuaTradeContainer), 0x050 gear changes, 0x064 key items seen, 0x05E zone lines (the quests' mustZone, the way to
 // other zones), and every step's effect: the quest log bits (chars.quests and the 0x056 quest pages), char_vars, items,
-// key items (chars.keyitems and 0x055), gil, fame, titles and the NPC messages (0x02A). The real scripts in
+// key items (chars.keyitems and 0x055), gil, fame, titles and the NPC messages (messageSpecial: a 0x02A, or a 0x036 mode 6 without params). The real scripts in
 // scripts/quests on the real MariaDB (xidb), chars 995871-995873.
 //
 // Chain 1, Port Bastok: The Quadav's Curse (Corann: the offer, the Quadav Backplate traded, fame and a Bronze Subligar)

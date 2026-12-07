@@ -1474,8 +1474,8 @@ internal static class Program
               $"{Ev()}/{Of(0x036).Count}");
         Check("  the Overgrown Ivy spawned, claimed by the char (updateClaim)", $"True/{c.Id}", $"{ivy.IsSpawned && ivy.IsAlive}/{ivy.OwnerId}");
         Talk(guilloud);
-        Check("Guilloud with the Ivy up: BEGONE_TRESPASSER (messageName: showText, a 0x02A from him)", $"none/{Text(CarpentersLanding, "BEGONE_TRESPASSER")}:0",
-              $"{Ev()}/{Special()}");
+        Check("Guilloud with the Ivy up: BEGONE_TRESPASSER (messageName: showText, a 0x036 mode 2 from him)", $"none/{Text(CarpentersLanding, "BEGONE_TRESPASSER")}:2",
+              $"{Ev()}/{string.Join(",", Of(0x036).Select(p => $"{BitConverter.ToUInt16(p.Buffer, 10) & 0x7FFF}:{p.Buffer[12]}"))}");
         KillByChar(ivyId);
         Check("the Ivy killed by the char: its onMobDeath set ivyDefeated", "True/1",
               $"{ivy.IsDead}/{c.LocalVars.GetValueOrDefault($"Mission[{LogCoP}][{TheRoadForks}]ivyDefeated")}");

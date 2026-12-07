@@ -99,8 +99,9 @@ namespace XI.QuestContent.Missions.Cop
 
                     if (!q.Player.MobIsSpawned("OVERGROWN_IVY"))
                     {
-                        q.Text.MessageText(Text.CarpentersLanding.YOU_WISH_TO_KNOW_MISTALLE, true, 0);
-                        q.Text.MessageText(Text.CarpentersLanding.SQUASH_ANOTHER_WORM, true, 0);
+                        // the Lua's messageText default: mode 2, retail's for an NPC line with its name shown (RD1 M0)
+                        q.Text.MessageText(Text.CarpentersLanding.YOU_WISH_TO_KNOW_MISTALLE, true, 2);
+                        q.Text.MessageText(Text.CarpentersLanding.SQUASH_ANOTHER_WORM, true, 2);
                         q.Player.SpawnMob("OVERGROWN_IVY", 0, true);
                         return QuestReply.NoAction();
                     }

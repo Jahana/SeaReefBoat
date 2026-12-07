@@ -350,6 +350,8 @@ internal static partial class Program
     private static int TitleId(string name) => int.Parse(Lua($"report(xi.title.{name})"));
     private static ushort ItemId(string name) => ushort.Parse(Lua($"report(xi.item.{name})"));
     private static int QuestId(string area, string name) => int.Parse(Lua($"report(xi.quest.id.{area}.{name})"));
+    // the 0x036 TALKNUM lines as message:mode (an NPC's talk line: mode 2, its name shown, as retail)
+    private static string TalkLines() => string.Join(",", Of(0x036).ConvertAll(p => $"{BitConverter.ToUInt16(p.Buffer, 10) & 0x7FFF}:{p.Buffer[12]}"));
     // the 0x02A TALKNUMWORK messages as message:param0
     private static string Special() => string.Join(",", Of(0x02A).ConvertAll(p => $"{BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF}:{BitConverter.ToUInt32(p.Buffer, 8)}"));
     private static string Text(ushort zoneId, string name) => Lua($"report(zones[{zoneId}].text.{name})");

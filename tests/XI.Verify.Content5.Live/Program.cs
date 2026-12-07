@@ -1123,7 +1123,7 @@ internal static class Program
         var emotes = new List<BasicPacket>();
         for (int i = 0; i < 160; i++) { s.PacketList.Clear(); Tick(400); emotes.AddRange(s.PacketList); }
         int whatCan = Text(Buburimu, "WHAT_CAN_I_DO");
-        Check("  past a minute (emoteChecking's 1 s timer): WHAT_CAN_I_DO, the ??? the speaker", $"{whatCan}:0", SpecialOf(emotes));
+        Check("  past a minute (emoteChecking's 1 s timer): WHAT_CAN_I_DO (a 0x036 mode 2), the ??? the speaker", $"{whatCan}:2", string.Join(",", emotes.Where(p => Opcode(p) == 0x036).Select(p => $"{BitConverter.ToUInt16(p.Buffer, 10) & 0x7FFF}:{p.Buffer[12]}")));
         Check("no script errors", "", string.Join(" | ", ScriptErrors()));
 
         Console.WriteLine("Brigand's Chart: the Jade Etuis fished up (a GM shows one: Fishing.Live drives the catch), opened");
@@ -1222,9 +1222,9 @@ internal static class Program
         Check("  2 s on: the shimmering point's SHIMMER (0x038 efon)", "True",
               tPackets.Any(p => Opcode(p) == 0x038 && BitConverter.ToUInt32(p.Buffer, 4) == pshimmer && System.Text.Encoding.ASCII.GetString(p.Buffer, 12, 4) == "efon"));
         int rot = Text(Valkurm, "RIGHT_OVER_THERE_POINT");
-        // the ???'s showText (0x02A) and the Tarutaru's messageText (0x036)
-        string talks = string.Join(",", tPackets.Where(p => (Opcode(p) == 0x02A && BitConverter.ToUInt32(p.Buffer, 4) == pqm) || (Opcode(p) == 0x036 && BitConverter.ToUInt32(p.Buffer, 4) == taru))
-                                                  .Select(p => Opcode(p) == 0x02A ? $"qm:{(BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF) - rot}" : $"taru:{(BitConverter.ToUInt16(p.Buffer, 10) & 0x7FFF) - rot}"));
+        // the ???'s showText and the Tarutaru's messageText, both a 0x036 (an NPC's talk line, as retail)
+        string talks = string.Join(",", tPackets.Where(p => Opcode(p) == 0x036 && (BitConverter.ToUInt32(p.Buffer, 4) == pqm || BitConverter.ToUInt32(p.Buffer, 4) == taru))
+                                                  .Select(p => $"{(BitConverter.ToUInt32(p.Buffer, 4) == pqm ? "qm" : "taru")}:{(BitConverter.ToUInt16(p.Buffer, 10) & 0x7FFF) - rot}"));
         Check("  the texts: RIGHT_OVER_THERE_POINT + 0 to 4 from the ??? (showText), + 5 from the Tarutaru (messageText)", "qm:0,qm:1,qm:2,qm:3,qm:4,taru:5", talks);
         string pemotes = string.Join(",", tPackets.Where(p => Opcode(p) == 0x05A && BitConverter.ToUInt32(p.Buffer, 4) == taru)
                                                      .Select(p => $"{BitConverter.ToUInt16(p.Buffer, 16)}:{(BitConverter.ToUInt32(p.Buffer, 8) == pqm ? "qm" : "?")}"));

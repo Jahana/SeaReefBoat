@@ -514,7 +514,8 @@ xi.barge.onTicketShopEventFinish = function(player, csid, option, npc)
                 local showName = true
                 local turnToPlayer = false
                 -- dynamically addresses based on gender, neat!
-                player:showText(npc, ID.text.TOO_POOR, 0, 0, 0, 0, showName, turnToPlayer)
+                -- nil params (not 0s) to reach showName / turn: a line without params, a 0x036 mode 2 as retail's (RD1 M0)
+                player:showText(npc, ID.text.TOO_POOR, nil, nil, nil, nil, showName, turnToPlayer)
             end
         end
     end

@@ -366,6 +366,8 @@ internal static class Program
             return $"{BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF}:" + string.Join(":", pars);
         }));
         string Special() => SpecialOf(s.PacketList);
+        // the 0x036 TALKNUM lines as message:mode (an NPC's talk line: mode 2, its name shown, as retail)
+        string TalkLines() => string.Join(",", s.PacketList.Where(p => Opcode(p) == 0x036).Select(p => $"{BitConverter.ToUInt16(p.Buffer, 10) & 0x7FFF}:{p.Buffer[12]}"));
         // the 0x029 battle messages as message:param:value
         string Basic() => string.Join(",", Of(0x029).Select(p => $"{BitConverter.ToUInt16(p.Buffer, 24)}:{BitConverter.ToUInt32(p.Buffer, 12)}:{BitConverter.ToUInt32(p.Buffer, 16)}"));
         int Text(ushort zoneId, string name) => int.Parse(Lua($"report(zones[{zoneId}].text.{name})"));
@@ -829,14 +831,14 @@ internal static class Program
         int wgText(string n) => Text(Whitegate, n);
         Near(ryo);
         Talk(ryo);
-        Check("Ryo before Sanraku: MASTER_FORBID (showText: 0x02A from Ryo), no event", $"{wgText("MASTER_FORBID")}:0/{ryo}/none", $"{Special()}/{Of(0x02A).Select(p => BitConverter.ToUInt32(p.Buffer, 4)).FirstOrDefault()}/{Cur()}");
+        Check("Ryo before Sanraku: MASTER_FORBID (showText: a 0x036 mode 2 from Ryo), no event", $"{wgText("MASTER_FORBID")}:2/{ryo}/none", $"{TalkLines()}/{Of(0x036).Select(p => BitConverter.ToUInt32(p.Buffer, 4)).FirstOrDefault()}/{Cur()}");
         Near(sanraku);
         Talk(sanraku);
         Check("Sanraku the first time: event 908", $"{EvStr(sanraku, 908)}/908", $"{Ev()}/{Cur()}");
         EventEnd(908, 0);
         Check("event 908 finished: ZeniStatus 1", "1", Var("ZeniStatus"));
         Talk(sanraku);
-        Check("Sanraku with no zeni: HOPES_REST, no event", $"{wgText("HOPES_REST")}:0/none", $"{Special()}/{Cur()}");
+        Check("Sanraku with no zeni: HOPES_REST (a 0x036 mode 2), no event", $"{wgText("HOPES_REST")}:2/none", $"{TalkLines()}/{Cur()}");
         Near(ryo);
         Talk(ryo);
         Check("Ryo once Sanraku has spoken: event 913", $"{EvStr(ryo, 913)}/913", $"{Ev()}/{Cur()}");
@@ -980,7 +982,7 @@ internal static class Program
         EventEnd(909, 0);
         Lua($"player:addItem({wing})");
         Trade(sanraku, (InvItem(wing).Slot, 1));
-        Check("another wing with the seal held: SINGLE_TALLY, no event, the wing kept", $"{wgText("SINGLE_TALLY")}:0/none/1", $"{Special()}/{Cur()}/{InvCount(wing)}");
+        Check("another wing with the seal held: SINGLE_TALLY (a 0x036 mode 2), no event, the wing kept", $"{wgText("SINGLE_TALLY")}:2/none/1", $"{TalkLines()}/{Cur()}/{InvCount(wing)}");
         Check("no script errors", "", string.Join(" | ", ScriptErrors()));
 
         Console.WriteLine("ZNM: the Hellcage Butterfly at Wajaom Woodlands' ???: Vulpangue");

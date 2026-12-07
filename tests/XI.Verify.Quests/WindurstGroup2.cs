@@ -137,10 +137,10 @@ internal static partial class Program
               "3:Player.GiveItem(956);Player.DelGil(150);Quest.SetMustZone()|" +
               "4:Player.GiveItem(957);Player.DelGil(200);Quest.SetMustZone()|" +
               "5:Player.GiveItem(958);Player.DelGil(100);Quest.SetMustZone()|" +
-              "6:Text.MessageText(238:WHAT_DO_YOU_MEAN,True,0)|" +
+              "6:Text.MessageText(238:WHAT_DO_YOU_MEAN,True,2)|" +
               "7:Quest.SetVar(Option,1,0)|" +
               "8:|" +
-              "short:Text.MessageText(238:WHAT_DO_YOU_MEAN,True,0)",
+              "short:Text.MessageText(238:WHAT_DO_YOU_MEAN,True,2)",
               string.Join("|", rows));
     }
 }

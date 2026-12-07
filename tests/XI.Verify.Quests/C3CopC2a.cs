@@ -354,7 +354,7 @@ internal static partial class Program
             "whether or not it is spawned; not spawned: two messages, the Ivy spawned claimed, NoAction; spawned:" +
             " BEGONE_TRESPASSER priority 1000; any other field nothing",
               "ProgressCutscene(0,1)|ProgressCutscene(0,0)|ProgressCutscene(0,1)|NoAction() " +
-              "Text.MessageText(2:YOU_WISH_TO_KNOW_MISTALLE,True,0);Text.MessageText(2:SQUASH_ANOTHER_WORM,True,0);" +
+              "Text.MessageText(2:YOU_WISH_TO_KNOW_MISTALLE,True,2);Text.MessageText(2:SQUASH_ANOTHER_WORM,True,2);" +
               "Player.SpawnMob(OVERGROWN_IVY,0,True)|MessageName(2:BEGONE_TRESPASSER):setPriority(1000)|null|null|" +
               "null",
               string.Join("|", new[]

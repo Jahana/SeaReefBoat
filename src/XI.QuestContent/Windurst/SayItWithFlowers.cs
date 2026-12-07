@@ -149,8 +149,8 @@ namespace XI.QuestContent.Windurst
                         else
                         {
                             // player:messageText(npc, watersID.text.WHAT_DO_YOU_MEAN): its showName and mode are nil, which
-                            // the binding reads as true and 0
-                            q.Text.MessageText(Text.WindurstWaters.WHAT_DO_YOU_MEAN, true, 0);
+                            // the binding reads as true and mode 2, retail's for an NPC line with its name shown (RD1 M0)
+                            q.Text.MessageText(Text.WindurstWaters.WHAT_DO_YOU_MEAN, true, 2);
                         }
                     }
                     else if (q.Option == 7)

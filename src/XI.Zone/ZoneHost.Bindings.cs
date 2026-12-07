@@ -679,7 +679,12 @@ namespace XI.Zone
             }
 
             var (tid, ttarg, tname, tchar) = Speaker(target);
-            var packet = EventPackets.TalkNumWork(tid, ttarg, tname, tchar, id, p0, p1, p2, p3, showName, type);
+            // retail (RD1 M0, every capture: 44 shop and talk lines that only showText sends): an NPC's line with no
+            // params is a 0x036 mode 2 from the NPC with its name shown; with params the C++ 0x02A stays (no capture)
+            bool noParams = l.IsNil(4) && l.IsNil(5) && l.IsNil(6) && l.IsNil(7);
+            var packet = target is NpcEntity && noParams && type == null
+                ? EventPackets.TalkNum(tid, ttarg, false, id, true, 2)
+                : EventPackets.TalkNumWork(tid, ttarg, tname, tchar, id, p0, p1, p2, p3, showName, type);
             if (self is CharData c) PushTo(c, packet);
             else if (self is NpcEntity selfNpc) PushInRange(selfNpc, packet);
             else PushCharsNear(self, packet); // CZone::PushPacket(CHAR_INRANGE)
@@ -692,7 +697,7 @@ namespace XI.Zone
             var target = l.ToObject(2) ?? throw new InvalidOperationException("CLuaBaseEntity::messageText() - argument 1 of CLuaBaseEntity* was nullptr");
             ushort id = (ushort)l.ToIntArg(3);
             bool showName = true;
-            byte mode = 0;
+            byte? mode = null;
             if (!l.IsNil(4))
             {
                 if (l.Type(4) == 1) showName = l.ToBoolean(4);
@@ -707,7 +712,9 @@ namespace XI.Zone
                     l.GetField(4, "showName");
                     showName = l.Type(-1) != 1 || l.ToBoolean(-1);
                     l.Pop(1);
-                    mode = (byte)FieldInt(l, 4, "mode", mode);
+                    l.GetField(4, "mode");
+                    if (l.IsNumber(-1)) mode = (byte)l.ToIntegral(-1);
+                    l.Pop(1);
                     if (faceGiven && target is NpcEntity npc)
                     {
                         npc.LookAt = TargIdOf(self);
@@ -719,7 +726,10 @@ namespace XI.Zone
             if (!l.IsNil(5)) mode = (byte)l.ToIntArg(5);
 
             var (tid, ttarg, _, tchar) = Speaker(target);
-            var packet = EventPackets.TalkNum(tid, ttarg, tchar, id, showName, mode);
+            // no mode given: retail sends an NPC's line with its name shown as mode 2 (RD1 M0: the DefaultActions talk
+            // lines, Gilipese / Aivedoir / Capiria, retailtap-20261205-094434); else the C++ 0
+            byte sendMode = mode ?? (target is NpcEntity && showName ? (byte)2 : (byte)0);
+            var packet = EventPackets.TalkNum(tid, ttarg, tchar, id, showName, sendMode);
             if (self is CharData c)
             {
                 c.GotMessage = true;

@@ -232,9 +232,9 @@ internal static partial class Program
         Check("event 82 finished: Out of One's Shell accepted", "1/10", $"{Status(LogBastok, OutOfOnesShell)}/{QuestBits(LogBastok, OutOfOnesShell)}");
         Talk(Ronan);
         Check("Ronan before the trade: his dialog text, no event", "none/none", $"{Ev()}/{Cur()}");
-        var said = Of(0x02A);
-        Check("  showText: RONAN_DIALOG_1 in one 0x02A from Ronan", $"{Text(PortBastok, "RONAN_DIALOG_1")}:0/{Ronan}",
-              $"{Special()}/{(said.Count == 1 ? BitConverter.ToUInt32(said[0].Buffer, 4) : 0)}");
+        var said = Of(0x036);
+        Check("  showText: RONAN_DIALOG_1 in one 0x036 mode 2 from Ronan", $"{Text(PortBastok, "RONAN_DIALOG_1")}:2/{Ronan}",
+              $"{TalkLines()}/{(said.Count == 1 ? BitConverter.ToUInt32(said[0].Buffer, 4) : 0)}");
         Check("no script errors", "", string.Join(" | ", ScriptErrors()));
 
         Console.WriteLine("Out of One's Shell: Mine Konte's hint");

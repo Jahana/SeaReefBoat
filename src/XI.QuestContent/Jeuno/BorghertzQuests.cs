@@ -306,7 +306,8 @@ namespace XI.QuestContent.Jeuno
                     }
                     else
                     {
-                        q.Text.MessageText(Text.LowerJeuno.YIN_POCANAKHU_GET_LOST, true, 0);
+                        // the Lua's messageText default: mode 2, retail's for an NPC line with its name shown (RD1 M0)
+                        q.Text.MessageText(Text.LowerJeuno.YIN_POCANAKHU_GET_LOST, true, 2);
                         q.Player.UpdateEvent(0, 1, 0, 0);
                     }
                 })

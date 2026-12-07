@@ -866,8 +866,8 @@ internal static class Program
         Talk(chaupire);
         // GP_SERV_COMMAND_GUILD_OPEN (0x086): Stat, Time
         string GuildOpen() => string.Join(",", Of(0x086).Select(p => $"{p.Buffer[4]}:{U32(p, 8):X8}"));
-        Check("talked to: GUILD_OPEN Open with the hours 6..20 as bits, CHAUPIRE_SHOP_DIALOG (showText)", $"0:{((1u << 15) - 1) << 6:X8}/{nsText("CHAUPIRE_SHOP_DIALOG")}:0",
-              $"{GuildOpen()}/{Special()}");
+        Check("talked to: GUILD_OPEN Open with the hours 6..20 as bits, CHAUPIRE_SHOP_DIALOG (showText: a 0x036 mode 2)", $"0:{((1u << 15) - 1) << 6:X8}/{nsText("CHAUPIRE_SHOP_DIALOG")}:2",
+              $"{GuildOpen()}/{string.Join(",", Of(0x036).Select(p => $"{BitConverter.ToUInt16(p.Buffer, 10) & 0x7FFF}:{p.Buffer[12]}"))}");
         ushort ashLog = ItemId("ASH_LOG");
         string ShopItem(ushort id) => Lua($"local it = xi.guildShops.state['Chaupire'].items[{id}] report(it.stock .. '/' .. it.buyPrice .. '/' .. it.sellPrice)");
         Check("  the day rolled: the Ash Log's stock 144, buy price 86 (480 x (200 - 20) / 1000 past the knee 120)", "144/86", string.Join("/", ShopItem(ashLog).Split('/').Take(2)));

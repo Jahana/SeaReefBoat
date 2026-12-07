@@ -83,7 +83,7 @@ internal static partial class Program
 
     // 4. QuestReply.MessageSpecial(int textId, ...) / MessageName(int textId, ...): the C# action of Samia's reply by id is
     // the Lua action of quest:messageSpecial(id + 1, 0, item) / quest:messageName(id + 2), field by field; in play the
-    // 0x02A carries id + 1 (and its parameter), messageName's (showText, a 0x02A from Samia) id + 2
+    // 0x02A carries id + 1 (and its parameter), messageName's (showText, a 0x036 mode 2 from Samia) id + 2
     private static void RunP5TextIdReplies()
     {
         P1Probe(new P5TextIdQuest(), () =>
@@ -102,8 +102,8 @@ internal static partial class Program
             Lua("player:setLocalVar('P5', 3)");
             TalkTo("Samia");
             Lua("player:setLocalVar('P5', 0)");
-            Check("  in play: messageName's message (showText: a 0x02A from Samia) carries id + 2", "True",
-                  Special().Split(',').Any(m => m.StartsWith($"{text + 2}:")).ToString());
+            Check("  in play: messageName's message (showText: a 0x036 mode 2 from Samia) carries id + 2", "True",
+                  TalkLines().Split(',').Contains($"{text + 2}:2").ToString());
         });
     }
 

@@ -422,6 +422,8 @@ internal static partial class Program
     private static string Fame() => DbRow("fame_bastok", "FROM char_profile WHERE charid = ?");
     private static string Gil() => DbRow("quantity", "FROM char_inventory WHERE charid = ? AND location = 0 AND slot = 0");
     private static string HasKi(int keyItem) => Lua($"report(tostring(player:hasKeyItem({keyItem})))");
+    // the 0x036 TALKNUM lines as message:mode (an NPC's talk line: mode 2, its name shown, as retail)
+    private static string TalkLines() => string.Join(",", Of(0x036).ConvertAll(p => $"{BitConverter.ToUInt16(p.Buffer, 10) & 0x7FFF}:{p.Buffer[12]}"));
     // the 0x02A TALKNUMWORK messages as message:param0
     private static string Special() => string.Join(",", Of(0x02A).ConvertAll(p => $"{BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF}:{BitConverter.ToUInt32(p.Buffer, 8)}"));
 }

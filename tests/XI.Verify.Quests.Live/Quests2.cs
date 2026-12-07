@@ -200,8 +200,8 @@ internal static partial class Program
         Check("Baunise: event 634", $"032:{baunise}:634", Ev());
         EventEnd(baunise, 634);
         Talk(baunise);
-        Check("Baunise with the book: the quest's messageName action (showText from her): DO_NOT_FRET", $"none/1/{Text(SouthernSandoria, "DO_NOT_FRET")}:0",
-              $"{Ev()}/{HasKi("BOOK_OF_THE_WEST")}/{Special()}");
+        Check("Baunise with the book: the quest's messageName action (showText from her, a 0x036 mode 2): DO_NOT_FRET", $"none/1/{Text(SouthernSandoria, "DO_NOT_FRET")}:2",
+              $"{Ev()}/{HasKi("BOOK_OF_THE_WEST")}/{TalkLines()}");
         uint cahaurme = TalkTo("Cahaurme");
         Check("Cahaurme: event 633", $"032:{cahaurme}:633", Ev());
         EventEnd(cahaurme, 633);

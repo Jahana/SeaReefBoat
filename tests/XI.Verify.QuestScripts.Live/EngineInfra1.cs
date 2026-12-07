@@ -72,8 +72,10 @@ internal static partial class Program
             Check("mob trade: a Normal mob in range: onTrade gets the mob and the offered crystal " +
                   "(no npcs/ script of its name)",
                   $"{Funguar}/true/{mob.Id}/1/nil", Traded());
-            Check("  the script file is the npcs/ one of the mob's name",
-                  $"./scripts/zones/Carpenters_Landing/npcs/{Funguar}.lua", c.EventPreparation.ScriptFile);
+            // the preparation (target, npcs/ script of the mob's name) is reset after a trade that started no event, as
+            // after a talk: a later trigger-area or item event does not take the mob as its target
+            Check("  the event preparation is reset after the trade (it started no event)", "True/",
+                  $"{c.EventPreparation.TargetEntity == null}/{c.EventPreparation.ScriptFile}");
             Check("  the offer is open on the mob", $"{mob.Id}/{Funguar}",
                   c.NpcTrade == null ? "none" : $"{c.NpcTrade.NpcId}/{c.NpcTrade.NpcName}");
 

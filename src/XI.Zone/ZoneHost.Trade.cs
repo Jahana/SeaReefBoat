@@ -287,6 +287,10 @@ namespace XI.Zone
             }
 
             OnTrade(c, target, npcName);
+            // as the talk path does (an event the trade started has copied its target): a trade that started none
+            // would leave the NPC as the target of a later event from a trigger area, a zone script or an item, and so
+            // as its messageSpecial speaker (the C++ leaves it set too)
+            if (!c.IsNpcLocked) c.EventPreparation.Reset();
 
             // looked up again rather than reused: a script can finish the trade from onTrade, which ends the transaction
             if (c.NpcTrade != null) NpcTradeReleaseUnconfirmed(c.NpcTrade);

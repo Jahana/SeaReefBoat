@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using XI.Map;
 using XI.Persistence;
 using XI.Script;
@@ -85,6 +86,8 @@ namespace XI.Zone
                 public Item Offered;
                 public byte InvSlot;
                 public uint Quantity, Confirmed;
+                public uint Previewed; // the quantity the client was shown as taken at the event start (PreviewNpcTrade)
+                public uint PreviewLeft; // and the stack it was shown left with
             }
 
             public readonly ItemTransaction Tx;
@@ -147,6 +150,12 @@ namespace XI.Zone
         // consumeConfirmed / consumeAll: all or nothing, audited once the trade went through
         private bool NpcTradeConsume(CharData c, NpcTradeTransaction t, bool confirmedOnly)
         {
+            try { return NpcTradeConsumeShown(c, t, confirmedOnly); }
+            finally { UnmuteItemPackets(c); }
+        }
+
+        private bool NpcTradeConsumeShown(CharData c, NpcTradeTransaction t, bool confirmedOnly)
+        {
             var traded = new List<(ushort ItemId, uint Qty)>();
             foreach (var slot in t.Slots)
             {
@@ -161,16 +170,20 @@ namespace XI.Zone
                 uint qty = confirmedOnly ? slot.Confirmed : slot.Quantity;
                 if (qty == 0) continue;
                 byte invSlot = slot.InvSlot;
+                // the client was shown this take at the event start (PreviewNpcTrade)
+                if (slot.Previewed == qty) mutedItemPackets_[(c, Container.Inventory, slot.Offered.Slot)] = slot.PreviewLeft;
                 if (NpcTradeResolve(c, t, ref slot) == null)
                 {
                     log_($"NpcTradeTransaction: {c.Name} no longer holds the item offered in slot {invSlot}");
-                    slot = default;
+                    // the slot is kept: an item still held but not claimable (busy) and shown taken goes back (RestoreShownSlots)
+                    UnmuteItemPackets(c); // the rollback's packets go out
                     t.Tx.Dispose();
                     return false;
                 }
                 if (!t.Tx.Take(Container.Inventory, slot.Offered.Slot, qty))
                 {
                     log_($"NpcTradeTransaction: {c.Name} kept the item in slot {invSlot} after trading it away");
+                    UnmuteItemPackets(c);
                     t.Tx.Dispose();
                     return false;
                 }
@@ -309,7 +322,11 @@ namespace XI.Zone
 
             int top = lua_.Top;
             var outerNpc = c.InteractionNpc;
+            bool outerInOnTrade = c.InOnTrade;
+            int outerTaken = c.TradeTakenByEvent;
             c.InteractionNpc = npc as NpcEntity;
+            c.InOnTrade = true;
+            c.TradeTakenByEvent = -1;
             try
             {
                 lua_.GetPath("InteractionGlobal.onTrade");
@@ -327,7 +344,74 @@ namespace XI.Zone
             {
                 lua_.SetTop(top);
                 c.InteractionNpc = outerNpc;
+                c.InOnTrade = outerInOnTrade;
+                c.TradeTakenByEvent = outerTaken;
             }
+        }
+
+        // Retail takes the traded items when the trade is accepted: the item packets and the inventory's resync come
+        // before the event the trade starts (RD1 M2: Lyco Sparkles, retailtap-20261121-202939 20:39:56, the flower's
+        // 0x01E then the 0x032 cs 101; the Ephemeral Moogle, retailtap-20261121-133607 13:57:26, four slot clears then
+        // the 0x034 cs 897), where the C++ takes them when the script confirms the trade at the update or the finish.
+        // Only the script knows whether it will take the trade (a wrong item's comment or a full bag does not), so a
+        // quest's accepting onTrade reply says so (QuestReply.TakingTrade): its event sends the client the confirmed
+        // slots as taken first (here; none confirmed: every offered one, inferred from tradeComplete taking them all).
+        // The items leave the inventory and the database when the script confirms, as
+        // before, so a char dropped mid-event keeps them (the user's ruling for Rainbow's ruby: no disconnect holes);
+        // the confirm then sends only what was not shown. A refused trade sends nothing on retail (cs 73 in
+        // retailtap-20261114-105645, 13 times) and nothing here.
+        private void PreviewNpcTrade(CharData c)
+        {
+            var t = c.NpcTrade;
+            if (t == null) return;
+            // the confirmed slots (confirmTrade's); none confirmed, every offered one (tradeComplete's: a reply that takes
+            // the trade without confirming it completes it)
+            bool anyConfirmed = false;
+            foreach (var slot in t.Slots) if (slot.Confirmed > 0) anyConfirmed = true;
+            bool shown = false;
+            for (int i = 0; i < t.Slots.Length; i++)
+            {
+                ref var slot = ref t.Slots[i];
+                uint take = anyConfirmed ? slot.Confirmed : slot.Quantity;
+                if (take == 0 || slot.Offered == null || slot.Previewed != 0) continue;
+                var item = NpcTradeResolve(c, t, ref slot);
+                if (item == null || item.Quantity < take) continue;
+                uint left = item.Quantity - take;
+                PushTo(c, left > 0 || item.ItemId == GilItemId ? EventPackets.ItemNum(item.Location, item.Slot, left)
+                                                               : GameOkPackets.EmptySlotAttr(item.Location, item.Slot));
+                slot.Previewed = take;
+                slot.PreviewLeft = left;
+                shown = true;
+            }
+            if (shown) PushTo(c, GameOkPackets.ItemSame(1, CharData.MaxContainers, c.SyncedContainers));
+        }
+
+        // the release of the last event with a shown trade the script never took (a declined option): the slots' real
+        // state back to the client
+        private void RestoreNpcTradePreview(CharData c)
+        {
+            var t = c.NpcTrade;
+            if (t == null || c.IsInEvent) return;
+            RestoreShownSlots(c, t);
+        }
+
+        // every slot still shown taken (a consumed one is reset): its real state back, then the resync; whether it sent any
+        private bool RestoreShownSlots(CharData c, NpcTradeTransaction t)
+        {
+            bool shown = false;
+            for (int i = 0; i < t.Slots.Length; i++)
+            {
+                ref var slot = ref t.Slots[i];
+                if (slot.Previewed == 0) continue;
+                slot.Previewed = 0;
+                slot.PreviewLeft = 0;
+                var item = slot.Offered;
+                if (item == null || !c.Items.Contains(item) || item.Location != Container.Inventory) continue;
+                PushTo(c, GameOkPackets.ItemAttr(item, ItemLockFlg(c, item)));
+                shown = true;
+            }
+            if (shown) PushTo(c, GameOkPackets.ItemSame(1, CharData.MaxContainers, c.SyncedContainers));
+            return shown;
         }
 
         // ---- CLuaTradeContainer -------------------------------------------------------------------------------------
@@ -339,6 +423,18 @@ namespace XI.Zone
         }
 
         private readonly Dictionary<CharData, LuaTrade> tradeViews_ = new Dictionary<CharData, LuaTrade>();
+
+        // the slots whose item packet a confirm leaves out (their take was shown at the event start), with the quantity
+        // the client was shown: a stack that ends anywhere else (an item merged in since) still sends its packet
+        private readonly Dictionary<(CharData, Container, byte), uint> mutedItemPackets_ = new Dictionary<(CharData, Container, byte), uint>();
+
+        private bool ItemPacketMuted(CharData c, Container loc, byte slot, uint quantity) =>
+            mutedItemPackets_.TryGetValue((c, loc, slot), out uint shown) && shown == quantity;
+
+        private void UnmuteItemPackets(CharData c)
+        {
+            foreach (var key in mutedItemPackets_.Keys.Where(k => k.Item1 == c).ToList()) mutedItemPackets_.Remove(key);
+        }
 
         private LuaTrade TradeView(CharData c)
         {
@@ -448,11 +544,23 @@ namespace XI.Zone
                 log_($"CLuaBaseEntity::{caller}: {c.Name} has no trade to {(confirmedOnly ? "confirm" : "complete")}");
                 return false;
             }
+            // every take already shown to the client: no resync either (a confirm with nothing to take still sends it)
+            bool anyTake = false, allShown = true;
+            foreach (var slot in transaction.Slots)
+            {
+                uint qty = confirmedOnly ? slot.Confirmed : slot.Quantity;
+                if (slot.Offered == null || qty == 0) continue;
+                anyTake = true;
+                if (slot.Previewed != qty) allShown = false;
+            }
+            allShown &= anyTake;
             bool tookEverything = NpcTradeConsume(c, transaction, confirmedOnly);
             if (!tookEverything) log_($"CLuaBaseEntity::{caller}: {c.Name} kept the {(confirmedOnly ? "confirmed" : "traded")} items");
+            // a shown slot this confirm did not take (a subset confirmed, a failed take) goes back before the trade does
+            bool resynced = RestoreShownSlots(c, transaction); // its resync is the trailing one
             RemoveNpcTrade(c);
             c.Trade.Clean();
-            PushTo(c, GameOkPackets.ItemSame(1, CharData.MaxContainers, c.SyncedContainers));
+            if (!resynced && !(allShown && tookEverything)) PushTo(c, GameOkPackets.ItemSame(1, CharData.MaxContainers, c.SyncedContainers));
             return tookEverything;
         }
 

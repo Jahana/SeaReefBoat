@@ -305,6 +305,7 @@ namespace XI.Zone
                     SaveSlipExtra(c, slip, slipExtra);
                 }
                 else log_($"storeWithPorterMoogle: {c.Name} kept the gear the slip was to record");
+                RestoreShownSlots(c, t); // a slot shown taken at the event start (RD1 M2) and not stored goes back
                 RemoveNpcTrade(c);
                 c.Trade.Clean();
                 if (!stored) return Ret(l, StoreWithPorterMoogleFailed);

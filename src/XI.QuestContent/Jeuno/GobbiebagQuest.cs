@@ -135,7 +135,8 @@ namespace XI.QuestContent.Jeuno
                         if (q.Trade.HasExactly(p.TradeItems) ||
                             q.Trade.HasExactly(p.TradeStew))
                         {
-                            return QuestReply.ProgressEvent(73, CompleteDialogueId(q.Player));
+                            // retail takes the trade before the event (RD1 M2: retailtap-20261116-124052 12:53:22, Part I)
+                            return QuestReply.ProgressEvent(73, CompleteDialogueId(q.Player)).TakingTrade();
                         }
                         else
                         {

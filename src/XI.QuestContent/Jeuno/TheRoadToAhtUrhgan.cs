@@ -199,7 +199,8 @@ namespace XI.QuestContent.Jeuno
                                 TradeSetInList(q.Trade, AdvancedSingleList)
                             ))
                         {
-                            return QuestReply.ProgressEvent(10069);
+                            // retail takes the trade before the event (RD1 M2: retailtap-20261115-160607 20:20:41)
+                            return QuestReply.ProgressEvent(10069).TakingTrade();
                         }
                         return null;
                     })

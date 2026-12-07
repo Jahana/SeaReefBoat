@@ -290,6 +290,8 @@ namespace XI.Zone
         // CCharEntity::TradeContainer: what the char offers an NPC (c2s 0x036), which CTradeContainer shows the script
         public readonly TradeContainer Trade = new TradeContainer();
         internal ZoneHost.NpcTradeTransaction NpcTrade;  // the offer to an NPC while its script can still confirm it
+        internal bool InOnTrade;                         // while the NPC's onTrade runs (ZoneHost.OnTrade)
+        internal int TradeTakenByEvent = -1;             // the csid of an onTrade reply that takes the trade (TakingTrade)
         public readonly PendingTrade TradePending = new PendingTrade();
         internal ZoneHost.PlayerTrade PlayerTrade;       // a player trade this char initiated
 

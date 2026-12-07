@@ -51,7 +51,8 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Trade.HasItemQty(Item.BastoreSardine1, 1) && q.Trade.ItemCount == 1)
                         {
-                            return QuestReply.Event(210, Pay(q), Item.BastoreSardine1);
+                            // retail takes the trade before the event (RD1 M2: retailtap-20261129-184423 18:52:41)
+                            return QuestReply.Event(210, Pay(q), Item.BastoreSardine1).TakingTrade();
                         }
 
                         return null;

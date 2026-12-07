@@ -226,6 +226,9 @@ namespace XI.Zone
                 // a Run handler (OnMobDeath) has no reply: it ran
                 if (h.Run != null) return true;
                 if (reply == null) return false;
+                // an accepting trade reply: its event shows the trade taken before it starts (RD1 M2, PreviewNpcTrade)
+                if (h.Kind == QuestHandlerKind.OnTrade && reply.TakesTrade && l.ToObject(1) is CharData trader)
+                    trader.TradeTakenByEvent = reply.Id;
                 try
                 {
                     if (RenderCallReply(l, reply, zone, 1, 2) is { } error)

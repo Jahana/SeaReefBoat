@@ -31,7 +31,8 @@ namespace XI.QuestContent.Jeuno
 
             b.State(QuestStatus.Accepted)
                 .Npc(Zone.UpperJeuno, Npc.UpperJeuno.Baudin)
-                    .OnTrade(q => q.Trade.Has(Item.SliceOfCoeurlMeat) ? QuestReply.ProgressEvent(171) : null)
+                    // retail takes the trade before the event (RD1 M2: retailtap-20261122-052431 07:29:30)
+                    .OnTrade(q => q.Trade.Has(Item.SliceOfCoeurlMeat) ? QuestReply.ProgressEvent(171).TakingTrade() : null)
                     .OnTrigger(QuestReply.ProgressEvent(175))
                 .OnEventFinish(Zone.UpperJeuno, 171, q =>
                 {

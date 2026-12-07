@@ -266,6 +266,7 @@ namespace XI.Zone
 
         private void FlushDeferredState(CharData c)
         {
+            RestoreNpcTradePreview(c); // a shown trade the event's script never took
             var d = c.DeferredLog;
             if (d.IsEmpty) return;
             if (d.Conquest) ConquestPushPacket(c, GetConquestData());

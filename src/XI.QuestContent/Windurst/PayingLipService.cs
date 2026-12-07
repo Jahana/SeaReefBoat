@@ -34,11 +34,12 @@ namespace XI.QuestContent.Windurst
                         {
                             if (q.Trade.HasQty((Item.BeehiveChip, 3)))
                             {
-                                return QuestReply.Event(479, 0, Item.BeehiveChip, Item.RemiShell, 0, 0);
+                                // retail takes the trade before the event (RD1 M2: retailtap-20261113-045236 05:12:45)
+                                return QuestReply.Event(479, 0, Item.BeehiveChip, Item.RemiShell, 0, 0).TakingTrade();
                             }
                             else if (q.Trade.HasQty((Item.RemiShell, 2)))
                             {
-                                return QuestReply.Event(479, 0, Item.BeehiveChip, Item.RemiShell, 0, 1);
+                                return QuestReply.Event(479, 0, Item.BeehiveChip, Item.RemiShell, 0, 1).TakingTrade();
                             }
                         }
 

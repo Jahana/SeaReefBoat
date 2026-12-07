@@ -1195,6 +1195,9 @@ namespace XI.Zone
                             log_($"quests: {b.Key} {name}: {afterProblem}");
                             return 0;
                         }
+                        // an accepting trade reply: its event shows the trade taken before it starts (RD1 M2, PreviewNpcTrade)
+                        if (h.Kind == QuestHandlerKind.OnTrade && reply.TakesTrade && l.ToObject(1) is CharData trader)
+                            trader.TradeTakenByEvent = reply.Id;
                         l.PushRef(b.Container);
                         int quest = l.Top;
                         if (PushReply(l, quest, reply, h.Zone) is { } error)

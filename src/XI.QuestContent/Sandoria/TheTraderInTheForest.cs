@@ -65,7 +65,8 @@ namespace XI.QuestContent.Sandoria
                         // npcUtil.tradeHasExactly(trade, xi.item.CLUMP_OF_BATAGREENS)
                         if (q.Trade.HasExactly(Item.ClumpOfBatagreens))
                         {
-                            return QuestReply.ProgressEvent(525);
+                            // retail takes the trade before the event (RD1 M2: retailtap-20261205-094434 09:59:18)
+                            return QuestReply.ProgressEvent(525).TakingTrade();
                         }
                         return null;
                     })
@@ -95,7 +96,9 @@ namespace XI.QuestContent.Sandoria
                         // npcUtil.tradeHasExactly(trade, xi.item.SUPPLIES_ORDER)
                         if (q.Trade.HasExactly(Item.SuppliesOrder))
                         {
-                            return QuestReply.ProgressEvent(124);
+                            // retail takes the trade before the event (RD1 M2: retailtap-20261205-094434 09:57:18); a full
+                            // bag (the finish's GiveItem fails, no confirm) shows the order back at the release
+                            return QuestReply.ProgressEvent(124).TakingTrade();
                         }
                         // npcUtil.tradeHas(trade, { { 'gil', 50 } })
                         else if (q.Trade.HasWithGil(50) &&

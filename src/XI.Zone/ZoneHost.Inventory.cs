@@ -71,7 +71,7 @@ namespace XI.Zone
                     return default;
                 }
                 item.Quantity = newQuantity;
-                PushTo(c, EventPackets.ItemNum(loc, slot, newQuantity));
+                if (!ItemPacketMuted(c, loc, slot, newQuantity)) PushTo(c, EventPackets.ItemNum(loc, slot, newQuantity));
             }
             else
             {
@@ -82,7 +82,7 @@ namespace XI.Zone
                     return default;
                 }
                 c.Items.Remove(item);
-                PushTo(c, GameOkPackets.EmptySlotAttr(loc, slot));
+                if (!ItemPacketMuted(c, loc, slot, 0)) PushTo(c, GameOkPackets.EmptySlotAttr(loc, slot));
                 OnItemDropScript(c, item);
                 // an equipped item consumed to 0: the queued equip changes are dropped and the equipment resynced
                 if (c.EquipChanges.Exists(change => change.Item == item))

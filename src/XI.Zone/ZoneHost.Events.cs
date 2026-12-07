@@ -686,6 +686,8 @@ namespace XI.Zone
 
             var e = c.CurrentEvent;
             log_($"event: {c.Name} start {e.EventId} ({e.Type}) params [{string.Join(", ", e.Params)}]");
+            // retail: an accepted trade's items go before the event it starts (RD1 M2; the reply's TakingTrade)
+            if (c.InOnTrade && c.TradeTakenByEvent == e.EventId) PreviewNpcTrade(c);
             if (e.Strings.Count == 0)
                 s.PacketList.AddLast(e.Params.Count > 0 || e.TextTable != -1 ? EventPackets.EventNum(c, e) : EventPackets.Event(c, e));
             else

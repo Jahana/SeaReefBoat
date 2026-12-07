@@ -198,6 +198,8 @@ internal static class Program
         List<BasicPacket> Of(int opcode) => new List<BasicPacket>(s.PacketList).FindAll(p => Opcode(p) == opcode);
         // 0x029 messages as msg:param:value
         List<string> Msgs() => Of(0x029).ConvertAll(p => $"{BitConverter.ToUInt16(p.Buffer, 24)}:{BitConverter.ToUInt32(p.Buffer, 12)}:{BitConverter.ToUInt32(p.Buffer, 16)}");
+        // 0x02D messages as msg:param:value (the record lines, as retail sends them)
+        List<string> MsgsD() => Of(0x02D).ConvertAll(p => $"{BitConverter.ToUInt16(p.Buffer, 24)}:{BitConverter.ToUInt32(p.Buffer, 16)}:{BitConverter.ToUInt32(p.Buffer, 20)}");
         // 0x02D messages as msg:param
         List<string> Msgs2() => Of(0x02D).ConvertAll(p => $"{BitConverter.ToUInt16(p.Buffer, 24)}:{BitConverter.ToUInt32(p.Buffer, 16)}");
         void Clear() { s.PacketList.Clear(); log.Clear(); }
@@ -255,7 +257,7 @@ internal static class Program
               Lua("report(tostring(player:hasEminenceRecord(2))) report(tostring(player:getEminenceProgress(2))) report(tostring(player:getEminenceProgress(3)))"));
         Clear();
         Check("setEminenceProgress returns true", "true", Lua("report(tostring(player:setEminenceProgress(2, 1, 1)))"));
-        Check("ROE_RECORD (697) and ROE_PROGRESS (698)", "697:2:0,698:1:1", string.Join(",", Msgs()));
+        Check("ROE_RECORD (697) and ROE_PROGRESS (698), as 0x02D", "697:2:0,698:1:1/", string.Join(",", MsgsD()) + "/" + string.Join(",", Msgs()));
         Check("setEminenceProgress off the log: false", "false", Lua("report(tostring(player:setEminenceProgress(3, 1, 1)))"));
         Check("getUnityLeader / getUnityRank / getJobLevel / getMainJob", "1|true|29|1",
               Lua("report(player:getUnityLeader()) local r = player:getUnityRank() report(tostring(r >= 1 and r <= 11)) report(player:getJobLevel(xi.job.WAR)) report(player:getMainJob())"));
@@ -266,7 +268,7 @@ internal static class Program
         Console.WriteLine("0x10E ROE_CLAIM -> completeRecord -> addExp level up -> ACHIEVE_LEVEL:");
         Clear();
         Roe(0x10E, 2);
-        Check("ROE_COMPLETE for 2", true, Msgs().Contains($"{M("ROE_COMPLETE")}:2:0"));
+        Check("ROE_COMPLETE for 2", true, MsgsD().Contains($"{M("ROE_COMPLETE")}:2:0"));
         Check("first time: triple sparks, for 2 and for 1200", "650", Q1(db, "SELECT spark_of_eminence FROM char_points WHERE charid = ?"));
         Check("EXPERIENCE_GAINED 500 and LEVEL_UP 30 (0x02D)", true, Msgs2().Contains("8:500") && Msgs2().Contains("9:30"));
         Check("level 30: char_jobs / char_stats / char_exp", $"30/30/{500 - 100 + 500}",
@@ -274,7 +276,7 @@ internal static class Program
         Check("the char at 30, HP full", $"30/30/True", $"{c.MLvl}/{c.JobLevels[1]}/{c.Hp == c.MaxHp}");
         Check("level-up packets: JOB_INFO, CLISTATUS", true, Of(0x01B).Count > 0 && Of(0x061).Count > 0);
         Check("2 completed and off the log", "True/False", $"{Complete(c.EminenceLog, 2)}/{Lua("report(tostring(player:hasEminenceRecord(2)))") == "true"}");
-        Check("ACHIEVE_LEVEL ran 1200's check: ROE_COMPLETE for 1200", true, Msgs().Contains($"{M("ROE_COMPLETE")}:1200:0"));
+        Check("ACHIEVE_LEVEL ran 1200's check: ROE_COMPLETE for 1200", true, MsgsD().Contains($"{M("ROE_COMPLETE")}:1200:0"));
         Check("1200's item reward", "12", Lua("report(xi.item.COPY_OF_DEATH_FOR_DIMWITS)") is var dimwits &&
               c.Items.Find(i => i.ItemId.ToString() == dimwits) is Item given ? given.Quantity.ToString() : "none");
         Check("CURRENCIES_1 after the claim", 1, Of(0x113).Count);
@@ -409,7 +411,7 @@ internal static class Program
         Lua("player:setEminenceProgress(3998, 1)");
         Clear();
         Roe(0x10E, 3998);
-        Check("rank 3: 5% a rank", true, Msgs().Exists(m => m.StartsWith($"{M("ROE_RECEIVED_ACCOLADES")}:330:")));
+        Check("rank 3: 5% a rank", true, MsgsD().Exists(m => m.StartsWith($"{M("ROE_RECEIVED_ACCOLADES")}:330:")));
 
         // the monthly (M) records (C# only, user ruling 2026-11-30): reset at 00:00 JST on main.ROE_MONTHLY_RESET_DAY (the
         // 1st), and under main.ROE_MONTHLY_ROTATION a record listed in RoeRecords.MonthlyRotation is only offered in its
@@ -463,9 +465,8 @@ internal static class Program
                      "player:setLocalVar('gobbieBoxKey', 9218) xi.gobbieMysteryBox.onEventUpdate(player, events.KEY_TRADE, 1, events) " +
                      "xi.gobbieMysteryBox.onEventUpdate(player, events.KEY_TRADE, 2, events)"));
         // retail gives the item on the type-2 update and ticks 3779 there: ITEM_OBTAINED, the daily-tally text, the
-        // record's messages (697/698), then the update (capture 20261130-141917 14:42:26; RD1 G1). Retail sends 697/698 as
-        // 0x02D where C# (as the C++) sends 0x029: booked under RD1 M0. The char stands in Port Windurst, which has no
-        // box, so the call borrows Windurst Woods' text id and puts it back
+        // record's messages (697/698, a 0x02D as retail's), then the update (capture 20261130-141917 14:42:26; RD1 G1).
+        // The char stands in Port Windurst, which has no box, so the call borrows Windurst Woods' text id and puts it back
         Lua("player:setCharVar('gobbieBoxHoldingItem', 0) player:setEminenceProgress(3779, 1)"); // under the goal of 3
         Clear();
         string gobbieTake = Gobbie("local pw = zones[xi.zone.PORT_WINDURST].text " +
@@ -474,7 +475,7 @@ internal static class Program
                                    "xi.gobbieMysteryBox.onEventUpdate(player, events.DEFAULT, 6 * 8 + 2, events) pw.GOBBIE_DAILY_TALLY_USED = nil");
         var take = new List<BasicPacket>(s.PacketList);
         int tallyId = int.Parse(Lua("report(zones[xi.zone.WINDURST_WOODS].text.GOBBIE_DAILY_TALLY_USED)"));
-        int tally = take.FindIndex(p => Opcode(p) == 0x02A && (BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF) == tallyId), roeMsg = take.FindIndex(p => Opcode(p) == 0x029 && BitConverter.ToUInt16(p.Buffer, 24) == 697),
+        int tally = take.FindIndex(p => Opcode(p) == 0x02A && (BitConverter.ToUInt16(p.Buffer, 26) & 0x7FFF) == tallyId), roeMsg = take.FindIndex(p => Opcode(p) == 0x02D && BitConverter.ToUInt16(p.Buffer, 24) == 697),
             upd = take.FindLastIndex(p => Opcode(p) == 0x05C);
         Check("3779: the special dial taken on the type-2 update: counts; the tally text, then the record's messages, then the update",
               "2/True/True", $"{gobbieTake}/{tally >= 0 && tally < roeMsg}/{roeMsg >= 0 && roeMsg < upd}");
@@ -504,10 +505,10 @@ internal static class Program
         Clear();
         Check("3782: in the grandstand the race cutscene starts", "true", Race("-59, -14, -124"));
         Check("3782: counted at once: complete (goal 1, ROE_COMPLETE 690) and off the log", "True/True/false",
-              $"{Complete(c.EminenceLog, 3782)}/{Msgs().Contains("690:3782:0")}/{Lua("report(tostring(player:hasEminenceRecord(3782)))")}");
+              $"{Complete(c.EminenceLog, 3782)}/{MsgsD().Contains("690:3782:0")}/{Lua("report(tostring(player:hasEminenceRecord(3782)))")}");
         // retail's order (capture 20261130-141917): 690, the first-time sparks (707, 3 x 100), the deeds (795), ..., the
         // Trust Primer (693, 6716)
-        var roeMsgs = Msgs().FindAll(m => m.StartsWith("690:") || m.StartsWith("707:") || m.StartsWith("795:") || m.StartsWith("693:"))
+        var roeMsgs = MsgsD().FindAll(m => m.StartsWith("690:") || m.StartsWith("707:") || m.StartsWith("795:") || m.StartsWith("693:"))
                             .ConvertAll(m => string.Join(":", m.Split(':')[0], m.Split(':')[1]));
         Check("3782: 690, 707 300 sparks, 795 10 deeds, 693 the Trust Primer, in that order", "690:3782,707:300,795:10,693:6716",
               string.Join(",", roeMsgs));

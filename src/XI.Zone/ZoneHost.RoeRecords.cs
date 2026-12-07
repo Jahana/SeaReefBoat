@@ -208,7 +208,7 @@ namespace XI.Zone
                 RoeReached(wasComplete ? "reward:item:repeat" : "reward:item:first");
             }
 
-            MessageBasic(c, MsgRoeComplete, record);
+            RecordMessage(c, MsgRoeComplete, record);
 
             if (rewards.Sparks is int sparks)
             {
@@ -218,7 +218,7 @@ namespace XI.Zone
                 {
                     RoeReached("reward:sparks:repeat");
                     AddPoints(c, "spark_of_eminence", Whole(sparks * 1 * rate), cap);
-                    MessageBasic(c, MsgRoeReceiveSparks, (uint)Whole(sparks * rate),
+                    RecordMessage(c, MsgRoeReceiveSparks, (uint)Whole(sparks * rate),
                                  (uint)GetPointsChecked(c, "spark_of_eminence"));
                 }
                 else
@@ -226,7 +226,7 @@ namespace XI.Zone
                     const int bonus = 3;
                     RoeReached("reward:sparks:first");
                     AddPoints(c, "spark_of_eminence", Whole(sparks * bonus * rate), cap);
-                    MessageBasic(c, MsgRoeFirstTimeSparks, (uint)Whole(sparks * bonus * rate),
+                    RecordMessage(c, MsgRoeFirstTimeSparks, (uint)Whole(sparks * bonus * rate),
                                  (uint)GetPointsChecked(c, "spark_of_eminence"));
                 }
             }
@@ -238,7 +238,7 @@ namespace XI.Zone
             {
                 RoeReached("reward:deeds");
                 AddPoints(c, "deeds", deeds, ushort.MaxValue);
-                MessageBasic(c, MsgRoeReceivedDeeds, (uint)deeds, (uint)GetPointsChecked(c, "deeds"));
+                RecordMessage(c, MsgRoeReceivedDeeds, (uint)deeds, (uint)GetPointsChecked(c, "deeds"));
                 // the sparks' 0x110 above went out with the old deeds; a trigger completion (3782's race) has no claim's
                 // currencies packet after it either
                 PushTo(c, UnityPacket(c));
@@ -269,7 +269,7 @@ namespace XI.Zone
             {
                 var first = rewards.Item[0];
                 int itemQty = first.Qty ?? 1;
-                MessageBasic(c, itemQty > 1 ? MsgRoeBonusItemPlural : MsgRoeBonusItem, (uint)first.Id, (uint)itemQty);
+                RecordMessage(c, itemQty > 1 ? MsgRoeBonusItemPlural : MsgRoeBonusItem, (uint)first.Id, (uint)itemQty);
             }
 
             if ((entry.Flags & RoeFlags.Repeat) != 0)
@@ -277,7 +277,7 @@ namespace XI.Zone
                 RoeReached("flag:repeat");
                 bool timed = (entry.Flags & RoeFlags.Timed) != 0;
                 if (timed) RoeReached("flag:timed");
-                MessageBasic(c, timed ? MsgRoeTimedClear : MsgRoeRepeatOrCancel);
+                RecordMessage(c, timed ? MsgRoeTimedClear : MsgRoeRepeatOrCancel);
                 SetEminenceCompleted(c, record, true);
             }
             else
@@ -293,7 +293,7 @@ namespace XI.Zone
                 RoeReached("reward:accolades");
                 int accoladePayout = (int)Math.Floor(accolades * bonusAccoladeRate);
                 AddPoints(c, "unity_accolades", accoladePayout, Whole(RoeSetting("CAP_CURRENCY_ACCOLADES")));
-                MessageBasic(c, MsgRoeReceivedAccolades, (uint)accoladePayout,
+                RecordMessage(c, MsgRoeReceivedAccolades, (uint)accoladePayout,
                              (uint)GetPointsChecked(c, "unity_accolades"));
             }
 
@@ -318,6 +318,11 @@ namespace XI.Zone
         // player:messageBasic(msg, p0, p1) on the char itself
         private void MessageBasic(CharData c, ushort msg, uint p0 = 0, uint p1 = 0) =>
             PushTo(c, SelfPackets.BattleMessage(c, (int)p0, (int)p1, msg));
+
+        // a record's completion line as retail sends it: a 0x02D from and to the char (every capture: 690, 691, 692,
+        // 693, 707, 709, 710, 741, 795; the C++ a 0x029). 695 and 696 are not captured and stay on MessageBasic.
+        private void RecordMessage(CharData c, ushort msg, uint p0 = 0, uint p1 = 0) =>
+            PushTo(c, SelfPackets.BattleMessage2(c, c, (int)p0, (int)p1, msg));
 
         // xi.settings.main[name] as the Lua number it is
         private double RoeSetting(string name)

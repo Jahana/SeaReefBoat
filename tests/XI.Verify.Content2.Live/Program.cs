@@ -366,6 +366,8 @@ internal static class Program
                                                                   (BitConverter.ToUInt32(p.Buffer, 12) != 0 ? $":{BitConverter.ToUInt32(p.Buffer, 12)}" : "")));
         // the 0x029 battle messages as message:param:value
         string Basic() => string.Join(",", Of(0x029).Select(p => $"{BitConverter.ToUInt16(p.Buffer, 24)}:{BitConverter.ToUInt32(p.Buffer, 12)}:{BitConverter.ToUInt32(p.Buffer, 16)}"));
+        // the 0x02D battle messages (an RoE record's lines, as retail sends them) as message:param:value
+        string Basic2() => string.Join(",", Of(0x02D).Select(p => $"{BitConverter.ToUInt16(p.Buffer, 24)}:{BitConverter.ToUInt32(p.Buffer, 16)}:{BitConverter.ToUInt32(p.Buffer, 20)}"));
         int Text(ushort zoneId, string name) => int.Parse(Lua($"report(zones[{zoneId}].text.{name})"));
         string Var(string name) => Lua($"report(player:getCharVar('{name}'))");
         bool HasKi(string name) => Lua($"report(tostring(player:hasKeyItem(xi.keyItem.{name})))") == "true";
@@ -927,7 +929,7 @@ internal static class Program
         long expBefore = c.JobExp[c.MJob];
         EventEnd(385, 0);
         Check("event 385 finished: xi.roe.onRecordTrigger(499) completes it: ROE_COMPLETE, the first-time 300 sparks, 300 exp, the Ambuscade Primer Volume Two",
-              $"True/True/300/True/True", $"{Basic().Contains("690:499:")}/{Lua("report(tostring(player:getEminenceCompleted(499)))") == "true"}/" +
+              $"True/True/300/True/True", $"{Basic2().Contains("690:499:")}/{Lua("report(tostring(player:getEminenceCompleted(499)))") == "true"}/" +
               $"{Currency("spark_of_eminence")}/{c.JobExp[c.MJob] > expBefore || c.MLvl > 75}/{HasKi("AMBUSCADE_PRIMER_VOLUME_TWO")}");
         Lua("player:addCurrency('current_hallmarks', 120) player:addCurrency('total_hallmarks', 340) player:addCurrency('gallantry', 55)");
         Talk(gorpa);

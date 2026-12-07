@@ -366,8 +366,9 @@ namespace XI.Zone
             bool result = SetEminenceRecordProgress(c, id, progress);
             if (total != 0 && notify)
             {
-                PushTo(c, SelfPackets.BattleMessage(c, id, 0, MsgBasicRoeRecord));
-                PushTo(c, SelfPackets.BattleMessage(c, (int)progress, (int)total, MsgBasicRoeProgress));
+                // retail sends the pair as 0x02D (every capture, 3690 pairs; the C++ a 0x029)
+                PushTo(c, SelfPackets.BattleMessage2(c, c, id, 0, MsgBasicRoeRecord));
+                PushTo(c, SelfPackets.BattleMessage2(c, c, (int)progress, (int)total, MsgBasicRoeProgress));
             }
             return result;
         }

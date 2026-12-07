@@ -465,8 +465,9 @@ internal static class Program
             Lua($"player:setUnkillable({(keepUnkillable ? "true" : "false")}) player:setHP(player:getMaxHP())");
             return packets;
         }
-        string BasicOf(IEnumerable<BasicPacket> from, params int[] msgs) => string.Join(",", from.Where(p => Opcode(p) == 0x029 && msgs.Contains(BitConverter.ToUInt16(p.Buffer, 24)))
-            .Select(p => $"{BitConverter.ToUInt16(p.Buffer, 24)}:{BitConverter.ToUInt32(p.Buffer, 12)}:{BitConverter.ToUInt32(p.Buffer, 16)}"));
+        // the 0x02D lines (an RoE record's, as retail sends them): param0 at 16, param1 at 20
+        string BasicOf(IEnumerable<BasicPacket> from, params int[] msgs) => string.Join(",", from.Where(p => Opcode(p) == 0x02D && msgs.Contains(BitConverter.ToUInt16(p.Buffer, 24)))
+            .Select(p => $"{BitConverter.ToUInt16(p.Buffer, 24)}:{BitConverter.ToUInt32(p.Buffer, 16)}:{BitConverter.ToUInt32(p.Buffer, 20)}"));
         // GP_CLI_COMMAND_EQUIP_SET: the inventory slot into the equipment slot
         void Equip(byte invSlot, byte equipSlot) => Send(0x050, 8, b => { b[4] = invSlot; b[5] = equipSlot; b[6] = 0; });
         // a walk into a trigger area: the zone-in's ZoningIn local var gone (xi.player.onGameIn's 2.5 s timer), the char

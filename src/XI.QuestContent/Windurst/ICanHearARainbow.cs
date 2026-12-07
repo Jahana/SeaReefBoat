@@ -5,11 +5,12 @@
 // None) in the local var Weather; when that weather is None or elemental (fire, ice, wind, earth, thunder, water) and
 // its element's bit (None is bit 0) is not yet set in the Light var, the zone's event plays. Its update counts the
 // Light bits (six: Prog 1) and sends (0, 1, weather, count); its finish sets the stored weather's element bit. At Prog 1
-// the ruby traded alone to the La Theine qm3 plays 124: completed (fame 20, the summoner's job gesture, Rainbow
-// Weaver), the ruby taken, SMN unlocked, the Carbuncle spell, two messages, and the La Theine rainbow's local var
-// setRainbow set. Kept as the Lua file has it: the update sets Prog 1 before the seventh light's bit (the finish sets
-// it); the finish sets a bit for any event of that csid in that zone at Prog 0 (the stored Weather may be stale, 0
-// before any zone-in: bit 0); the zone-in's ruby check is the inventory only, the offer's too.
+// the ruby traded alone to the La Theine qm3 completes it at the trade, as retail (fame 20, the summoner's job gesture,
+// Rainbow Weaver; the ruby taken, SMN unlocked, and the Carbuncle spell with no "learns" line, a ruling) and plays 124,
+// whose finish sends two messages and sets the La Theine rainbow's local var setRainbow. Kept as the Lua file has it: the update sets
+// Prog 1 before the seventh light's bit (the finish sets it); the finish sets a bit for any event of that csid in that
+// zone at Prog 0 (the stored Weather may be stale, 0 before any zone-in: bit 0); the zone-in's ruby check is the
+// inventory only, the offer's too.
 using System.Collections.Generic;
 using XI.Quests;
 using XI.Quests.Authoring;
@@ -201,29 +202,33 @@ namespace XI.QuestContent.Windurst
             b.State(QuestStatus.Accepted, when: q => q.Quest.Step == 1)
                 .Npc(Zone.LaTheinePlateau, Npc.LaTheinePlateau.qm3).OnTrade(q =>
                 {
-                    if (q.Trade.HasExactly(Item.CarbunclesRuby))
-                    {
-                        return QuestReply.ProgressEvent(124);
-                    }
-
-                    return null;
-                })
-                .OnEventFinish(Zone.LaTheinePlateau, 124, q =>
-                {
-                    if (q.Quest.Complete())
+                    // retail (retailtap-20261122-052431 05:44:30, RD1 G7): the quest completes (the job gesture), the ruby is
+                    // taken and SMN unlocked at the trade, before 124 plays; the Lua does it all in the finish
+                    if (q.Trade.HasExactly(Item.CarbunclesRuby) && q.Quest.Complete())
                     {
                         q.Trade.Confirm();
 
                         // Unlock SMN job.
                         q.Player.UnlockJob(Job.Smn);
-                        q.Player.AddSpell(Spell.Carbuncle);
-                        q.Text.Special(Text.LaTheinePlateau.UNLOCK_SUMMONER);
-                        q.Text.Special(Text.LaTheinePlateau.UNLOCK_CARBUNCLE);
-
-                        // Set rainbow to appear: GetNPCByID(laTheineID.npc.RAINBOW):setLocalVar('setRainbow', 1) (the
-                        // Lua's `if rainbow then` is true whenever the NPC exists)
-                        q.Player.SetNpcLocalVar("RAINBOW", "setRainbow", 1);
+                        // the Carbuncle spell with the ruby taken (a ruling, 2026-12-06: retail's 0x0AA comes at 124's
+                        // finish, but a char dropped mid-cutscene would keep SMN without Carbuncle and no way back to it)
+                        q.Player.AddSpell(Spell.Carbuncle, silentLog: true);
+                        return QuestReply.ProgressEvent(124);
                     }
+
+                    return null;
+                });
+
+            // 124's finish, the quest now completed at the trade: retail (05:45:25) sends the two messages there
+            b.State(QuestStatus.Completed)
+                .OnEventFinish(Zone.LaTheinePlateau, 124, q =>
+                {
+                    q.Text.Special(Text.LaTheinePlateau.UNLOCK_SUMMONER);
+                    q.Text.Special(Text.LaTheinePlateau.UNLOCK_CARBUNCLE);
+
+                    // Set rainbow to appear: GetNPCByID(laTheineID.npc.RAINBOW):setLocalVar('setRainbow', 1) (the
+                    // Lua's `if rainbow then` is true whenever the NPC exists)
+                    q.Player.SetNpcLocalVar("RAINBOW", "setRainbow", 1);
                 });
         }
     }

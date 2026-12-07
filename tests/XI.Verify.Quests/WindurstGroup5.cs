@@ -64,6 +64,15 @@ internal static partial class Program
               $"{W5Trade(ss, 1, QC.Npc.WindurstWalls.KoruMoru, W5Trading(QuestStatus.Accepted, 0, QC.Item.Meteorite))}|" +
               $"{W5Trade(bp, 1, QC.Npc.WindurstWalls.KoruMoru, W5Trading(QuestStatus.Accepted, 0, QC.Item.BurniteShellStone))}|" +
               $"{W5Trade(rb, 2, QC.Npc.LaTheinePlateau.qm3, W5Trading(QuestStatus.Accepted, 1, QC.Item.CarbunclesRuby))}");
+        // retail (RD1 G7): completed, the ruby taken and SMN unlocked at the trade, with the Carbuncle spell (silent, a
+        // ruling); 124's finish (completed) the two messages and the rainbow
+        var rbTrade = W5Trading(QuestStatus.Accepted, 1, QC.Item.CarbunclesRuby);
+        W5Trade(rb, 2, QC.Npc.LaTheinePlateau.qm3, rbTrade);
+        var rbFinish = new Fake { Status = QuestStatus.Completed };
+        G2Handler(rb, 3, QuestHandlerKind.OnEventFinish, null, 124).Run(rbFinish);
+        Check("windurst g5 replies:the Rainbow completes at the trade with the spell (silent); the finish the messages",
+              "Quest.Complete(),Trade.Confirm(),Player.UnlockJob(15),Player.AddSpell(296,True) | Text.Special(102:UNLOCK_SUMMONER),Text.Special(102:UNLOCK_CARBUNCLE),Player.SetNpcLocalVar(RAINBOW,setRainbow,1)",
+              string.Join(",", rbTrade.Calls) + " | " + string.Join(",", rbFinish.Calls));
         Check("windurst g5 replies:Luuh Koplehn's 200 is an Event",
               "Event(200)",
               G2Reply(G2Handler(ss, 1, QuestHandlerKind.OnTrigger, QC.Npc.WindurstWalls.LuuhKoplehn), new Fake { Status = QuestStatus.Accepted }));

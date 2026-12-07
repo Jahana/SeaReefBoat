@@ -3,12 +3,15 @@
 # fresh char has 30), Parts I-VI completed (the chain's earlier parts, by a GM), the four items, a Bowl of Goblin Stew
 # (880) and a Chocobo Feather. Available: a trade: no trade handler; 43 (61, 0, 1), option 1: nothing; option 0: begun.
 # Accepted: 43 (61, 1, 1), its finish: no handler; three items, the four and the feather, the stew and an item: 43 (61,
-# 1, 1); the stew alone: 73 (66), the quest completed by a GM while it is open: no 73 finish (the stew kept); accepted
+# 1, 1); the stew alone: 73 (66), the quest completed by a GM while it is open: its finish ran at the trade; accepted
 # again (a GM): the four items: 73 (66), finished: completed, the inventory 65, INVENTORY_INCREASED, the items taken (no
 # satchel: unchanged). Completed: Part VIII's 43 (66, 0, 1) (its fame level 4 met, the inventory 65, Part VII
 # completed), declined (option 1). Set accepted by a GM at 65: the accepted check fails: no section (43 (81)), a trade:
 # nothing; set available by a GM at 65: no section. A GM sets a part available before accepted (accepted over completed
 # keeps it completed).
+# RD1 M3 (2026-12-07): 73's finish runs at its trade (retail: the work before the event, the message at its end), so
+# the stew alone completes the part there; the GM's completion while 73 is open then finds it done, and a GM puts the
+# inventory back to 60 before the four items.
 lists LowerJeuno/Bluffnix/onTrigger LowerJeuno/Bluffnix/onTrade LowerJeuno/onEventFinish/43 LowerJeuno/onEventFinish/73
 char zone=LowerJeuno pos=-41.7,5.9,-113 job=WAR lvl=75
 storage inventory 60                    # the part's start size (char_storage.inventory; a fresh char has 30)
@@ -39,11 +42,12 @@ trade Bluffnix SquareOfLynxLeather x1 AdamanIngot x1 SquareOfRainbowCloth x1 Dea
 finish
 trade Bluffnix BowlOfGoblinStew880 x1 SquareOfLynxLeather x1 # the stew and an item: 43 (61, 1, 1)
 finish
-trade Bluffnix BowlOfGoblinStew880 x1   # the stew alone: 73 (66)
+trade Bluffnix BowlOfGoblinStew880 x1   # the stew alone: 73 (66); its finish runs here (RD1 M3): completed, the stew taken, the inventory grown
 quest Jeuno.TheGobbiebagPartVii completed # a GM, while 73 is open
-finish                                  # no 73 finish while completed: nothing (the stew kept)
+finish                                  # the finish ran at the trade: INVENTORY_INCREASED only
 quest Jeuno.TheGobbiebagPartVii available # a GM: accepted over completed keeps it completed
 quest Jeuno.TheGobbiebagPartVii accepted # a GM
+storage inventory 60                    # a GM: the part's start size again (the stew grew it)
 trade Bluffnix SquareOfLynxLeather x1 AdamanIngot x1 SquareOfRainbowCloth x1 Deathstone x1 # the four items: 73 (66)
 finish                                  # completed; inventory 65; INVENTORY_INCREASED; the items taken
 trigger Bluffnix                        # completed: Part VIII's 43 (66, 0, 1)
@@ -52,6 +56,7 @@ quest Jeuno.TheGobbiebagPartVii available # a GM: accepted over completed keeps 
 quest Jeuno.TheGobbiebagPartVii accepted # a GM, at 65
 trigger Bluffnix                        # accepted, the inventory 65: no section; 43 (81)
 finish
+item BowlOfGoblinStew880                # a GM: a stew again (the first went at its trade, RD1 M3)
 trade Bluffnix BowlOfGoblinStew880 x1   # no section: nothing
 quest Jeuno.TheGobbiebagPartVii available # a GM, at 65
 trigger Bluffnix                        # available, the inventory 65: no section; 43 (81)

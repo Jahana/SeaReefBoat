@@ -228,7 +228,10 @@ namespace XI.Zone
                 if (reply == null) return false;
                 // an accepting trade reply: its event shows the trade taken before it starts (RD1 M2, PreviewNpcTrade)
                 if (h.Kind == QuestHandlerKind.OnTrade && reply.TakesTrade && l.ToObject(1) is CharData trader)
+                {
                     trader.TradeTakenByEvent = reply.Id;
+                    trader.TradeFinishOption = reply.EarlyFinishOption; // RD1 M3, FinishEventAtStart
+                }
                 try
                 {
                     if (RenderCallReply(l, reply, zone, 1, 2) is { } error)

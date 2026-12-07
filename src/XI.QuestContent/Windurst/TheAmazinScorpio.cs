@@ -28,8 +28,8 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Quest.Status == QuestStatus.Accepted && q.Trade.Has(Item.ScorpionStinger))
                         {
-                            // retail takes the trade before the event (RD1 M2: retailtap-20261115-160607 16:17:08)
-                            return QuestReply.Event(484).TakingTrade();
+                            // retail does the finish's work before the event, its message at the end (RD1 M2 / M3: retailtap-20261115-160607 16:17:08)
+                            return QuestReply.Event(484).FinishingAtStart();
                         }
 
                         return null;

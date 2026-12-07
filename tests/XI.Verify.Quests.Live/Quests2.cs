@@ -567,10 +567,11 @@ internal static partial class Program
         EventEnd(bluffnix, 43);
         TradeItems(bluffnix, (leather, 1), (ingot, 1), (linen, 1), (peridot, 1));
         Check("the four: event 73 with the new size + 1", $"034:{bluffnix}:73:36", Ev());
-        EventEnd(bluffnix, 73);
+        // RD1 M3: 73's finish runs at the trade (retail): the 0x01C comes before the event, its message at the end
         var sizes = Of(0x01C);
+        EventEnd(bluffnix, 73);
         // the current bit stays on completion (retail, QuestWireCodec.KeepsCurrentOnComplete: Jeuno 27)
-        Check("event 73 finished: completed (the current bit kept), the items taken, the inventory 35 (getContainerSize, char_storage, a 0x01C's 1 + 35)",
+        Check("event 73 finished: completed (the current bit kept), the items taken, the inventory 35 (getContainerSize, char_storage, the trade's 0x01C's 1 + 35)",
               $"2/11/0/35/35/True/{Text(LowerJeuno, "INVENTORY_INCREASED")}:0",
               $"{QStat(LogJeuno, gobbie)}/{Qty(peridot)}/{Lua("report(player:getContainerSize(xi.inv.INVENTORY))")}/" +
               $"{DbRow(db, "inventory", "FROM char_storage WHERE charid = ?")}/{sizes.Count > 0 && sizes[^1].Buffer[4] == 36}/{Special()}");

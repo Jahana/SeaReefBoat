@@ -1197,7 +1197,10 @@ namespace XI.Zone
                         }
                         // an accepting trade reply: its event shows the trade taken before it starts (RD1 M2, PreviewNpcTrade)
                         if (h.Kind == QuestHandlerKind.OnTrade && reply.TakesTrade && l.ToObject(1) is CharData trader)
+                        {
                             trader.TradeTakenByEvent = reply.Id;
+                            trader.TradeFinishOption = reply.EarlyFinishOption; // RD1 M3, FinishEventAtStart
+                        }
                         l.PushRef(b.Container);
                         int quest = l.Top;
                         if (PushReply(l, quest, reply, h.Zone) is { } error)

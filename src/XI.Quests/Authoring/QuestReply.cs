@@ -66,10 +66,12 @@ namespace XI.Quests.Authoring
         QuestReply(QuestReplyKind kind, int id, string textName, int? messageType, QuestArg[] args, QuestReply[] steps,
                    ZoneText? text = null, IReadOnlyDictionary<int, int> options = null, QuestReplyModifier[] modifiers = null,
                    IReadOnlyDictionary<int, string> stringOptions = null, int? textFace = null,
-                   QuestEventField[] eventFields = null, bool zoneInAction = false, bool takesTrade = false)
+                   QuestEventField[] eventFields = null, bool zoneInAction = false, bool takesTrade = false,
+                   int earlyFinishOption = -1)
         {
             ZoneInAction = zoneInAction;
             TakesTrade = takesTrade;
+            EarlyFinishOption = earlyFinishOption;
             EventFields = eventFields ?? NoFields;
             StringOptions = stringOptions ?? NoStringOptions;
             TextFace = textFace;
@@ -114,6 +116,10 @@ namespace XI.Quests.Authoring
         // (RD1 M2) an onTrade reply whose event takes the trade: retail sends the items' removal before the event
         // starts. Set by TakingTrade; events only
         public bool TakesTrade { get; }
+        // (RD1 M3) an onTrade reply whose event's finish runs as the event starts, with this option: the option the
+        // finish sees (-1: none, the finish runs at the event's end). Set by FinishingAtStart; it takes the trade too
+        public int EarlyFinishOption { get; }
+        public bool FinishesAtStart => EarlyFinishOption >= 0;
 
         public static QuestReply Event(int csid, params QuestArg[] args) => Make(QuestReplyKind.Event, csid, args);
         public static QuestReply ProgressEvent(int csid, params QuestArg[] args) => Make(QuestReplyKind.ProgressEvent, csid, args);
@@ -159,7 +165,7 @@ namespace XI.Quests.Authoring
             if (index < 0 || index > 7) throw new ArgumentOutOfRangeException(nameof(index), index, "an event option index is 0..7");
             var options = new Dictionary<int, int>(Options) { [index] = value };
             return new QuestReply(Kind, Id, TextName, MessageType, Copy((QuestArg[])Args), null, Text, options, (QuestReplyModifier[])Modifiers, StringOptions, TextFace,
-                                  (QuestEventField[])EventFields, ZoneInAction, TakesTrade);
+                                  (QuestEventField[])EventFields, ZoneInAction, TakesTrade, EarlyFinishOption);
         }
 
         // a copy with the helper's argument [index] (0-based, after the id) replaced: a module's wrap that changes the action
@@ -172,7 +178,7 @@ namespace XI.Quests.Authoring
             var args = Copy((QuestArg[])Args);
             args[index] = value;
             return new QuestReply(Kind, Id, TextName, MessageType, args, (QuestReply[])Steps, Text, Options, (QuestReplyModifier[])Modifiers,
-                                  StringOptions, TextFace, (QuestEventField[])EventFields, ZoneInAction, TakesTrade);
+                                  StringOptions, TextFace, (QuestEventField[])EventFields, ZoneInAction, TakesTrade, EarlyFinishOption);
         }
 
         // a copy of a text step that turns the NPC to the angle as it is shown: the sequence entry { text = id, face = angle }
@@ -184,7 +190,7 @@ namespace XI.Quests.Authoring
             if (!(Kind == QuestReplyKind.MessageText || Kind == QuestReplyKind.Message && (MessageType == null || MessageType == 1)))
                 throw new InvalidOperationException($"{Kind} takes no face (a sequence's text step only)");
             return new QuestReply(Kind, Id, TextName, MessageType, Copy((QuestArg[])Args), (QuestReply[])Steps, Text, Options, (QuestReplyModifier[])Modifiers,
-                                  StringOptions, angle, (QuestEventField[])EventFields, ZoneInAction, TakesTrade);
+                                  StringOptions, angle, (QuestEventField[])EventFields, ZoneInAction, TakesTrade, EarlyFinishOption);
         }
 
         // a copy with the event's string [index] = text, in the option table's strings sub-table (the Lua quests'
@@ -197,7 +203,7 @@ namespace XI.Quests.Authoring
             if (text == null) throw new ArgumentNullException(nameof(text), "an event string cannot be null");
             var strings = new Dictionary<int, string>(StringOptions) { [index] = text };
             return new QuestReply(Kind, Id, TextName, MessageType, Copy((QuestArg[])Args), null, Text, Options, (QuestReplyModifier[])Modifiers, strings, TextFace,
-                                  (QuestEventField[])EventFields, ZoneInAction, TakesTrade);
+                                  (QuestEventField[])EventFields, ZoneInAction, TakesTrade, EarlyFinishOption);
         }
 
         // ---- the option table's named fields (ParseEvent: lua_base_entity.cpp:1337-1358): each a copy with the field set;
@@ -237,7 +243,7 @@ namespace XI.Quests.Authoring
             var fields = EventFields.Append(new QuestEventField(name, kind, number, b, list))
                                     .OrderBy(f => Array.IndexOf(QuestEventField.Order, f.Name)).ToArray();
             return new QuestReply(Kind, Id, TextName, MessageType, Copy((QuestArg[])Args), null, Text, Options, (QuestReplyModifier[])Modifiers, StringOptions, TextFace,
-                                  fields, ZoneInAction, TakesTrade);
+                                  fields, ZoneInAction, TakesTrade, EarlyFinishOption);
         }
 
         // ---- the Action modifiers (action.lua): each a copy with the modifier added after the ones it has ----
@@ -271,7 +277,7 @@ namespace XI.Quests.Authoring
             if (ZoneInAction) throw new InvalidOperationException("AsZoneInAction is set already");
             return new QuestReply(Kind, Id, TextName, MessageType, Copy((QuestArg[])Args), (QuestReply[])Steps, Text,
                                   Options, (QuestReplyModifier[])Modifiers, StringOptions, TextFace,
-                                  (QuestEventField[])EventFields, true, TakesTrade);
+                                  (QuestEventField[])EventFields, true, TakesTrade, EarlyFinishOption);
         }
 
         // (RD1 M2) a copy for an onTrade handler's accepting branch, whose event's finish (or update) confirms the trade:
@@ -285,7 +291,26 @@ namespace XI.Quests.Authoring
             if (TakesTrade) throw new InvalidOperationException("TakingTrade is set already");
             return new QuestReply(Kind, Id, TextName, MessageType, Copy((QuestArg[])Args), (QuestReply[])Steps, Text,
                                   Options, (QuestReplyModifier[])Modifiers, StringOptions, TextFace,
-                                  (QuestEventField[])EventFields, ZoneInAction, true);
+                                  (QuestEventField[])EventFields, ZoneInAction, true, EarlyFinishOption);
+        }
+
+        // (RD1 M3) a copy for an onTrade handler's accepting branch whose event's finish does the quest's work: retail
+        // does it all as the trade is accepted (the items taken, the gil and the reward item given, the bag grown, the
+        // quest completed: the 0x01E / 0x020 / 0x01C before the 0x032 / 0x034, the log pages right after it) and
+        // sends only the finish's message at its end (0x02A / 0x036 after the 0x05B, before the 0x052), so a char
+        // dropped mid-cutscene keeps it all. The bridge runs the event's own finish, with option, as the event starts
+        // and holds its messages to the end (ZoneHost.FinishEventAtStart). For a finish that reads the option only
+        // as the trade's reply already knows it (pass that), with no onEventUpdate. Events only, set once; takes the
+        // trade (TakingTrade) too
+        public QuestReply FinishingAtStart(int option = 0)
+        {
+            if (!IsEvent(Kind))
+                throw new InvalidOperationException($"{Kind} is not an event: FinishingAtStart is for events only");
+            if (FinishesAtStart || TakesTrade) throw new InvalidOperationException("FinishingAtStart: the reply takes the trade already");
+            if (option < 0) throw new ArgumentOutOfRangeException(nameof(option), "FinishingAtStart: the option is 0 or more");
+            return new QuestReply(Kind, Id, TextName, MessageType, Copy((QuestArg[])Args), (QuestReply[])Steps, Text,
+                                  Options, (QuestReplyModifier[])Modifiers, StringOptions, TextFace,
+                                  (QuestEventField[])EventFields, ZoneInAction, true, option);
         }
 
         QuestReply With(QuestReplyModifier m)
@@ -294,7 +319,7 @@ namespace XI.Quests.Authoring
             for (int i = 0; i < Modifiers.Count; i++) modifiers[i] = Modifiers[i];
             modifiers[Modifiers.Count] = m;
             return new QuestReply(Kind, Id, TextName, MessageType, Copy((QuestArg[])Args), (QuestReply[])Steps, Text, Options, modifiers, StringOptions, TextFace,
-                                  (QuestEventField[])EventFields, ZoneInAction, TakesTrade);
+                                  (QuestEventField[])EventFields, ZoneInAction, TakesTrade, EarlyFinishOption);
         }
 
         // the kinds that start an event (the ones that take arguments and options)

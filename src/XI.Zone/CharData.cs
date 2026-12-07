@@ -292,6 +292,7 @@ namespace XI.Zone
         internal ZoneHost.NpcTradeTransaction NpcTrade;  // the offer to an NPC while its script can still confirm it
         internal bool InOnTrade;                         // while the NPC's onTrade runs (ZoneHost.OnTrade)
         internal int TradeTakenByEvent = -1;             // the csid of an onTrade reply that takes the trade (TakingTrade)
+        internal int TradeFinishOption = -1;             // and its finish's option when it finishes at the start (RD1 M3)
         public readonly PendingTrade TradePending = new PendingTrade();
         internal ZoneHost.PlayerTrade PlayerTrade;       // a player trade this char initiated
 

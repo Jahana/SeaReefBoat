@@ -7,8 +7,9 @@
 // finish: accepted: npcUtil.completeQuest's steps (Kisser Make-Upper, the raw player:completeQuest, so the quest's
 // Quest[2][60] vars stay); else Windurst fame 10; then option 1: 200 gil, else 150 (npcUtil.giveCurrency); the trade
 // confirmed. Kept as the Lua has it: the first completion's reward table names fame 10 but no fameArea, so it gives no
-// fame (the repeats give Windurst fame 10); the gil follows the finish's option, not the items traded; 479's finish
-// reads the status when it ends.
+// fame (the repeats give Windurst fame 10); the Lua's gil follows the finish's option, not the items traded. RD1 M3:
+// 479's finish runs as the event starts (FinishingAtStart) with the trade's option, the event's last param (0 the
+// chips, 1 the shells [A]: only the chips' turn-in is captured), so here the gil follows the items.
 using System;
 using XI.Quests;
 using XI.Quests.Authoring;
@@ -34,12 +35,13 @@ namespace XI.QuestContent.Windurst
                         {
                             if (q.Trade.HasQty((Item.BeehiveChip, 3)))
                             {
-                                // retail takes the trade before the event (RD1 M2: retailtap-20261113-045236 05:12:45)
-                                return QuestReply.Event(479, 0, Item.BeehiveChip, Item.RemiShell, 0, 0).TakingTrade();
+                                // retail does the finish's work before the event, its message at the end (RD1 M2 / M3: retailtap-20261113-045236 05:12:45);
+                                // the finish's option is the trade's (0 the chips, 1 the shells: the event's last param)
+                                return QuestReply.Event(479, 0, Item.BeehiveChip, Item.RemiShell, 0, 0).FinishingAtStart(0);
                             }
                             else if (q.Trade.HasQty((Item.RemiShell, 2)))
                             {
-                                return QuestReply.Event(479, 0, Item.BeehiveChip, Item.RemiShell, 0, 1).TakingTrade();
+                                return QuestReply.Event(479, 0, Item.BeehiveChip, Item.RemiShell, 0, 1).FinishingAtStart(1);
                             }
                         }
 

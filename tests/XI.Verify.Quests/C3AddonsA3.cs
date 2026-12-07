@@ -693,6 +693,21 @@ internal static partial class Program
               $"{QuestContextFake.DescribeZoneIn(QuestReply.ProgressEvent(5, 1).AsZoneInAction())}|" +
               $"{QuestReply.Event(71).AsZoneInAction().ZoneInAction}|" +
               QuestScriptValidator.ZoneInReplyProblem(QuestReply.Event(71).Option(0, 3).AsZoneInAction()));
+        string Marks(QuestReply r) => $"{r.TakesTrade}:{r.EarlyFinishOption}";
+        Check("RD1 M2 / M3: TakingTrade and FinishingAtStart: events only, once, not both; FinishingAtStart takes the " +
+              "trade with its option (0 or more); the copies (an option, the zone-in action) keep both",
+              "threw|threw|threw|threw|threw|True:-1|True:0|True:1|True:1|True:2|False:-1",
+              $"{N6Try(() => QuestReply.MessageSpecial("X").TakingTrade().ToString()).Split(':')[0]}|" +
+              $"{N6Try(() => QuestReply.MessageSpecial("X").FinishingAtStart().ToString()).Split(':')[0]}|" +
+              $"{N6Try(() => QuestReply.Event(71).TakingTrade().TakingTrade().ToString()).Split(':')[0]}|" +
+              $"{N6Try(() => QuestReply.Event(71).TakingTrade().FinishingAtStart().ToString()).Split(':')[0]}|" +
+              $"{N6Try(() => QuestReply.Event(71).FinishingAtStart(-1).ToString()).Split(':')[0]}|" +
+              $"{Marks(QuestReply.Event(71).TakingTrade())}|" +
+              $"{Marks(QuestReply.Event(71).FinishingAtStart())}|" +
+              $"{Marks(QuestReply.Event(479, 0, 1).FinishingAtStart(1))}|" +
+              $"{Marks(QuestReply.Event(71).FinishingAtStart(1).Option(0, 3))}|" +
+              $"{Marks(QuestReply.Event(71).FinishingAtStart(2).AsZoneInAction())}|" +
+              Marks(QuestReply.Event(71)));
     }
 
     static void RunC3A3Curdles()

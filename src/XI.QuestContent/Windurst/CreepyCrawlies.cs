@@ -41,8 +41,8 @@ namespace XI.QuestContent.Windurst
                         if (q.Trade.HasQty((Item.SpoolOfSilkThread, 3)) || q.Trade.HasQty((CrawlerCalculus, 3)))
                         {
                             q.Player.AddFame(FameArea.Windurst, 10);
-                            // retail takes the trade before the event (RD1 M2: retailtap-20261113-045236 05:11:16)
-                            return QuestReply.Event(335, Pay(q), Item.SpoolOfSilkThread, Item.PapakaGrass, CrawlerCalculus).TakingTrade();
+                            // retail does the finish's work before the event, its message at the end (RD1 M2 / M3: retailtap-20261113-045236 05:11:16)
+                            return QuestReply.Event(335, Pay(q), Item.SpoolOfSilkThread, Item.PapakaGrass, CrawlerCalculus).FinishingAtStart();
                         }
 
                         return null;

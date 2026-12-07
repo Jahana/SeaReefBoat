@@ -323,10 +323,11 @@ namespace XI.Zone
             int top = lua_.Top;
             var outerNpc = c.InteractionNpc;
             bool outerInOnTrade = c.InOnTrade;
-            int outerTaken = c.TradeTakenByEvent;
+            int outerTaken = c.TradeTakenByEvent, outerFinish = c.TradeFinishOption;
             c.InteractionNpc = npc as NpcEntity;
             c.InOnTrade = true;
             c.TradeTakenByEvent = -1;
+            c.TradeFinishOption = -1;
             try
             {
                 lua_.GetPath("InteractionGlobal.onTrade");
@@ -346,6 +347,7 @@ namespace XI.Zone
                 c.InteractionNpc = outerNpc;
                 c.InOnTrade = outerInOnTrade;
                 c.TradeTakenByEvent = outerTaken;
+                c.TradeFinishOption = outerFinish;
             }
         }
 

@@ -276,6 +276,13 @@ namespace XI.Zone
             // 13:29:58 Maat cs 84, RD1 P1-7); the C++ pushes the lone 0x061 where the title or exp changes
             if (d.Status && loader_.Stats is CharStats stats)
                 foreach (var p in LocalPlayerPackets(c, stats)) PushTo(c, p);
+            PushProgressPages(c, d);
+            d.Clear();
+        }
+
+        // the deferred key item tables and 0x056 log pages, as they are now (the state is kept)
+        private void PushProgressPages(CharData c, DeferredLogState d)
+        {
             foreach (int table in d.KeyItemTables.OrderBy(t => t))
             {
                 PushTo(c, GameOkPackets.ScenarioItem(c, table));
@@ -295,7 +302,6 @@ namespace XI.Zone
             foreach (int area in d.QuestCompleteAreas.OrderBy(a => a)) Push056(GameOkPackets.QuestComplete(c, area));
             foreach (var m in d.MissionCalls.OrderBy(x => x.Log).ThenByDescending(x => x.Completed))
                 EmitMissionLog(c, m.Log, m.Completed, Push056);
-            d.Clear();
         }
 
         // ---- quests and missions ----------------------------------------------------------------------------------

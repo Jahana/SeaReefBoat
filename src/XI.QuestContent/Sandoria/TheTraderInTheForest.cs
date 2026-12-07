@@ -65,8 +65,8 @@ namespace XI.QuestContent.Sandoria
                         // npcUtil.tradeHasExactly(trade, xi.item.CLUMP_OF_BATAGREENS)
                         if (q.Trade.HasExactly(Item.ClumpOfBatagreens))
                         {
-                            // retail takes the trade before the event (RD1 M2: retailtap-20261205-094434 09:59:18)
-                            return QuestReply.ProgressEvent(525).TakingTrade();
+                            // retail does the finish's work before the event, its message at the end (RD1 M2 / M3: retailtap-20261205-094434 09:59:18)
+                            return QuestReply.ProgressEvent(525).FinishingAtStart();
                         }
                         return null;
                     })

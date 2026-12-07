@@ -27,7 +27,8 @@ local function checkForRegisteredSurvivalGuide(player, guide)
     local hasRegisteredGuide = player:hasTeleport(xi.teleport.type.SURVIVAL, guide.groupIndex - 1, guide.group - 1)
 
     if not hasRegisteredGuide then
-        player:messageSpecial(zones[guide.zoneId].text.COMMON_SENSE_SURVIVAL)
+        -- retail's param0 is the zone id (retailtap-20261120-185713 19:10:53 Eldieme 195, 20261121-184455 Rabao 247)
+        player:messageSpecial(zones[guide.zoneId].text.COMMON_SENSE_SURVIVAL, guide.zoneId)
         player:addTeleport(xi.teleport.type.SURVIVAL, guide.groupIndex - 1, guide.group - 1)
 
         return false

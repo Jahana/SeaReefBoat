@@ -23,7 +23,7 @@ namespace XI.QuestContent.Sandoria
                         {
                             if (q.Trade.HasItemQty(Item.BeetleShell, 5) && q.Trade.ItemCount == 5)
                             {
-                                return QuestReply.Event(514);
+                                return QuestReply.Event(514).FinishingAtStart();
                             }
                         }
                         return null;

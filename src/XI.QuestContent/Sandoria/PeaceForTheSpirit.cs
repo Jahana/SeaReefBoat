@@ -79,7 +79,7 @@ namespace XI.QuestContent.Sandoria
                     if (q.Trade.HasItemQty(Item.AntiqueCoin, 1) &&
                         q.Trade.ItemCount == 1)
                     {
-                        return QuestReply.Event(17);
+                        return QuestReply.Event(17).FinishingAtStart();
                     }
                     return null;
                 })
@@ -88,7 +88,7 @@ namespace XI.QuestContent.Sandoria
                 {
                     if (q.Trade.Has(Item.NailPuller))
                     {
-                        return QuestReply.Event(14);
+                        return QuestReply.Event(14).FinishingAtStart();
                     }
                     return null;
                 });

@@ -65,15 +65,16 @@ namespace XI.QuestContent.Sandoria
                             {
                                 // Used to transfer the variable into oneventfinish
                                 q.Player.SetLocalVar("FishTraded", totalFish);
-                                // Forces the gil reward to happen AFTER the event like in captures
+                                // The Lua paid the gil in its finish, after the event, "like in captures"; the finish now runs as the event starts
+                                // (RD1 M3, inferred), so the gil is paid then and only its message waits for the end (booked in TODO)
                                 q.Player.SetLocalVar("GilToReward", moatCarp * 10 + forestCarp * 15);
-                                return QuestReply.ProgressEvent(303);
+                                return QuestReply.ProgressEvent(303).FinishingAtStart();
                             }
                             else
                             {
                                 q.Player.SetLocalVar("FishTraded", totalFish);
                                 q.Player.SetLocalVar("GilToReward", moatCarp * 10 + forestCarp * 15);
-                                return QuestReply.ProgressEvent(301);
+                                return QuestReply.ProgressEvent(301).FinishingAtStart();
                             }
                         }
                         return null;
@@ -102,7 +103,7 @@ namespace XI.QuestContent.Sandoria
                     q.Trade.Complete();
                     // As per captures this char var persists for the life of the character
                     q.Player.SetCharVar("carpsTraded", q.Player.LocalVar("FishTraded"));
-                    // Ensures that gil is rewarded after the CS
+                    // The gil: paid as the event starts since RD1 M3 (the Lua paid it after the CS); its message still comes at the end
                     q.Player.GiveCurrency("gil", q.Player.LocalVar("GilToReward"));
                     q.Player.AddFame(FameArea.Sandoria, 10);
                 })
@@ -132,7 +133,7 @@ namespace XI.QuestContent.Sandoria
                         {
                             q.Player.SetLocalVar("FishTraded", totalFish);
                             q.Player.SetLocalVar("GilToReward", moatCarp * 10 + forestCarp * 15);
-                            return QuestReply.ProgressEvent(301);
+                            return QuestReply.ProgressEvent(301).FinishingAtStart();
                         }
                         return null;
                     })

@@ -40,7 +40,7 @@ namespace XI.QuestContent.Sandoria
                         // npcUtil.tradeHas(trade, { { 'gil', 70 } })
                         if (q.Trade.HasWithGil(70))
                         {
-                            return QuestReply.ProgressEvent(591);
+                            return QuestReply.ProgressEvent(591).FinishingAtStart();
                         }
                         return null;
                     })
@@ -78,7 +78,7 @@ namespace XI.QuestContent.Sandoria
                             else
                             {
                                 q.Text.Special(Text.EastRonfaure.THANKS_TO_GODDESS);
-                                return QuestReply.ProgressEvent(19);
+                                return QuestReply.ProgressEvent(19).FinishingAtStart();
                             }
                         }
                         else

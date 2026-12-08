@@ -121,14 +121,13 @@ packets
   032 @4a7bb7620a075229
   0DF @c9a9c76cd64a8249
   037 @676c09eb86d9e153
-ret onTrade=number:0
+ret onEventFinish=nil:nil,onTrade=number:0
 step finish
 packets
   02A @1978a88b48a8d5bb
   0DF @c9a9c76cd64a8249
   037 @7b1b7bd2a760339c
   052 @3c1f8adddcc5ad8a
-ret onEventFinish=nil:nil
 step free-inventory
 packets
   020 @c2098199f51d601f
@@ -220,23 +219,22 @@ char_inventory - location=0|slot=8|itemId=16535|quantity=1|bazaar=0|signature=|e
 char_inventory - location=0|slot=9|itemId=16535|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
 step trade Esca EagleButton x1
 packets
+  020 @ba3508dfb0c92ffd
+  01D @f8579df92de4b1ca
+  020 @a6804f916f69b514
+  01D @f8579df92de4b1ca
   032 @4a7bb7620a075229
   0DF @c9a9c76cd64a8249
   037 @676c09eb86d9e153
-ret onTrade=number:0
+char_inventory - location=0|slot=1|itemId=578|quantity=1|bazaar=0|signature=|extra=null
+char_inventory + location=0|slot=2|itemId=579|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
+ret onEventFinish=nil:nil,onTrade=number:0
 step finish
 packets
-  020 @ba3508dfb0c92ffd
-  01D @f8579df92de4b1ca
   02A @f560be8a53d19734
-  020 @a6804f916f69b514
-  01D @f8579df92de4b1ca
   0DF @c9a9c76cd64a8249
   037 @7b1b7bd2a760339c
   052 @3c1f8adddcc5ad8a
-char_inventory - location=0|slot=1|itemId=578|quantity=1|bazaar=0|signature=|extra=null
-char_inventory + location=0|slot=2|itemId=579|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
-ret onEventFinish=nil:nil
 step warp 22.763,-3.999,-65.776 PortSanDoria
 packets
   00B @e3fae3084fc94222
@@ -529,14 +527,13 @@ packets
   032 @547fab2133d4bb4b
   0DF @c9a9c76cd64a8249
   037 @676c09eb86d9e153
-ret onTrade=number:0
+ret onEventFinish=nil:nil,onTrade=number:0
 step finish
 packets
   02A @1e5de3dc37633773
   0DF @c9a9c76cd64a8249
   037 @7b1b7bd2a760339c
   052 @3c1f8adddcc5ad8a
-ret onEventFinish=nil:nil
 step free-inventory
 packets
   020 @a6804f916f69b514
@@ -628,17 +625,30 @@ char_inventory - location=0|slot=8|itemId=16535|quantity=1|bazaar=0|signature=|e
 char_inventory - location=0|slot=9|itemId=16535|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
 step trade Altiret GiltGlasses x1
 packets
-  032 @547fab2133d4bb4b
-  0DF @c9a9c76cd64a8249
-  037 @676c09eb86d9e153
-ret onTrade=number:0
-step finish
-packets
   020 @83643f245061f558
   01D @f8579df92de4b1ca
-  02A @bd9dafece4f5c845
   020 @c2098199f51d601f
   01D @f8579df92de4b1ca
+  032 @547fab2133d4bb4b
+  056 @2567b5fa4a207790
+  056 @04650fbb93b853f5
+  0DF @c9a9c76cd64a8249
+  037 @676c09eb86d9e153
+char_inventory - location=0|slot=2|itemId=579|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
+char_inventory + location=0|slot=1|itemId=16667|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
+char_profile - fame_sandoria=0
+char_profile + fame_sandoria=20
+char_quest_state - quest_key=sandoria.the_pickpocket|area=0|quest_id=3|status=1|step=0|progress={"Stage":1}|repeat_by=0
+char_quest_state + quest_key=sandoria.the_pickpocket|area=0|quest_id=3|status=2|step=0|progress=null|repeat_by=0
+char_stats - title=0
+char_stats + title=60
+char_vars - varname=Quest[0][3]Stage|value=1|expiry=0
+chars quests +0:00 +32:08
+chars titles +7:10
+ret onEventFinish=nil:nil,onTrade=number:0
+step finish
+packets
+  02A @bd9dafece4f5c845
   0DF @c9a9c76cd64a8249
   037 @7b1b7bd2a760339c
   052 @3c1f8adddcc5ad8a
@@ -651,15 +661,3 @@ packets
   063 @c873e5f2483af23e
   056 @2567b5fa4a207790
   056 @04650fbb93b853f5
-char_inventory - location=0|slot=2|itemId=579|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
-char_inventory + location=0|slot=1|itemId=16667|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
-char_profile - fame_sandoria=0
-char_profile + fame_sandoria=20
-char_quest_state - quest_key=sandoria.the_pickpocket|area=0|quest_id=3|status=1|step=0|progress={"Stage":1}|repeat_by=0
-char_quest_state + quest_key=sandoria.the_pickpocket|area=0|quest_id=3|status=2|step=0|progress=null|repeat_by=0
-char_stats - title=0
-char_stats + title=60
-char_vars - varname=Quest[0][3]Stage|value=1|expiry=0
-chars quests +0:00 +32:08
-chars titles +7:10
-ret onEventFinish=nil:nil

@@ -67,7 +67,7 @@ namespace XI.QuestContent.Sandoria
                             // npcUtil.tradeHas(trade, xi.item.PIECE_OF_ATTOHWA_GINSENG)
                             q.Trade.Has(Item.PieceOfAttohwaGinseng))
                         {
-                            return QuestReply.ProgressEvent(29);
+                            return QuestReply.ProgressEvent(29).FinishingAtStart();
                         }
                         return null;
                     })

@@ -1,8 +1,8 @@
 # Undying Flames (sandoria 26), each status operand alone (the GM sets the status, the other operands hold). Pagisalis
 # at fame level 2: available 562, accepted 565 (not 562), completed 566. Two lumps of beeswax: available nothing,
 # completed nothing, accepted 563. The finishes read no status: 562 finished after a GM completion while it is open
-# (option 0: addQuest, the current bit; still completed); 563 finished after a GM delQuest while it is open (completed
-# from available).
+# (option 0: addQuest, the current bit; still completed). 563's finish runs as it starts (RD1 M3), so a GM status change
+# while it is open no longer reaches it.
 char zone=NorthernSanDoria pos=136.6,6.5,131.7 job=WAR lvl=30
 item LumpOfBeeswax x4
 fame Sandoria 50
@@ -23,6 +23,5 @@ quest Sandoria.UndyingFlames completed
 finish option=0                           # addQuest (the current bit); still completed
 quest Sandoria.UndyingFlames available
 quest Sandoria.UndyingFlames accepted
-trade Pagisalis LumpOfBeeswax x2          # accepted: 563
-quest Sandoria.UndyingFlames available
-finish                                    # available while 563 is open: completed all the same (lumps taken, the rope)
+trade Pagisalis LumpOfBeeswax x2          # accepted: 563; its finish at the trade (RD1 M3): completed (lumps taken, the rope)
+finish                                    # only its messages and log pages here

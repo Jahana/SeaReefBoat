@@ -6,7 +6,8 @@
 // +20) or, with none, shows ITEM_CANNOT_BE_OBTAINED. The script keeps its own 564 when the quest does not act
 // (available below fame level 2).
 // Kept as the Lua has it: the beeswax test is hasItemQty(2) and two items in all (three lumps fail); the finishes read
-// no status (562's option 0 on a completed quest sets the log's current bit; 563 completes from any status); 563's
+// no status (562's option 0 on a completed quest sets the log's current bit; 563's finish runs as it starts, RD1 M3,
+// so it completes from accepted, the only status that plays it); 563's
 // finish checks the free slots itself and gives the rope with addItem, before completeQuest (the raw
 // player:completeQuest, which keeps the quest's own Quest[0][26] vars).
 using XI.Quests;
@@ -33,7 +34,7 @@ namespace XI.QuestContent.Sandoria
                         if (q.Trade.HasItemQty(Item.LumpOfBeeswax, 2) &&
                             q.Trade.ItemCount == 2)
                         {
-                            return QuestReply.Event(563);
+                            return QuestReply.Event(563).FinishingAtStart();
                         }
                         return null;
                     });

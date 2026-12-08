@@ -99,8 +99,11 @@ internal static partial class Program
         Check("three flint stones: no event", "none", Ev());
         TradeItems(legata, (flint, 4));
         Check("four: event 36", $"032:{legata}:36/36", $"{Ev()}/{Cur()}");
+        // its finish runs as the event starts (RD1 M3): completed, the stones gone, the gil and fame given before it ends
+        Check("  as the event starts: completed, 4 flint stones gone, 100 gil, 10 San d'Oria fame", "2/01/4/10100/10",
+              $"{QStat(LogSandoria, flame)}/{Qty(flint)}/{Gil()}/{FameOf("SANDORIA")}");
         EventEnd(legata, 36);
-        Check("event 36 finished: completed, 4 flint stones gone, 100 gil, 10 San d'Oria fame", "2/01/4/10100/10",
+        Check("event 36 finished: still completed, 4 flint stones gone, 100 gil, 10 San d'Oria fame", "2/01/4/10100/10",
               $"{QStat(LogSandoria, flame)}/{Qty(flint)}/{Gil()}/{FameOf("SANDORIA")}");
         Talk(legata);
         Check("Legata after it: event 37 with the repeat flag in param 7 (a params table)", $"034:{legata}:37:0,0,0,0,0,0,0,1", Ev());
@@ -129,8 +132,11 @@ internal static partial class Program
         Check("four sheepskins (tradeHasExactly three): no event", "none", Ev());
         TradeItems(hanaa, (sheepskin, 3));
         Check("three: event 530", $"032:{hanaa}:530", Ev());
+        // its finish runs as the event starts (RD1 M3): completed, the sheepskins gone, the gloves and fame given before it ends
+        Check("  as the event starts: completed, 3 sheepskins gone, Leather Gloves, 10 more fame", "2/01/3/1/30",
+              $"{QStat(LogSandoria, seamstress)}/{Qty(sheepskin)}/{Qty(gloves)}/{FameOf("SANDORIA")}");
         EventEnd(hanaa, 530);
-        Check("event 530 finished: completed, 3 sheepskins gone, Leather Gloves, 10 more fame", "2/01/3/1/30",
+        Check("event 530 finished: still completed, 3 sheepskins gone, Leather Gloves, 10 more fame", "2/01/3/1/30",
               $"{QStat(LogSandoria, seamstress)}/{Qty(sheepskin)}/{Qty(gloves)}/{FameOf("SANDORIA")}");
         Check("  the Silencer of the Lambs title", "True/True", TitleNow("SILENCER_OF_THE_LAMBS"));
         TradeItems(hanaa, (sheepskin, 3));

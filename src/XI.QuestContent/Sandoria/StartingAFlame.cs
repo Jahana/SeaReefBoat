@@ -39,7 +39,7 @@ namespace XI.QuestContent.Sandoria
                         // npcUtil.tradeHas(trade, { { xi.item.FLINT_STONE, 4 } })
                         if (q.Trade.HasQty((Item.FlintStone, 4)))
                         {
-                            return QuestReply.ProgressEvent(36);
+                            return QuestReply.ProgressEvent(36).FinishingAtStart();
                         }
                         return null;
                     })

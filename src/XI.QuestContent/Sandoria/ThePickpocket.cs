@@ -109,7 +109,7 @@ namespace XI.QuestContent.Sandoria
                     {
                         if (q.Trade.Matches((Item.GiltGlasses, 1)))
                         {
-                            return QuestReply.ProgressEvent(550);
+                            return QuestReply.ProgressEvent(550).FinishingAtStart();
                         }
                         else
                         {
@@ -174,7 +174,7 @@ namespace XI.QuestContent.Sandoria
                     {
                         if (q.Trade.Matches((Item.EagleButton, 1)))
                         {
-                            return QuestReply.ProgressEvent(121);
+                            return QuestReply.ProgressEvent(121).FinishingAtStart();
                         }
 
                         return QuestReply.Event(122);

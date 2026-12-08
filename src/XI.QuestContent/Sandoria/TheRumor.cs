@@ -40,7 +40,7 @@ namespace XI.QuestContent.Sandoria
                         // npcUtil.tradeHasExactly(trade, xi.item.VIAL_OF_BEASTMAN_BLOOD)
                         if (q.Trade.HasExactly(Item.VialOfBeastmanBlood))
                         {
-                            return QuestReply.ProgressEvent(12);
+                            return QuestReply.ProgressEvent(12).FinishingAtStart();
                         }
                         return null;
                     })

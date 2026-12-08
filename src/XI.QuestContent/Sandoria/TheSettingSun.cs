@@ -42,7 +42,7 @@ namespace XI.QuestContent.Sandoria
                         // npcUtil.tradeHasExactly(trade, xi.item.ENGRAVED_KEY)
                         if (q.Trade.HasExactly(Item.EngravedKey))
                         {
-                            return QuestReply.ProgressEvent(658);
+                            return QuestReply.ProgressEvent(658).FinishingAtStart();
                         }
                         return null;
                     })

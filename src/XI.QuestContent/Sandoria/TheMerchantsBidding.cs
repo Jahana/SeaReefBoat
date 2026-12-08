@@ -38,7 +38,7 @@ namespace XI.QuestContent.Sandoria
                         // npcUtil.tradeHas(trade, { { xi.item.RABBIT_HIDE, 3 } })
                         if (q.Trade.HasQty((Item.RabbitHide, 3)))
                         {
-                            return QuestReply.ProgressEvent(89);
+                            return QuestReply.ProgressEvent(89).FinishingAtStart();
                         }
                         return null;
                     })

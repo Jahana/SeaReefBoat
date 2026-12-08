@@ -59,7 +59,7 @@ namespace XI.QuestContent.Sandoria
                 {
                     if (q.Trade.HasExactly(Item.TavnazianMask))
                     {
-                        return QuestReply.Event(692);
+                        return QuestReply.Event(692).FinishingAtStart();
                     }
                     return null;
                 });

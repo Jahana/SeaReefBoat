@@ -53,7 +53,7 @@ namespace XI.QuestContent.Sandoria
                     {
                         if (q.Trade.Has(Item.Dahlia))
                         {
-                            return QuestReply.ProgressEvent(17);
+                            return QuestReply.ProgressEvent(17).FinishingAtStart();
                         }
                         return null;
                     })

@@ -48,7 +48,7 @@ namespace XI.QuestContent.Sandoria
                     {
                         if (q.Trade.Has(Item.SkinOfChevalRiverWater))
                         {
-                            return QuestReply.ProgressEvent(515);
+                            return QuestReply.ProgressEvent(515).FinishingAtStart();
                         }
                         return null;
                     })
@@ -70,7 +70,7 @@ namespace XI.QuestContent.Sandoria
                         if (q.Trade.HasWithGil(10))
                         {
                             q.Text.Special(Text.NorthernSanDoria.YOU_DONATE_GIL);
-                            return QuestReply.ProgressEvent(571);
+                            return QuestReply.ProgressEvent(571).FinishingAtStart();
                         }
                         return null;
                     })

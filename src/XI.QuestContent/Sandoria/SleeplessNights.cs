@@ -31,7 +31,7 @@ namespace XI.QuestContent.Sandoria
             b.State(QuestStatus.Accepted)
                 .Npc(Zone.SouthernSanDoria, Npc.SouthernSanDoria.Paouala)
                     // npcUtil.tradeHas(trade, xi.item.JUG_OF_MARYS_MILK)
-                    .OnTrade(q => q.Trade.Has(Item.JugOfMarysMilk) ? QuestReply.ProgressEvent(84) : null)
+                    .OnTrade(q => q.Trade.Has(Item.JugOfMarysMilk) ? QuestReply.ProgressEvent(84).FinishingAtStart() : null)
                     .OnTrigger(QuestReply.Event(83))
                 .OnEventFinish(Zone.SouthernSanDoria, 84, q =>
                 {

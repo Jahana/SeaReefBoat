@@ -33,7 +33,7 @@ namespace XI.QuestContent.Sandoria
         {
             if (q.Trade.HasExactly((Item.PotOfHoney, 5)))
             {
-                return QuestReply.ProgressEvent(535, Gil(q));
+                return QuestReply.ProgressEvent(535, Gil(q)).FinishingAtStart();
             }
             else
             {

@@ -49,7 +49,7 @@ namespace XI.QuestContent.Sandoria
                         // npcUtil.tradeHas(trade, { { xi.item.BULB_OF_SHAMAN_GARLIC, 2 } })
                         if (q.Trade.HasQty((Item.BulbOfShamanGarlic, 2)))
                         {
-                            return QuestReply.ProgressEvent(23);
+                            return QuestReply.ProgressEvent(23).FinishingAtStart();
                         }
                         return null;
                     })

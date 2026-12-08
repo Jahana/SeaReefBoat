@@ -67,7 +67,7 @@ namespace XI.QuestContent.Sandoria
                     // npcUtil.tradeHasExactly(trade, { { xi.item.SHEEPSKIN, 3 } })
                     if (q.Trade.HasExactly((Item.Sheepskin, 3)))
                     {
-                        return QuestReply.ProgressEvent(530);
+                        return QuestReply.ProgressEvent(530).FinishingAtStart();
                     }
                     return null;
                 })

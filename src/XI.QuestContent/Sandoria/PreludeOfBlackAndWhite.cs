@@ -34,7 +34,7 @@ namespace XI.QuestContent.Sandoria
                     // npcUtil.tradeHasExactly(trade, { xi.item.CANTEEN_OF_YAGUDO_HOLY_WATER, xi.item.MOCCASINS })
                     if (q.Trade.HasExactly((Item.CanteenOfYagudoHolyWater, 1), (Item.Moccasins, 1)))
                     {
-                        return QuestReply.ProgressEvent(691);
+                        return QuestReply.ProgressEvent(691).FinishingAtStart();
                     }
                     return null;
                 })

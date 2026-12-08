@@ -38,7 +38,7 @@ namespace XI.QuestContent.Sandoria
                 .Npc(Zone.SouthernSanDoria, Npc.SouthernSanDoria.Sobane)
                     .OnTrigger(q => QuestReply.Event(733, 0, Item.CathedralTapestry))
                     // npcUtil.tradeHas(trade, xi.item.CATHEDRAL_TAPESTRY)
-                    .OnTrade(q => q.Trade.Has(Item.CathedralTapestry) ? QuestReply.ProgressEvent(734, 0, Item.CathedralTapestry) : null)
+                    .OnTrade(q => q.Trade.Has(Item.CathedralTapestry) ? QuestReply.ProgressEvent(734, 0, Item.CathedralTapestry).FinishingAtStart() : null)
                 .OnEventFinish(Zone.SouthernSanDoria, 734, q =>
                 {
                     q.Quest.SetStep(1);

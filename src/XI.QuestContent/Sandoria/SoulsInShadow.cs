@@ -81,7 +81,7 @@ namespace XI.QuestContent.Sandoria
                             else
                             {
                                 // finished weapon
-                                return QuestReply.ProgressEvent(1);
+                                return QuestReply.ProgressEvent(1).FinishingAtStart();
                             }
                         }
                         return null;

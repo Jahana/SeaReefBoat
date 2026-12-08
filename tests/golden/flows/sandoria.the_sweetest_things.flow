@@ -6,8 +6,9 @@
 # state's finish of the same 535 then runs (firstComplete 1: cleared to 0, no second reward). Completed: 537; five pots
 # again: 535, finish (firstComplete 0): the pots taken, Apiarist, 400 gil, fame +10. A chip once completed: 522. A
 # local var 1 set by GM: five pots, 535, finish: only the latch cleared (the pots kept).
-# Both finishes run on the completing 535 (the latch is set and cleared in the same step): its finish (trace step 27)
-# pays once (gil 1000 to 1400), and the repeat's finish (trace step 31) pays (1400 to 1800, firstComplete 0).
+# Both finishes run on the completing 535 (the latch is set and cleared in the same step), as the event starts (RD1 M3):
+# its trade (trace step 26) pays once (gil 1000 to 1400), and the repeat's trade (trace step 30) pays (1400 to 1800,
+# firstComplete 0).
 lists SouthernSanDoria/Raimbroy/onTrigger SouthernSanDoria/Raimbroy/onTrade SouthernSanDoria/onEventFinish/532 SouthernSanDoria/onEventFinish/533 SouthernSanDoria/onEventFinish/534 SouthernSanDoria/onEventFinish/535
 warning: quests: sandoria.the_sweetest_things: one finish of 535 ran 2 handlers (2/-/onEventFinish:535, 3/-/onEventFinish:535) -- the Lua runs it twice too: its sections at The_Sweetest_Things.lua:88 (accepted) and :118 (completed) at lua-at 9bfe87f0 hold the finish, and the lookup reads each check after the earlier handlers ran, so the first's status change lets the second match
 char zone=SouthernSanDoria pos=-139.4,-3.0,34.7 job=WAR lvl=30
@@ -40,14 +41,14 @@ trade Raimbroy PotOfHoney x5 BoneChip x1  # five and a chip (not exact): 522
 finish
 trade Raimbroy PotOfHoney x6              # six (not exact): 522
 finish
-trade Raimbroy PotOfHoney x5              # exactly five: 535 (400)
-finish                                    # completed: fame +10, Apiarist; the pots taken; 400 gil; firstComplete 1, then cleared by the completed state's 535
+trade Raimbroy PotOfHoney x5              # exactly five: 535 (400); its finish at the trade (RD1 M3): completed: fame +10, Apiarist; the pots taken; 400 gil; firstComplete 1, then cleared by the completed state's 535
+finish                                    # only the log pages here
 trigger Raimbroy                          # completed: 537
 finish
-trade Raimbroy PotOfHoney x5              # completed, five pots: 535 (400)
-finish                                    # firstComplete 0: the pots taken; Apiarist; 400 gil; fame +10
+trade Raimbroy PotOfHoney x5              # completed, five pots: 535 (400); its finish at the trade (RD1 M3): firstComplete 0: the pots taken; Apiarist; 400 gil; fame +10
+finish                                    # nothing more here
 trade Raimbroy BoneChip x1                # completed, not the honey: 522
 finish
 localvar Quest[0][8]firstComplete 1
-trade Raimbroy PotOfHoney x5              # completed, five pots: 535 (400)
-finish                                    # firstComplete 1: cleared to 0; the pots kept, no reward
+trade Raimbroy PotOfHoney x5              # completed, five pots: 535 (400); its finish at the trade (RD1 M3): firstComplete 1: cleared to 0; the pots kept, no reward
+finish                                    # nothing more here

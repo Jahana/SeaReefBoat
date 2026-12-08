@@ -85,7 +85,7 @@ namespace XI.QuestContent.Sandoria
                             // npcUtil.tradeHasExactly(trade, { xi.item.MALBORO_VINE, xi.item.CHUNK_OF_ZINC_ORE, xi.item.INSECT_WING })
                             q.Trade.HasExactly((Item.MalboroVine, 1), (Item.ChunkOfZincOre, 1), (Item.InsectWing, 1)))
                         {
-                            return QuestReply.ProgressEvent(637);
+                            return QuestReply.ProgressEvent(637).FinishingAtStart();
                         }
                         return null;
                     })

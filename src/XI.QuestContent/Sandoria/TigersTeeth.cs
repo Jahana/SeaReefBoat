@@ -39,7 +39,7 @@ namespace XI.QuestContent.Sandoria
                         // npcUtil.tradeHasExactly(trade, { { xi.item.BLACK_TIGER_FANG, 3 } })
                         if (q.Trade.HasExactly((Item.BlackTigerFang, 3)))
                         {
-                            return QuestReply.ProgressEvent(572);
+                            return QuestReply.ProgressEvent(572).FinishingAtStart();
                         }
                         else
                         {
@@ -63,7 +63,7 @@ namespace XI.QuestContent.Sandoria
                         if (q.Trade.HasExactly((Item.BlackTigerFang, 3)))
                         {
                             q.Quest.SetLocalVar("Option", 1);
-                            return QuestReply.ProgressEvent(572);
+                            return QuestReply.ProgressEvent(572).FinishingAtStart();
                         }
                         else
                         {

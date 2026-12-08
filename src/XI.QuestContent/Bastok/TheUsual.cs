@@ -39,7 +39,7 @@ namespace XI.QuestContent.Bastok
                 .Npc(Zone.PortBastok, Npc.PortBastok.Hilda)
                     .OnTrade(q =>
                         !q.Player.HasKeyItem(KeyItem.SteamingSheepInvitation) && q.Trade.Matches((Item.KingTruffle, 1))
-                            ? QuestReply.ProgressEvent(135)
+                            ? QuestReply.ProgressEvent(135).FinishingAtStart()
                             : null)
                     .OnTrigger(q => q.Quest.Step == 1 ? QuestReply.ProgressEvent(136) : null)
                 .OnEventFinish(Zone.PortBastok, 135, q =>

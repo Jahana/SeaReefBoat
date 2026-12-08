@@ -26,7 +26,7 @@ namespace XI.QuestContent.Bastok
                 .Or(QuestStatus.Completed)
                 .Npc(Zone.BastokMarkets, Npc.BastokMarkets.Gwill).OnTrigger(QuestReply.Event(103))
                 .Npc(Zone.BastokMarkets, Npc.BastokMarkets.Malene)
-                    .OnTrade(q => q.Trade.Matches((Item.SteamClock, 1)) ? QuestReply.ProgressEvent(104) : null)
+                    .OnTrade(q => q.Trade.Matches((Item.SteamClock, 1)) ? QuestReply.ProgressEvent(104).FinishingAtStart() : null)
                     .OnTrigger(QuestReply.Event(102))
                 .OnEventFinish(Zone.BastokMarkets, 104, q =>
                 {

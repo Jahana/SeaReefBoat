@@ -38,7 +38,7 @@ namespace XI.QuestContent.Bastok
                 {
                     if (q.Quest.Var("Prog") == 2 && q.Trade.Matches((Item.GingerCookie, 1)))
                     {
-                        return QuestReply.ProgressEvent(172);
+                        return QuestReply.ProgressEvent(172).FinishingAtStart();
                     }
                     return null;
                 })

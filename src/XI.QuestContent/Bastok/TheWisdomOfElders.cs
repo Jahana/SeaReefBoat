@@ -23,7 +23,7 @@ namespace XI.QuestContent.Bastok
 
             b.State(QuestStatus.Accepted)
                 .Npc(Zone.PortBastok, Npc.PortBastok.Benita)
-                    .OnTrade(q => q.Trade.Matches((Item.PinchOfBombAsh, 1)) ? QuestReply.ProgressEvent(176) : null)
+                    .OnTrade(q => q.Trade.Matches((Item.PinchOfBombAsh, 1)) ? QuestReply.ProgressEvent(176).FinishingAtStart() : null)
                 .Npc(Zone.PortBastok, Npc.PortBastok.Tete).OnTrigger(QuestReply.Event(175).ImportantOnce())
                 .OnEventFinish(Zone.PortBastok, 175, q =>
                 {

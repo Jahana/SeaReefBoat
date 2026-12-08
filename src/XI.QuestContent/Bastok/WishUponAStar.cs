@@ -68,7 +68,7 @@ namespace XI.QuestContent.Bastok
 
                             if (q.Player.Weather == Weather.None && isNight)
                             {
-                                return QuestReply.ProgressEvent(334);
+                                return QuestReply.ProgressEvent(334).FinishingAtStart();
                             }
                             else
                             {

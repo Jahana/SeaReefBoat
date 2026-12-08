@@ -23,7 +23,7 @@ namespace XI.QuestContent.Bastok
             b.State(QuestStatus.Accepted)
                 .Npc(Zone.BastokMarkets, Npc.BastokMarkets.Biggorf).OnTrigger(QuestReply.ProgressEvent(257))
                 .Npc(Zone.BastokMarkets, Npc.BastokMarkets.Degenhard)
-                    .OnTrade(q => q.Trade.Matches((Item.BoneChip, 1)) ? QuestReply.ProgressEvent(258) : null)
+                    .OnTrade(q => q.Trade.Matches((Item.BoneChip, 1)) ? QuestReply.ProgressEvent(258).FinishingAtStart() : null)
                 .OnEventFinish(Zone.BastokMarkets, 258, q =>
                 {
                     if (q.Quest.Complete())

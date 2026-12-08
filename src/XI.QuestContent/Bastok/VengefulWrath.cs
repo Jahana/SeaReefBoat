@@ -25,7 +25,7 @@ namespace XI.QuestContent.Bastok
             b.State(QuestStatus.Accepted)
                 .Or(QuestStatus.Completed)
                 .Npc(Zone.BastokMines, Npc.BastokMines.Goraow)
-                    .OnTrade(q => q.Trade.Matches((Item.QuadavHelm, 1)) ? QuestReply.ProgressEvent(107) : null)
+                    .OnTrade(q => q.Trade.Matches((Item.QuadavHelm, 1)) ? QuestReply.ProgressEvent(107).FinishingAtStart() : null)
                 .OnEventFinish(Zone.BastokMines, 107, q =>
                 {
                     if (q.Quest.Complete())

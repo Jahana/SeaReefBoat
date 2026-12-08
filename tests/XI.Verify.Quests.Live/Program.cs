@@ -211,12 +211,14 @@ internal static partial class Program
         Console.WriteLine("The Quadav's Curse: the Quadav Backplate traded");
         Trade(Corann, (1, 1));
         Check("onTrade: event 81", $"032:{Corann}:81/81", $"{Ev()}/{Cur()}");
-        Check("  the backplate still in the inventory until the event ends", "1", Qty(QuadavBackplate));
+        // its finish runs as the event starts (RD1 M3): the backplate gone and the quest completed before the event ends
+        Check("  the backplate gone as the event starts", "0", Qty(QuadavBackplate));
+        Check("  the quest completed as the event starts", "2", Status(LogBastok, QuadavsCurse));
         EventEnd(Corann, 81);
-        Check("event 81 finished: the quest completed", "2/01", $"{Status(LogBastok, QuadavsCurse)}/{QuestBits(LogBastok, QuadavsCurse)}");
+        Check("after event 81: still completed, bits 01", "2/01", $"{Status(LogBastok, QuadavsCurse)}/{QuestBits(LogBastok, QuadavsCurse)}");
         Check("  0x056: the offer page without it, the complete page (port 0x98) with it", "1/False/1/True",
               $"{QuestPage(0x58, QuadavsCurse)}/{QuestPage(0x98, QuadavsCurse)}");
-        Check("  tradeComplete: the backplate gone", "0", Qty(QuadavBackplate));
+        Check("  the backplate still gone after the event", "0", Qty(QuadavBackplate));
         Check("  the reward: a Bronze Subligar", "1", Qty(BronzeSubligar));
         Check("  the reward: 20 Bastok fame, 50 (level 2)", "50/2", $"{Fame()}/{Lua("report(player:getFameLevel(xi.fameArea.BASTOK))")}");
         Check("no script errors", "", string.Join(" | ", ScriptErrors()));

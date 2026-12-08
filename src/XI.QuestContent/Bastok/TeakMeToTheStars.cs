@@ -36,7 +36,7 @@ namespace XI.QuestContent.Bastok
                 .Npc(Zone.Metalworks, Npc.Metalworks.Raibaht)
                     // cycles between 871 and his default 501
                     .OnTrigger(q => QuestReply.Event(871, 0, Item.GarhadaTeakLumber).SetPriority(10))
-                    .OnTrade(q => q.Trade.Matches((Item.GarhadaTeakLumber, 1)) ? QuestReply.Event(865) : null)
+                    .OnTrade(q => q.Trade.Matches((Item.GarhadaTeakLumber, 1)) ? QuestReply.Event(865).FinishingAtStart() : null)
                 .OnEventFinish(Zone.Metalworks, 865, q =>
                 {
                     if (q.Quest.Complete())

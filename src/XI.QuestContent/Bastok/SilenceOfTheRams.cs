@@ -23,7 +23,7 @@ namespace XI.QuestContent.Bastok
 
             b.State(QuestStatus.Accepted)
                 .Npc(Zone.PortBastok, Npc.PortBastok.Paujean)
-                    .OnTrade(q => q.Trade.Matches((Item.LumberingHorn, 1), (Item.RampagingHorn, 1)) ? QuestReply.ProgressEvent(196) : null)
+                    .OnTrade(q => q.Trade.Matches((Item.LumberingHorn, 1), (Item.RampagingHorn, 1)) ? QuestReply.ProgressEvent(196).FinishingAtStart() : null)
                     .OnTrigger(QuestReply.MessageName(Text.PortBastok.PAUJEAN_DIALOG_1))
                 .OnEventFinish(Zone.PortBastok, 196, q =>
                 {

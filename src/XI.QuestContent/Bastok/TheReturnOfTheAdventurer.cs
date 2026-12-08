@@ -27,7 +27,7 @@ namespace XI.QuestContent.Bastok
 
             b.State(QuestStatus.Accepted)
                 .Npc(Zone.BastokMarkets, Npc.BastokMarkets.Gwill)
-                    .OnTrade(q => q.Trade.Matches((Item.StickOfCinnamon, 1)) ? QuestReply.ProgressEvent(243) : null)
+                    .OnTrade(q => q.Trade.Matches((Item.StickOfCinnamon, 1)) ? QuestReply.ProgressEvent(243).FinishingAtStart() : null)
                 .OnEventFinish(Zone.BastokMarkets, 243, q =>
                 {
                     if (q.Quest.Complete())

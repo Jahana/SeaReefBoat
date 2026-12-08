@@ -27,7 +27,7 @@ namespace XI.QuestContent.Modules.Custom
                         if (q.Player.Weather == Weather.None ||
                             q.Player.Weather == Weather.Sunshine && isNight)
                         {
-                            return QuestReply.ProgressEvent(334);
+                            return QuestReply.ProgressEvent(334).FinishingAtStart();
                         }
                         else
                         {

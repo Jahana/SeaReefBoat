@@ -61,11 +61,11 @@ namespace XI.QuestContent.Bastok
 
                     if (questProgress == 0 && q.Trade.Matches((Item.MottledQuadavEgg, 1)))
                     {
-                        return QuestReply.ProgressEvent(162);
+                        return QuestReply.ProgressEvent(162).FinishingAtStart();
                     }
                     else if (questProgress == 1 && q.Trade.Matches((Item.ParasiteSkin, 1)))
                     {
-                        return QuestReply.ProgressEvent(164);
+                        return QuestReply.ProgressEvent(164).FinishingAtStart();
                     }
                     return null;
                 })

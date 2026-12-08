@@ -47,7 +47,7 @@ namespace XI.QuestContent.Bastok
             b.State(QuestStatus.Accepted)
                 .Or(QuestStatus.Completed)
                 .Npc(Zone.BastokMines, Npc.BastokMines.Wahid).OnTrade(q =>
-                    q.Trade.Matches((Item.SirensTear, 1)) ? QuestReply.ProgressEvent(82) : null)
+                    q.Trade.Matches((Item.SirensTear, 1)) ? QuestReply.ProgressEvent(82).FinishingAtStart() : null)
                 .OnEventFinish(Zone.BastokMines, 82, q =>
                 {
                     // This is called even after the initial complete to handle quest var cleanup

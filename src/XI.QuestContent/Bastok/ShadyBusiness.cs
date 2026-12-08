@@ -26,7 +26,7 @@ namespace XI.QuestContent.Bastok
                     .OnTrigger(QuestReply.Event(90))
                     // not while available: accepted first (user ruling 2026-11-05)
                     .OnTrade(q => q.Quest.Status != QuestStatus.Available && q.Trade.Matches((Item.ChunkOfZincOre, 4))
-                        ? QuestReply.ProgressEvent(91)
+                        ? QuestReply.ProgressEvent(91).FinishingAtStart()
                         : null)
                 // completed, it is not accepted again
                 .OnEventFinish(Zone.PortBastok, 90, q =>

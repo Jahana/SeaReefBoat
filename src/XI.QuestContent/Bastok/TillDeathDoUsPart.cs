@@ -24,7 +24,7 @@ namespace XI.QuestContent.Bastok
 
             b.State(QuestStatus.Accepted)
                 .Npc(Zone.PortBastok, Npc.PortBastok.Romilda)
-                    .OnTrade(q => q.Trade.Matches((Item.CottonGloves, 1)) ? QuestReply.ProgressEvent(129) : null)
+                    .OnTrade(q => q.Trade.Matches((Item.CottonGloves, 1)) ? QuestReply.ProgressEvent(129).FinishingAtStart() : null)
                 .OnEventFinish(Zone.PortBastok, 129, q =>
                 {
                     if (q.Quest.Complete())

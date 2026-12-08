@@ -24,7 +24,7 @@ namespace XI.QuestContent.Bastok
             b.State(QuestStatus.Accepted)
                 .Or(QuestStatus.Completed, when: q => q.Player.FameLevel(FameArea.Bastok) == 1 && !q.Quest.MustZone)
                 .Npc(Zone.BastokMarkets, Npc.BastokMarkets.Michea)
-                    .OnTrade(q => q.Trade.Matches((Item.CopperIngot, 1)) ? QuestReply.ProgressEvent(216) : null)
+                    .OnTrade(q => q.Trade.Matches((Item.CopperIngot, 1)) ? QuestReply.ProgressEvent(216).FinishingAtStart() : null)
                     .OnTrigger(QuestReply.Event(215))
                 .OnEventFinish(Zone.BastokMarkets, 216, q =>
                 {

@@ -25,7 +25,7 @@ namespace XI.QuestContent.Bastok
             b.State(QuestStatus.Accepted)
                 .Or(QuestStatus.Completed)
                 .Npc(Zone.Metalworks, Npc.Metalworks.HungryWolf)
-                    .OnTrade(q => q.Trade.Matches((Item.GalkanSausage, 1)) ? QuestReply.ProgressEvent(429) : null)
+                    .OnTrade(q => q.Trade.Matches((Item.GalkanSausage, 1)) ? QuestReply.ProgressEvent(429).FinishingAtStart() : null)
                 .OnEventFinish(Zone.Metalworks, 429, q =>
                 {
                     if (q.Quest.Complete())

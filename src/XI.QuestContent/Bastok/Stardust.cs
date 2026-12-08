@@ -27,7 +27,7 @@ namespace XI.QuestContent.Bastok
 
             b.State(QuestStatus.Accepted)
                 .Npc(Zone.Metalworks, Npc.Metalworks.Baldric).OnTrade(q =>
-                    q.Trade.Matches((Item.PinchOfValkurmSunsand, 1)) ? QuestReply.ProgressEvent(555) : null)
+                    q.Trade.Matches((Item.PinchOfValkurmSunsand, 1)) ? QuestReply.ProgressEvent(555).FinishingAtStart() : null)
                 .OnEventFinish(Zone.Metalworks, 555, q =>
                 {
                     if (q.Quest.Complete())
@@ -42,7 +42,7 @@ namespace XI.QuestContent.Bastok
                 .Npc(Zone.Metalworks, Npc.Metalworks.Baldric)
                     .OnTrade(q =>
                         q.Quest.Step == 1 && q.Trade.Matches((Item.PinchOfValkurmSunsand, 1))
-                            ? QuestReply.ProgressEvent(555)
+                            ? QuestReply.ProgressEvent(555).FinishingAtStart()
                             : null)
                     .OnTrigger(q =>
                         q.Quest.Step == 0 && !q.Quest.MustZone ? QuestReply.ProgressEvent(554) : null)

@@ -45,7 +45,7 @@ namespace XI.QuestContent.Bastok
                     return null;
                 })
                 .Npc(Zone.Metalworks, Npc.Metalworks.Ayame).OnTrade(q =>
-                    q.Trade.Matches((Item.XalmoFeather, 1)) ? QuestReply.ProgressEvent(749) : null)
+                    q.Trade.Matches((Item.XalmoFeather, 1)) ? QuestReply.ProgressEvent(749).FinishingAtStart() : null)
                 .OnEventFinish(Zone.Metalworks, 749, q =>
                 {
                     if (q.Quest.Complete())

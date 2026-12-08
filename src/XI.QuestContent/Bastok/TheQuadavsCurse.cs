@@ -23,7 +23,7 @@ namespace XI.QuestContent.Bastok
 
             b.State(QuestStatus.Accepted)
                 .Npc(Zone.PortBastok, Npc.PortBastok.Corann)
-                    .OnTrade(q => q.Trade.Matches((Item.QuadavBackplate, 1)) ? QuestReply.ProgressEvent(81) : null)
+                    .OnTrade(q => q.Trade.Matches((Item.QuadavBackplate, 1)) ? QuestReply.ProgressEvent(81).FinishingAtStart() : null)
                 .OnEventFinish(Zone.PortBastok, 81, q =>
                 {
                     if (q.Quest.Complete())

@@ -26,7 +26,7 @@ namespace XI.QuestContent.Bastok
             b.State(QuestStatus.Accepted)
                 .Or(QuestStatus.Completed)
                 .Npc(Zone.Metalworks, Npc.Metalworks.MightyFist)
-                    .OnTrade(q => q.Trade.Matches((Item.ChunkOfDarksteelOre, 2)) ? QuestReply.ProgressEvent(566) : null)
+                    .OnTrade(q => q.Trade.Matches((Item.ChunkOfDarksteelOre, 2)) ? QuestReply.ProgressEvent(566).FinishingAtStart() : null)
                     // 561 the first time (reset on zoning), 560 after
                     .OnTrigger(q => !q.Quest.MustZone ? QuestReply.Event(561) : QuestReply.Event(560))
                 .OnEventFinish(Zone.Metalworks, 561, q => q.Quest.SetMustZone())

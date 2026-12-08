@@ -66,7 +66,7 @@ namespace XI.QuestContent.Bastok
                             }
                             else
                             {
-                                return QuestReply.ProgressEvent(289);
+                                return QuestReply.ProgressEvent(289).FinishingAtStart();
                             }
                         }
                         return null;

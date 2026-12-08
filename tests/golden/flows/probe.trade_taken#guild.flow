@@ -1,0 +1,13 @@
+# probe (RD1 M2 batch 3b): a Lua NPC's accepted trade shown taken before its event (player:takingTrade, ours). Port
+# Windurst's Thubu Parohren (scripts/globals/hobbies/crafting/guild_master.lua, Lua; every guild master shares it):
+# fishing 8 at Amateur, a Moat Carp traded: the rank raised to Recruit and 10010 (.., 1, 0), the carp shown taken
+# before it (retail: cs 10010, retailtap-20261129-184423 18:53:07); its finish completes the trade (CompleteTrade, no
+# item packet again). Fishing 7: nothing, the carp kept.
+char zone=PortWindurst pos=-182.23,-3.835,62.373 lvl=10
+item MoatCarp1 x2
+skill Fishing 70
+login
+trade Thubu_Parohren MoatCarp1 x1         # fishing 7: no test item: nothing, the carp kept
+skill Fishing 80                          # a GM: fishing 8
+trade Thubu_Parohren MoatCarp1 x1         # Recruit; 10010: the carp shown taken before the event
+finish                                    # tradeComplete: the carp taken (no packet again)

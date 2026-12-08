@@ -195,6 +195,7 @@ xi.crafting.guildMasterOnTrade = function(player, npc, trade)
             then
                 player:setCharVar(npcTable[npcName][6], 0)
                 giveNewRank(player, skillId, newRank)
+                player:takingTrade(eventId)
                 player:startEvent(eventId, 0, 0, 0, 0, newRank, 1)
             else
                 player:startEvent(eventId, 0, 0, 0, 0, newRank, 0)
@@ -205,7 +206,11 @@ xi.crafting.guildMasterOnTrade = function(player, npc, trade)
             newRank > xi.craftRank.AMATEUR and
             newRank < lastRank
         then
+            -- retail takes the test item before the event (RD1 M2: Thubu Parohren cs 10010,
+            -- retailtap-20261129-184423 18:53:07); the finish's tradeComplete (CompleteTrade) then takes it
+            -- (takingTrade, ours)
             giveNewRank(player, skillId, newRank)
+            player:takingTrade(eventId)
             player:startEvent(eventId, 0, 0, 0, 0, newRank, 0)
         end
     end

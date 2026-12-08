@@ -1,0 +1,11 @@
+# probe (RD1 M2 batch 3b): a Lua NPC's accepted trade shown taken before its event (player:takingTrade, ours). Batallia
+# Downs' Lyco Sparkles (Lua): the Lycopodium teleport (mask bit 1) known, a Carnation traded: 101, the flower shown
+# taken before it (retail: cs 101, retailtap-20261129-132023 13:27:09, retailtap-20261128-181057 19:04:28); its finish
+# confirms the trade (no item packet again). Without the bit: nothing.
+char zone=BatalliaDowns pos=-366.262,-16,326.967 lvl=10
+item Carnation x2
+login
+trade Lyco_Sparkles Carnation x1          # the bit unset: nothing, the flower kept
+charvar LycopodiumTeleport_Mask 2         # a GM: bit 1
+trade Lyco_Sparkles Carnation x1          # 101: the flower shown taken before the event
+finish                                    # confirmTrade: the flower taken (no packet again)

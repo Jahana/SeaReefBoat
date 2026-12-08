@@ -1,0 +1,14 @@
+# probe (RD1 M2 batch 3b): a Lua NPC's accepted trade shown taken before its event (player:takingTrade, ours). Windurst
+# Woods' Ephemeral Moogle (bone; scripts/globals/hobbies/crafting/ephemeral_moogle.lua, Lua): twelve fire crystals
+# traded: 897 (the crystals and clusters by element), the crystals shown taken before it (retail: cs 618 / 897 / 898 /
+# 916 / 1099 in five captures); its update confirms the trade (no item packet again) and stores them; the finish
+# nothing. Nothing storable traded: 899, nothing taken.
+char zone=WindurstWoods pos=-10.5,-5.25,-142.4 lvl=10
+item FireCrystal x12
+item BeastmensSeal
+login
+trade Ephemeral_Moogle_Bone BeastmensSeal x1   # nothing storable: 899, nothing taken
+finish
+trade Ephemeral_Moogle_Bone FireCrystal x12    # 897: the crystals shown taken before the event
+update 897 option=0                       # confirmTrade: the crystals taken (no packet again), 12 fire crystals stored
+finish                                    # nothing

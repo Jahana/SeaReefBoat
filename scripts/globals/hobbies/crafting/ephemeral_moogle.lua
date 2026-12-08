@@ -93,6 +93,13 @@ xi.crafting.ephemeralMoogleOnTrade = function(player, npc, trade)
     end
 
     if validTrade then
+        -- retail takes the crystals before the event (RD1 M2: cs 618 retailtap-20261115-073824 11:00:58, 897 / 898
+        -- retailtap-20261128-181057 / 20261115-160607, 916 retailtap-20261205-094434, 1099 retailtap-20261125-124956);
+        -- its onEventUpdate's confirmTrade then takes them (takingTrade, ours; not the Mog Garden's, which has no event)
+        if moogleEventTable[npc:getName()].trade ~= 0 then
+            player:takingTrade(moogleEventTable[npc:getName()].trade)
+        end
+
         player:startEvent(moogleEventTable[npc:getName()].trade, eventParams[1], eventParams[2], eventParams[3], eventParams[4], eventParams[5], eventParams[6], eventParams[7], eventParams[8])
     else
         player:startEvent(moogleEventTable[npc:getName()].fail)

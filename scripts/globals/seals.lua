@@ -44,12 +44,19 @@ function xi.seals.onTrade(player, npc, trade, eventParams)
             table.insert(confirmedSeals, { itemId, itemCount })
         end
 
+        -- retail takes the seals before the event (RD1 M2: Shami cs 321, retailtap-20261127-124256 14:33:34): every
+        -- seal confirmed first (tradeHas confirmed one of each), so the event shows them all taken; the confirmTrade
+        -- below then takes them (takingTrade, ours)
+        for _, sealData in ipairs(confirmedSeals) do
+            trade:confirmItem(sealData[1], sealData[2])
+        end
+
+        player:takingTrade(eventParams[1])
         player:startEvent(unpack(eventParams))
         for _, sealData in ipairs(confirmedSeals) do
             local itemId = sealData[1]
             local sealId = xi.seals.sealItems[itemId][1]
             local sealCount = sealData[2]
-            trade:confirmItem(itemId, sealCount)
             player:addSeals(sealCount, sealId)
         end
 

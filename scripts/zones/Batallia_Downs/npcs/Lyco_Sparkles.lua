@@ -13,6 +13,9 @@ entity.onTrade = function(player, npc, trade)
         local validFlowers = { 948, 949, 956, 957, 958, 959, 1120, 1410, 1411, 1413, 1725, 2554 }
         for i = 1, #validFlowers do
             if npcUtil.tradeHasExactly(trade, validFlowers[i]) then
+                -- retail takes the flower before the event (RD1 M2: retailtap-20261129-132023 13:27:09,
+                -- retailtap-20261128-181057 19:04:28); the finish's confirmTrade then takes it (takingTrade, ours)
+                player:takingTrade(101)
                 player:startEvent(101)
                 break
             end

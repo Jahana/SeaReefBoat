@@ -52,9 +52,12 @@ namespace XI.QuestContent.Windurst
             b.State(QuestStatus.Accepted)
                 .Npc(Zone.WindurstWoods, Npc.WindurstWoods.KopuroPopuro).Called()
                     .OnTrigger(QuestReply.Event(309, 0, Luminicloth, Item.RevivalTreeRoot, Item.WolfHide))
-                    // Kopuro-Popuro.lua onTrade (after The All-New C-2000's): the three among the items: the completion
+                    // Kopuro-Popuro.lua onTrade (after The All-New C-2000's): the three among the items: the completion.
+                    // Retail finishes 314 as it starts (RD1 M3, retailtap-20261207-175946 19:29:25: the items' 0x01E,
+                    // the armlets' 0x020 and the gil before the 0x034, the log pages right after it, the item and gil
+                    // 0x02A at the end)
                     .OnTrade(q => q.Trade.Has(Luminicloth, Item.WolfHide, Item.RevivalTreeRoot)
-                        ? QuestReply.Event(314, 0, Luminicloth, Item.RevivalTreeRoot, Item.WolfHide)
+                        ? QuestReply.Event(314, 0, Luminicloth, Item.RevivalTreeRoot, Item.WolfHide).FinishingAtStart()
                         : QuestReply.Event(309, 0, Luminicloth, Item.RevivalTreeRoot, Item.WolfHide))
                 // Kororo.lua onTrigger (after The All-New C-2000's)
                 .Npc(Zone.WindurstWoods, Npc.WindurstWoods.Kororo).Called()

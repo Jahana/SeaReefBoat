@@ -38,9 +38,11 @@ namespace XI.QuestContent.Windurst
             b.State(QuestStatus.Accepted)
                 .Npc(Zone.WindurstWoods, Npc.WindurstWoods.KopuroPopuro).Called()
                     .OnTrigger(QuestReply.Event(288, 0, Item.RabbitHide, Item.InsectWing, Item.TwoLeafMandragoraBud))
-                    // Kopuro-Popuro.lua onTrade (first): the three among the items: the completion; else the reminder
+                    // Kopuro-Popuro.lua onTrade (first): the three among the items: the completion; else the reminder.
+                    // Retail finishes 292 as it starts (RD1 M3, retailtap-20261207-175946 18:04:20: the items and the
+                    // gil's 0x01E before the 0x034, the log pages right after it)
                     .OnTrade(q => q.Trade.Has(Item.InsectWing, Item.RabbitHide, Item.TwoLeafMandragoraBud)
-                        ? QuestReply.Event(292, Pay(q))
+                        ? QuestReply.Event(292, Pay(q)).FinishingAtStart()
                         : QuestReply.Event(288, 0, Item.RabbitHide, Item.InsectWing, Item.TwoLeafMandragoraBud))
                 // Kororo.lua onTrigger (first)
                 .Npc(Zone.WindurstWoods, Npc.WindurstWoods.Kororo).Called().OnTrigger(QuestReply.Event(291))

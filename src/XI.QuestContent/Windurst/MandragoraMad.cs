@@ -49,7 +49,9 @@ namespace XI.QuestContent.Windurst
             b.State(QuestStatus.Accepted)
                 .Npc(Zone.WindurstWalls, Npc.WindurstWalls.YoranOran).Called().OnTrigger(QuestReply.Event(256));
 
-            // Yoran-Oran.lua onTrade: not available: exactly one turn-in item: its event; else 250
+            // Yoran-Oran.lua onTrade: not available: exactly one turn-in item: its event; else 250. Retail finishes the
+            // turn-in as it starts (RD1 M3, retailtap-20261207-175946 18:15:59-18:17:15, cs 251 x4, 254, 252: the item
+            // and the gil's 0x01E before the 0x034, the log pages right after it)
             b.AnyState(when: q => q.Quest.Status != QuestStatus.Available)
                 .Npc(Zone.WindurstWalls, Npc.WindurstWalls.YoranOran).Called()
                     .OnTrade(q =>
@@ -58,7 +60,7 @@ namespace XI.QuestContent.Windurst
                         {
                             if (q.Trade.HasExactly(t.Item))
                             {
-                                return QuestReply.Event(t.Csid, Pay(q, t.Gil));
+                                return QuestReply.Event(t.Csid, Pay(q, t.Gil)).FinishingAtStart();
                             }
                         }
 

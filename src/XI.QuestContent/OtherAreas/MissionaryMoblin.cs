@@ -44,7 +44,9 @@ namespace XI.QuestContent.OtherAreas
                 {
                     if (q.Trade.Has(Item.SoiledLetter))
                     {
-                        return QuestReply.ProgressCutscene(9);
+                        // retail finishes 9 as it starts (RD1 M3, retailtap-20261207-175946 18:46:58: the letter's
+                        // 0x01E before the 0x032, the log pages right after it, the gil 0x02A at the end)
+                        return QuestReply.ProgressCutscene(9).FinishingAtStart();
                     }
                     return null;
                 })

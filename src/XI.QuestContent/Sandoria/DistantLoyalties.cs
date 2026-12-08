@@ -61,7 +61,7 @@ namespace XI.QuestContent.Sandoria
                         if (q.Trade.HasExactly((Item.MythrilIngot, 1)) &&
                             q.Quest.Step == 1)
                         {
-                            return QuestReply.ProgressEvent(317);
+                            return QuestReply.ProgressEvent(317).FinishingAtStart();
                         }
                         return null;
                     })

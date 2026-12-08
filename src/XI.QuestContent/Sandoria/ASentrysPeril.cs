@@ -65,7 +65,7 @@ namespace XI.QuestContent.Sandoria
                         }
                         else
                         {
-                            return QuestReply.ProgressEvent(100);
+                            return QuestReply.ProgressEvent(100).FinishingAtStart();
                         }
                     }
                     else
@@ -108,7 +108,7 @@ namespace XI.QuestContent.Sandoria
                     {
                         if (q.Trade.HasExactly(Item.OintmentCase))
                         {
-                            return QuestReply.ProgressEvent(513);
+                            return QuestReply.ProgressEvent(513).FinishingAtStart();
                         }
                         else
                         {

@@ -43,7 +43,7 @@ namespace XI.QuestContent.Sandoria
                     // npcUtil.tradeHasExactly(trade, xi.item.TAVNAZIA_PASS)
                     if (q.Trade.HasExactly(Item.TavnaziaPass))
                     {
-                        return QuestReply.ProgressEvent(690);
+                        return QuestReply.ProgressEvent(690).FinishingAtStart();
                     }
                     return null;
                 })

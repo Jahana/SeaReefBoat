@@ -148,7 +148,7 @@ namespace XI.QuestContent.Sandoria
                         // npcUtil.tradeHasExactly(trade, xi.item.SQUARE_OF_VELVET_CLOTH)
                         if (q.Trade.HasExactly(Item.SquareOfVelvetCloth))
                         {
-                            return QuestReply.ProgressEvent(37);
+                            return QuestReply.ProgressEvent(37).FinishingAtStart();
                         }
                         return null;
                     })

@@ -78,7 +78,7 @@ namespace XI.QuestContent.Sandoria
                             // npcUtil.tradeHasExactly(trade, xi.item.WILLOW_FISHING_ROD)
                             q.Trade.HasExactly(Item.WillowFishingRod))
                         {
-                            return QuestReply.ProgressEvent(61);
+                            return QuestReply.ProgressEvent(61).FinishingAtStart();
                         }
                         return null;
                     })

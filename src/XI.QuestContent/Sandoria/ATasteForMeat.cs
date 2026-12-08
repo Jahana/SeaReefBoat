@@ -59,7 +59,7 @@ namespace XI.QuestContent.Sandoria
                             // npcUtil.tradeHasExactly(trade, { { xi.item.SLICE_OF_HARE_MEAT, 5 } })
                             q.Trade.HasExactly((Item.SliceOfHareMeat, 5)))
                         {
-                            return QuestReply.ProgressEvent(528);
+                            return QuestReply.ProgressEvent(528).FinishingAtStart();
                         }
                         else
                         {

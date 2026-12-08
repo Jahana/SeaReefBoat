@@ -35,7 +35,7 @@ namespace XI.QuestContent.Sandoria
                         // npcUtil.tradeHas(trade, { { xi.item.CHUNK_OF_LUFET_SALT, 3 } })
                         if (q.Trade.HasQty((Item.ChunkOfLufetSalt, 3)))
                         {
-                            return QuestReply.ProgressEvent(11);
+                            return QuestReply.ProgressEvent(11).FinishingAtStart();
                         }
                         return null;
                     })

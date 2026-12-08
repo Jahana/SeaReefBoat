@@ -37,7 +37,7 @@ namespace XI.QuestContent.Sandoria
                     // npcUtil.tradeHas(trade, { { xi.item.BAT_WING, 2 } })
                     if (q.Trade.HasQty((Item.BatWing, 2)))
                     {
-                        return QuestReply.ProgressEvent(18);
+                        return QuestReply.ProgressEvent(18).FinishingAtStart();
                     }
                     return null;
                 })

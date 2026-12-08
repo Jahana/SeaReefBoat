@@ -38,7 +38,7 @@ namespace XI.QuestContent.Sandoria
                     {
                         if (q.Trade.HasExactly(Item.LadybugWing))
                         {
-                            return QuestReply.ProgressEvent(891);
+                            return QuestReply.ProgressEvent(891).FinishingAtStart();
                         }
                         return null;
                     })

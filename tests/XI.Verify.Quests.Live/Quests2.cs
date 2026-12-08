@@ -236,8 +236,11 @@ internal static partial class Program
         string gil = Gil();
         TradeItems(nogelle, (salt, 3));
         Check("three salts: event 11", $"032:{nogelle}:11", Ev());
+        // its finish runs as the event starts (RD1 M3): completed, the salts gone and the gil paid before the event ends
+        Check("  as the event starts: completed, the salts gone, 600 gil", $"2/01/0/{int.Parse(gil) + 600}",
+              $"{QStat(LogSandoria, lufet)}/{Qty(salt)}/{Gil()}");
         EventEnd(nogelle, 11);
-        Check("event 11 finished: completed, the salts gone, 600 gil, the Bean Cuisine Salter title", $"2/01/0/{int.Parse(gil) + 600}/True/True",
+        Check("after event 11: still completed, the salts gone, 600 gil, the Bean Cuisine Salter title", $"2/01/0/{int.Parse(gil) + 600}/True/True",
               $"{QStat(LogSandoria, lufet)}/{Qty(salt)}/{Gil()}/{TitleNow("BEAN_CUISINE_SALTER")}");
         Talk(nogelle);
         Check("Nogelle after it: event 522 (replaceDefault)", $"032:{nogelle}:522", Ev());

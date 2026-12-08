@@ -67,11 +67,11 @@ namespace XI.QuestContent.Sandoria
 
                             if (droppedWaterskin == 0)
                             {
-                                return QuestReply.ProgressEvent(558); // I thank you adventurer (first ending)
+                                return QuestReply.ProgressEvent(558).FinishingAtStart(); // I thank you adventurer (first ending)
                             }
                             else if (droppedWaterskin == 1)
                             {
-                                return QuestReply.ProgressEvent(624); // Well you lost the waterskin (second ending)
+                                return QuestReply.ProgressEvent(624).FinishingAtStart(); // Well you lost the waterskin (second ending)
                             }
                         }
                         return null;

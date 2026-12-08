@@ -80,13 +80,13 @@ namespace XI.QuestContent.Sandoria
                                 {
                                     // remembers you and the girl from Tavnazia, asks to trade the dagger for the map
                                     return QuestReply.Event(10, 0, Item.MoblinHotrok, KeyItem.MapOfTheUleguerandRange,
-                                        0, 0, 1, 0);
+                                        0, 0, 1, 0).FinishingAtStart();
                                 }
                                 else
                                 {
                                     // remembers you and the girl from Tavnazia, asks for the dagger
                                     return QuestReply.Event(10, 0, Item.MoblinHotrok, KeyItem.MapOfTheUleguerandRange,
-                                        1, 0, 1, 0);
+                                        1, 0, 1, 0).FinishingAtStart();
                                 }
                             }
                             else
@@ -95,13 +95,13 @@ namespace XI.QuestContent.Sandoria
                                 {
                                     // doesn't recognize you, asks to trade the dagger for the map
                                     return QuestReply.Event(10, 0, Item.MoblinHotrok, KeyItem.MapOfTheUleguerandRange,
-                                        0, 1, 0, 0);
+                                        0, 1, 0, 0).FinishingAtStart();
                                 }
                                 else
                                 {
                                     // doesn't recognize you, asks for the dagger
                                     return QuestReply.Event(10, 0, Item.MoblinHotrok, KeyItem.MapOfTheUleguerandRange,
-                                        1, 0, 0, 0);
+                                        1, 0, 0, 0).FinishingAtStart();
                                 }
                             }
                         }

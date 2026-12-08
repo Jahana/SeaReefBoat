@@ -32,7 +32,7 @@ namespace XI.QuestContent.Sandoria
             b.State(QuestStatus.Accepted)
                 .Npc(Zone.ChateauDoraguille, Npc.ChateauDoraguille.Chalvatot)
                     // npcUtil.tradeHas(trade, xi.item.CHUNK_OF_DERFLAND_HUMUS)
-                    .OnTrade(q => q.Trade.Has(Item.ChunkOfDerflandHumus) ? QuestReply.ProgressEvent(83) : null)
+                    .OnTrade(q => q.Trade.Has(Item.ChunkOfDerflandHumus) ? QuestReply.ProgressEvent(83).FinishingAtStart() : null)
                     .OnTrigger(QuestReply.Event(82))
                 .OnEventFinish(Zone.ChateauDoraguille, 83, q =>
                 {

@@ -77,7 +77,7 @@ namespace XI.QuestContent.Sandoria
                     {
                         if (q.Trade.Has(Item.CopyOfTheCastleFloorPlans))
                         {
-                            return QuestReply.ProgressEvent(648).Option(1, Item.CopyOfTheCastleFloorPlans);
+                            return QuestReply.ProgressEvent(648).FinishingAtStart().Option(1, Item.CopyOfTheCastleFloorPlans);
                         }
                         return null;
                     })
@@ -106,7 +106,7 @@ namespace XI.QuestContent.Sandoria
                     {
                         if (q.Trade.Has(Item.CopyOfTheCastleFloorPlans))
                         {
-                            return QuestReply.ProgressEvent(648).Option(1, Item.CopyOfTheCastleFloorPlans);
+                            return QuestReply.ProgressEvent(648).FinishingAtStart().Option(1, Item.CopyOfTheCastleFloorPlans);
                         }
                         return null;
                     })

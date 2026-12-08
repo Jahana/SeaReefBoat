@@ -68,7 +68,7 @@ namespace XI.QuestContent.Sandoria
                         // npcUtil.tradeHasExactly(trade, { { xi.item.TIGER_HIDE, 3 } })
                         if (q.Trade.HasExactly((Item.TigerHide, 3)))
                         {
-                            return QuestReply.ProgressEvent(577);
+                            return QuestReply.ProgressEvent(577).FinishingAtStart();
                         }
                         return null;
                     })

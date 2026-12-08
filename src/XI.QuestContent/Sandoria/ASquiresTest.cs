@@ -58,7 +58,7 @@ namespace XI.QuestContent.Sandoria
                         // npcUtil.tradeHasExactly(trade, xi.item.REVIVAL_TREE_ROOT)
                         if (q.Trade.HasExactly(Item.RevivalTreeRoot))
                         {
-                            return QuestReply.ProgressEvent(617);
+                            return QuestReply.ProgressEvent(617).FinishingAtStart();
                         }
                         return null;
                     })

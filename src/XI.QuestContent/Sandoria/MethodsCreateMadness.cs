@@ -73,7 +73,7 @@ namespace XI.QuestContent.Sandoria
                             }
                             else
                             {
-                                return QuestReply.ProgressEvent(9);
+                                return QuestReply.ProgressEvent(9).FinishingAtStart();
                             }
                         }
                         return null;

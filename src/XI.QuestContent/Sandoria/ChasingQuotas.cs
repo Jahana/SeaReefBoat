@@ -140,7 +140,7 @@ namespace XI.QuestContent.Sandoria
                         if (q.Quest.Step == 0 &&
                             q.Trade.Matches((Item.GoldHairpin, 1)))
                         {
-                            return QuestReply.ProgressEvent(17);
+                            return QuestReply.ProgressEvent(17).FinishingAtStart();
                         }
                         return null;
                     })

@@ -71,11 +71,11 @@ namespace XI.QuestContent.Sandoria
                     {
                         if (q.Trade.HasExactly(Item.Marguerite))
                         {
-                            return QuestReply.ProgressEvent(605, 0, 231, 2);
+                            return QuestReply.ProgressEvent(605, 0, 231, 2).TakingTrade();
                         }
                         else if (IsTradeInTable(q.Trade, FlowerItems))
                         {
-                            return QuestReply.ProgressEvent(605, 0, 231, 1);
+                            return QuestReply.ProgressEvent(605, 0, 231, 1).TakingTrade();
                         }
                         else
                         {

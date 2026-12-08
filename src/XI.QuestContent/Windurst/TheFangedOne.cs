@@ -56,7 +56,7 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Trade.HasExactly(Item.BlackTigerFang))
                         {
-                            return QuestReply.Event(356);
+                            return QuestReply.Event(356).FinishingAtStart();
                         }
 
                         return null;

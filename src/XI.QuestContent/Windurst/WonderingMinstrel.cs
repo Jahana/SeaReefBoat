@@ -93,7 +93,7 @@ namespace XI.QuestContent.Windurst
                             q.Quest.Step == 2 &&
                             q.Trade.Matches((Item.PieceOfRosewoodLumber, 1)))
                         {
-                            return QuestReply.ProgressEvent(638); // Finishes the quest
+                            return QuestReply.ProgressEvent(638).FinishingAtStart(); // Finishes the quest
                         }
 
                         return null;

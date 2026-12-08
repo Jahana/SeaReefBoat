@@ -51,7 +51,7 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Trade.HasExactly((Item.StarmiteShell, 3)))
                         {
-                            return QuestReply.ProgressEvent(791);
+                            return QuestReply.ProgressEvent(791).FinishingAtStart();
                         }
 
                         return null;
@@ -77,7 +77,7 @@ namespace XI.QuestContent.Windurst
                         if (q.Quest.Step == 1 &&
                             q.Trade.HasExactly((Item.StarmiteShell, 3)))
                         {
-                            return QuestReply.ProgressEvent(791);
+                            return QuestReply.ProgressEvent(791).FinishingAtStart();
                         }
 
                         return null;

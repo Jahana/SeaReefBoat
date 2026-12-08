@@ -34,7 +34,7 @@ namespace XI.QuestContent.Windurst
                             !q.Player.NeedToZone &&
                             q.Trade.Has(Item.TwinstoneEarring))
                         {
-                            return QuestReply.Event(490);
+                            return QuestReply.Event(490).FinishingAtStart();
                         }
 
                         return null;

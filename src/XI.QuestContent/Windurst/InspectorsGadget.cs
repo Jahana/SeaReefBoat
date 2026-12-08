@@ -110,7 +110,7 @@ namespace XI.QuestContent.Windurst
                             q.Trade.HasExactly((Item.BallOfSarutaCotton, 4)) &&
                             !q.Player.HasKeyItem(KeyItem.FakeMoustache))
                         {
-                            return QuestReply.ProgressEvent(552);
+                            return QuestReply.ProgressEvent(552).FinishingAtStart();
                         }
 
                         return null;

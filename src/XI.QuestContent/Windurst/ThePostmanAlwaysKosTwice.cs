@@ -97,19 +97,19 @@ namespace XI.QuestContent.Windurst
 
                                 if (reward == 1)
                                 {
-                                    return QuestReply.Event(accepted ? 52 : 57, Pay(q, 50));
+                                    return QuestReply.Event(accepted ? 52 : 57, Pay(q, 50)).FinishingAtStart();
                                 }
                                 else if (reward == 2)
                                 {
-                                    return QuestReply.Event(accepted ? 53 : 58, Pay(q, 150), 2);
+                                    return QuestReply.Event(accepted ? 53 : 58, Pay(q, 150), 2).FinishingAtStart();
                                 }
                                 else if (reward == 3)
                                 {
-                                    return QuestReply.Event(accepted ? 54 : 59, Pay(q, 250), 3);
+                                    return QuestReply.Event(accepted ? 54 : 59, Pay(q, 250), 3).FinishingAtStart();
                                 }
                                 else if (reward == 4)
                                 {
-                                    return QuestReply.Event(accepted ? 55 : 60, Pay(q, 500), 4);
+                                    return QuestReply.Event(accepted ? 55 : 60, Pay(q, 500), 4).FinishingAtStart();
                                 }
                             }
                         }

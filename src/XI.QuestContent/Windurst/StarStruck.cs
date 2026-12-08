@@ -45,11 +45,11 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Trade.HasExactly(Item.TornEpistle))
                         {
-                            return QuestReply.ProgressEvent(199);
+                            return QuestReply.ProgressEvent(199).FinishingAtStart();
                         }
                         else if (q.Trade.HasExactly(Item.Meteorite))
                         {
-                            return QuestReply.ProgressEvent(211);
+                            return QuestReply.ProgressEvent(211).FinishingAtStart();
                         }
 
                         return null;

@@ -48,23 +48,23 @@ namespace XI.QuestContent.Windurst
 
                                 if (toBeeOrNotStatus == 10)
                                 {
-                                    return QuestReply.Event(69); // after honey 1
+                                    return QuestReply.Event(69).FinishingAtStart(); // after honey 1
                                 }
                                 else if (toBeeOrNotStatus == 1)
                                 {
-                                    return QuestReply.Event(70); // after honey 2
+                                    return QuestReply.Event(70).FinishingAtStart(); // after honey 2
                                 }
                                 else if (toBeeOrNotStatus == 2)
                                 {
-                                    return QuestReply.Event(73); // after honey 3
+                                    return QuestReply.Event(73).FinishingAtStart(); // after honey 3
                                 }
                                 else if (toBeeOrNotStatus == 3)
                                 {
-                                    return QuestReply.Event(74); // after honey 4
+                                    return QuestReply.Event(74).FinishingAtStart(); // after honey 4
                                 }
                                 else if (toBeeOrNotStatus == 4)
                                 {
-                                    return QuestReply.Event(75); // after honey 5: quest finish
+                                    return QuestReply.Event(75).FinishingAtStart(); // after honey 5: quest finish
                                 }
                             }
                         }

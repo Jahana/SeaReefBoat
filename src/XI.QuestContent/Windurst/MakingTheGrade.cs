@@ -123,7 +123,7 @@ namespace XI.QuestContent.Windurst
                         {
                             if (q.Quest.Step == 1)
                             {
-                                return QuestReply.ProgressEvent(285);
+                                return QuestReply.ProgressEvent(285).FinishingAtStart();
                             }
                             else
                             {

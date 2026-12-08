@@ -69,7 +69,7 @@ namespace XI.QuestContent.Windurst
                             q.Quest.Step == 1 &&
                             q.Trade.Matches((Item.PinchOfGlittersand, 1)))
                         {
-                            return QuestReply.ProgressEvent(5);
+                            return QuestReply.ProgressEvent(5).TakingTrade();
                         }
 
                         return null;

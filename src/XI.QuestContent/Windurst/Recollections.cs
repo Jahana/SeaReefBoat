@@ -37,7 +37,7 @@ namespace XI.QuestContent.Windurst
                             q.Trade.HasItemQty(Item.BagOfSeeds, 1) &&
                             q.Trade.ItemCount == 1)
                         {
-                            return QuestReply.Event(271, 0, 520);
+                            return QuestReply.Event(271, 0, 520).FinishingAtStart();
                         }
 
                         return null; // The Root of the Problem's arm next
@@ -91,7 +91,7 @@ namespace XI.QuestContent.Windurst
                         {
                             if (q.Trade.HasItemQty(Item.WhineCellarKey, 1) && q.Trade.ItemCount == 1)
                             {
-                                return QuestReply.Event(8, Item.WhineCellarKey);
+                                return QuestReply.Event(8, Item.WhineCellarKey).FinishingAtStart();
                             }
                         }
 

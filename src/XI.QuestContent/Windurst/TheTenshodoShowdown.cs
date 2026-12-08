@@ -66,7 +66,7 @@ namespace XI.QuestContent.Windurst
                         if (q.Trade.HasExactly(Item.BowlOfQuadavStew) &&
                             q.Quest.Step == 2)
                         {
-                            return QuestReply.ProgressEvent(10004, 0, KeyItem.TenshodoEnvelope, Item.BowlOfQuadavStew);
+                            return QuestReply.ProgressEvent(10004, 0, KeyItem.TenshodoEnvelope, Item.BowlOfQuadavStew).FinishingAtStart();
                         }
 
                         return null;

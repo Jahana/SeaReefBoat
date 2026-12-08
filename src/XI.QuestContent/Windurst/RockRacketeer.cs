@@ -117,7 +117,7 @@ namespace XI.QuestContent.Windurst
                         // item and held for any trade (fixed, user ruling 2026-11-04)
                         if (q.Trade.Has(Item.SharpStone))
                         {
-                            return QuestReply.ProgressEvent(102, 2100);
+                            return QuestReply.ProgressEvent(102, 2100).FinishingAtStart();
                         }
 
                         return null;

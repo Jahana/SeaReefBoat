@@ -69,7 +69,7 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Trade.HasExactly((Item.WildOnion, 4)))
                         {
-                            return QuestReply.ProgressEvent(398, 0, Item.WildOnion); // Trade in time. Quest goes on.
+                            return QuestReply.ProgressEvent(398, 0, Item.WildOnion).FinishingAtStart(); // Trade in time. Quest goes on.
                         }
 
                         return null;
@@ -136,7 +136,7 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Trade.HasExactly((Item.WildOnion, 4)))
                         {
-                            return QuestReply.ProgressEvent(390); // Quest Complete.
+                            return QuestReply.ProgressEvent(390).FinishingAtStart(); // Quest Complete.
                         }
 
                         return null;

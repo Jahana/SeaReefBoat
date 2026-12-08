@@ -37,7 +37,7 @@ namespace XI.QuestContent.Windurst
                             q.Trade.HasItemQty(Item.Glowstone, 1) &&
                             q.Trade.ItemCount == 1)
                         {
-                            return QuestReply.Event(269); // Finish Quest "The Three Magi"
+                            return QuestReply.Event(269).FinishingAtStart(); // Finish Quest "The Three Magi"
                         }
 
                         return null; // Recollections' arm next

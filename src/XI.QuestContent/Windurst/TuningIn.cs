@@ -55,7 +55,7 @@ namespace XI.QuestContent.Windurst
                         if (q.Trade.HasExactly(Item.MagickedSteelIngot, Item.PieceOfSpruceLumber, Item.ExtraFineFile) &&
                             q.Quest.Status == QuestStatus.Accepted)
                         {
-                            return QuestReply.Event(886);
+                            return QuestReply.Event(886).FinishingAtStart();
                         }
 
                         return null;

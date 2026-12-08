@@ -53,7 +53,7 @@ namespace XI.QuestContent.Windurst
                         // npcUtil.tradeHas(trade, { { xi.item.YAGUDO_BEAD_NECKLACE, 4 } }): at least four; confirms the four
                         if (q.Trade.HasQty((Item.YagudoBeadNecklace, 4)))
                         {
-                            return QuestReply.ProgressEvent(88, 200);
+                            return QuestReply.ProgressEvent(88, 200).FinishingAtStart();
                         }
 
                         return null;
@@ -85,7 +85,7 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Trade.HasQty((Item.YagudoBeadNecklace, 4)))
                         {
-                            return QuestReply.ProgressEvent(494, 200);
+                            return QuestReply.ProgressEvent(494, 200).FinishingAtStart();
                         }
 
                         return null;

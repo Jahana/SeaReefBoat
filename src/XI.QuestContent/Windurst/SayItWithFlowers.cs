@@ -115,16 +115,16 @@ namespace XI.QuestContent.Windurst
                         {
                             if (q.Player.CharVar("SIWFSword") == 1)
                             {
-                                return QuestReply.ProgressEvent(520); // Player has not received the sword already
+                                return QuestReply.ProgressEvent(520).FinishingAtStart(); // Player has not received the sword already
                             }
                             else
                             {
-                                return QuestReply.ProgressEvent(525, 400); // Player has received the sword already
+                                return QuestReply.ProgressEvent(525, 400).FinishingAtStart(); // Player has received the sword already
                             }
                         }
                         else if (TradeSetInList(q.Trade, Flowers))
                         {
-                            return QuestReply.ProgressEvent(522); // Player traded a flower that isn't the cactus.
+                            return QuestReply.ProgressEvent(522).FinishingAtStart(); // Player traded a flower that isn't the cactus.
                         }
 
                         return null;

@@ -187,7 +187,7 @@ namespace XI.QuestContent.Windurst
                             q.Trade.HasExactly(Item.Shoalweed) &&
                             !q.Player.HasKeyItem(KeyItem.InvisibleManSticker))
                         {
-                            return QuestReply.ProgressEvent(799, 0, 0, KeyItem.InvisibleManSticker);
+                            return QuestReply.ProgressEvent(799, 0, 0, KeyItem.InvisibleManSticker).FinishingAtStart();
                         }
 
                         return null;

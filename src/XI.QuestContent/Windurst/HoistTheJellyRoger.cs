@@ -38,7 +38,7 @@ namespace XI.QuestContent.Windurst
                             q.Trade.Gil == 0 &&
                             q.Trade.ItemCount == 1)
                         {
-                            return QuestReply.Event(10001);
+                            return QuestReply.Event(10001).FinishingAtStart();
                         }
 
                         return null;

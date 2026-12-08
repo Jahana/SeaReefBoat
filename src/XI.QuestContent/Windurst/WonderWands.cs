@@ -57,7 +57,7 @@ namespace XI.QuestContent.Windurst
                             q.Trade.ItemCount == 3)
                         {
                             // SecondRewardVar: set in 265's finish (fixed, user ruling 2026-11-04)
-                            return QuestReply.Event(265, 0, Item.OakStaff, Item.MythrilRod, Item.RoseWand);
+                            return QuestReply.Event(265, 0, Item.OakStaff, Item.MythrilRod, Item.RoseWand).FinishingAtStart();
                         }
 
                         return QuestReply.Event(260, 0, Item.OakStaff, Item.MythrilRod, Item.RoseWand);

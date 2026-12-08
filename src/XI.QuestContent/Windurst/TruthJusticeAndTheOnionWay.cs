@@ -47,7 +47,7 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Trade.HasExactly(Item.RarabTail))
                         {
-                            return QuestReply.ProgressEvent(378, 0, Item.RarabTail, Item.JusticeBadge);
+                            return QuestReply.ProgressEvent(378, 0, Item.RarabTail, Item.JusticeBadge).FinishingAtStart();
                         }
 
                         return null;

@@ -113,7 +113,7 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Trade.HasExactly((Item.Woozyshroom, 3)))
                         {
-                            return QuestReply.ProgressEvent(556);
+                            return QuestReply.ProgressEvent(556).FinishingAtStart();
                         }
 
                         return null;

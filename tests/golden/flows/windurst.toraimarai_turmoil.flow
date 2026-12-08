@@ -4,8 +4,9 @@
 # Rhinostery Certificate), the reminders 786 (Ohbiru), 790 (Leepe), 391 (Polikal), 392 (Yoran), the shells (a chip, two,
 # four, three and a chip: nil; exactly three: 791: completed, 4500 gil, fame +16, Certified Rhinostery Venturer, the
 # shells taken), the repeat 795 (option 0: nothing; three shells at Prog 0: nil; option 1: Prog 1), 786, the shells at
-# Prog 1 (a chip: nil; three: 791, but Prog reset to 0 by GM while it is open: nothing, the shells kept), 791 again
-# (Prog 0, the shells taken, fame +16, 4500 gil by giveCurrency).
+# Prog 1 (a chip: nil; three: 791: Prog 0, the shells taken, fame +16, 4500 gil by giveCurrency). Each 791 finish runs
+# as the event starts (RD1 M3), so a Prog reset by GM while 791 is open is gone from the flow; the repeat finish's
+# Prog guard still fails at the first completion (the completed section's 791 runs right after, at Prog 0).
 # Trades with no handler: Ohbiru while the guard fails and while it holds (section 1 has no onTrade).
 # Defaults: Ohbiru 344 (no script); Leepe-Hoppe 345, his script acts only for Tuning In / Out (never here); Polikal-Ramikal
 # 320 (no script); Yoran-Oran 245, his script offers Mandragora Mad (249) while it is available, on its turn of the
@@ -59,8 +60,8 @@ trade Ohbiru-Dohbiru BoneChip x1            # not the shells: nil
 trade Ohbiru-Dohbiru StarmiteShell x2       # two shells: not exact, nil
 trade Ohbiru-Dohbiru StarmiteShell x4       # four shells: not exact, nil
 trade Ohbiru-Dohbiru StarmiteShell x3 BoneChip x1  # three and a chip: not exact, nil
-trade Ohbiru-Dohbiru StarmiteShell x3       # exactly three: 791
-finish                                      # completed: 4500 gil, fame +16, the title; the shells taken
+trade Ohbiru-Dohbiru StarmiteShell x3       # exactly three: 791; its finish at the trade (RD1 M3): completed: 4500 gil, fame +16, the title; the shells taken
+finish                                      # only its messages and log pages here
 trigger Ohbiru-Dohbiru                      # completed, Prog 0: event 795 (4500, 0, Starmite Shell)
 finish option=0                             # nothing
 trade Ohbiru-Dohbiru StarmiteShell x3       # completed, Prog 0: nil
@@ -69,9 +70,5 @@ finish option=1                             # Prog 1
 trigger Ohbiru-Dohbiru                      # Prog 1: event 786
 finish
 trade Ohbiru-Dohbiru BoneChip x1            # Prog 1, not the shells: nil
-trade Ohbiru-Dohbiru StarmiteShell x3       # Prog 1: 791
-charvar Quest[2][80]Prog 0                  # GM: Prog 0 while 791 is open
-finish                                      # Prog 0: nothing, the shells kept
-charvar Quest[2][80]Prog 1
-trade Ohbiru-Dohbiru StarmiteShell x3       # Prog 1: 791
-finish                                      # Prog 0; the shells taken; fame +16; 4500 gil (giveCurrency)
+trade Ohbiru-Dohbiru StarmiteShell x3       # Prog 1: 791; its finish at the trade (RD1 M3): Prog 0; the shells taken; fame +16; 4500 gil (giveCurrency)
+finish                                      # only its messages here

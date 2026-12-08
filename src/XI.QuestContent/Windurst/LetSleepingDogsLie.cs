@@ -132,12 +132,12 @@ namespace XI.QuestContent.Windurst
                             if (q.Trade.Has(Item.BlazingPeppers))
                             {
                                 q.Quest.SetVar("Option", 1); // Traded Peppers
-                                return QuestReply.ProgressEvent(494, 0, 1);
+                                return QuestReply.ProgressEvent(494, 0, 1).FinishingAtStart();
                             }
                             else if (q.Trade.Has(Item.Remedy))
                             {
                                 q.Quest.SetVar("Option", 2); // Traded a Remedy
-                                return QuestReply.ProgressEvent(494);
+                                return QuestReply.ProgressEvent(494).FinishingAtStart();
                             }
                         }
 

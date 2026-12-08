@@ -133,7 +133,7 @@ namespace XI.QuestContent.Windurst
                     if (q.Trade.HasExactly(Item.Pickaxe) &&
                         q.Quest.Var("nanaaProg") == 1)
                     {
-                        return QuestReply.ProgressEvent(119, 0, Item.RoguesPoulaines, q.Player.Nation, Item.Pickaxe);
+                        return QuestReply.ProgressEvent(119, 0, Item.RoguesPoulaines, q.Player.Nation, Item.Pickaxe).FinishingAtStart();
                     }
 
                     return null;
@@ -151,7 +151,7 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Trade.HasExactly((Item.QuakeGrenade, 4)))
                         {
-                            return QuestReply.ProgressEvent(10031);
+                            return QuestReply.ProgressEvent(10031).FinishingAtStart();
                         }
 
                         return null;
@@ -186,7 +186,7 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Trade.HasExactly(Item.LumpOfChandelierCoal))
                         {
-                            return QuestReply.ProgressEvent(10005);
+                            return QuestReply.ProgressEvent(10005).FinishingAtStart();
                         }
 
                         return null;

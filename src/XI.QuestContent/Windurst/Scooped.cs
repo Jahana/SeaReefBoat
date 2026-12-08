@@ -29,7 +29,7 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Trade.HasExactly(Item.BronzeBox))
                         {
-                            return QuestReply.ProgressEvent(680);
+                            return QuestReply.ProgressEvent(680).FinishingAtStart();
                         }
 
                         return null;

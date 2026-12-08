@@ -80,11 +80,11 @@ namespace XI.QuestContent.Windurst
             int rand1 = q.Player.RandomInt(1, 999);
             int rand2 = q.Player.RandomInt(1, 999);
 
+            // either way the finish takes the item whatever the option (RD1 M2: shown taken before the event; the
+            // finish reads the option, so it still runs at the finish)
             if (rand1 > rand2)
             {
                 q.Text.Special(Text.DangrufWadi.YOU_PLACE_ITEM, 0, itemPlaced);
-                // the finish takes the item whatever the option (RD1 M2: shown taken before the event; the finish reads
-                // the option, so it still runs at the finish)
                 return QuestReply.ProgressEvent(winEventId, Item.RegalDie, 0, rand1, rand2).TakingTrade();
             }
             else

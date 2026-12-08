@@ -72,7 +72,7 @@ namespace XI.QuestContent.Windurst
                 {
                     if (q.Trade.Matches((Item.RhinosteryCanteen, 1)))
                     {
-                        return QuestReply.ProgressEvent(55);
+                        return QuestReply.ProgressEvent(55).FinishingAtStart();
                     }
 
                     return null;
@@ -83,7 +83,7 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Trade.Matches((Item.CanteenOfGiddeusWater, 1)))
                         {
-                            return QuestReply.ProgressEvent(355, 900);
+                            return QuestReply.ProgressEvent(355, 900).FinishingAtStart();
                         }
 
                         return null;
@@ -115,7 +115,7 @@ namespace XI.QuestContent.Windurst
                 {
                     if (q.Quest.Step == 1 && q.Trade.Matches((Item.RhinosteryCanteen, 1)))
                     {
-                        return QuestReply.ProgressEvent(55);
+                        return QuestReply.ProgressEvent(55).FinishingAtStart();
                     }
 
                     return null;
@@ -126,7 +126,7 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Trade.Matches((Item.CanteenOfGiddeusWater, 1)))
                         {
-                            return QuestReply.ProgressEvent(355, 900);
+                            return QuestReply.ProgressEvent(355, 900).FinishingAtStart();
                         }
 
                         return null;

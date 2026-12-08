@@ -54,7 +54,7 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Trade.HasExactly(Item.BirdFeather, Item.TwoLeafMandragoraBud))
                         {
-                            return QuestReply.ProgressEvent(440, 250, Item.BirdFeather, Item.TwoLeafMandragoraBud);
+                            return QuestReply.ProgressEvent(440, 250, Item.BirdFeather, Item.TwoLeafMandragoraBud).FinishingAtStart();
                         }
 
                         return null;

@@ -40,7 +40,7 @@ namespace XI.QuestContent.Windurst
             b.State(QuestStatus.Accepted).Or(QuestStatus.Completed)
                 .Npc(Zone.WindurstWoods, Npc.WindurstWoods.KopuroPopuro).Called()
                     .OnTrade(q => q.Trade.Has(Item.BeetleShell, Item.HecteyesEye)
-                        ? QuestReply.Event(657, 0, Item.BeetleShell, Item.HecteyesEye)
+                        ? QuestReply.Event(657, 0, Item.BeetleShell, Item.HecteyesEye).FinishingAtStart()
                         : QuestReply.Event(656, 0, Item.BeetleShell, Item.HecteyesEye));
 
             // completed

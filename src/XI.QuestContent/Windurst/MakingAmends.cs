@@ -41,7 +41,7 @@ namespace XI.QuestContent.Windurst
                         // npcUtil.tradeHas(trade, { { xi.item.BLOCK_OF_ANIMAL_GLUE, 1 } })
                         if (q.Trade.HasQty((Item.BlockOfAnimalGlue, 1)))
                         {
-                            return QuestReply.ProgressEvent(277, 1500); // "Obtained X gil." Text is baked into the CS, so gil needs to be given outside of the quest
+                            return QuestReply.ProgressEvent(277, 1500).FinishingAtStart(); // "Obtained X gil." Text is baked into the CS, so gil needs to be given outside of the quest
                         }
 
                         return null;

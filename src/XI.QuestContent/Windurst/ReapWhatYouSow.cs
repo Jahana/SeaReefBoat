@@ -64,11 +64,11 @@ namespace XI.QuestContent.Windurst
                         {
                             if (q.Trade.HasItemQty(Item.SobbingFungus, 1))
                             {
-                                return QuestReply.Event(475, 500, Item.StationerySet); // the fungus
+                                return QuestReply.Event(475, 500, Item.StationerySet).FinishingAtStart(); // the fungus
                             }
                             else if (q.Trade.HasItemQty(Item.Deathball, 1))
                             {
-                                return QuestReply.Event(477, 700); // the Deathball
+                                return QuestReply.Event(477, 700).FinishingAtStart(); // the Deathball
                             }
                         }
 

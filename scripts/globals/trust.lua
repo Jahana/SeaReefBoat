@@ -269,11 +269,15 @@ xi.trust.onTradeCipher = function(player, trade, csid, rovCs, arkAngelCs)
         local rovBlock = false
         local arkAngelCipher = itemId >= 10188 and itemId <= 10192
 
+        -- retail learns the trust as the cutscene starts, its message at the end (RD1 M3: Gondebaud cs 3503,
+        -- retailtap-20261125-082153 x15, retailtap-20261115-073824 x2): the NPC's onEventFinish for these runs then (finishingAtStart, ours)
         if rovBlock then
             player:startEvent(rovCs)
         elseif arkAngelCipher then
+            player:finishingAtStart(arkAngelCs)
             player:startEvent(arkAngelCs, 0, 0, 0, itemId)
         else
+            player:finishingAtStart(csid)
             player:startEvent(csid, 0, 0, flags, itemId)
         end
     end

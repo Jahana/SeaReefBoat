@@ -302,6 +302,12 @@ internal static class Program
         Check("getCursorTarget: nothing targeted", "nil", Lua("report(tostring(player:getCursorTarget()))"));
         Send(0x015, 32, b => BitConverter.GetBytes(door.TargId).CopyTo(b, C2sPos.OffFacetarget));
         Check("getCursorTarget: the NPC faced", $"{door.Id}", Lua("report(player:getCursorTarget():getID())"));
+
+        // takingTrade / finishingAtStart (ours, RD1 M2 / M3): only inside an onTrade, where a golden flow covers them (the
+        // trust ciphers); outside one, an error
+        Check("takingTrade / finishingAtStart outside an onTrade: an error", "True/True",
+              $"{Lua("report(tostring(select(2, pcall(function() player:takingTrade(10) end))))").Contains("takingTrade: only in an onTrade")}/" +
+              $"{Lua("report(tostring(select(2, pcall(function() player:finishingAtStart(10, 1) end))))").Contains("finishingAtStart: only in an onTrade")}");
         Check("getGender: a Hume female", "0", Lua("report(player:getGender())"));
         Check("hasVisitedZone: here, not West Ronfaure", "true/false",
             Lua($"report(tostring(player:hasVisitedZone({SouthernSandoria}))) report(tostring(player:hasVisitedZone(100)))").Replace(",", "/"));

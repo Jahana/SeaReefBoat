@@ -1199,6 +1199,21 @@ end
 function CBaseEntity:tradeComplete()
 end
 
+---Ours, not the C++'s: in an onTrade, before its startEvent, the event that takes the trade (its slots shown taken
+---before the event)
+---@param csid integer
+---@return nil
+function CBaseEntity:takingTrade(csid)
+end
+
+---Ours, not the C++'s: in an onTrade, before its startEvent, the event whose onEventFinish runs (with the option)
+---as it starts, its messages held to the event's end
+---@param csid integer
+---@param option integer?
+---@return nil
+function CBaseEntity:finishingAtStart(csid, option)
+end
+
 ---@return CTradeContainer?
 function CBaseEntity:getTrade()
 end

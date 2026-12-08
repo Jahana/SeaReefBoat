@@ -438,6 +438,21 @@ namespace XI.Zone
             foreach (var key in mutedItemPackets_.Keys.Where(k => k.Item1 == c).ToList()) mutedItemPackets_.Remove(key);
         }
 
+        // takingTrade / finishingAtStart: only inside an onTrade (else an error: nothing would read the mark), a csid of
+        // 0-65535 and an option of 0 or more; a later mark in the same trade replaces an earlier one (as the C# replies')
+        private int MarkTradeEvent(LuaState l, string name, bool early)
+        {
+            if (Pc(l, name) is not CharData c) return 0;
+            if (!c.InOnTrade) throw new LuaException($"{name}: only in an onTrade");
+            if (!l.IsNumber(2) || l.ToIntegral(2) is < 0 or > ushort.MaxValue) throw new LuaException($"{name}: a csid");
+            if (early && !l.IsNil(3) && !l.IsNumber(3)) throw new LuaException($"{name}: an option of 0 or more");
+            long option = early && l.IsNumber(3) ? l.ToIntegral(3) : 0;
+            if (option is < 0 or > int.MaxValue) throw new LuaException($"{name}: an option of 0 or more");
+            c.TradeTakenByEvent = (int)l.ToIntegral(2);
+            c.TradeFinishOption = early ? (int)option : -1;
+            return 0;
+        }
+
         private LuaTrade TradeView(CharData c)
         {
             if (!tradeViews_.TryGetValue(c, out var view)) tradeViews_[c] = view = new LuaTrade { Owner = c };
@@ -449,6 +464,12 @@ namespace XI.Zone
             // CLuaBaseEntity
             m["confirmTrade"] = l => Ret(l, Pc(l, "confirmTrade") is CharData c && FinishNpcTrade(c, "confirmTrade", true));
             m["tradeComplete"] = l => Ret(l, Pc(l, "tradeComplete") is CharData c && FinishNpcTrade(c, "tradeComplete", false));
+            // ours, no C++ binding (RD1 M2 / M3): a Lua NPC's onTrade names, before its startEvent, the event that takes the
+            // trade, as a C# quest's reply does with QuestReply.TakingTrade / FinishingAtStart: takingTrade(csid) shows its
+            // slots taken before the event; finishingAtStart(csid[, option]) runs its onEventFinish with the option (0) before
+            // the event packet, its messages held to the event's end (retail: the work at the trade, the message at the end)
+            m["takingTrade"] = l => MarkTradeEvent(l, "takingTrade", early: false);
+            m["finishingAtStart"] = l => MarkTradeEvent(l, "finishingAtStart", early: true);
             m["getTrade"] = l =>
             {
                 l.PushObject(Pc(l, "getTrade") is CharData c ? TradeView(c) : null, TradeContainerType);

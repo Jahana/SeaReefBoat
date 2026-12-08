@@ -691,14 +691,19 @@ namespace XI.Zone
             // retail: an accepted trade's finish does its work before the event it starts (RD1 M3; FinishingAtStart),
             // else its items go before it (RD1 M2; the reply's TakingTrade)
             bool early = c.InOnTrade && c.TradeTakenByEvent == e.EventId && c.TradeFinishOption >= 0;
-            if (early) FinishEventAtStart(s, c, e);
-            else if (c.InOnTrade && c.TradeTakenByEvent == e.EventId) PreviewNpcTrade(c);
+            var afterEvent = early ? FinishEventAtStart(s, c, e) : null;
+            if (!early && c.InOnTrade && c.TradeTakenByEvent == e.EventId) PreviewNpcTrade(c);
             if (e.Strings.Count == 0)
                 s.PacketList.AddLast(e.Params.Count > 0 || e.TextTable != -1 ? EventPackets.EventNum(c, e) : EventPackets.Event(c, e));
             else
                 s.PacketList.AddLast(EventPackets.EventStr(c, e));
-            // the early finish's key items and log pages while the event plays (retail; again after the release, M1)
-            if (early) PushProgressPages(c, c.DeferredLog);
+            // the early finish's spell lists, key items and log pages while the event plays (retail; the pages again
+            // after the release, M1)
+            if (early)
+            {
+                foreach (var p in afterEvent) s.PacketList.AddLast(p);
+                PushProgressPages(c, c.DeferredLog);
+            }
             SetAnimation(s, c, AnimationEvent, always: true);
         }
 
@@ -706,8 +711,10 @@ namespace XI.Zone
         // goes before the event packet, as retail's (retailtap-20261115-160607 16:17:09 The Amazin' Scorpio cs 484: the
         // gil and the stinger's 0x01E, then the 0x034, then the log pages); the 0x02A / 0x036 messages it sends are held
         // to its end (16:17:46: the GIL_OBTAINED 0x02A after the 0x05B, before the 0x052). A char dropped mid-cutscene
-        // keeps it all, which is the point of the ruling (2026-12-07)
-        private void FinishEventAtStart(MapSession s, CharData c, EventInfo e)
+        // keeps it all, which is the point of the ruling (2026-12-07). The 0x0AA spell lists it sends go just after the
+        // event packet (returned: retailtap-20261125-082153 08:48:25, a trust cipher at Gondebaud: the 0x034, then the
+        // 0x0AA, the YOU_LEARNED_TRUST 0x02A at the end)
+        private List<BasicPacket> FinishEventAtStart(MapSession s, CharData c, EventInfo e)
         {
             int option = c.TradeFinishOption;
             c.TradeFinishOption = -1; // once
@@ -716,17 +723,19 @@ namespace XI.Zone
             e.FinishedEarly = true;
             // OnEventFinish lets the NPC walk again: it waits for the event's end
             if (e.TargetEntity != null) LocalVars(e.TargetEntity)["pauseNPCPathing"] = 1;
+            var afterEvent = new List<BasicPacket>();
             for (var node = before == null ? s.PacketList.First : before.Next; node != null;)
             {
                 var next = node.Next;
                 ushort op = node.Value.GetOpcode();
-                if (op == 0x02A || op == 0x036)
+                if (op == 0x02A || op == 0x036 || op == 0x0AA)
                 {
-                    e.HeldMessages.Add(node.Value);
+                    (op == 0x0AA ? afterEvent : e.HeldMessages).Add(node.Value);
                     s.PacketList.Remove(node);
                 }
                 node = next;
             }
+            return afterEvent;
         }
 
         // the end (0x05B) of an event whose finish ran at its start: the held messages, nothing run again

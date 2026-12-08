@@ -29,8 +29,9 @@ internal static partial class Program
               string.Join(",", W15Handlers(pickle, QuestHandlerKind.OnTrigger).Select(h =>
                   $"{h.Entity}:{W15Reply(h, QuestStatus.Available, 1).Reply}/{W15Reply(h, QuestStatus.Available, 2).Reply}")));
 
-        // Chamama's trade, one Smooth Stone: accepted, then completed, with each draw of math.randomInt(1, 4); 657 and 658
-        // are started by the handler (player:startEvent, then player:tradeComplete), which answers nil
+        // Chamama's trade, one Smooth Stone: accepted, then completed, with each draw of math.randomInt(1, 4); for 657 and
+        // 658 the handler takes the stone, then answers the event (the Lua's startEvent, then tradeComplete; retail takes
+        // it before the event, RD1 M2)
         var trade = W15Handlers(pickle, QuestHandlerKind.OnTrade).Single();
         string Trades(QuestStatus status) => string.Join(",", Enumerable.Range(1, 4).Select(roll =>
         {
@@ -38,8 +39,8 @@ internal static partial class Program
             return reply + (calls.Length > 0 ? "[" + calls + "]" : "");
         }));
         Check("windurst g15:Chamama's trade, one stone: accepted, then completed, draws 1-4",
-              "Event(659),Event(659),null[Player.StartEvent(657);Trade.Complete()],null[Player.StartEvent(658);Trade.Complete()]" +
-              "|Event(662,200),Event(662,200),null[Player.StartEvent(657);Trade.Complete()],null[Player.StartEvent(658);Trade.Complete()]",
+              "Event(659),Event(659),Event(657)[Trade.Complete()],Event(658)[Trade.Complete()]" +
+              "|Event(662,200),Event(662,200),Event(657)[Trade.Complete()],Event(658)[Trade.Complete()]",
               Trades(QuestStatus.Accepted) + "|" + Trades(QuestStatus.Completed));
 
         // a stone and gil: trade:getGil() > 0, nothing. In game a gil slot counts in trade:getItemCount()

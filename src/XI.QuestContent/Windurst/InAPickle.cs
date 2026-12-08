@@ -7,9 +7,11 @@
 // not 1: randomInt(1, 2): 1: 661 (the repeat), else 651. Else 651. 654 with option 1: begun; 661 with option 1: var 1.
 // Trade, accepted or completed, one Smooth Stone (hasItemQty) and nothing else (getItemCount 1, no gil):
 // randomInt(1, 4): 1-2: accepted: 659 / completed: 662 (200); 3: 657 (too light), 4: 658 (too small), each started by
-// the handler and the stone taken at once (startEvent, then tradeComplete). 659's finish: the stone taken, completed
-// (player:completeQuest), needToZone, the Bone Hairpin (addItem) and ITEM_OBTAINED, 200 gil (npcUtil.giveCurrency),
-// Windurst fame 10. 662's: the stone taken, needToZone, GIL_RATE x 200 gil (addGil, no message), fame 10, var 0.
+// the handler and the stone taken at once (startEvent, then tradeComplete; ours takes it first, retail's order:
+// RD1 M2).
+// 659's finish: the stone taken, completed (player:completeQuest), needToZone, the Bone Hairpin (addItem) and
+// ITEM_OBTAINED, 200 gil (npcUtil.giveCurrency), Windurst fame 10. 662's: the stone taken, needToZone, GIL_RATE x 200
+// gil (addGil, no message), fame 10, var 0. 659 and 662 run as they start (RD1 M3).
 // Inspector's Gadget and The Promise (C#, Windurst group 7) answer her from their own containers first; their Event
 // lines alternate with her script. Chamama has no DefaultActions entry.
 // Kept as the Lua has it: the trade reads the status only (a completed char without the repeat var 1 still gets 662 and
@@ -43,21 +45,24 @@ namespace XI.QuestContent.Windurst
 
                         int rand = q.Player.RandomInt(1, 4);
 
+                        // the turn-ins finish as they start (RD1 M3, the user's ruling of 2026-12-07; no capture of them)
                         if (rand <= 2)
                         {
                             if (q.Quest.Status == QuestStatus.Accepted)
                             {
-                                return QuestReply.Event(659); // Quest Turn In (1st Time)
+                                return QuestReply.Event(659).FinishingAtStart(); // Quest Turn In (1st Time)
                             }
 
-                            return QuestReply.Event(662, 200); // Repeatable Quest Turn In
+                            return QuestReply.Event(662, 200).FinishingAtStart(); // Repeatable Quest Turn In
                         }
 
-                        // player:startEvent, then player:tradeComplete: the stone is taken at the trade
-                        q.Player.StartEvent(rand == 3 ? 657 : 658); // Too Light / Too Small
+                        // player:startEvent, then player:tradeComplete: the stone taken at the trade. Retail takes
+                        // it before the event (RD1 M2: cs 657 retailtap-20261113-192151 19:24:55, cs 658
+                        // retailtap-20261115-160607 16:23:17, the 0x01E before the 0x032), so ours takes it first,
+                        // then starts the event by the reply
                         q.Trade.Complete();
 
-                        return null;
+                        return QuestReply.Event(rand == 3 ? 657 : 658); // Too Light / Too Small
                     });
 
             // Chamama.lua onTrigger: available, no needToZone: Quest Begin / Standard Conversation

@@ -68,7 +68,7 @@ namespace XI.QuestContent.Bastok
                 }
                 else
                 {
-                    return QuestReply.ProgressEvent(csid);
+                    return QuestReply.ProgressEvent(csid).FinishingAtStart();
                 }
             }
             return null;

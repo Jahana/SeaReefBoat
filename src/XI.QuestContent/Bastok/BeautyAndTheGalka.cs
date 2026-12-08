@@ -50,7 +50,7 @@ namespace XI.QuestContent.Bastok
                 .Npc(Zone.PortBastok, Npc.PortBastok.Talib)
                     .OnTrigger(q => QuestReply.Event(4))
                     .OnTrade(q => !q.Player.HasKeyItem(KeyItem.PalboroughMinesLogs) && q.Trade.Matches((Item.ChunkOfZincOre, 1))
-                        ? QuestReply.ProgressEvent(3)
+                        ? QuestReply.ProgressEvent(3).FinishingAtStart()
                         : null)
                 .OnEventFinish(Zone.PortBastok, 3, q =>
                 {

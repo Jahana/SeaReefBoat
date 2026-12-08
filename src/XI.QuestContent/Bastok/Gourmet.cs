@@ -58,11 +58,11 @@ namespace XI.QuestContent.Bastok
 
                                     if (timeOffset >= itemData.TimeMin && timeOffset < itemData.TimeMax)
                                     {
-                                        return QuestReply.ProgressEvent(itemData.EventId, itemData.Item);
+                                        return QuestReply.ProgressEvent(itemData.EventId, itemData.Item).FinishingAtStart();
                                     }
                                     else
                                     {
-                                        return QuestReply.ProgressEvent(203, itemData.Item);
+                                        return QuestReply.ProgressEvent(203, itemData.Item).FinishingAtStart();
                                     }
                                 }
                             }

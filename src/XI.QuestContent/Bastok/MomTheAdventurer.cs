@@ -80,7 +80,7 @@ namespace XI.QuestContent.Bastok
                 {
                     if (q.Trade.Matches((Item.CopperRing, 1)) && !q.Player.HasKeyItem(KeyItem.LetterFromRohLatteh))
                     {
-                        return QuestReply.ProgressEvent(95);
+                        return QuestReply.ProgressEvent(95).FinishingAtStart();
                     }
                     return null;
                 })
@@ -129,7 +129,7 @@ namespace XI.QuestContent.Bastok
                         !q.Player.HasKeyItem(KeyItem.LetterFromRohLatteh) &&
                         q.Trade.Matches((Item.CopperRing, 1)))
                     {
-                        return QuestReply.ProgressEvent(95);
+                        return QuestReply.ProgressEvent(95).FinishingAtStart();
                     }
                     return null;
                 })

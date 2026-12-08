@@ -24,7 +24,7 @@ namespace XI.QuestContent.Bastok
             b.State(QuestStatus.Accepted)
                 .Npc(Zone.PortBastok, Npc.PortBastok.Dehlner).OnTrigger(QuestReply.Event(111))
                 .Npc(Zone.PortBastok, Npc.PortBastok.Gudav)
-                    .OnTrade(q => q.Trade.Matches((Item.DogCollar, 1)) ? QuestReply.ProgressEvent(112) : null)
+                    .OnTrade(q => q.Trade.Matches((Item.DogCollar, 1)) ? QuestReply.ProgressEvent(112).FinishingAtStart() : null)
                 // the Map of the Gusgen Mines, or 2000 exp when it is held already
                 .OnEventFinish(Zone.PortBastok, 112, q =>
                 {

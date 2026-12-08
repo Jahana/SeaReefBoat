@@ -24,7 +24,7 @@ namespace XI.QuestContent.Bastok
             b.State(QuestStatus.Accepted)
                 .Or(QuestStatus.Completed)
                 .Npc(Zone.PortBastok, Npc.PortBastok.Yazan)
-                    .OnTrade(q => q.Trade.Matches((Item.SandBatFang, 1)) ? QuestReply.ProgressEvent(193) : null)
+                    .OnTrade(q => q.Trade.Matches((Item.SandBatFang, 1)) ? QuestReply.ProgressEvent(193).FinishingAtStart() : null)
                     // 192 while accepted, 194 once per zone-in after
                     .OnTrigger(q => q.Quest.Status == QuestStatus.Accepted
                         ? QuestReply.Event(192)

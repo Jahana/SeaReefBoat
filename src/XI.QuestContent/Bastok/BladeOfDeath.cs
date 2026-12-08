@@ -47,7 +47,7 @@ namespace XI.QuestContent.Bastok
                 .OnEventFinish(Zone.ZeruhnMines, 131, q => q.Player.GiveItem(Item.Chaosbringer))
                 .Npc(Zone.GusgenMines, Npc.GusgenMines.qm2).OnTrade(q =>
                     q.Player.CharVar("ChaosbringerKills") >= 200 && q.Trade.Matches((Item.Chaosbringer, 1))
-                        ? QuestReply.ProgressEvent(10)
+                        ? QuestReply.ProgressEvent(10).FinishingAtStart()
                         : null)
                 .OnEventFinish(Zone.GusgenMines, 10, q =>
                 {

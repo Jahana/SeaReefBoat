@@ -69,11 +69,11 @@ namespace XI.QuestContent.Bastok
                     {
                         if (q.Trade.Matches((Item.Amaryllis, 1)))
                         {
-                            return QuestReply.ProgressEvent(160, 0, 236, 2);
+                            return QuestReply.ProgressEvent(160, 0, 236, 2).TakingTrade();
                         }
                         else if (IsTradeInTable(q.Trade, FlowerItems))
                         {
-                            return QuestReply.ProgressEvent(160, 0, 236, 1);
+                            return QuestReply.ProgressEvent(160, 0, 236, 1).TakingTrade();
                         }
                         else
                         {

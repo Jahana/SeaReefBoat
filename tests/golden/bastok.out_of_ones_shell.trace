@@ -258,24 +258,23 @@ step finish-if-event
 packets
 step trade Ronan ShellBug x3
 packets
+  01E @ab58fc71f4858eef
+  01D @f8579df92de4b1ca
   032 @ca7cb4b6f2382fd7
   0DF @c9a9c76cd64a8249
   037 @676c09eb86d9e153
-ret onTrade=number:0
-step finish
-packets
-  01E @ab58fc71f4858eef
-  01D @f8579df92de4b1ca
-  0DF @c9a9c76cd64a8249
-  037 @7b1b7bd2a760339c
-  052 @3c1f8adddcc5ad8a
 char_inventory - location=0|slot=1|itemId=17397|quantity=7|bazaar=0|signature=|extra=null
 char_inventory + location=0|slot=1|itemId=17397|quantity=4|bazaar=0|signature=|extra=null
 char_quest_state - quest_key=bastok.out_of_ones_shell|area=1|quest_id=5|status=1|step=0|progress=null|repeat_by=0
 char_quest_state + quest_key=bastok.out_of_ones_shell|area=1|quest_id=5|status=1|step=1|progress={"mustZone":236}|repeat_by=0
 char_vars + varname=Quest[1][5]Prog|value=1|expiry=0
 char_vars + varname=Quest[1][5]mustZone|value=236|expiry=0
-ret onEventFinish=nil:nil
+ret onEventFinish=nil:nil,onTrade=number:0
+step finish
+packets
+  0DF @c9a9c76cd64a8249
+  037 @7b1b7bd2a760339c
+  052 @3c1f8adddcc5ad8a
 step trade Ronan ShellBug x3
 packets
 ret onTrade=nil:nil

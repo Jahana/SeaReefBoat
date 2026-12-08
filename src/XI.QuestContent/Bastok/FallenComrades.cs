@@ -29,8 +29,8 @@ namespace XI.QuestContent.Bastok
                     if (q.Trade.Matches((Item.SilverNameTag, 1)))
                     {
                         return q.Player.HasCompletedQuest(QuestLog.Bastok, "FALLEN_COMRADES")
-                            ? QuestReply.ProgressEvent(92)
-                            : QuestReply.ProgressEvent(91);
+                            ? QuestReply.ProgressEvent(92).FinishingAtStart()
+                            : QuestReply.ProgressEvent(91).FinishingAtStart();
                     }
                     return null;
                 })

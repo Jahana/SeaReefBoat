@@ -36,7 +36,7 @@ namespace XI.QuestContent.Bastok
                     {
                         if (q.Quest.Step == 3 && q.Trade.Matches((Item.StripOfMeatJerky, 1)))
                         {
-                            return QuestReply.ProgressEvent(113);
+                            return QuestReply.ProgressEvent(113).FinishingAtStart();
                         }
                         return null;
                     })

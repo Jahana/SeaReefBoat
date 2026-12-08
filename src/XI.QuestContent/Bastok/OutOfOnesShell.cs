@@ -36,7 +36,7 @@ namespace XI.QuestContent.Bastok
             b.State(QuestStatus.Accepted)
                 .Npc(Zone.PortBastok, Npc.PortBastok.Ronan)
                     .OnTrade(q =>
-                        q.Quest.Step == 0 && q.Trade.Matches((Item.ShellBug, 3)) ? QuestReply.ProgressEvent(84) : null)
+                        q.Quest.Step == 0 && q.Trade.Matches((Item.ShellBug, 3)) ? QuestReply.ProgressEvent(84).FinishingAtStart() : null)
                     .OnTrigger(q =>
                     {
                         if (q.Quest.Step == 1)

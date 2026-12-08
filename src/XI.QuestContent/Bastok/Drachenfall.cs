@@ -33,7 +33,7 @@ namespace XI.QuestContent.Bastok
 
             b.State(QuestStatus.Accepted)
                 .Npc(Zone.BastokMines, Npc.BastokMines.BlackMud)
-                    .OnTrade(q => q.Trade.Matches((Item.CanteenOfDrachenfallWater, 1)) ? QuestReply.ProgressEvent(103) : null)
+                    .OnTrade(q => q.Trade.Matches((Item.CanteenOfDrachenfallWater, 1)) ? QuestReply.ProgressEvent(103).FinishingAtStart() : null)
                     .OnTrigger(q =>
                         !q.Player.FindItem(Item.BrassCanteen) && !q.Player.FindItem(Item.CanteenOfDrachenfallWater)
                             ? QuestReply.ProgressEvent(102)

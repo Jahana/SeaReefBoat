@@ -118,7 +118,7 @@ namespace XI.QuestContent.Bastok
                     // a deliberate difference from upstream Lua (see the header): no option kept, no answer, no error
                     .OnTrade(q => OptionToItems.TryGetValue(q.Quest.Var("Option"), out var items) &&
                                   q.Trade.Matches((items.Required, 1))
-                        ? QuestReply.ProgressEvent(383)
+                        ? QuestReply.ProgressEvent(383).FinishingAtStart()
                         : null)
                     .OnTrigger(q =>
                     {

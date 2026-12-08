@@ -23,7 +23,7 @@ namespace XI.QuestContent.Bastok
 
             b.State(QuestStatus.Accepted)
                 .Npc(Zone.Metalworks, Npc.Metalworks.UnluckyRat)
-                    .OnTrade(q => q.Trade.Matches((Item.VialOfSlimeOil, 1)) ? QuestReply.ProgressEvent(557) : null)
+                    .OnTrade(q => q.Trade.Matches((Item.VialOfSlimeOil, 1)) ? QuestReply.ProgressEvent(557).FinishingAtStart() : null)
                     .OnTrigger(QuestReply.Event(559))
                 // the Scroll of Warp refused with a full inventory: not completed, the oil kept
                 .OnEventFinish(Zone.Metalworks, 557, q =>

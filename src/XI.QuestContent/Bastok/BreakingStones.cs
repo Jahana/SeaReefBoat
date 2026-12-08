@@ -31,7 +31,7 @@ namespace XI.QuestContent.Bastok
             b.State(QuestStatus.Accepted)
                 .Or(QuestStatus.Completed)
                 .Npc(Zone.BastokMarkets, Npc.BastokMarkets.Horatius)
-                    .OnTrade(q => q.Trade.Matches((Item.DangrufStone, 1)) ? QuestReply.ProgressEvent(101) : null)
+                    .OnTrade(q => q.Trade.Matches((Item.DangrufStone, 1)) ? QuestReply.ProgressEvent(101).FinishingAtStart() : null)
                 .OnEventFinish(Zone.BastokMarkets, 101, q =>
                 {
                     if (q.Quest.Complete())

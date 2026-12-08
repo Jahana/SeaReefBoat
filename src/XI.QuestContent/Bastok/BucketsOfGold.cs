@@ -31,7 +31,7 @@ namespace XI.QuestContent.Bastok
             b.State(QuestStatus.Accepted)
                 .Or(QuestStatus.Completed)
                 .Npc(Zone.BastokMarkets, Npc.BastokMarkets.Foss)
-                    .OnTrade(q => q.Trade.Matches((Item.RustyBucket, 5)) ? QuestReply.ProgressEvent(272) : null)
+                    .OnTrade(q => q.Trade.Matches((Item.RustyBucket, 5)) ? QuestReply.ProgressEvent(272).FinishingAtStart() : null)
                 .OnEventFinish(Zone.BastokMarkets, 272, q =>
                 {
                     if (q.Quest.Complete())

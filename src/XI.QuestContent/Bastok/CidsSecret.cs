@@ -46,7 +46,7 @@ namespace XI.QuestContent.Bastok
                     }
                 })
                 .Npc(Zone.PortBastok, Npc.PortBastok.Hilda)
-                    .OnTrade(q => q.Quest.Step == 1 && q.Trade.Matches((Item.Rolanberry874Ce, 1)) ? QuestReply.ProgressEvent(133) : null)
+                    .OnTrade(q => q.Quest.Step == 1 && q.Trade.Matches((Item.Rolanberry874Ce, 1)) ? QuestReply.ProgressEvent(133).FinishingAtStart() : null)
                     .OnTrigger(QuestReply.ProgressEvent(132))
                 .OnEventFinish(Zone.PortBastok, 132, q =>
                 {

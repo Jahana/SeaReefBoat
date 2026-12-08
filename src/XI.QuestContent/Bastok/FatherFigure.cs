@@ -25,7 +25,7 @@ namespace XI.QuestContent.Bastok
 
             b.State(QuestStatus.Accepted)
                 .Npc(Zone.BastokMarkets, Npc.BastokMarkets.Michea)
-                    .OnTrade(q => q.Trade.Matches((Item.SilverIngot, 1)) ? QuestReply.ProgressEvent(241) : null)
+                    .OnTrade(q => q.Trade.Matches((Item.SilverIngot, 1)) ? QuestReply.ProgressEvent(241).FinishingAtStart() : null)
                 .OnEventFinish(Zone.BastokMarkets, 241, q =>
                 {
                     if (q.Quest.Complete())

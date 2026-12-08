@@ -1478,8 +1478,9 @@ login
         // spoken by Gerbaum (17735693), the NPC whose onTrade runs (RD1 M0)
         Check("  the completion's gil message: Bastok Mines' GIL_OBTAINED (6396) from Gerbaum with 150", "True",
               text.Contains("02A [message 6396, entity 17735693 params [150]]").ToString());
+        // the completion's finish runs at the trade (RD1 M3): one ret line for both handlers
         Check("  the DB changes and returns as written", "True",
-              (text.Contains("  char_profile + fame_bastok=10") && text.Contains("  ret onTrade=number:0") &&
+              (text.Contains("  char_profile + fame_bastok=10") && text.Contains("  ret onEventFinish=nil:nil,onTrade=number:0") &&
                text.Contains("  order 234/Gerbaum/onTrade=Quest[1][39]")).ToString());
         string all = ShowText(trace, flow, store, true);
         Check("  --all: the login bundle's packets and the first step's rows too", "True",

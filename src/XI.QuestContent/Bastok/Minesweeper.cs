@@ -24,7 +24,7 @@ namespace XI.QuestContent.Bastok
             b.State(QuestStatus.Accepted)
                 .Or(QuestStatus.Completed)
                 .Npc(Zone.BastokMines, Npc.BastokMines.Gerbaum)
-                    .OnTrade(q => q.Trade.Matches((Item.PinchOfZeruhnSoot, 3)) ? QuestReply.ProgressEvent(109) : null)
+                    .OnTrade(q => q.Trade.Matches((Item.PinchOfZeruhnSoot, 3)) ? QuestReply.ProgressEvent(109).FinishingAtStart() : null)
                 .OnEventFinish(Zone.BastokMines, 109, q =>
                 {
                     if (q.Quest.Complete())

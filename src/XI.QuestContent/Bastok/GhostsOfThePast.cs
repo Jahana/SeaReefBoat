@@ -57,7 +57,7 @@ namespace XI.QuestContent.Bastok
                     }
                 })
                 .Npc(Zone.PortBastok, Npc.PortBastok.Oggbi).OnTrade(q =>
-                    q.Trade.Matches((Item.MinersPendant, 1)) ? QuestReply.ProgressEvent(232) : null)
+                    q.Trade.Matches((Item.MinersPendant, 1)) ? QuestReply.ProgressEvent(232).FinishingAtStart() : null)
                 .OnEventFinish(Zone.PortBastok, 232, q =>
                 {
                     if (q.Quest.Complete())

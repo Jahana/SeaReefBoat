@@ -71,7 +71,7 @@ namespace XI.QuestContent.Bastok
                 })
                 .Npc(Zone.OldtonMovalpolos, Npc.OldtonMovalpolos.Tarnotik)
                     .OnTrade(q =>
-                        q.Quest.Step >= 7 && q.Trade.Matches((Item.BottleOfAhrimanTears, 1)) ? QuestReply.ProgressEvent(44) : null)
+                        q.Quest.Step >= 7 && q.Trade.Matches((Item.BottleOfAhrimanTears, 1)) ? QuestReply.ProgressEvent(44).TakingTrade() : null)
                     .OnTrigger(q =>
                     {
                         int progress = q.Quest.Step;
@@ -98,7 +98,7 @@ namespace XI.QuestContent.Bastok
                 .Npc(Zone.LowerJeuno, Npc.LowerJeuno.Muckvix)
                     .OnTrade(q =>
                         q.Quest.Step == 1 && q.Trade.Matches((Item.MisareauxGarlic, 1))
-                            ? QuestReply.ProgressEvent(99, 1, 1, 3, 0, Item.MisareauxGarlic)
+                            ? QuestReply.ProgressEvent(99, 1, 1, 3, 0, Item.MisareauxGarlic).FinishingAtStart()
                             : null)
                     .OnTrigger(q =>
                     {
@@ -137,7 +137,7 @@ namespace XI.QuestContent.Bastok
                 .Npc(Zone.Kazham, Npc.Kazham.Magriffon)
                     .OnTrade(q =>
                         q.Quest.Step == 3 && q.Trade.Gil == 10000
-                            ? QuestReply.ProgressEvent(301, 1, KeyItem.ProvidencePot)
+                            ? QuestReply.ProgressEvent(301, 1, KeyItem.ProvidencePot).FinishingAtStart()
                             : null)
                     .OnTrigger(q =>
                         q.Quest.Step == 2 && q.Player.HasKeyItem(KeyItem.LetterFromMuckvix)
@@ -170,7 +170,7 @@ namespace XI.QuestContent.Bastok
             b.State(QuestStatus.Completed)
                 .Npc(Zone.Metalworks, Npc.Metalworks.Ayame).OnTrigger(q => QuestReply.Event(882))
                 .Npc(Zone.OldtonMovalpolos, Npc.OldtonMovalpolos.Tarnotik)
-                    .OnTrade(q => q.Trade.Matches((Item.BottleOfAhrimanTears, 1)) ? QuestReply.Event(44) : null)
+                    .OnTrade(q => q.Trade.Matches((Item.BottleOfAhrimanTears, 1)) ? QuestReply.Event(44).TakingTrade() : null)
                     .OnTrigger(q => QuestReply.Event(45).OncePerZone())
                 .OnEventFinish(Zone.OldtonMovalpolos, 44, q =>
                 {

@@ -149,17 +149,17 @@ namespace XI.QuestContent.Bastok
                                     (bombAshCount == 2 && !q.Player.HasKeyItem(KeyItem.PointedJug)) ||
                                     (bombAshCount == 1 && !q.Player.HasKeyItem(KeyItem.DustyTome) && option < 15))
                                 {
-                                    return QuestReply.ProgressCutscene(4, 0, 0, bombAshCount); // Both selections return option = #bombAsh
+                                    return QuestReply.ProgressCutscene(4, 0, 0, bombAshCount).TakingTrade(); // Both selections return option = #bombAsh
                                 }
                                 // Depending on where the player is in the quest this interaction changes
                                 else if (bombAshCount == 1 && option == 15)
                                 {
-                                    return QuestReply.ProgressCutscene(4, 5, 4, 1, 1, dustyTome); // Selection 1 returns 1 selection 2 returns 5
+                                    return QuestReply.ProgressCutscene(4, 5, 4, 1, 1, dustyTome).TakingTrade(); // Selection 1 returns 1 selection 2 returns 5
                                 }
                                 // Player has the key item for the number of ash traded
                                 else
                                 {
-                                    return QuestReply.ProgressCutscene(4, 0, 0, 0, 0, 1); // Both selections return option 6
+                                    return QuestReply.ProgressCutscene(4, 0, 0, 0, 0, 1).TakingTrade(); // Both selections return option 6
                                 }
                             }
                         }

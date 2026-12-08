@@ -28,7 +28,7 @@ namespace XI.QuestContent.Bastok
                     .OnTrade(q => q.Trade.Matches((Item.BrassHairpin, 1)) ? QuestReply.Event(124) : null)
                     .OnTrigger(q => q.Quest.Var("Prog") == 1 ? QuestReply.ProgressEvent(126) : null)
                 .Npc(Zone.PortBastok, Npc.PortBastok.Romilda)
-                    .OnTrade(q => q.Trade.Matches((Item.BrassHairpin, 1)) ? QuestReply.ProgressEvent(125) : null)
+                    .OnTrade(q => q.Trade.Matches((Item.BrassHairpin, 1)) ? QuestReply.ProgressEvent(125).FinishingAtStart() : null)
                 .OnEventFinish(Zone.PortBastok, 125, q =>
                 {
                     q.Trade.Complete();

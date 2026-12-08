@@ -100,7 +100,7 @@ namespace XI.QuestContent.Bastok
                         q.Quest.Step == 2 &&
                         q.Quest.Var("Option") == 0 &&
                         q.Trade.Matches((Item.YagudoCherry, 1))
-                            ? QuestReply.ProgressEvent(62)
+                            ? QuestReply.ProgressEvent(62).FinishingAtStart()
                             : null)
                     .OnTrigger(q => q.Quest.Step == 2 ? QuestReply.Event(61) : null)
                 .Npc(Zone.Giddeus, Npc.Giddeus.VaaHujatheErudite).OnMobDeath(q =>

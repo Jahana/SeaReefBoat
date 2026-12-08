@@ -29,7 +29,7 @@ namespace XI.QuestContent.Bastok
 
             b.State(QuestStatus.Accepted)
                 .Npc(Zone.PortBastok, Npc.PortBastok.Kurando)
-                    .OnTrade(q => q.Trade.Matches((Item.SilkwormEgg, 1)) ? QuestReply.ProgressEvent(171) : null)
+                    .OnTrade(q => q.Trade.Matches((Item.SilkwormEgg, 1)) ? QuestReply.ProgressEvent(171).FinishingAtStart() : null)
                 .OnEventFinish(Zone.PortBastok, 171, q =>
                 {
                     if (q.Quest.Complete())

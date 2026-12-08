@@ -73,7 +73,7 @@ namespace XI.QuestContent.Bastok
 
             if (q.Trade.Matches((Item.FlintStone, 4)))
             {
-                return QuestReply.ProgressEvent(219); // She does NOT care if you ever spoke to her.
+                return QuestReply.ProgressEvent(219).FinishingAtStart(); // She does NOT care if you ever spoke to her.
             }
             return null;
         }

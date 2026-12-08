@@ -185,7 +185,7 @@ namespace XI.QuestContent.Jeuno
                     {
                         if (q.Trade.HasExactly((Item.HighKindredsCrest, 5)))
                         {
-                            return QuestReply.ProgressEvent(10195, 1);
+                            return QuestReply.ProgressEvent(10195, 1).TakingTrade();
                         }
                         return null;
                     })

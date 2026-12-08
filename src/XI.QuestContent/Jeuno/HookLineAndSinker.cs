@@ -43,7 +43,7 @@ namespace XI.QuestContent.Jeuno
                     {
                         if (q.Trade.HasExactly(Item.EgretFishingRod))
                         {
-                            return QuestReply.ProgressEvent(10042, 0, 0, 0, 0, Item.EgretFishingRod);
+                            return QuestReply.ProgressEvent(10042, 0, 0, 0, 0, Item.EgretFishingRod).FinishingAtStart();
                         }
                         return null;
                     })

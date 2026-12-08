@@ -27,7 +27,7 @@ namespace XI.QuestContent.Jeuno
                 {
                     if (q.Trade.HasExactly(Item.SheetOfParchment))
                     {
-                        return QuestReply.ProgressCutscene(2);
+                        return QuestReply.ProgressCutscene(2).FinishingAtStart();
                     }
                     return null;
                 })
@@ -44,7 +44,7 @@ namespace XI.QuestContent.Jeuno
                 {
                     if (q.Trade.Has(Item.PoeticParchment))
                     {
-                        return QuestReply.ProgressEvent(101);
+                        return QuestReply.ProgressEvent(101).FinishingAtStart();
                     }
                     return null;
                 })

@@ -69,7 +69,7 @@ namespace XI.QuestContent.Jeuno
                             }
                             else
                             {
-                                return QuestReply.ProgressEvent(13); // finished weapon
+                                return QuestReply.ProgressEvent(13).FinishingAtStart(); // finished weapon
                             }
                         }
                         return null;

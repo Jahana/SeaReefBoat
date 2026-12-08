@@ -1,6 +1,6 @@
 # golden trace: jeuno.dormant_powers_dislodged
 seed 7
-flow 37751751b56dd5249942922cd1a837ef0283511a8b59c05af6986a9fba898941
+flow b5da0040f7a73085ca50fa241876ee58fc69a0e8446eb1de2afe699bf70ceac8
 recorder csharp-rerecord
 lua-at 7fe06fb8a53170237174dba285877d6a4fe1952f
 world server_variables b320b049abe126dd
@@ -223,12 +223,6 @@ ret onTrade=nil:nil
 step trade Nomad_Moogle KindredsCrest x1 MagickedSkull x1
 packets
 ret onTrade=nil:nil
-step trade Nomad_Moogle KindredsCrest x1 OrcishPlateArmor x1
-packets
-  032 @7f52a4a52dfbf8f0
-  0DF @9c420a4a77bc5bbd
-  037 @676c09eb86d9e153
-ret onTrade=number:0
 step merits 12
 packets
   063 @60126e3399194837
@@ -236,7 +230,7 @@ packets
   063 @934c117e8b20186b
 char_exp - merits=10
 char_exp + merits=12
-step finish
+step trade Nomad_Moogle KindredsCrest x1 OrcishPlateArmor x1
 packets
   01E @ab58fc71f4858eef
   020 @0c9181a2b2f4a705
@@ -244,9 +238,9 @@ packets
   063 @941d98ee9198c176
   063 @70d0a3ebbdb42b84
   063 @934c117e8b20186b
+  032 @7f52a4a52dfbf8f0
   0DF @9c420a4a77bc5bbd
-  037 @7b1b7bd2a760339c
-  052 @3c1f8adddcc5ad8a
+  037 @676c09eb86d9e153
 char_exp - merits=12
 char_exp + merits=2
 char_inventory - location=0|slot=1|itemId=2955|quantity=5|bazaar=0|signature=|extra=null
@@ -255,7 +249,12 @@ char_inventory + location=0|slot=1|itemId=2955|quantity=4|bazaar=0|signature=|ex
 char_quest_state - quest_key=jeuno.dormant_powers_dislodged|area=3|quest_id=136|status=1|step=0|progress={"Option":1,"itemWanted":3}|repeat_by=0
 char_quest_state + quest_key=jeuno.dormant_powers_dislodged|area=3|quest_id=136|status=1|step=1|progress={"Option":1,"itemWanted":3}|repeat_by=0
 char_vars + varname=Quest[3][136]Prog|value=1|expiry=0
-ret onEventFinish=nil:nil
+ret onEventFinish=nil:nil,onTrade=number:0
+step finish
+packets
+  0DF @9c420a4a77bc5bbd
+  037 @7b1b7bd2a760339c
+  052 @3c1f8adddcc5ad8a
 step trigger Nomad_Moogle
 packets
   034 @798bfeabcfb892e9

@@ -1,8 +1,10 @@
 # Ducal Hospitality (jeuno 68): finishes outside their state. A level 75 Warrior, the quest accepted with ItemSet 2 (a
-# GM), CoP The Road Forks current, Jeuno fame level 4, set 2's items. Set 2 traded: 10058 open, the quest set available
-# by a GM: the available state has no 10058 finish: nothing (no gil, the items kept, no mustZone). 10057 (available: a
-# draw) open, the quest set completed by a GM, option 10: the completed state's finish: ItemSet 0.
+# GM), CoP The Road Forks current, Jeuno fame level 4, set 2's items. Set 2 traded: 10058, whose finish runs as it
+# starts (RD1 M3; both sections' finishes, the mustZone latch holds): completed, the items taken; the quest set
+# available by a GM while it is open changes nothing more. 10057 (available: a draw) open, the quest set completed by a
+# GM, option 10: the completed state's finish: ItemSet 0.
 lists RuludeGardens/Taillegeas/onTrigger RuludeGardens/Taillegeas/onTrade RuludeGardens/onEventFinish/10057 RuludeGardens/onEventFinish/10058
+warning: quests: jeuno.ducal_hospitality: one finish of 10058 ran 2 handlers (2/-/onEventFinish:10058, 3/-/onEventFinish:10058) -- the Lua runs it twice too: its sections at Ducal_Hospitality.lua:162 (accepted) and :243 (completed) at lua-at 3f5cf4f2 hold the finish, and the lookup reads each check after the earlier handlers ran, so the first's status change lets the second match
 char zone=RuludeGardens pos=29.5,2,58 job=WAR lvl=75
 fame Sandoria 150
 fame Bastok 150
@@ -14,9 +16,9 @@ item PileOfChocoboBedding
 item SetOfKaiserinCosmetics
 item MyFirstMagicKit
 login
-trade Taillegeas PileOfChocoboBedding x1 SetOfKaiserinCosmetics x1 MyFirstMagicKit x1 # 10058
-quest Jeuno.DucalHospitality available  # a GM, while 10058 is open
-finish                                  # no 10058 finish in the available state: nothing
+trade Taillegeas PileOfChocoboBedding x1 SetOfKaiserinCosmetics x1 MyFirstMagicKit x1 # 10058; its finish at the trade (RD1 M3): completed (4000 gil, fame +5 x3, the title, the mustZone, ItemSet 0), the set taken
+quest Jeuno.DucalHospitality available  # a GM, while 10058 is open: too late: its finish ran at the trade (RD1 M3)
+finish                                  # only its messages and log pages here
 trigger Taillegeas                      # available: 10057, a draw (ItemSet set)
 quest Jeuno.DucalHospitality completed  # a GM, while 10057 is open
 finish option=10                        # the completed state's finish: ItemSet 0

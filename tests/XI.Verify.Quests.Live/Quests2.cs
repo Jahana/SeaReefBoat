@@ -476,12 +476,16 @@ internal static partial class Program
         var feeds = new (int Event, int Prog, int Left)[] { (57, 2, 8), (58, 3, 8), (99, 4, 7), (59, 5, 6), (60, 6, 5) };
         foreach (var (ev, prog, left) in feeds)
         {
+            // read before the trade: 99, 59 and 60 set the Timer as they start (RD1 M3), 57 and 58 as they end
+            long sys = long.Parse(Lua("report(GetSystemTime())"));
             TradeItems(chocobo, (wildgrass, 1));
             Check($"a Gausebit Wildgrass: event {ev}", $"032:{chocobo}:{ev}", Ev());
-            long sys = long.Parse(Lua("report(GetSystemTime())"));
+            if (ev is 99 or 59 or 60)
+                Check($"  as event {ev} starts (RD1 M3): Prog {prog}, the wildgrass taken", $"{prog}/{left}",
+                      $"{woundsVar("Prog")}/{Qty(wildgrass)}");
             EventEnd(chocobo, ev);
             Check($"  Prog {prog}, the Timer 45 s on, the wildgrass left", $"{prog}/True/{left}",
-                  $"{woundsVar("Prog")}/{long.TryParse(woundsVar("Timer"), out var t) && t >= sys + 45 && t <= sys + 46}/{Qty(wildgrass)}");
+                  $"{woundsVar("Prog")}/{long.TryParse(woundsVar("Timer"), out var t) && t >= sys + 45 && t <= sys + 47}/{Qty(wildgrass)}");
             TradeItems(chocobo, (wildgrass, 1));
             Check("  fed again within the 45 s: event 73", $"032:{chocobo}:73", Ev());
             EventEnd(chocobo, 73);
@@ -503,8 +507,10 @@ internal static partial class Program
         Near(chocobo);
         TradeItems(chocobo, (wildgrass, 1));
         Check("the sixth feed: event 64", $"032:{chocobo}:64", Ev());
+        // its finish runs as the event starts (RD1 M3)
+        Check("  as event 64 starts: completed, the wildgrass taken", "2/01/4", $"{QStat(LogJeuno, wounds)}/{Qty(wildgrass)}");
         EventEnd(chocobo, 64);
-        Check("event 64 finished: completed, the wildgrass taken, the Chocobo License, the Chocobo Trainer title", "2/01/4/1/True/True",
+        Check("event 64 finished: still completed, the wildgrass taken, the Chocobo License, the Chocobo Trainer title", "2/01/4/1/True/True",
               $"{QStat(LogJeuno, wounds)}/{Qty(wildgrass)}/{HasKi("CHOCOBO_LICENSE")}/{TitleNow("CHOCOBO_TRAINER")}");
         Check("  7 fame in each nation", "7/7/7", $"{FameOf("SANDORIA")}/{FameOf("BASTOK")}/{FameOf("WINDURST")}");
         NoErrors();
@@ -656,8 +662,11 @@ internal static partial class Program
         Near(maat);
         TradeItems(maat, items.Select(i => (i, 1u)).ToArray());
         Check("the three: event 81", $"032:{maat}:81", Ev());
+        // its finish runs as the event starts (RD1 M3)
+        Check("  as event 81 starts: completed, the items taken, level cap 55", "2/01/0/55",
+              $"{QStat(LogJeuno, defiant)}/{Qty(items[0])}/{Lua("report(player:getLevelCap())")}");
         EventEnd(maat, 81);
-        Check("event 81 finished: completed, the items taken, level cap 55 (char_jobs.genkai), the Horizon Breaker title", "2/01/0/55/55/True/True",
+        Check("event 81 finished: still completed, the items taken, level cap 55 (char_jobs.genkai), the Horizon Breaker title", "2/01/0/55/55/True/True",
               $"{QStat(LogJeuno, defiant)}/{Qty(items[0])}/{Lua("report(player:getLevelCap())")}/{DbRow(db, "genkai", "FROM char_jobs WHERE charid = ?")}/{TitleNow("HORIZON_BREAKER")}");
         NoErrors();
     }

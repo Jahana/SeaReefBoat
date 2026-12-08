@@ -58,7 +58,8 @@ namespace XI.QuestContent.Modules.Era.Jeuno
 
                     if (q.Trade.HasExactly(Item.ClumpOfGausebitWildgrass))
                     {
-                        return QuestReply.ProgressEvent(EventTable[questProgress]);
+                        // 99, 59, 60 and 64 take the grass: their finishes run as the event starts (RD1 M3), as the quest's
+                        return QuestReply.ProgressEvent(EventTable[questProgress]).FinishingAtStart();
                     }
                     return null;
                 })

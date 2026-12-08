@@ -39,7 +39,7 @@ namespace XI.QuestContent.Jeuno
                     {
                         if (q.Trade.HasExactly(Item.ChameleonDiamond))
                         {
-                            return QuestReply.ProgressEvent(10036, 0, Item.ChameleonDiamond);
+                            return QuestReply.ProgressEvent(10036, 0, Item.ChameleonDiamond).FinishingAtStart();
                         }
                         return null;
                     })

@@ -52,7 +52,7 @@ namespace XI.QuestContent.Jeuno
                 {
                     if (q.Trade.Matches((Item.TarutCardTheFool, 1), (Item.TarutCardDeath, 1), (Item.TarutCardTheHermit, 1), (Item.TarutCardTheKing, 1)))
                     {
-                        return QuestReply.ProgressEvent(200); // Finishes the quest
+                        return QuestReply.ProgressEvent(200).FinishingAtStart(); // Finishes the quest
                     }
                     return null;
                 })

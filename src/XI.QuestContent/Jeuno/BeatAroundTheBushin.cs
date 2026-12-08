@@ -25,7 +25,7 @@ namespace XI.QuestContent.Jeuno
 
         // _6tc.lua onTrade, accepted with the var at the arm's value: the item alone (trade:getItemCount() == 1)
         static QuestReply TradeOf(IQuestContext q, int item, int csid) =>
-            q.Trade.HasItemQty(item, 1) && q.Trade.ItemCount == 1 ? QuestReply.Event(csid) : null;
+            q.Trade.HasItemQty(item, 1) && q.Trade.ItemCount == 1 ? QuestReply.Event(csid).FinishingAtStart() : null;
 
         protected override void Build(QuestScriptBuilder b)
         {

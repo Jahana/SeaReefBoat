@@ -72,7 +72,8 @@ namespace XI.QuestContent.Jeuno
             {
                 return QuestReply.ProgressEvent(10058)
                     .Option(0, warriorsPathComplete)
-                    .Option(6, questItemSet - 1);
+                    .Option(6, questItemSet - 1)
+                    .FinishingAtStart();
             }
             return null;
         }

@@ -31,7 +31,7 @@ namespace XI.QuestContent.Jeuno
                 {
                     if (q.Trade.Matches((Item.LanolinCube, 1)))
                     {
-                        return QuestReply.ProgressEvent(37);
+                        return QuestReply.ProgressEvent(37).FinishingAtStart();
                     }
                     return null;
                 })

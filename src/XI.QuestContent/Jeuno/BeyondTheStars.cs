@@ -69,7 +69,7 @@ namespace XI.QuestContent.Jeuno
                     if (q.Trade.HasExactly((Item.KindredsCrest, 10)) &&
                         q.Player.MeritCount > 4)
                     {
-                        return QuestReply.ProgressEvent(10137);
+                        return QuestReply.ProgressEvent(10137).FinishingAtStart();
                     }
                     return null;
                 })

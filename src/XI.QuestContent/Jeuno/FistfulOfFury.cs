@@ -37,7 +37,7 @@ namespace XI.QuestContent.Jeuno
                             q.Trade.HasItemQty(Item.DodoSkin, 1) &&
                             q.Trade.ItemCount == 3)
                         {
-                            return QuestReply.Event(213);
+                            return QuestReply.Event(213).FinishingAtStart();
                         }
 
                         return null;

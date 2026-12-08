@@ -109,7 +109,7 @@ namespace XI.QuestContent.Jeuno
                                 q.Trade.ConfirmItem(tradeItem, 1);
                                 q.Quest.SetLocalVar("rewardItem", rewardItemId);
 
-                                return QuestReply.ProgressEvent(eventId);
+                                return QuestReply.ProgressEvent(eventId).FinishingAtStart();
                             }
                         }
                         return null;

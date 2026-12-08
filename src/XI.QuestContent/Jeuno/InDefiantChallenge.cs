@@ -127,7 +127,7 @@ namespace XI.QuestContent.Jeuno
                 {
                     if (q.Trade.HasExactly(Item.ClumpOfExorayMold, Item.ChunkOfBombCoal, Item.PieceOfAncientPapyrus))
                     {
-                        return QuestReply.ProgressEvent(81);
+                        return QuestReply.ProgressEvent(81).FinishingAtStart();
                     }
                     return null;
                 })

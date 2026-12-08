@@ -126,8 +126,9 @@ namespace XI.QuestContent.Jeuno
                         if (q.Trade.HasExactly(Item.ClumpOfGausebitWildgrass))
                         {
                             // retail takes the grass before cs 99, 59, 60 and 64, whose finishes confirm it, and none
-                            // before 57 / 58 above, whose do not (RD1 M2: retailtap-20261114-105645 12:27:21-12:31:34)
-                            return QuestReply.ProgressEvent(FeedEvents[questProgress]).TakingTrade();
+                            // before 57 / 58 above, whose do not (RD1 M2: retailtap-20261114-105645 12:27:21-12:31:34);
+                            // their finishes read no option, so they run as the event starts (RD1 M3)
+                            return QuestReply.ProgressEvent(FeedEvents[questProgress]).FinishingAtStart();
                         }
                         return null;
                     })

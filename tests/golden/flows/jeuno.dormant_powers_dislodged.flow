@@ -3,16 +3,17 @@
 # before login), MAX_LEVEL 99, 10 merit points. Available: a crest and a Faded Crystal (no trade handler while
 # available: nothing); 10045 (86, 1, 4, 0, Option 0, the item drawn: itemWanted 0, so math.randomInt(0, 9), the seeded
 # RNG: 2, the Orcish Plate Armor, kept as itemWanted 3); updates 7 and 9 (nothing), 8 (Beat Around the Bushin not
-# completed: updateEvent(0)); finish option 0 (nothing); the next 10045 draws nothing (itemWanted set); options 10 and 13
-# (nothing), 12 (Option 1: the next 10045 shows it), then 11 (begun). Accepted, Prog 0: event 10045 (86, 1, 4, 1, 0, 3:
-# itemWanted, the index + 1, a kept quirk), (86, 2, ...) once the Limit Breaker is gone (a GM); Prog 2 (a GM): the same
-# reminder. The trade: the crest and the armor with 9 merit points (nil); with 10: the crest alone, the armor alone, two
-# crests and the armor, the pair and a stone, the crest and a Magicked Skull (another item of the table) (nil each); the
-# pair: 10191, finished with 12 merit points (a GM, 10191 open): the pair taken (confirmTrade), 12 - 10 = 2 merit points,
-# Prog 1. Prog 1: progressEvent 10192 (86, 0, 0, 2), the timing game: the update answers 0 under 420 frames, 1 under 540,
-# 2 under 660, 3 under 780, else 4 (each edge both sides); finish options 539 and 660 (nothing), 540 with a full bag (a
-# key item reward: completed anyway): the Soul Gem, level cap 95, YOUR_LEVEL_LIMIT_IS_NOW_95. Completed: Prelude to
-# Puissance answers at cap 95 (86, 1, 4, 2); at cap 90 again (a GM): the default; the pair: nothing.
+# completed: updateEvent(0)); finish option 0 (nothing); the next 10045 draws nothing (itemWanted set); options 10 and
+# 13 (nothing), 12 (Option 1: the next 10045 shows it), then 11 (begun). Accepted, Prog 0: event 10045 (86, 1, 4, 1, 0,
+# 3: itemWanted, the index + 1, a kept quirk), (86, 2, ...) once the Limit Breaker is gone (a GM); Prog 2 (a GM): the
+# same reminder. The trade: the crest and the armor with 9 merit points (nil); with 10: the crest alone, the armor
+# alone, two crests and the armor, the pair and a stone, the crest and a Magicked Skull (another item of the table) (nil
+# each); the pair with 12 merit points (a GM; the finish runs as 10191 starts, RD1 M3): 10191: the pair taken
+# (confirmTrade), 12 - 10 = 2 merit points, Prog 1. Prog 1: progressEvent 10192 (86, 0, 0, 2), the timing game: the
+# update answers 0 under 420 frames, 1 under 540, 2 under 660, 3 under 780, else 4 (each edge both sides); finish
+# options 539 and 660 (nothing), 540 with a full bag (a key item reward: completed anyway): the Soul Gem, level cap 95,
+# YOUR_LEVEL_LIMIT_IS_NOW_95. Completed: Prelude to Puissance answers at cap 95 (86, 1, 4, 2); at cap 90 again (a GM):
+# the default; the pair: nothing.
 lists RuludeGardens/Nomad_Moogle/onTrigger RuludeGardens/Nomad_Moogle/onTrade RuludeGardens/onEventUpdate/10045 RuludeGardens/onEventUpdate/10192 RuludeGardens/onEventFinish/10045 RuludeGardens/onEventFinish/10191 RuludeGardens/onEventFinish/10192
 char zone=RuludeGardens pos=10.0,1.5,119.9 job=WAR lvl=86
 keyitem LimitBreaker
@@ -67,9 +68,9 @@ trade Nomad_Moogle OrcishPlateArmor x1  # the item alone: nil
 trade Nomad_Moogle KindredsCrest x2 OrcishPlateArmor x1  # two crests and the item: nil
 trade Nomad_Moogle KindredsCrest x1 OrcishPlateArmor x1 FlintStone x1  # the pair and a stone: nil
 trade Nomad_Moogle KindredsCrest x1 MagickedSkull x1  # the crest and another item of the table: nil
-trade Nomad_Moogle KindredsCrest x1 OrcishPlateArmor x1  # the pair, 10 merit points: 10191
-merits 12                               # a GM, 10191 open
-finish                                  # the pair taken, merits 2, Prog 1
+merits 12                               # a GM
+trade Nomad_Moogle KindredsCrest x1 OrcishPlateArmor x1  # the pair, 12 merit points: 10191; its finish at the trade (RD1 M3): the pair taken, merits 2, Prog 1
+finish                                  # nothing more here
 trigger Nomad_Moogle                    # Prog 1: progressEvent 10192 (86, 0, 0, 2)
 update 10192 option=419                 # under 420: updateEvent(0)
 update 10192 option=420                 # updateEvent(1)

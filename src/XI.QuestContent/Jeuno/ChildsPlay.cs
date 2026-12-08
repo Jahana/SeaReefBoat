@@ -33,7 +33,7 @@ namespace XI.QuestContent.Jeuno
                     {
                         if (q.Trade.HasExactly(Item.WhiteRock))
                         {
-                            return QuestReply.ProgressEvent(1);
+                            return QuestReply.ProgressEvent(1).FinishingAtStart();
                         }
                         return null;
                     })

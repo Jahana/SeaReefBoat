@@ -46,7 +46,7 @@ namespace XI.QuestContent.Jeuno
                     // npcUtil.tradeHasExactly
                     if (q.Trade.HasExactly(Item.GoldOrcmask))
                     {
-                        return QuestReply.ProgressEvent(166);
+                        return QuestReply.ProgressEvent(166).FinishingAtStart();
                     }
                     return null;
                 })

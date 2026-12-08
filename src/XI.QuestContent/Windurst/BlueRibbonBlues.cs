@@ -42,7 +42,7 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Trade.HasExactly(Item.PurpleRibbon))
                         {
-                            return QuestReply.ProgressEvent(358, 3600);
+                            return QuestReply.ProgressEvent(358, 3600).FinishingAtStart();
                         }
 
                         return null;
@@ -138,7 +138,7 @@ namespace XI.QuestContent.Windurst
                         if (q.Trade.HasExactly(Item.PurpleRibbon) &&
                             q.Quest.Step == 1)
                         {
-                            return QuestReply.ProgressEvent(365);
+                            return QuestReply.ProgressEvent(365).FinishingAtStart();
                         }
 
                         return null;

@@ -51,7 +51,7 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Trade.HasExactly(Item.BurniteShellStone))
                         {
-                            return QuestReply.ProgressEvent(224);
+                            return QuestReply.ProgressEvent(224).FinishingAtStart();
                         }
                         else
                         {

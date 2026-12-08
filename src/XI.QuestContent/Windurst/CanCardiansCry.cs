@@ -34,7 +34,7 @@ namespace XI.QuestContent.Windurst
                 .Npc(Zone.WindurstWoods, Npc.WindurstWoods.Apururu).Called()
                     .OnTrigger(QuestReply.Event(320, 0, 20000))
                     // Apururu.lua onTrade (after The Kind Cardian's): the starfruit among the items; else nothing
-                    .OnTrade(q => q.Trade.Has(Item.BruisedStarfruit) ? QuestReply.Event(325, 0, 20000, 5000) : null);
+                    .OnTrade(q => q.Trade.Has(Item.BruisedStarfruit) ? QuestReply.Event(325, 0, 20000, 5000).FinishingAtStart() : null);
 
             // completed
             b.State(QuestStatus.Completed)

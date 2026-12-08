@@ -112,7 +112,7 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Trade.HasExactly((Item.BombArm, 2), (Item.RevivalTreeRoot, 1), (Item.LockOfHiwonsHair, 1)))
                         {
-                            return QuestReply.ProgressEvent(183, 0, 0, 0, 0, 0, 0, Item.BombArm, Item.RevivalTreeRoot);
+                            return QuestReply.ProgressEvent(183, 0, 0, 0, 0, 0, 0, Item.BombArm, Item.RevivalTreeRoot).FinishingAtStart();
                         }
 
                         return null;

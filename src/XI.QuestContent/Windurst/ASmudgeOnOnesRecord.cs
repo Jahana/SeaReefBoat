@@ -49,7 +49,7 @@ namespace XI.QuestContent.Windurst
                         if (q.Trade.HasExactly(Item.VialOfSlimeOil, Item.FrostTurnip))
                         {
                             // quest.reward.gil
-                            return QuestReply.ProgressEvent(417, RewardGil);
+                            return QuestReply.ProgressEvent(417, RewardGil).FinishingAtStart();
                         }
 
                         return null;

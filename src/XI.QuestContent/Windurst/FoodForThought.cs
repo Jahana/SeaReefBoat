@@ -147,17 +147,17 @@ namespace XI.QuestContent.Windurst
                             {
                                 if (q.Player.RandomInt(1, 100) <= 50)
                                 {
-                                    return QuestReply.ProgressEvent(331);
+                                    return QuestReply.ProgressEvent(331).FinishingAtStart();
                                 }
                                 else
                                 {
-                                    return QuestReply.ProgressEvent(330, 120);
+                                    return QuestReply.ProgressEvent(330, 120).FinishingAtStart();
                                 }
                             }
                             // Traded item after receiving order
                             else if (kenapaProg == 3)
                             {
-                                return QuestReply.ProgressEvent(327, 120);
+                                return QuestReply.ProgressEvent(327, 120).FinishingAtStart();
                             }
                         }
                         else
@@ -208,7 +208,7 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Trade.HasExactly(Item.SliceOfGrilledHare) && q.Quest.Var("kerutotoProg") == 1)
                         {
-                            return QuestReply.ProgressEvent(332, 440);
+                            return QuestReply.ProgressEvent(332, 440).FinishingAtStart();
                         }
 
                         return null;
@@ -241,17 +241,17 @@ namespace XI.QuestContent.Windurst
                             {
                                 if (q.Player.RandomInt(1, 100) <= 50)
                                 {
-                                    return QuestReply.ProgressEvent(325, 440);
+                                    return QuestReply.ProgressEvent(325, 440).FinishingAtStart();
                                 }
                                 else
                                 {
-                                    return QuestReply.ProgressEvent(326);
+                                    return QuestReply.ProgressEvent(326).FinishingAtStart();
                                 }
                             }
                             // Traded all 3 items after receiving order
                             else if (ohbiruProgress == 2)
                             {
-                                return QuestReply.ProgressEvent(322, 440);
+                                return QuestReply.ProgressEvent(322, 440).FinishingAtStart();
                             }
                         }
 

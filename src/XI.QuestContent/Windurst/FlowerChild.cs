@@ -72,14 +72,15 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Trade.HasExactly(Item.Lilac))
                         {
-                            return QuestReply.ProgressEvent(10000, 0, 239, 2);
+                            return QuestReply.ProgressEvent(10000, 0, 239, 2).TakingTrade();
                         }
                         else if (IsTradeInTable(q.Trade, FlowerItems))
                         {
-                            return QuestReply.ProgressEvent(10000, 0, 239, 1);
+                            return QuestReply.ProgressEvent(10000, 0, 239, 1).TakingTrade();
                         }
                         else
                         {
+                            // not a flower: option 0, nothing taken
                             return QuestReply.ProgressEvent(10000, 0, 239, 0);
                         }
                     })

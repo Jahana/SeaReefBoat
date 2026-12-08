@@ -83,12 +83,14 @@ namespace XI.QuestContent.Windurst
             if (rand1 > rand2)
             {
                 q.Text.Special(Text.DangrufWadi.YOU_PLACE_ITEM, 0, itemPlaced);
-                return QuestReply.ProgressEvent(winEventId, Item.RegalDie, 0, rand1, rand2);
+                // the finish takes the item whatever the option (RD1 M2: shown taken before the event; the finish reads
+                // the option, so it still runs at the finish)
+                return QuestReply.ProgressEvent(winEventId, Item.RegalDie, 0, rand1, rand2).TakingTrade();
             }
             else
             {
                 q.Text.Special(Text.DangrufWadi.YOU_PLACE_ITEM, 0, itemPlaced);
-                return QuestReply.ProgressEvent(loseEventId, 0, 0, rand1, rand2);
+                return QuestReply.ProgressEvent(loseEventId, 0, 0, rand1, rand2).TakingTrade();
             }
         }
 
@@ -236,7 +238,7 @@ namespace XI.QuestContent.Windurst
                         if (q.Trade.HasExactly(Item.RegalDie) &&
                             q.Quest.Step == 6)
                         {
-                            return QuestReply.ProgressEvent(10026, 0, Item.RegalDie, q.Player.RandomInt(1, 700));
+                            return QuestReply.ProgressEvent(10026, 0, Item.RegalDie, q.Player.RandomInt(1, 700)).FinishingAtStart();
                         }
 
                         return null;
@@ -315,7 +317,7 @@ namespace XI.QuestContent.Windurst
                         {
                             if (IsNaked(q))
                             {
-                                return QuestReply.ProgressEvent(2, 0, Item.Grapnel);
+                                return QuestReply.ProgressEvent(2, 0, Item.Grapnel).FinishingAtStart();
                             }
                             else
                             {

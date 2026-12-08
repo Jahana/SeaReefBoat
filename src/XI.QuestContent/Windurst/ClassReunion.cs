@@ -73,7 +73,7 @@ namespace XI.QuestContent.Windurst
                         if (q.Quest.Status == QuestStatus.Accepted && q.Player.CharVar(Var) == 2)
                         {
                             // now Koru remembers something that you need to inquire his former students.
-                            return QuestReply.Event(407);
+                            return QuestReply.Event(407).FinishingAtStart();
                         }
 
                         return null;

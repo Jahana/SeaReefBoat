@@ -32,22 +32,21 @@ order 240/Paytah/onTrade=Quest[2][23],Quest[2][23]
 order 240/onEventFinish/295=Quest[2][23]
 step trade Baren-Moren RippedCap x1 BoneChip x1
 packets
+  020 @a6804f916f69b514
+  01D @f8579df92de4b1ca
   034 @f64ab36a7cca1f50
   0DF @c9a9c76cd64a8249
   037 @676c09eb86d9e153
-ret onTrade=number:0
-step finish
-packets
-  020 @a6804f916f69b514
-  01D @f8579df92de4b1ca
-  0DF @c9a9c76cd64a8249
-  037 @7b1b7bd2a760339c
-  052 @3c1f8adddcc5ad8a
 char_inventory - location=0|slot=1|itemId=591|quantity=1|bazaar=0|signature=|extra=null
 char_quest_state - quest_key=windurst.all_at_sea|area=2|quest_id=23|status=1|step=0|progress=null|repeat_by=0
 char_quest_state + quest_key=windurst.all_at_sea|area=2|quest_id=23|status=1|step=1|progress=null|repeat_by=0
 char_vars + varname=Quest[2][23]Prog|value=1|expiry=0
-ret onEventFinish=nil:nil
+ret onEventFinish=nil:nil,onTrade=number:0
+step finish
+packets
+  0DF @c9a9c76cd64a8249
+  037 @7b1b7bd2a760339c
+  052 @3c1f8adddcc5ad8a
 step warp 79.5,-5,117.77 PortWindurst
 packets
   00B @e3fae3084fc94222
@@ -237,22 +236,15 @@ chars zones +30:01
 ret onZoneOut=nil:nil,onZoneIn=number:4294967295
 step trade Paytah SailorsCap x1 BoneChip x1
 packets
-  032 @e58b15456f124851
-  0DF @c9a9c76cd64a8249
-  037 @676c09eb86d9e153
-ret onTrade=number:0
-step finish
-packets
   020 @b6c6b7bb06c45a03
   01D @f8579df92de4b1ca
-  02A @6ef55764282ae000
   020 @c2098199f51d601f
   01D @f8579df92de4b1ca
-  0DF @c9a9c76cd64a8249
-  037 @7b1b7bd2a760339c
-  052 @3c1f8adddcc5ad8a
+  032 @e58b15456f124851
   056 @d1758a5f6bb12c8c
   056 @7484d410659e5e2d
+  0DF @c9a9c76cd64a8249
+  037 @676c09eb86d9e153
 char_inventory - location=0|slot=2|itemId=590|quantity=1|bazaar=0|signature=|extra=null
 char_inventory + location=0|slot=1|itemId=13469|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
 char_profile - fame_windurst=125
@@ -262,4 +254,12 @@ char_quest_state + quest_key=windurst.all_at_sea|area=2|quest_id=23|status=2|ste
 char_vars - varname=Quest[2][23]Prog|value=1|expiry=0
 char_vars + varname=Quest[2][23]mustZone|value=240|expiry=0
 chars quests +130:00 +162:80
-ret onEventFinish=nil:nil
+ret onEventFinish=nil:nil,onTrade=number:0
+step finish
+packets
+  02A @6ef55764282ae000
+  0DF @c9a9c76cd64a8249
+  037 @7b1b7bd2a760339c
+  052 @3c1f8adddcc5ad8a
+  056 @d1758a5f6bb12c8c
+  056 @7484d410659e5e2d

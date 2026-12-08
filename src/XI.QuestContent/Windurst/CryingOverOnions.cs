@@ -125,7 +125,7 @@ namespace XI.QuestContent.Windurst
                         if ((q.Quest.Step == 1 || q.Quest.Step == 2) &&
                             q.Trade.HasExactly(Item.StarSpinel))
                         {
-                            return QuestReply.ProgressEvent(775, 0, Item.StarSpinel);
+                            return QuestReply.ProgressEvent(775, 0, Item.StarSpinel).FinishingAtStart();
                         }
 
                         return null;

@@ -48,7 +48,7 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Trade.Has(Item.SailorsCap))
                         {
-                            return QuestReply.ProgressEvent(295);
+                            return QuestReply.ProgressEvent(295).FinishingAtStart();
                         }
 
                         return null;
@@ -87,7 +87,7 @@ namespace XI.QuestContent.Windurst
                             progress == 0 &&
                             q.Trade.Has(Item.RippedCap))
                         {
-                            return QuestReply.ProgressEvent(547, 0, Item.DhalmelHide);
+                            return QuestReply.ProgressEvent(547, 0, Item.DhalmelHide).FinishingAtStart();
                         }
                         else if (
                             progress >= 1 &&
@@ -96,11 +96,11 @@ namespace XI.QuestContent.Windurst
                         {
                             if (progress == 1)
                             {
-                                return QuestReply.ProgressEvent(549); // First time getting the Sailor's Cap
+                                return QuestReply.ProgressEvent(549).TakingTrade(); // First time getting the Sailor's Cap
                             }
                             else if (progress == 2)
                             {
-                                return QuestReply.ProgressEvent(549, 0, 0, 1); // Everytime after
+                                return QuestReply.ProgressEvent(549, 0, 0, 1).TakingTrade(); // Everytime after
                             }
                         }
 

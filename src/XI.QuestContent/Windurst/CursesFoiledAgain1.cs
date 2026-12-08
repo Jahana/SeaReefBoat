@@ -36,7 +36,7 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Trade.HasExactly((Item.PinchOfBombAsh, 1), (Item.BoneChip, 2)))
                         {
-                            return QuestReply.ProgressEvent(173, 0, 0, 0, 0, 0, 0, Item.PinchOfBombAsh, Item.BoneChip);
+                            return QuestReply.ProgressEvent(173, 0, 0, 0, 0, 0, 0, Item.PinchOfBombAsh, Item.BoneChip).FinishingAtStart();
                         }
 
                         return null;

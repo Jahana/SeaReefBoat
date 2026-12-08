@@ -7,7 +7,7 @@
 // while accepted or with the repeat var 1: 79 (1500); its finish: accepted: npcUtil.completeQuest's steps
 // (Windurst fame 16, the raw player:completeQuest, so the quest's Quest[2][1] vars stay); else Windurst fame 16 and
 // the repeat var 0; then 1500 x GIL_RATE gil (no message), the trade confirmed, needToZone set.
-// Kept as the Lua has it: 75's and 79's finishes read the status when the event ends; the 79 event argument is the
+// Kept as the Lua has it: 75's finish reads the status when the event ends (79's runs as its event starts, RD1 M3); the 79 event argument is the
 // literal 1500 (the gil paid is 1500 x GIL_RATE); 75's option 1 while accepted does nothing; the repeat runs through
 // the char var, not the quest status.
 using System;
@@ -42,7 +42,7 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Trade.HasQty((Item.GiantBirdFeather, 3)))
                         {
-                            return QuestReply.Event(79, 1500);
+                            return QuestReply.Event(79, 1500).FinishingAtStart();
                         }
 
                         return null;

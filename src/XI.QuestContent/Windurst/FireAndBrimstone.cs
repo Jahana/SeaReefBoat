@@ -36,7 +36,7 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Player.CharVar(Cs) == 5 && q.Trade.Has(Item.OldEarring))
                         {
-                            return QuestReply.Event(537, 0, Item.TwinstoneEarring); // old earring
+                            return QuestReply.Event(537, 0, Item.TwinstoneEarring).FinishingAtStart(); // old earring
                         }
 
                         return null;

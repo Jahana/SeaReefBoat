@@ -72,7 +72,7 @@ namespace XI.QuestContent.Windurst
                             }
                             else
                             {
-                                return QuestReply.ProgressEvent(448, 0, 0, KeyItem.AnnalsOfTruth); // finished weapon
+                                return QuestReply.ProgressEvent(448, 0, 0, KeyItem.AnnalsOfTruth).FinishingAtStart(); // finished weapon
                             }
                         }
 

@@ -118,7 +118,7 @@ namespace XI.QuestContent.Windurst
                     {
                         if (q.Quest.Step == 1 && q.Trade.HasExactly(Item.SilverBeastcoin))
                         {
-                            return QuestReply.ProgressEvent(58);
+                            return QuestReply.ProgressEvent(58).FinishingAtStart();
                         }
 
                         return null;

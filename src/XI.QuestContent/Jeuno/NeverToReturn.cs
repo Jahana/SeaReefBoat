@@ -63,7 +63,7 @@ namespace XI.QuestContent.Jeuno
                 {
                     if (q.Trade.Matches((Item.HornHairpin, 1)))
                     {
-                        return QuestReply.ProgressEvent(201); // Quest complete
+                        return QuestReply.ProgressEvent(201).FinishingAtStart(); // Quest complete
                     }
                     return null;
                 })

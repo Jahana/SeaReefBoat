@@ -88,7 +88,7 @@ namespace XI.QuestContent.Jeuno
                     if (q.Quest.Step == 2 &&
                         q.Trade.HasExactly(Item.BlockOfYagudoGlue))
                     {
-                        return QuestReply.ProgressEvent(107);
+                        return QuestReply.ProgressEvent(107).FinishingAtStart();
                     }
                     return null;
                 })

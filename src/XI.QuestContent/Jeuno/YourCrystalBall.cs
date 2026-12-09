@@ -42,7 +42,7 @@ namespace XI.QuestContent.Jeuno
                 {
                     if (q.Quest.Step == 2 && q.Trade.Matches((Item.DivinationSphere, 1)))
                     {
-                        return QuestReply.ProgressEvent(196);
+                        return QuestReply.ProgressEvent(196).FinishingAtStart();
                     }
                     return null;
                 })

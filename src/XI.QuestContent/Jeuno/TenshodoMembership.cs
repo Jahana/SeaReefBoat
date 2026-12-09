@@ -30,7 +30,7 @@ namespace XI.QuestContent.Jeuno
                     {
                         if (q.Trade.Matches((Item.TenshodoInvite, 1)))
                         {
-                            return QuestReply.ProgressEvent(108);
+                            return QuestReply.ProgressEvent(108).FinishingAtStart();
                         }
                         return null;
                     })

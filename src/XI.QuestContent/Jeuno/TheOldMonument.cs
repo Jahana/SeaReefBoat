@@ -41,7 +41,7 @@ namespace XI.QuestContent.Jeuno
                 {
                     if (q.Quest.Step == 2 && q.Trade.HasExactly(Item.SheetOfParchment))
                     {
-                        return QuestReply.ProgressCutscene(2);
+                        return QuestReply.ProgressCutscene(2).FinishingAtStart();
                     }
                     return null;
                 })

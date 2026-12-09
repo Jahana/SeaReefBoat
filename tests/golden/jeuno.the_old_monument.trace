@@ -1,6 +1,6 @@
 # golden trace: jeuno.the_old_monument
 seed 7
-flow c1a7c547fb136e77d1ae0c81ebebd542f5a5834573d49b71ccec80870a1fec8b
+flow b1606f1ccd1872329c9d2a3390b348af5d800da266ab805821c8bcf27ba51d16
 recorder csharp-rerecord
 lua-at 1042e84cdf9e8a500ad1764dd0bf287eaec3395e
 world server_variables b320b049abe126dd
@@ -796,12 +796,6 @@ ret onTrigger=number:0
 step trade Song_Runes SheetOfParchment x2
 packets
 ret onTrade=nil:nil
-step trade Song_Runes SheetOfParchment x1
-packets
-  032 @a271fdfcd4f1ebc0
-  0DF @e46209efa0d60518
-  037 @676c09eb86d9e153
-ret onTrade=number:0
 step fill-inventory
 packets
   020 @618bb0dcebf3db03
@@ -891,6 +885,12 @@ char_inventory + location=0|slot=6|itemId=16535|quantity=1|bazaar=0|signature=|e
 char_inventory + location=0|slot=7|itemId=16535|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
 char_inventory + location=0|slot=8|itemId=16535|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
 char_inventory + location=0|slot=9|itemId=16535|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
+step trade Song_Runes SheetOfParchment x1
+packets
+  032 @a271fdfcd4f1ebc0
+  0DF @e46209efa0d60518
+  037 @676c09eb86d9e153
+ret onEventFinish=nil:nil,onTrade=number:0
 step finish
 packets
   02A @b9b2bbdbc364e085
@@ -898,7 +898,6 @@ packets
   0DF @e46209efa0d60518
   037 @7b1b7bd2a760339c
   052 @3c1f8adddcc5ad8a
-ret onEventFinish=nil:nil
 step free-inventory
 packets
   020 @c2098199f51d601f
@@ -990,29 +989,14 @@ char_inventory - location=0|slot=8|itemId=16535|quantity=1|bazaar=0|signature=|e
 char_inventory - location=0|slot=9|itemId=16535|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
 step trade Song_Runes SheetOfParchment x1
 packets
-  032 @a271fdfcd4f1ebc0
-  0DF @e46209efa0d60518
-  037 @676c09eb86d9e153
-ret onTrade=number:0
-step finish
-packets
-  02A @b9b2bbdbc364e085
   020 @2f66ac4ca70560bf
   01D @f8579df92de4b1ca
-  02A @3e1f41c0066ef25f
   01E @3e0725510e3f5572
   01D @f8579df92de4b1ca
-  0DF @e46209efa0d60518
-  037 @7b1b7bd2a760339c
-  052 @3c1f8adddcc5ad8a
-  0DF @e46209efa0d60518
-  061 @ee4009e7d05cbb20
-  062 @7f5083e6f3860602
-  119 @ba805cb0df80b24a
-  063 @205023e84afe26ee
-  063 @70d0a3ebbdb42b84
-  063 @c873e5f2483af23e
+  032 @a271fdfcd4f1ebc0
   056 @9129e622021bee2e
+  0DF @e46209efa0d60518
+  037 @676c09eb86d9e153
 char_inventory - location=0|slot=1|itemId=917|quantity=3|bazaar=0|signature=|extra=null
 char_inventory + location=0|slot=1|itemId=917|quantity=2|bazaar=0|signature=|extra=null
 char_inventory + location=0|slot=2|itemId=634|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
@@ -1029,7 +1013,22 @@ char_stats + title=155
 char_vars - varname=Quest[3][11]Prog|value=2|expiry=0
 chars quests +225:08
 chars titles +19:08
-ret onEventFinish=nil:nil
+ret onEventFinish=nil:nil,onTrade=number:0
+step finish
+packets
+  02A @b9b2bbdbc364e085
+  02A @3e1f41c0066ef25f
+  0DF @e46209efa0d60518
+  037 @7b1b7bd2a760339c
+  052 @3c1f8adddcc5ad8a
+  0DF @e46209efa0d60518
+  061 @ee4009e7d05cbb20
+  062 @7f5083e6f3860602
+  119 @ba805cb0df80b24a
+  063 @205023e84afe26ee
+  063 @70d0a3ebbdb42b84
+  063 @c873e5f2483af23e
+  056 @9129e622021bee2e
 step trigger Song_Runes
 packets
   02A @685ebce01db6dd2c

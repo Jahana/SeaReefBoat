@@ -67,7 +67,7 @@ namespace XI.QuestContent.Jeuno
                         // npcUtil.tradeHasExactly
                         if (q.Trade.HasExactly(Item.ClockTowerPetition) && CountBits(q.Quest.Step) == 10)
                         {
-                            return QuestReply.ProgressEvent(231);
+                            return QuestReply.ProgressEvent(231).FinishingAtStart();
                         }
                         return null;
                     })

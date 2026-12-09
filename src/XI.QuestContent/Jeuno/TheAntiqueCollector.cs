@@ -43,7 +43,7 @@ namespace XI.QuestContent.Jeuno
                     {
                         if (q.Trade.HasExactly(Item.KaiserSword))
                         {
-                            return QuestReply.ProgressEvent(15);
+                            return QuestReply.ProgressEvent(15).FinishingAtStart();
                         }
                         return null;
                     })

@@ -45,7 +45,7 @@ namespace XI.QuestContent.Jeuno
                     {
                         if (q.Trade.HasExactly(Item.FlameDegen))
                         {
-                            return QuestReply.ProgressEvent(61);
+                            return QuestReply.ProgressEvent(61).FinishingAtStart();
                         }
                         return null;
                     })

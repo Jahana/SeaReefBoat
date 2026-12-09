@@ -47,7 +47,7 @@ namespace XI.QuestContent.Jeuno
                     {
                         if (q.Trade.Has(Item.TenOfCupsCard))
                         {
-                            return QuestReply.Event(397);
+                            return QuestReply.Event(397).FinishingAtStart();
                         }
 
                         return null; // Can Cardians Cry?'s arm next

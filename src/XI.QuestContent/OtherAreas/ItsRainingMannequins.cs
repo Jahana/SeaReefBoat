@@ -73,7 +73,7 @@ namespace XI.QuestContent.OtherAreas
                             Item.MannequinLegs,
                             Item.MannequinFeet))
                     {
-                        return QuestReply.ProgressEvent(309);
+                        return QuestReply.ProgressEvent(309).FinishingAtStart();
                     }
                     return null;
                 })

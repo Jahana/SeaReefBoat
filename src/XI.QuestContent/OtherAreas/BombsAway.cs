@@ -45,7 +45,7 @@ namespace XI.QuestContent.OtherAreas
                 {
                     if (q.Trade.HasExactly((Item.ClusterCore, 2)))
                     {
-                        return QuestReply.ProgressEvent(8); // Quest completed dialog.
+                        return QuestReply.ProgressEvent(8).FinishingAtStart(); // Quest completed dialog.
                     }
                     return null;
                 })

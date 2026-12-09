@@ -98,6 +98,10 @@ def out(text):
     sys.stdout.write(text)
 
 
+# a trade whose event finishes as it starts (RD1 M3: the finish runs at the trade, its messages at the end)
+AT = "its finish at the trade (RD1 M3)"
+
+
 def trade_line(items, comment):
     line = "trade Yurim " + " ".join(f"{i} x{q}" for i, q in items)
     return f"{line:<39} # {comment}\n" if len(line) < 39 else f"{line}  # {comment}\n"
@@ -125,19 +129,19 @@ def table(part):
         s += f"item {base[1]}\nitem ApplePie\n"
         for o, q in organs:
             s += f"item {o} x{q}\n"
-        s += trade_line([(base[0], 1), (base[1], 1)], f"no target: the {label(n)} base: target {item}; 526")
-        s += "finish                                  # the base taken\n"
+        s += trade_line([(base[0], 1), (base[1], 1)], f"no target: the {label(n)} base: target {item}; 526; {AT}: the base taken")
+        s += "finish                                  # nothing more here\n"
         s += "trigger Yurim                           # the default 527\nfinish\n"
         s += f"trigger Yurim                           # a target: 532 or 528 ({label(base[0])}, {label(base[1])})\n"
         s += "finish\n"
-        s += f"trade Yurim ApplePie x1                 # 531 (Apple Pie, 0, {hint})\n"
-        s += "finish                                  # the pie taken\n"
+        s += f"trade Yurim ApplePie x1                 # 531 (Apple Pie, 0, {hint}); {AT}: the pie taken\n"
+        s += "finish                                  # nothing more here\n"
         for i, (o, q) in enumerate(organs):
             short = [(oo, qq - 1 if j == i else qq) for j, (oo, qq) in enumerate(organs)]
             short = [(oo, qq) for oo, qq in short if qq > 0]
             s += trade_line(short, f"one {label(o)} short: nothing")
-        s += trade_line(list(organs), "the organs: 529")
-        s += f"finish                                  # the {label(n)}; the target 0; completed; the organs taken\n"
+        s += trade_line(list(organs), f"the organs: 529; {AT}: the {label(n)}; the target 0; completed; the organs taken")
+        s += "finish                                  # only its messages and log pages here\n"
     return s
 
 
@@ -216,8 +220,8 @@ def order():
         n = first(set(S))
         s += (f"# {len([m for m in ORDER if set(NOS[m][2]) <= set(S)])} bases: {label(n)} first: "
               f"526 ({label(NOS[n][2][0])}, {label(NOS[n][2][1])})\n")
-        s += "trade Yurim " + " ".join(f"{i} x1" for i in S) + "\n"
-        s += "finish                                  # its base taken, the rest kept\n"
+        s += "trade Yurim " + " ".join(f"{i} x1" for i in S) + f" # 526; {AT}: its base taken, the rest kept\n"
+        s += "finish                                  # nothing more here\n"
         s += "charvar NAME_OF_SCIENCE_target 0        # a GM: no target again\n"
         for i in NOS[n][2]:
             held[i] -= 1

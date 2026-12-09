@@ -84,7 +84,7 @@ namespace XI.QuestContent.OtherAreas
                 {
                     if (q.Trade.Has(Item.DemonPen))
                     {
-                        return QuestReply.ProgressCutscene(22);
+                        return QuestReply.ProgressCutscene(22).FinishingAtStart();
                     }
                     return null;
                 })

@@ -94,7 +94,7 @@ namespace XI.QuestContent.OtherAreas
                 {
                     if (q.Trade.Has(Item.ArnicaRoot))
                     {
-                        return QuestReply.ProgressCutscene(87);
+                        return QuestReply.ProgressCutscene(87).FinishingAtStart();
                     }
                     return null;
                 })

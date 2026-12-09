@@ -111,7 +111,7 @@ namespace XI.QuestContent.OtherAreas
                     {
                         if (q.Trade.HasExactly(Item.ScreamFungus, Item.SliceOfLandCrabMeat))
                         {
-                            return QuestReply.ProgressEvent(103); // Give ingredients.
+                            return QuestReply.ProgressEvent(103).FinishingAtStart(); // Give ingredients.
                         }
                         return null;
                     })

@@ -1,6 +1,6 @@
 # golden trace: otherAreas.donate_to_recycling
 seed 7
-flow 44c6118d465eb6e34cb3005429569e92f93f6cf4c41c61b014336ea893d635fb
+flow 6c1285f410ab09819228bd4d9f6cf1a4ea0442cb0bd2b4d69ec09f7e32cd2b41
 recorder csharp-rerecord
 lua-at 77f4aa0fda02e552a934c714b1ba1b6729ae63f9
 world server_variables b320b049abe126dd
@@ -101,12 +101,6 @@ ret onEventFinish=nil:nil
 step trade Romeo OnionSword x4
 packets
 ret onTrade=boolean:false
-step trade Romeo OnionSword x5
-packets
-  032 @0ed11f8605feed17
-  0DF @f6c7890e6483fbfb
-  037 @676c09eb86d9e153
-ret onTrade=nil:nil
 step fill-inventory
 packets
   020 @f877400c88938c2d
@@ -169,13 +163,18 @@ char_inventory + location=0|slot=27|itemId=16535|quantity=1|bazaar=0|signature=|
 char_inventory + location=0|slot=28|itemId=16535|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
 char_inventory + location=0|slot=29|itemId=16535|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
 char_inventory + location=0|slot=30|itemId=16535|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
+step trade Romeo OnionSword x5
+packets
+  032 @0ed11f8605feed17
+  0DF @f6c7890e6483fbfb
+  037 @676c09eb86d9e153
+ret onEventFinish=nil:nil,onTrade=nil:nil
 step finish
 packets
   02A @d80408195e4c620c
   0DF @f6c7890e6483fbfb
   037 @7b1b7bd2a760339c
   052 @3c1f8adddcc5ad8a
-ret onEventFinish=nil:nil
 step free-inventory
 packets
   020 @dc8524c97d7adbd4
@@ -245,33 +244,19 @@ char_quest_state + quest_key=otherAreas.donate_to_recycling|area=4|quest_id=16|s
 char_vars + varname=Quest[4][16]Prog|value=1|expiry=0
 step trade Romeo OnionSword x5
 packets
-  032 @0ed11f8605feed17
-  0DF @f6c7890e6483fbfb
-  037 @676c09eb86d9e153
-ret onTrade=nil:nil
-step finish
-packets
   020 @38c46773c695395a
   01D @f8579df92de4b1ca
-  02A @58764d8e5f25e250
   020 @a6804f916f69b514
   020 @c2098199f51d601f
   020 @00cdf038176ca121
   020 @0c9181a2b2f4a705
   020 @386890460c1e87cb
   01D @f8579df92de4b1ca
-  0DF @f6c7890e6483fbfb
-  037 @7b1b7bd2a760339c
-  052 @3c1f8adddcc5ad8a
-  0DF @f6c7890e6483fbfb
-  061 @2e6873627f1287d6
-  062 @7f5083e6f3860602
-  119 @63dae9bd88ceec7c
-  063 @205023e84afe26ee
-  063 @70d0a3ebbdb42b84
-  063 @c873e5f2483af23e
+  032 @0ed11f8605feed17
   056 @79d6cca259997fdc
   056 @c74a928cc0192838
+  0DF @f6c7890e6483fbfb
+  037 @676c09eb86d9e153
 char_inventory - location=0|slot=1|itemId=16534|quantity=1|bazaar=0|signature=|extra=null
 char_inventory - location=0|slot=2|itemId=16534|quantity=1|bazaar=0|signature=|extra=null
 char_inventory - location=0|slot=3|itemId=16534|quantity=1|bazaar=0|signature=|extra=null
@@ -288,7 +273,22 @@ char_stats - title=0
 char_stats + title=176
 chars quests +258:00 +290:01
 chars titles +22:01
-ret onEventFinish=nil:nil
+ret onEventFinish=nil:nil,onTrade=nil:nil
+step finish
+packets
+  02A @58764d8e5f25e250
+  0DF @f6c7890e6483fbfb
+  037 @7b1b7bd2a760339c
+  052 @3c1f8adddcc5ad8a
+  0DF @f6c7890e6483fbfb
+  061 @2e6873627f1287d6
+  062 @7f5083e6f3860602
+  119 @63dae9bd88ceec7c
+  063 @205023e84afe26ee
+  063 @70d0a3ebbdb42b84
+  063 @c873e5f2483af23e
+  056 @79d6cca259997fdc
+  056 @c74a928cc0192838
 step trigger Romeo
 packets
   032 @3c94d231dd50b029

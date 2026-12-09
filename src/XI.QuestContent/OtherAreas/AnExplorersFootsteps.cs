@@ -219,7 +219,7 @@ namespace XI.QuestContent.OtherAreas
                         // We already traded that monument tablet.
                         if (GetBit(q.Player.CharVar("[EF]MonumentBitmask"), currentMonument))
                         {
-                            return QuestReply.Event(45);
+                            return QuestReply.Event(45).FinishingAtStart();
                         }
                         // We never traded that monument tablet.
                         else

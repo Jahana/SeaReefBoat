@@ -31,13 +31,13 @@ namespace XI.QuestContent.OtherAreas
                             q.Trade.HasQty((Item.HippogryphTailfeather, 2)))
                         {
                             // 2x Hippogryph Tailfeather
-                            return QuestReply.Event(243);
+                            return QuestReply.Event(243).FinishingAtStart();
                         }
                         else if (flyHigh == QuestStatus.Completed &&
                             q.Trade.HasQty((Item.HippogryphTailfeather, 2)))
                         {
                             // 2x Hippogryph Tailfeather
-                            return QuestReply.Event(245);
+                            return QuestReply.Event(245).FinishingAtStart();
                         }
 
                         return null;

@@ -186,14 +186,14 @@ namespace XI.QuestContent.OtherAreas
                         if (itemInProgress > 0 &&
                             q.Trade.HasQty(NosTrades[itemInProgress].Organs))
                         {
-                            return QuestReply.Event(529, Item.Gorget, Item.SilverEarring, Item.SilverObi);
+                            return QuestReply.Event(529, Item.Gorget, Item.SilverEarring, Item.SilverObi).FinishingAtStart();
                         }
                         else if (acceptedOrCompleted &&
                             q.Trade.Has(Item.ApplePie) &&
                             itemInProgress > 0)
                         {
                             // apple pie hint
-                            return QuestReply.Event(531, Item.ApplePie, 0, NosTrades[itemInProgress].Hint);
+                            return QuestReply.Event(531, Item.ApplePie, 0, NosTrades[itemInProgress].Hint).FinishingAtStart();
                         }
                         else if (acceptedOrCompleted &&
                             itemInProgress == 0)
@@ -205,7 +205,7 @@ namespace XI.QuestContent.OtherAreas
                                 if (q.Trade.Has(v.Base))
                                 {
                                     q.Player.SetCharVar(TargetVar, k);
-                                    return QuestReply.Event(526, v.Base[0], v.Base[1]);
+                                    return QuestReply.Event(526, v.Base[0], v.Base[1]).FinishingAtStart();
                                 }
                             }
                         }

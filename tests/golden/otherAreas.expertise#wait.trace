@@ -32,18 +32,12 @@ order 248/onEventFinish/103=Quest[4][4]
 order 248/onEventFinish/105=Quest[4][4]
 step trade Valgeir ScreamFungus x1 SliceOfLandCrabMeat x1
 packets
-  032 @6c530df750fd35f7
-  0DF @e46209efa0d60518
-  037 @676c09eb86d9e153
-ret onTrade=number:0
-step finish
-packets
   01E @3e0725510e3f5572
   01E @24182ed9fad9b294
   01D @f8579df92de4b1ca
+  032 @6c530df750fd35f7
   0DF @e46209efa0d60518
-  037 @7b1b7bd2a760339c
-  052 @3c1f8adddcc5ad8a
+  037 @676c09eb86d9e153
 char_inventory - location=0|slot=1|itemId=4447|quantity=3|bazaar=0|signature=|extra=null
 char_inventory - location=0|slot=2|itemId=4400|quantity=3|bazaar=0|signature=|extra=null
 char_inventory + location=0|slot=1|itemId=4447|quantity=2|bazaar=0|signature=|extra=null
@@ -52,7 +46,12 @@ char_quest_state - quest_key=otherAreas.expertise|area=4|quest_id=4|status=1|ste
 char_quest_state + quest_key=otherAreas.expertise|area=4|quest_id=4|status=1|step=2|progress={"readyTime":1800003456}|repeat_by=0
 char_vars + varname=Quest[4][4]Prog|value=2|expiry=0
 char_vars + varname=Quest[4][4]readyTime|value=1800003456|expiry=0
-ret onEventFinish=nil:nil
+ret onEventFinish=nil:nil,onTrade=number:0
+step finish
+packets
+  0DF @e46209efa0d60518
+  037 @7b1b7bd2a760339c
+  052 @3c1f8adddcc5ad8a
 step charvar Quest[4][4]readyTime 1800000001
 packets
 char_quest_state - quest_key=otherAreas.expertise|area=4|quest_id=4|status=1|step=2|progress={"readyTime":1800003456}|repeat_by=0
@@ -124,18 +123,12 @@ chars + keyitems=000000000000000000000008000000000000000000000000000000000000000
 ret onEventFinish=nil:nil
 step trade Valgeir ScreamFungus x1 SliceOfLandCrabMeat x1
 packets
-  032 @6c530df750fd35f7
-  0DF @e46209efa0d60518
-  037 @676c09eb86d9e153
-ret onTrade=number:0
-step finish
-packets
   01E @2860e5c38326d1d8
   01E @3615880f25279988
   01D @f8579df92de4b1ca
+  032 @6c530df750fd35f7
   0DF @e46209efa0d60518
-  037 @7b1b7bd2a760339c
-  052 @3c1f8adddcc5ad8a
+  037 @676c09eb86d9e153
 char_inventory - location=0|slot=1|itemId=4447|quantity=2|bazaar=0|signature=|extra=null
 char_inventory - location=0|slot=2|itemId=4400|quantity=2|bazaar=0|signature=|extra=null
 char_inventory + location=0|slot=1|itemId=4447|quantity=1|bazaar=0|signature=|extra=null
@@ -146,7 +139,12 @@ char_vars - varname=Quest[4][4]Prog|value=3|expiry=0
 char_vars - varname=Quest[4][4]readyTime|value=1800000000|expiry=0
 char_vars + varname=Quest[4][4]Prog|value=2|expiry=0
 char_vars + varname=Quest[4][4]readyTime|value=1800003456|expiry=0
-ret onEventFinish=nil:nil
+ret onEventFinish=nil:nil,onTrade=number:0
+step finish
+packets
+  0DF @e46209efa0d60518
+  037 @7b1b7bd2a760339c
+  052 @3c1f8adddcc5ad8a
 step trigger Valgeir
 packets
   032 @f5b50a527eb57004
@@ -197,14 +195,23 @@ packets
 ret onEventFinish=nil:nil
 step trade Valgeir ScreamFungus x1 SliceOfLandCrabMeat x1
 packets
+  020 @a6804f916f69b514
+  020 @c2098199f51d601f
+  01D @f8579df92de4b1ca
   032 @6c530df750fd35f7
   0DF @e46209efa0d60518
   037 @676c09eb86d9e153
-ret onTrade=number:0
+char_inventory - location=0|slot=1|itemId=4447|quantity=1|bazaar=0|signature=|extra=null
+char_inventory - location=0|slot=2|itemId=4400|quantity=1|bazaar=0|signature=|extra=null
+char_quest_state - quest_key=otherAreas.expertise|area=4|quest_id=4|status=1|step=-1|progress={"readyTime":1800003456}|repeat_by=0
+char_quest_state + quest_key=otherAreas.expertise|area=4|quest_id=4|status=1|step=2|progress={"readyTime":1800003456}|repeat_by=0
+char_vars - varname=Quest[4][4]Prog|value=-1|expiry=0
+char_vars + varname=Quest[4][4]Prog|value=2|expiry=0
+ret onEventFinish=nil:nil,onTrade=number:0
 step quest OtherAreas.Expertise completed
 packets
-char_quest_state - quest_key=otherAreas.expertise|area=4|quest_id=4|status=1|step=-1|progress={"readyTime":1800003456}|repeat_by=0
-char_quest_state + quest_key=otherAreas.expertise|area=4|quest_id=4|status=2|step=-1|progress={"readyTime":1800003456}|repeat_by=0
+char_quest_state - quest_key=otherAreas.expertise|area=4|quest_id=4|status=1|step=2|progress={"readyTime":1800003456}|repeat_by=0
+char_quest_state + quest_key=otherAreas.expertise|area=4|quest_id=4|status=2|step=2|progress={"readyTime":1800003456}|repeat_by=0
 chars quests +256:00 +288:10
 step finish
 packets
@@ -213,4 +220,3 @@ packets
   052 @3c1f8adddcc5ad8a
   056 @79d6cca259997fdc
   056 @766f1166f8666392
-ret onEventFinish=nil:nil

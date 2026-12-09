@@ -31,7 +31,7 @@ namespace XI.QuestContent.OtherAreas
                              q.Trade.HasQty((Item.OnionRod, 5)) ||
                              q.Trade.HasQty((Item.OnionStaff, 5))))
                         {
-                            return QuestReply.Event(21); // Finish quest "Donate to Recycling"
+                            return QuestReply.Event(21).FinishingAtStart(); // Finish quest "Donate to Recycling"
                         }
 
                         return null;

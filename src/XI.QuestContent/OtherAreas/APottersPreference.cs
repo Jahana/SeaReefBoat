@@ -33,7 +33,7 @@ namespace XI.QuestContent.OtherAreas
                         {
                             if (q.Trade.Has(Item.DishOfGusgenClay))
                             {
-                                return QuestReply.Event(113); // quest done!
+                                return QuestReply.Event(113).FinishingAtStart(); // quest done!
                             }
                         }
 

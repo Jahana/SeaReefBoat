@@ -75,7 +75,7 @@ namespace XI.QuestContent.OtherAreas
                     if (q.Quest.Step == 2 &&
                         q.Trade.HasExactly(Item.TavnazianLiver))
                     {
-                        return QuestReply.ProgressEvent(142);
+                        return QuestReply.ProgressEvent(142).FinishingAtStart();
                     }
                     return null;
                 })

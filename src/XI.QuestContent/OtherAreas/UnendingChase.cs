@@ -81,7 +81,7 @@ namespace XI.QuestContent.OtherAreas
                     {
                         if (q.Trade.HasExactly(Item.Puffball))
                         {
-                            return QuestReply.ProgressEvent(83); // Quest completed.
+                            return QuestReply.ProgressEvent(83).FinishingAtStart(); // Quest completed.
                         }
                         return null;
                     })

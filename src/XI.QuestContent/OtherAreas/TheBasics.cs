@@ -72,7 +72,7 @@ namespace XI.QuestContent.OtherAreas
                         if (q.Trade.HasExactly(Item.BakedPopoto) &&
                             q.Quest.Step == 1)
                         {
-                            return QuestReply.ProgressEvent(96); // Quest completed.
+                            return QuestReply.ProgressEvent(96).FinishingAtStart(); // Quest completed.
                         }
                         return null;
                     })

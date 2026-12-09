@@ -42,7 +42,7 @@ namespace XI.QuestContent.OtherAreas
                 {
                     if (q.Trade.HasExactly(Item.CleanSnapRod))
                     {
-                        return QuestReply.ProgressEvent(317);
+                        return QuestReply.ProgressEvent(317).FinishingAtStart();
                     }
                     else
                     {

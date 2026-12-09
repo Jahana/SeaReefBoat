@@ -69,7 +69,7 @@ namespace XI.QuestContent.OtherAreas
                     if (!q.Player.HasKeyItem(KeyItem.TradersSack) &&
                         q.Trade.HasExactly(Item.QuadavCharm))
                     {
-                        return QuestReply.ProgressEvent(1000);
+                        return QuestReply.ProgressEvent(1000).FinishingAtStart();
                     }
                     return null;
                 })

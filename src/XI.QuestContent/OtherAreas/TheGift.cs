@@ -51,7 +51,7 @@ namespace XI.QuestContent.OtherAreas
                     {
                         if (q.Trade.HasExactly(Item.Danceshroom))
                         {
-                            return QuestReply.ProgressEvent(72, 0, Item.Danceshroom); // You found it! Please take this reward
+                            return QuestReply.ProgressEvent(72, 0, Item.Danceshroom).FinishingAtStart(); // You found it! Please take this reward
                         }
                         return null;
                     })

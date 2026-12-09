@@ -65,7 +65,7 @@ namespace XI.QuestContent.OtherAreas
                                         int payout = (int)Math.Round(q.Settings.MainNumber("GIL_RATE") * price,
                                                                      MidpointRounding.AwayFromZero);
                                         q.Player.SetCharVar(PayoutVar, payout);
-                                        return QuestReply.Event(102, payout, itemID);
+                                        return QuestReply.Event(102, payout, itemID).FinishingAtStart();
                                     }
                                     else if (q.Trade.ItemCount < 8)
                                     {

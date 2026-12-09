@@ -77,11 +77,11 @@ namespace XI.QuestContent.OtherAreas
                         {
                             if (q.Player.RandomInt(1, 100) <= 20)
                             {
-                                return QuestReply.ProgressEvent(35); // Ring found !
+                                return QuestReply.ProgressEvent(35).FinishingAtStart(); // Ring found !
                             }
                             else
                             {
-                                return QuestReply.Event(36); // Ring not found
+                                return QuestReply.Event(36).FinishingAtStart(); // Ring not found
                             }
                         }
                         return null;

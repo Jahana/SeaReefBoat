@@ -50,7 +50,7 @@ namespace XI.QuestContent.OtherAreas
                     {
                         if (q.Trade.HasExactly(Item.ShallShell))
                         {
-                            return QuestReply.ProgressEvent(75); // You're so fantastic! Thank you!
+                            return QuestReply.ProgressEvent(75).FinishingAtStart(); // You're so fantastic! Thank you!
                         }
                         return null;
                     })

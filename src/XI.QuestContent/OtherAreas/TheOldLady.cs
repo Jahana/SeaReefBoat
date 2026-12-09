@@ -68,11 +68,11 @@ namespace XI.QuestContent.OtherAreas
                         {
                             if (SubJobItems.TryGetValue(questProgress + 1, out var nextStep))
                             {
-                                return QuestReply.ProgressEvent(step.TradeEvent, nextStep.Item);
+                                return QuestReply.ProgressEvent(step.TradeEvent, nextStep.Item).FinishingAtStart();
                             }
                             else
                             {
-                                return QuestReply.ProgressEvent(step.TradeEvent);
+                                return QuestReply.ProgressEvent(step.TradeEvent).FinishingAtStart();
                             }
                         }
                         return null;

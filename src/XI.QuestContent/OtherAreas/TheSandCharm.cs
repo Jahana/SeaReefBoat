@@ -94,7 +94,7 @@ namespace XI.QuestContent.OtherAreas
                 {
                     if (q.Trade.Has(Item.SandCharm))
                     {
-                        return QuestReply.ProgressEvent(127, 0, Item.SandCharm); // He's dead, but he'll be back soon I'm sure
+                        return QuestReply.ProgressEvent(127, 0, Item.SandCharm).FinishingAtStart(); // He's dead, but he'll be back soon I'm sure
                     }
                     return null;
                 })

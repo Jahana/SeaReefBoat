@@ -132,11 +132,11 @@ namespace XI.QuestContent.OtherAreas
 
                             if (timeRemaining > 0)
                             {
-                                return QuestReply.ProgressEvent(122);
+                                return QuestReply.ProgressEvent(122).FinishingAtStart();
                             }
                             else
                             {
-                                return QuestReply.ProgressEvent(123);
+                                return QuestReply.ProgressEvent(123).FinishingAtStart();
                             }
                         }
                         return null;

@@ -89,7 +89,7 @@ namespace XI.QuestContent.OtherAreas
                     {
                         if (q.Trade.HasExactly((Item.CrawlerEgg, 4)))
                         {
-                            return QuestReply.ProgressEvent(92); // Quest completed.
+                            return QuestReply.ProgressEvent(92).FinishingAtStart(); // Quest completed.
                         }
                         else
                         {

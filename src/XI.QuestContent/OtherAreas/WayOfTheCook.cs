@@ -86,11 +86,11 @@ namespace XI.QuestContent.OtherAreas
 
                             if (currentTime < endTime)
                             {
-                                return QuestReply.ProgressEvent(80); // Quest completed in time.
+                                return QuestReply.ProgressEvent(80).FinishingAtStart(); // Quest completed in time.
                             }
                             else
                             {
-                                return QuestReply.ProgressEvent(81); // Quest completed late.
+                                return QuestReply.ProgressEvent(81).FinishingAtStart(); // Quest completed late.
                             }
                         }
                         else if (q.Trade.HasExactly(Item.SliceOfDhalmelMeat) ||

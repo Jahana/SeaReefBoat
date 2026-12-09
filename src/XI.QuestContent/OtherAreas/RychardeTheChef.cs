@@ -100,7 +100,7 @@ namespace XI.QuestContent.OtherAreas
                     {
                         if (q.Trade.HasExactly((Item.SliceOfDhalmelMeat, 2)))
                         {
-                            return QuestReply.ProgressEvent(74); // Quest completed dialog.
+                            return QuestReply.ProgressEvent(74).FinishingAtStart(); // Quest completed dialog.
                         }
                         else if (q.Trade.HasItemQty(Item.SliceOfDhalmelMeat, 1))
                         {

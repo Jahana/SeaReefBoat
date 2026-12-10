@@ -161,7 +161,7 @@ namespace XI.QuestContent.AhtUrhgan
                         q.Trade.HasExactly((Item.SlabOfPlumbago, 3)) &&
                         !q.Player.HasKeyItem(KeyItem.LightningCell))
                     {
-                        return QuestReply.ProgressEvent(158);
+                        return QuestReply.ProgressEvent(158).FinishingAtStart();
                     }
                     return null;
                 })

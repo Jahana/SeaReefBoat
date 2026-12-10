@@ -81,7 +81,7 @@ namespace XI.QuestContent.AhtUrhgan
                 {
                     if (q.Trade.HasExactly(Item.TuftOfColorfulHair))
                     {
-                        return QuestReply.ProgressCutscene(34);
+                        return QuestReply.ProgressCutscene(34).FinishingAtStart();
                     }
                     return null;
                 })

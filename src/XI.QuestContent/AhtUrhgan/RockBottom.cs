@@ -43,7 +43,7 @@ namespace XI.QuestContent.AhtUrhgan
                     if (q.Quest.Step == 1 &&
                         q.Trade.Matches((Item.Pickaxe, 1)))
                     {
-                        return QuestReply.ProgressEvent(8);
+                        return QuestReply.ProgressEvent(8).FinishingAtStart();
                     }
                     else if (!q.Player.NeedToZone &&
                              q.Quest.Step == 2 &&
@@ -51,7 +51,7 @@ namespace XI.QuestContent.AhtUrhgan
                               q.Trade.Matches((Item.MythrilPickHq, 1))))
                     {
                         // trade:getItemId(): the item in the trade's first slot (slot 0), the one matched pick
-                        return QuestReply.ProgressEvent(9).Option(0, q.Trade.ItemId(0));
+                        return QuestReply.ProgressEvent(9).FinishingAtStart().Option(0, q.Trade.ItemId(0));
                     }
                     return null;
                 })

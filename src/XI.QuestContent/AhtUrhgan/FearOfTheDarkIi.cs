@@ -43,7 +43,7 @@ namespace XI.QuestContent.AhtUrhgan
                 {
                     if (q.Trade.HasExactly((Item.ImpWing, 2)))
                     {
-                        return QuestReply.ProgressEvent(16);
+                        return QuestReply.ProgressEvent(16).FinishingAtStart();
                     }
                     return null;
                 })
@@ -62,7 +62,7 @@ namespace XI.QuestContent.AhtUrhgan
                 {
                     if (q.Trade.HasExactly((Item.ImpWing, 2)))
                     {
-                        return QuestReply.ProgressEvent(18);
+                        return QuestReply.ProgressEvent(18).FinishingAtStart();
                     }
                     return null;
                 })

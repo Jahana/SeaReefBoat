@@ -88,7 +88,7 @@ namespace XI.QuestContent.AhtUrhgan
                     {
                         if (q.Trade.HasExactly(Item.BowlOfSutlac))
                         {
-                            return QuestReply.ProgressEvent(304);
+                            return QuestReply.ProgressEvent(304).FinishingAtStart();
                         }
                         return null;
                     })

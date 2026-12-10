@@ -38,7 +38,7 @@ namespace XI.QuestContent.AhtUrhgan
                 {
                     if (q.Trade.HasExactly(Item.FrayedArrow))
                     {
-                        return QuestReply.ProgressEvent(512);
+                        return QuestReply.ProgressEvent(512).FinishingAtStart();
                     }
                     return null;
                 })

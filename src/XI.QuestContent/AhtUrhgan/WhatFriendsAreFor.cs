@@ -66,7 +66,7 @@ namespace XI.QuestContent.AhtUrhgan
                 {
                     if (q.Quest.Step == 2 && q.Trade.HasExactly(Item.ChunkOfTinOre, Item.CobaltJellyfish))
                     {
-                        return QuestReply.ProgressEvent(18);
+                        return QuestReply.ProgressEvent(18).FinishingAtStart();
                     }
                     return null;
                 })

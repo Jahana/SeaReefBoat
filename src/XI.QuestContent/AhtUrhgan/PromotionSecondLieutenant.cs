@@ -61,7 +61,7 @@ namespace XI.QuestContent.AhtUrhgan
                     {
                         if (q.Trade.HasExactly((Item.ImperialGoldPiece, 3)))
                         {
-                            return QuestReply.ProgressEvent(5073);
+                            return QuestReply.ProgressEvent(5073).FinishingAtStart();
                         }
                         return null;
                     })
@@ -92,7 +92,7 @@ namespace XI.QuestContent.AhtUrhgan
             // Start the 2nd game: trigger for a reminder, trade the coins to progress
             b.State(QuestStatus.Accepted, step: 2)
                 .Npc(Zone.AhtUrhganWhitegate, Npc.AhtUrhganWhitegate.Abquhbah)
-                    .OnTrade(q => TwoMythrilPieces(q) ? QuestReply.ProgressEvent(5076) : null)
+                    .OnTrade(q => TwoMythrilPieces(q) ? QuestReply.ProgressEvent(5076).FinishingAtStart() : null)
                     .OnTrigger(Reminder)
                 .OnEventFinish(Zone.AhtUrhganWhitegate, 5074, q => q.Quest.SetLocalVar("Prog", 1))
                 .OnEventFinish(Zone.AhtUrhganWhitegate, 5076, q =>
@@ -110,7 +110,7 @@ namespace XI.QuestContent.AhtUrhgan
                         {
                             if (q.Trade.HasExactly(requiredTrade))
                             {
-                                return QuestReply.ProgressEvent(5077);
+                                return QuestReply.ProgressEvent(5077).FinishingAtStart();
                             }
                         }
                         return null;

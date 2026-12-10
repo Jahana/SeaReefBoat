@@ -48,7 +48,7 @@ namespace XI.QuestContent.AhtUrhgan
                 {
                     if (q.Trade.HasExactly(Item.RustyMedal))
                     {
-                        return QuestReply.ProgressEvent(511);
+                        return QuestReply.ProgressEvent(511).FinishingAtStart();
                     }
                     return null;
                 })

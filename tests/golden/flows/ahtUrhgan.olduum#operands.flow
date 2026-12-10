@@ -5,8 +5,9 @@
 # Wait an hour ahead while it is open: finished: Wait ahead: nothing. Eve, Olduum accepted at Prog 1 with the
 # Electrocell: Dkhaaya 6; a full bag: finished: complete false: not completed, the cell kept; freed: 6, finished:
 # completed (the band), the cell taken. Wajaom: the band with a Pickaxe to the Leypoint: not the band alone: nil; the
-# band alone: 2; the bag filled while it is open: finished: the ring does not fit: nothing (the band kept, Wait
-# unchanged); freed: 2, finished: the ring, the band taken, Wait = now + 60.
+# band alone with a full bag: the trade handler's own free-slot check: ITEM_CANNOT_BE_OBTAINED, no event (the finish's
+# own check, reached before by a GM filling the bag while 2 was open, runs at the trade now (RD1 M3), so only a GM
+# reaches it); freed: 2, whose finish runs as it starts: the ring, the band taken, Wait = now + 60.
 lists AydeewaSubterrane/Excavation_Site/onTrade AhtUrhganWhitegate/onEventFinish/8 AhtUrhganWhitegate/onEventFinish/6 WajaomWoodlands/onEventFinish/2
 char zone=AydeewaSubterrane pos=392,0.984,349.642 job=WAR lvl=75
 char bob zone=AydeewaSubterrane pos=392,0.984,349.642 job=WAR lvl=75
@@ -64,9 +65,9 @@ eve: finish                             # completed: the band; the Electrocell t
 eve: warp -198.5,-8.5,80.058 WajaomWoodlands
 eve: trade Leypoint LightningBand x1 Pickaxe x1 # not the band alone: nil
 eve: finish-if-event
-eve: trade Leypoint LightningBand x1    # no ring, the band, a free slot: 2
-eve: fill-inventory                     # a GM, while 2 is open
-eve: finish                             # the ring does not fit: nothing (the band kept, Wait unchanged)
+eve: fill-inventory
+eve: trade Leypoint LightningBand x1    # no ring, the band, a full bag: its trade handler's own free-slot check: ITEM_CANNOT_BE_OBTAINED (the ring), no event
+eve: finish-if-event                    # no event open: nothing
 eve: free-inventory
-eve: trade Leypoint LightningBand x1    # 2
-eve: finish                             # the ring; the band taken; Wait = now + 60
+eve: trade Leypoint LightningBand x1    # 2; its finish at the trade (RD1 M3): the ring; the band taken; Wait = now + 60
+eve: finish                             # only its messages here

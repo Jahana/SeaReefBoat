@@ -274,7 +274,7 @@ namespace XI.QuestContent.AhtUrhgan
                         }
                         else
                         {
-                            return QuestReply.ProgressEvent(2);
+                            return QuestReply.ProgressEvent(2).FinishingAtStart();
                         }
                     }
                     return null;

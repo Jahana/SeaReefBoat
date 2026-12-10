@@ -6,8 +6,8 @@
 # Dkhaaya 8 ([0] = Electropot); update option 1: updateEvent(Electropot); finished with a full bag: the band does not
 # fit: nothing; freed: 8 again, a GM sets Reissue 0 while it is open: finished: Reissue not 1: nothing; Reissue 1 (a
 # GM): 8, finished: the band, the Electropot taken, Prog 0, Reissue 0. Wajaom: the band with a full bag:
-# ITEM_CANNOT_BE_OBTAINED (the ring); freed: 2, a GM gives the ring while it is open: finished: the ring held: nothing
-# (the band kept); the band again: the ring held: nil.
+# ITEM_CANNOT_BE_OBTAINED (the ring); freed: 2, whose finish runs as it starts (RD1 M3): the ring, the band taken;
+# another band (a GM): the ring held: nil.
 lists AhtUrhganWhitegate/Dkhaaya/onTrigger AhtUrhganWhitegate/onEventUpdate/8 AhtUrhganWhitegate/onEventFinish/7 AhtUrhganWhitegate/onEventFinish/8 AydeewaSubterrane/Excavation_Site/onTrade AydeewaSubterrane/onEventFinish/0 WajaomWoodlands/Leypoint/onTrade WajaomWoodlands/onEventFinish/2
 char zone=AhtUrhganWhitegate pos=-71.7,0,-5.842 job=WAR lvl=75
 item Pickaxe x2
@@ -43,8 +43,8 @@ warp -198.5,-8.5,80.058 WajaomWoodlands
 fill-inventory
 trade Leypoint LightningBand x1         # no free slot: ITEM_CANNOT_BE_OBTAINED (the ring)
 free-inventory
-trade Leypoint LightningBand x1         # a free slot: 2
-item OlduumRing                         # a GM, while 2 is open
-finish                                  # the ring held: nothing (the band kept, Wait unchanged)
+trade Leypoint LightningBand x1         # a free slot: 2; its finish at the trade (RD1 M3): the ring; the band taken; Wait now + 60
+finish                                  # only its messages here
+item LightningBand                      # a GM: another band (2 took the first)
 trade Leypoint LightningBand x1         # the ring held: nil
 finish-if-event

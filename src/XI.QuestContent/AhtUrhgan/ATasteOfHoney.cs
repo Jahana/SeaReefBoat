@@ -101,7 +101,7 @@ namespace XI.QuestContent.AhtUrhgan
                 {
                     if (q.Trade.Matches((Item.PotOfWhiteHoney, 3)))
                     {
-                        return QuestReply.ProgressEvent(580);
+                        return QuestReply.ProgressEvent(580).FinishingAtStart();
                     }
                     return null;
                 })
@@ -121,7 +121,7 @@ namespace XI.QuestContent.AhtUrhgan
                 {
                     if (q.Trade.Matches((Item.PotOfWhiteHoney, 1)))
                     {
-                        return QuestReply.ProgressEvent(581);
+                        return QuestReply.ProgressEvent(581).FinishingAtStart();
                     }
                     return null;
                 })

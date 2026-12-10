@@ -43,7 +43,7 @@ namespace XI.QuestContent.AhtUrhgan
                     {
                         if (q.Trade.Matches((Item.ImpWing, 1)))
                         {
-                            return QuestReply.ProgressEvent(5002).TextTable(0);
+                            return QuestReply.ProgressEvent(5002).FinishingAtStart().TextTable(0);
                         }
                         return null;
                     })

@@ -71,7 +71,7 @@ namespace XI.QuestContent.AhtUrhgan
                 {
                     if (q.Trade.HasExactly(Item.MerrowScale))
                     {
-                        return QuestReply.ProgressEvent(583).TextTable(0);
+                        return QuestReply.ProgressEvent(583).FinishingAtStart().TextTable(0);
                     }
                     return null;
                 })

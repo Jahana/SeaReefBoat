@@ -41,7 +41,7 @@ namespace XI.QuestContent.AhtUrhgan
                         if (q.Trade.Has(Item.FlaskOfSleepingPotion, Item.CupOfChai) &&
                             q.Player.CharVar(ProgIruki) == 1)
                         {
-                            return QuestReply.Event(780); // chai, sleeping potion
+                            return QuestReply.Event(780).FinishingAtStart(); // chai, sleeping potion
                         }
 
                         return null;

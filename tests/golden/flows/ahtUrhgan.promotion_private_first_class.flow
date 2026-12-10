@@ -1,10 +1,10 @@
-# Promotion: Private First Class (ahtUrhgan 90): a level 1 Warrior with the PSC Wildcat Badge, two Imp Wings and a
-# Bone Chip; Naja Salaheem (no script, no default: a nil answers nothing). AssaultPromotion 24: no section: nothing. 25
-# (a GM): 5000, finished: begun. Accepted: Naja 5001 (an Event); trades: the Bone Chip: nil: nothing; two Imp Wings: no
+# Promotion: Private First Class (ahtUrhgan 90): a level 1 Warrior with the PSC Wildcat Badge, two Imp Wings and a Bone
+# Chip; Naja Salaheem (no script, no default: a nil answers nothing). AssaultPromotion 24: no section: nothing. 25 (a
+# GM): 5000, finished: begun. Accepted: Naja 5001 (an Event); trades: the Bone Chip: nil: nothing; two Imp Wings: no
 # match (tradeMatches wants exactly one): nil; one wing and the chip: no match either (an item more): nil; one Imp Wing:
-# 5002, finished: completed (the PFC Wildcat Badge, Private First Class), AssaultPromotion 0, the wing taken
-# (tradeComplete), the PSC badge taken, PRIVATE_FIRST_CLASS. Completed (AssaultPromotion 0: Superior Private not
-# offered): nothing.
+# 5002, its finish at the trade (RD1 M3): completed (the PFC Wildcat Badge, Private First Class), AssaultPromotion 0,
+# the wing taken (tradeComplete), the PSC badge taken, PRIVATE_FIRST_CLASS. Completed (AssaultPromotion 0: Superior
+# Private not offered): nothing.
 lists AhtUrhganWhitegate/Naja_Salaheem/onTrigger AhtUrhganWhitegate/Naja_Salaheem/onTrade AhtUrhganWhitegate/onEventFinish/5000 AhtUrhganWhitegate/onEventFinish/5002
 char zone=AhtUrhganWhitegate pos=24.2,-7.804,-45.591 job=WAR lvl=1
 charvar AssaultPromotion 24
@@ -26,8 +26,7 @@ trade Naja_Salaheem ImpWing x2          # two: tradeMatches false: nil
 finish-if-event
 trade Naja_Salaheem ImpWing x1 BoneChip x1   # one wing and the chip: tradeMatches false (an item more): nil
 finish-if-event
-trade Naja_Salaheem ImpWing x1          # 5002
-finish                                  # completed; AssaultPromotion 0; the wing and the PSC badge taken;
-                                        # PRIVATE_FIRST_CLASS
+trade Naja_Salaheem ImpWing x1          # 5002; its finish at the trade (RD1 M3): completed; AssaultPromotion 0; the wing and the PSC badge taken
+finish                                  # only its messages (PRIVATE_FIRST_CLASS), the title's char update, the key item list and the log pages again here
 trigger Naja_Salaheem                   # completed, AssaultPromotion 0: nothing
 finish-if-event

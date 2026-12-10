@@ -36,7 +36,7 @@ namespace XI.QuestContent.AhtUrhgan
                 {
                     if (q.Trade.HasExactly(Item.SheetOfParchment, Item.JarOfBlackInk))
                     {
-                        return QuestReply.ProgressEvent(11);
+                        return QuestReply.ProgressEvent(11).FinishingAtStart();
                     }
                     else
                     {

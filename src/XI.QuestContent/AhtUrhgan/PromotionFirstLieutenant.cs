@@ -51,7 +51,7 @@ namespace XI.QuestContent.AhtUrhgan
                     {
                         if (q.Trade.HasQty((Item.ImperialGoldPiece, 5)))
                         {
-                            return QuestReply.ProgressEvent(5081).TextTable(0);
+                            return QuestReply.ProgressEvent(5081).FinishingAtStart().TextTable(0);
                         }
                         return null;
                     })

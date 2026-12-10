@@ -64,7 +64,7 @@ namespace XI.QuestContent.AhtUrhgan
                 {
                     if (q.Quest.Step == 2 && q.Trade.Has(Item.ImperialBronzePiece))
                     {
-                        return QuestReply.ProgressEvent(850);
+                        return QuestReply.ProgressEvent(850).FinishingAtStart();
                     }
                     return null;
                 })
@@ -106,7 +106,7 @@ namespace XI.QuestContent.AhtUrhgan
                 {
                     if (q.Quest.Step == 5 && q.Trade.HasExactly(Item.BowlOfNashmauStew))
                     {
-                        return QuestReply.ProgressEvent(311);
+                        return QuestReply.ProgressEvent(311).FinishingAtStart();
                     }
                     return null;
                 })
@@ -126,7 +126,7 @@ namespace XI.QuestContent.AhtUrhgan
                         q.Trade.HasExactly(Item.Ahtapot, Item.Istakoz, Item.Istavrit1,
                             Item.Istiridye, Item.Mercanbaligi))
                     {
-                        return QuestReply.ProgressEvent(310);
+                        return QuestReply.ProgressEvent(310).FinishingAtStart();
                     }
                     return null;
                 })

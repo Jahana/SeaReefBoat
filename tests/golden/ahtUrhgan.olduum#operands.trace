@@ -1,6 +1,6 @@
 # golden trace: ahtUrhgan.olduum#operands
 seed 7
-flow 556cd42ad558e0eaf7a73fbcaad5c2e72440627c1a719de222906b83cf2ec86f
+flow 62875b007594b3e0b5c926913e52d7960f8c60069e1e7e056927bdb0911a6c88
 recorder csharp-rerecord
 lua-at 8964d451748a043c5660856d4c5b5d67638b0db5
 world server_variables b320b049abe126dd
@@ -780,13 +780,6 @@ packets
 ret onTrade=nil:nil
 step eve: finish-if-event
 packets
-step eve: trade Leypoint LightningBand x1
-packets
-packets eve
-  032 @243e4e41a6cbfbf0
-  0DF @9d169f000e013453
-  037 @64664e2672d23610
-ret onTrade=number:0
 step eve: fill-inventory
 packets
 packets eve
@@ -874,14 +867,13 @@ eve:char_inventory + location=0|slot=6|itemId=16535|quantity=1|bazaar=0|signatur
 eve:char_inventory + location=0|slot=7|itemId=16535|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
 eve:char_inventory + location=0|slot=8|itemId=16535|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
 eve:char_inventory + location=0|slot=9|itemId=16535|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
-step eve: finish
+step eve: trade Leypoint LightningBand x1
 packets
 packets eve
   02A @02983a5d0137dfba
-  0DF @9d169f000e013453
-  037 @83964e1680aefad8
-  052 @3c1f8adddcc5ad8a
-ret onEventFinish=nil:nil
+ret onTrade=number:0
+step eve: finish-if-event
+packets
 step eve: free-inventory
 packets
 packets eve
@@ -972,24 +964,23 @@ eve:char_inventory - location=0|slot=9|itemId=16535|quantity=1|bazaar=0|signatur
 step eve: trade Leypoint LightningBand x1
 packets
 packets eve
+  020 @567d9bd67b033f47
+  01D @f8579df92de4b1ca
+  020 @c2098199f51d601f
+  01D @f8579df92de4b1ca
   032 @243e4e41a6cbfbf0
   0DF @9d169f000e013453
   037 @64664e2672d23610
-ret onTrade=number:0
-step eve: finish
-packets
-packets eve
-  020 @567d9bd67b033f47
-  01D @f8579df92de4b1ca
-  02A @3a2ca1f7b8cf5143
-  020 @c2098199f51d601f
-  01D @f8579df92de4b1ca
-  0DF @9d169f000e013453
-  037 @83964e1680aefad8
-  052 @3c1f8adddcc5ad8a
 eve:char_inventory - location=0|slot=2|itemId=2217|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
 eve:char_inventory + location=0|slot=3|itemId=15769|quantity=1|bazaar=0|signature=|extra=000100000000000000000000000000000000000000000000
 eve:char_quest_state - quest_key=ahtUrhgan.olduum|area=6|quest_id=2|status=2|step=0|progress=null|repeat_by=0
 eve:char_quest_state + quest_key=ahtUrhgan.olduum|area=6|quest_id=2|status=2|step=0|progress={"Wait":1800000060}|repeat_by=0
 eve:char_vars + varname=Quest[6][2]Wait|value=1800000060|expiry=0
-ret onEventFinish=nil:nil
+ret onEventFinish=nil:nil,onTrade=number:0
+step eve: finish
+packets
+packets eve
+  02A @3a2ca1f7b8cf5143
+  0DF @9d169f000e013453
+  037 @83964e1680aefad8
+  052 @3c1f8adddcc5ad8a

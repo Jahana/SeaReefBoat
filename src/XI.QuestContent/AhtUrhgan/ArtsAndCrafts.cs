@@ -58,7 +58,7 @@ namespace XI.QuestContent.AhtUrhgan
                     if (q.Quest.Var("Stage") == 1 &&
                         q.Trade.HasExactly(Item.BowlOfSutlac))
                     {
-                        return QuestReply.ProgressEvent(573);
+                        return QuestReply.ProgressEvent(573).FinishingAtStart();
                     }
                     return null;
                 })

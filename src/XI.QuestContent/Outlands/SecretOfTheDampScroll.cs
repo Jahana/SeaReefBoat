@@ -47,7 +47,7 @@ namespace XI.QuestContent.Outlands
                 {
                     if (q.Trade.HasExactly(Item.DampScroll))
                     {
-                        return QuestReply.ProgressEvent(2, Item.DampScroll);
+                        return QuestReply.ProgressEvent(2, Item.DampScroll).FinishingAtStart();
                     }
                     return null;
                 })

@@ -102,10 +102,11 @@ namespace XI.QuestContent.Outlands
                 {
                     if (q.Trade.HasExactly(Item.TonberryBoard))
                     {
-                        return QuestReply.ProgressEvent(27);
+                        return QuestReply.ProgressEvent(27).FinishingAtStart();
                     }
                     else
                     {
+                        // not at the start (RD1 M3): its finish pops the cooks, a spawn
                         return QuestReply.ProgressEvent(28);
                     }
                 })

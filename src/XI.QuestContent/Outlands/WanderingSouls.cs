@@ -32,7 +32,7 @@ namespace XI.QuestContent.Outlands
                     {
                         if (q.Trade.HasExactly(Item.RainLily))
                         {
-                            return QuestReply.ProgressEvent(202, Item.RainLily);
+                            return QuestReply.ProgressEvent(202, Item.RainLily).FinishingAtStart();
                         }
                         return null;
                     })

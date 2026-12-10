@@ -1,6 +1,6 @@
 # golden trace: outlands.like_a_shining_subligar
 seed 7
-flow f2825b59e2cfd7bf67ed2b747b60d0380b72d8dd137c978767cc5d648ea8daab
+flow 2bd79a33b7220961f53d93d78d8de7fa26bad0cb04dd26863bfa88782151ede5
 recorder csharp-rerecord
 lua-at 30fea7d2b9faeb05c90f26d4c8e969bb69a75595
 world server_variables b320b049abe126dd
@@ -201,12 +201,6 @@ packets
   037 @7b1b7bd2a760339c
   052 @3c1f8adddcc5ad8a
 ret onEventFinish=nil:nil
-step trade Heiji RustySubligar x2
-packets
-  032 @f832542ca067ca0c
-  0DF @e86c6ce1bb1d2923
-  037 @676c09eb86d9e153
-ret onTrade=number:0
 step fill-inventory
 packets
   020 @618bb0dcebf3db03
@@ -287,13 +281,18 @@ char_inventory + location=0|slot=6|itemId=16535|quantity=1|bazaar=0|signature=|e
 char_inventory + location=0|slot=7|itemId=16535|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
 char_inventory + location=0|slot=8|itemId=16535|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
 char_inventory + location=0|slot=9|itemId=16535|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
+step trade Heiji RustySubligar x2
+packets
+  032 @f832542ca067ca0c
+  0DF @e86c6ce1bb1d2923
+  037 @676c09eb86d9e153
+ret onEventFinish=nil:nil,onTrade=number:0
 step finish
 packets
   02A @65c2ad7256f7a994
   0DF @e86c6ce1bb1d2923
   037 @7b1b7bd2a760339c
   052 @3c1f8adddcc5ad8a
-ret onEventFinish=nil:nil
 step free-inventory
 packets
   020 @c2098199f51d601f
@@ -388,17 +387,30 @@ packets
 ret onEventFinish=nil:nil
 step trade Heiji RustySubligar x1
 packets
-  032 @f832542ca067ca0c
-  0DF @e86c6ce1bb1d2923
-  037 @676c09eb86d9e153
-ret onTrade=number:0
-step finish
-packets
   020 @696490731b0523f4
   01D @f8579df92de4b1ca
-  02A @2efa162323f131b6
   020 @dc8524c97d7adbd4
   01D @f8579df92de4b1ca
+  032 @f832542ca067ca0c
+  056 @e297b5680035ee99
+  056 @f133d25864767513
+  0DF @e86c6ce1bb1d2923
+  037 @676c09eb86d9e153
+char_inventory - location=0|slot=11|itemId=14242|quantity=1|bazaar=0|signature=|extra=null
+char_inventory + location=0|slot=2|itemId=4955|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
+char_profile - fame_norg=125
+char_profile + fame_norg=155
+char_quest_state - quest_key=outlands.like_a_shining_subligar|area=5|quest_id=138|status=1|step=9|progress=null|repeat_by=0
+char_quest_state + quest_key=outlands.like_a_shining_subligar|area=5|quest_id=138|status=2|step=0|progress=null|repeat_by=0
+char_stats - title=0
+char_stats + title=266
+char_vars - varname=Quest[5][138]Prog|value=9|expiry=0
+chars quests +337:00 +369:04
+chars titles +33:04
+ret onEventFinish=nil:nil,onTrade=number:0
+step finish
+packets
+  02A @2efa162323f131b6
   0DF @e86c6ce1bb1d2923
   037 @7b1b7bd2a760339c
   052 @3c1f8adddcc5ad8a
@@ -411,18 +423,6 @@ packets
   063 @c873e5f2483af23e
   056 @e297b5680035ee99
   056 @f133d25864767513
-char_inventory - location=0|slot=11|itemId=14242|quantity=1|bazaar=0|signature=|extra=null
-char_inventory + location=0|slot=2|itemId=4955|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
-char_profile - fame_norg=125
-char_profile + fame_norg=155
-char_quest_state - quest_key=outlands.like_a_shining_subligar|area=5|quest_id=138|status=1|step=9|progress=null|repeat_by=0
-char_quest_state + quest_key=outlands.like_a_shining_subligar|area=5|quest_id=138|status=2|step=0|progress=null|repeat_by=0
-char_stats - title=0
-char_stats + title=266
-char_vars - varname=Quest[5][138]Prog|value=9|expiry=0
-chars quests +337:00 +369:04
-chars titles +33:04
-ret onEventFinish=nil:nil
 step trigger Heiji
 packets
   032 @33d215ac538dc183

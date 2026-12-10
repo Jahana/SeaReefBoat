@@ -69,14 +69,14 @@ namespace XI.QuestContent.Outlands
                     {
                         if (q.Trade.HasQty((Item.MythrilBeastcoin, 3), (Item.NorgShell, 1)))
                         {
-                            return QuestReply.Event(107);
+                            return QuestReply.Event(107).FinishingAtStart();
                         }
                     }
                     else if (items == 2) // If player was told to use a Gold Beastcoin
                     {
                         if (q.Trade.Has(Item.GoldBeastcoin, Item.NorgShell))
                         {
-                            return QuestReply.Event(107);
+                            return QuestReply.Event(107).FinishingAtStart();
                         }
                     }
 

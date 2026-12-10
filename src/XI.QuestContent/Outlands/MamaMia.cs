@@ -82,11 +82,11 @@ namespace XI.QuestContent.Outlands
 
                                 if (BastokWildcat.IsFull(mask, 7))
                                 {
-                                    return QuestReply.Event(195, tradedItem); // Traded all seven items
+                                    return QuestReply.Event(195, tradedItem).FinishingAtStart(); // Traded all seven items
                                 }
                                 else
                                 {
-                                    return QuestReply.Event(193, tradedItem); // Traded an item
+                                    return QuestReply.Event(193, tradedItem).FinishingAtStart(); // Traded an item
                                 }
                             }
                         }

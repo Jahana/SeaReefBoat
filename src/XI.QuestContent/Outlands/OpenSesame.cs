@@ -49,7 +49,7 @@ namespace XI.QuestContent.Outlands
                             if (q.Trade.ItemQty(TradeOptions[i - 1].Item) == TradeOptions[i - 1].Qty &&
                                 q.Trade.ItemQty(Item.Tremorstone) == 1)
                             {
-                                return QuestReply.ProgressEvent(22);
+                                return QuestReply.ProgressEvent(22).FinishingAtStart();
                             }
                         }
 

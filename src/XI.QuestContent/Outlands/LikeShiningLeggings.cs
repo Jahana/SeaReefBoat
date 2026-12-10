@@ -55,7 +55,7 @@ namespace XI.QuestContent.Outlands
                         {
                             if (turnedInVar + legging >= 10) // complete quest
                             {
-                                return QuestReply.ProgressEvent(129);
+                                return QuestReply.ProgressEvent(129).FinishingAtStart();
                             }
                             else if (turnedInVar <= 9) // turning in less than the amount needed to finish the quest
                             {

@@ -28,7 +28,7 @@ namespace XI.QuestContent.Outlands
                     if (q.Trade.HasItemQty(Item.SlabOfElshimoMarble, 1) &&
                         q.Trade.ItemCount == 1)
                     {
-                        return QuestReply.Event(139); // Trading elshimo marble
+                        return QuestReply.Event(139).FinishingAtStart(); // Trading elshimo marble
                     }
 
                     return null;

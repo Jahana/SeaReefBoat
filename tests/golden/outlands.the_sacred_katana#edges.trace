@@ -1,6 +1,6 @@
 # golden trace: outlands.the_sacred_katana#edges
 seed 7
-flow 6da43c63ff5d349e92abfead688218de00cbe16ac15cd04aea6f84246d6accaa
+flow 358199cdc221271ca39dad7bf0791101746871c83138588b82e00c788f924f6d
 recorder csharp-rerecord
 lua-at e251af4f210b550d6dafb61141f3ad6ff4a91805
 world server_variables b320b049abe126dd
@@ -876,12 +876,6 @@ step keyitem HandfulOfCrystalScales
 packets
   055 @098dacc53c7c4b29
 chars keyitems +56:20
-step trade Jaucribaix Mumeito x1
-packets
-  032 @a06e685dcb11a43e
-  0DF @30ca1fc6e429c264
-  037 @676c09eb86d9e153
-ret onTrade=number:0
 step fill-inventory
 packets
   020 @273be200ba73ab18
@@ -965,13 +959,18 @@ char_inventory + location=0|slot=6|itemId=16535|quantity=1|bazaar=0|signature=|e
 char_inventory + location=0|slot=7|itemId=16535|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
 char_inventory + location=0|slot=8|itemId=16535|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
 char_inventory + location=0|slot=9|itemId=16535|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
+step trade Jaucribaix Mumeito x1
+packets
+  032 @a06e685dcb11a43e
+  0DF @30ca1fc6e429c264
+  037 @676c09eb86d9e153
+ret onEventFinish=nil:nil,onTrade=number:0
 step finish
 packets
   02A @1178d4f9aa15096a
   0DF @30ca1fc6e429c264
   037 @7b1b7bd2a760339c
   052 @3c1f8adddcc5ad8a
-ret onEventFinish=nil:nil
 step free-inventory
 packets
   020 @0c9181a2b2f4a705
@@ -1154,23 +1153,16 @@ packets
 ret onEventFinish=nil:nil
 step trade Jaucribaix Mumeito x1
 packets
-  032 @a06e685dcb11a43e
-  0DF @30ca1fc6e429c264
-  037 @676c09eb86d9e153
-ret onTrade=number:0
-step finish
-packets
   020 @14fab3dc684d22f0
   01D @f8579df92de4b1ca
-  02A @a1981af1b0f03a2b
   020 @a6804f916f69b514
   01D @f8579df92de4b1ca
-  0DF @30ca1fc6e429c264
-  037 @7b1b7bd2a760339c
-  052 @3c1f8adddcc5ad8a
+  032 @a06e685dcb11a43e
   055 @39a5a014d49ec4c9
   056 @e297b5680035ee99
   056 @586e3562dabc3a15
+  0DF @30ca1fc6e429c264
+  037 @676c09eb86d9e153
 char_inventory - location=0|slot=1|itemId=17809|quantity=1|bazaar=0|signature=|extra=null
 char_inventory + location=0|slot=4|itemId=17812|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
 char_profile - fame_norg=0
@@ -1182,7 +1174,16 @@ char_vars + varname=Quest[5][141]Timer|value=1800000060|expiry=0
 char_vars + varname=Quest[5][141]mustZone|value=252|expiry=0
 chars keyitems +56:00
 chars quests +337:00 +369:10
-ret onEventFinish=nil:nil
+ret onEventFinish=nil:nil,onTrade=number:0
+step finish
+packets
+  02A @a1981af1b0f03a2b
+  0DF @30ca1fc6e429c264
+  037 @7b1b7bd2a760339c
+  052 @3c1f8adddcc5ad8a
+  055 @39a5a014d49ec4c9
+  056 @e297b5680035ee99
+  056 @586e3562dabc3a15
 step quest Outlands.TheSacredKatana available
 packets
   056 @e297b5680035ee99
@@ -1247,12 +1248,6 @@ ret onTrade=nil:nil
 step trade Ranemaud gil=30001
 packets
 ret onTrade=nil:nil
-step trade Ranemaud gil=30000
-packets
-  032 @ec110dd669885367
-  0DF @30ca1fc6e429c264
-  037 @676c09eb86d9e153
-ret onTrade=number:0
 step fill-inventory
 packets
   020 @40be7936fce23740
@@ -1336,13 +1331,18 @@ char_inventory + location=0|slot=6|itemId=16535|quantity=1|bazaar=0|signature=|e
 char_inventory + location=0|slot=7|itemId=16535|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
 char_inventory + location=0|slot=8|itemId=16535|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
 char_inventory + location=0|slot=9|itemId=16535|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
+step trade Ranemaud gil=30000
+packets
+  032 @ec110dd669885367
+  0DF @30ca1fc6e429c264
+  037 @676c09eb86d9e153
+ret onEventFinish=nil:nil,onTrade=number:0
 step finish
 packets
   02A @4080fb980b22fdfc
   0DF @30ca1fc6e429c264
   037 @7b1b7bd2a760339c
   052 @3c1f8adddcc5ad8a
-ret onEventFinish=nil:nil
 step free-inventory
 packets
   020 @a6804f916f69b514
@@ -1428,24 +1428,23 @@ char_inventory - location=0|slot=8|itemId=16535|quantity=1|bazaar=0|signature=|e
 char_inventory - location=0|slot=9|itemId=16535|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
 step trade Ranemaud gil=30000
 packets
+  020 @1938df2a15357a33
+  01D @f8579df92de4b1ca
+  01E @c3e872fac5ff6921
+  01D @f8579df92de4b1ca
   032 @ec110dd669885367
   0DF @30ca1fc6e429c264
   037 @676c09eb86d9e153
-ret onTrade=number:0
-step finish
-packets
-  020 @1938df2a15357a33
-  01D @f8579df92de4b1ca
-  02A @33c7888d822681e6
-  01E @c3e872fac5ff6921
-  01D @f8579df92de4b1ca
-  0DF @30ca1fc6e429c264
-  037 @7b1b7bd2a760339c
-  052 @3c1f8adddcc5ad8a
 char_inventory - location=0|slot=0|itemId=65535|quantity=60000|bazaar=0|signature=|extra=null
 char_inventory + location=0|slot=0|itemId=65535|quantity=30000|bazaar=0|signature=|extra=null
 char_inventory + location=0|slot=1|itemId=17809|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
-ret onEventFinish=nil:nil
+ret onEventFinish=nil:nil,onTrade=number:0
+step finish
+packets
+  02A @33c7888d822681e6
+  0DF @30ca1fc6e429c264
+  037 @7b1b7bd2a760339c
+  052 @3c1f8adddcc5ad8a
 step warp -416,0,46 TheSanctuaryOfZitah
 packets
   00B @e3fae3084fc94222

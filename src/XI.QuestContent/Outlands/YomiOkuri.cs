@@ -142,7 +142,7 @@ namespace XI.QuestContent.Outlands
                             !q.Player.HasKeyItem(KeyItem.YomotsuFeather) &&
                             q.Trade.Matches((Item.HecteyesEye, 1), (Item.BastoreSardine1, 1), (Item.SliceOfGiantSheepMeat, 1), (Item.FrostTurnip, 1)))
                         {
-                            return QuestReply.ProgressEvent(150);
+                            return QuestReply.ProgressEvent(150).FinishingAtStart();
                         }
                         return null;
                     })

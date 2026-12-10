@@ -33,7 +33,7 @@ namespace XI.QuestContent.Outlands
                     {
                         if (q.Trade.HasExactly(Item.Garnet))
                         {
-                            return QuestReply.ProgressEvent(202, Item.Garnet);
+                            return QuestReply.ProgressEvent(202, Item.Garnet).FinishingAtStart();
                         }
                         return null;
                     })

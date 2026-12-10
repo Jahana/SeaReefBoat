@@ -23,7 +23,7 @@ namespace XI.QuestContent.Outlands
                         if (q.Quest.Status is QuestStatus.Accepted or QuestStatus.Completed &&
                             q.Trade.Has(Item.PieceOfAncientLumber, Item.BrokenLuShangsFishingRod, Item.LightCrystal))
                         {
-                            return QuestReply.Event(78);
+                            return QuestReply.Event(78).FinishingAtStart();
                         }
                         return null;
                     })

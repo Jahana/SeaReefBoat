@@ -60,7 +60,7 @@ namespace XI.QuestContent.Outlands
                         // Trade has only subligars. Check how many we have total.
                         if (subligarsTotal >= 10)
                         {
-                            return QuestReply.ProgressEvent(125); // Complete quest
+                            return QuestReply.ProgressEvent(125).FinishingAtStart(); // Complete quest
                         }
                         else
                         {

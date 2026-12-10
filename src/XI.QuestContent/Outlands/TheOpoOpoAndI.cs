@@ -128,7 +128,7 @@ namespace XI.QuestContent.Outlands
                             if (q.Trade.HasItemQty(Item.BrokenMithranFishingRod, 1))
                             {
                                 // first or second time trading correctly
-                                return QuestReply.Event(219);
+                                return QuestReply.Event(219).FinishingAtStart();
                             }
                             else if (BadTrade(q.Trade, 0))
                             {
@@ -180,7 +180,7 @@ namespace XI.QuestContent.Outlands
                             {
                                 if (q.Trade.HasItemQty(Items[k], 1))
                                 {
-                                    return QuestReply.Event(h.Good);
+                                    return QuestReply.Event(h.Good).FinishingAtStart();
                                 }
                                 else if (BadTrade(q.Trade, k))
                                 {
@@ -202,7 +202,7 @@ namespace XI.QuestContent.Outlands
                         {
                             if (q.Trade.HasItemQty(Item.LuckyEgg, 1))
                             {
-                                return QuestReply.Event(241);
+                                return QuestReply.Event(241).FinishingAtStart();
                             }
                             else if (BadTrade(q.Trade, 9))
                             {

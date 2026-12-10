@@ -53,7 +53,7 @@ namespace XI.QuestContent.Outlands
                         if (q.Player.HasKeyItem(KeyItem.HandfulOfCrystalScales) &&
                             q.Trade.Matches((Item.Mumeito, 1)))
                         {
-                            return QuestReply.ProgressEvent(141);
+                            return QuestReply.ProgressEvent(141).FinishingAtStart();
                         }
                         return null;
                     })
@@ -64,7 +64,7 @@ namespace XI.QuestContent.Outlands
                         if (!q.Player.FindItem(Item.Mumeito) &&
                             q.Trade.Matches((Item.Gil, 30000)))
                         {
-                            return QuestReply.ProgressEvent(145);
+                            return QuestReply.ProgressEvent(145).FinishingAtStart();
                         }
                         return null;
                     })

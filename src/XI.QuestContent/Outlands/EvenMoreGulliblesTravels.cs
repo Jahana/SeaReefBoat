@@ -118,7 +118,7 @@ namespace XI.QuestContent.Outlands
                 {
                     if (q.Trade.Gil >= 35000)
                     {
-                        return QuestReply.Event(150, 0, 256);
+                        return QuestReply.Event(150, 0, 256).FinishingAtStart();
                     }
 
                     return null;

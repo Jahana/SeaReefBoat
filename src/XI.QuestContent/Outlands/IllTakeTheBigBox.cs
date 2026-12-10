@@ -96,7 +96,7 @@ namespace XI.QuestContent.Outlands
                         if (q.Quest.Step == 2 &&
                             q.Trade.Matches((Item.OakPole, 1)))
                         {
-                            return QuestReply.ProgressEvent(92);
+                            return QuestReply.ProgressEvent(92).FinishingAtStart();
                         }
                         return null;
                     })

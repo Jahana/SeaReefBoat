@@ -37,7 +37,7 @@ namespace XI.QuestContent.Outlands
                     if (q.Trade.HasItemQty(Item.VialOfDesertVenom, 1) &&
                         q.Trade.ItemCount == 1)
                     {
-                        return QuestReply.Event(4, 0, Item.VialOfDesertVenom);
+                        return QuestReply.Event(4, 0, Item.VialOfDesertVenom).FinishingAtStart();
                     }
 
                     return null;

@@ -52,7 +52,7 @@ namespace XI.QuestContent.Outlands
                     if (q.Trade.HasItemQty(Item.GoldBeastcoin, 3) &&
                         q.Trade.ItemCount == 3)
                     {
-                        return QuestReply.Event(118, Item.GoldBeastcoin);
+                        return QuestReply.Event(118, Item.GoldBeastcoin).FinishingAtStart();
                     }
 
                     return null;

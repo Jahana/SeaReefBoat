@@ -176,7 +176,7 @@ namespace XI.QuestContent.Outlands
                         if (q.Quest.Step == 6 &&
                             q.Trade.HasExactly((Item.EasternGem, 5)))
                         {
-                            return QuestReply.ProgressEvent(323);
+                            return QuestReply.ProgressEvent(323).FinishingAtStart();
                         }
                         return null;
                     })

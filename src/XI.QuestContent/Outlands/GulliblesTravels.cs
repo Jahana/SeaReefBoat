@@ -30,7 +30,7 @@ namespace XI.QuestContent.Outlands
                     {
                         if (q.Trade.Gil >= q.Player.CharVar("MAGRIFFON_GIL_REQUEST"))
                         {
-                            return QuestReply.Event(146);
+                            return QuestReply.Event(146).FinishingAtStart();
                         }
 
                         // the script's if/elseif: no other branch for this status

@@ -108,7 +108,7 @@ namespace XI.QuestContent.Outlands
                         if (q.Quest.IsVarBitsSet("Option", 0) &&
                             q.Trade.Matches((Item.ChunkOfDarksteelOre, 1)))
                         {
-                            return QuestReply.ProgressEvent(47, 0, Item.LumpOfOrientalSteel, Item.ChunkOfDarksteelOre);
+                            return QuestReply.ProgressEvent(47, 0, Item.LumpOfOrientalSteel, Item.ChunkOfDarksteelOre).FinishingAtStart();
                         }
                         return null;
                     })
@@ -144,7 +144,7 @@ namespace XI.QuestContent.Outlands
                     {
                         if (q.Trade.Matches((Item.LumpOfBombSteel, 1), (Item.SacredBranch, 1)))
                         {
-                            return QuestReply.ProgressEvent(27);
+                            return QuestReply.ProgressEvent(27).FinishingAtStart();
                         }
                         return null;
                     })
@@ -176,7 +176,7 @@ namespace XI.QuestContent.Outlands
                             q.Trade.ItemQty(Item.ChunkOfPlatinumOre) == 1 &&
                             q.Trade.ItemCount == 3)
                         {
-                            return QuestReply.ProgressEvent(43, 0, 0, Item.ChunkOfPlatinumOre, Item.ChunkOfGoldOre);
+                            return QuestReply.ProgressEvent(43, 0, 0, Item.ChunkOfPlatinumOre, Item.ChunkOfGoldOre).FinishingAtStart();
                         }
                         return null;
                     })

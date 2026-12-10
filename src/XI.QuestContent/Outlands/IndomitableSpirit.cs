@@ -24,7 +24,7 @@ namespace XI.QuestContent.Outlands
                         if (q.Quest.Status is QuestStatus.Accepted or QuestStatus.Completed &&
                             q.Trade.Has(Item.SaberShoot, Item.SpoolOfOpalSilk))
                         {
-                            return QuestReply.Event(132);
+                            return QuestReply.Event(132).FinishingAtStart();
                         }
                         return null;
                     })

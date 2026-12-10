@@ -77,7 +77,7 @@ namespace XI.QuestContent.Outlands
                             }
                             else
                             {
-                                return QuestReply.ProgressEvent(187); // finished weapon
+                                return QuestReply.ProgressEvent(187).FinishingAtStart(); // finished weapon
                             }
                         }
                         return null;

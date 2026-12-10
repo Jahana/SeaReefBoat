@@ -132,7 +132,7 @@ namespace XI.QuestContent.Outlands
                         (vanaHour >= 18 || vanaHour < 6) &&
                         q.Trade.HasExactly(Item.BottleOfIlluminink, Item.SheetOfParchment))
                     {
-                        return QuestReply.ProgressEvent(7, Item.SheetOfParchment, Item.BottleOfIlluminink);
+                        return QuestReply.ProgressEvent(7, Item.SheetOfParchment, Item.BottleOfIlluminink).FinishingAtStart();
                     }
                     return null;
                 })

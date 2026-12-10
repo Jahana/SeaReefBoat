@@ -106,7 +106,7 @@ namespace XI.QuestContent.Outlands
                         if (q.Player.HasKeyItem(KeyItem.CharredHelm) &&
                             q.Trade.Matches((Item.SpoolOfGoldThread, 1)))
                         {
-                            return QuestReply.ProgressEvent(162);
+                            return QuestReply.ProgressEvent(162).FinishingAtStart();
                         }
                         return null;
                     })

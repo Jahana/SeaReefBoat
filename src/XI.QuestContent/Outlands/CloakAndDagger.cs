@@ -78,7 +78,7 @@ namespace XI.QuestContent.Outlands
                             }
                             else
                             {
-                                return QuestReply.ProgressEvent(282, 0, KeyItem.AnnalsOfTruth); // finished weapon
+                                return QuestReply.ProgressEvent(282, 0, KeyItem.AnnalsOfTruth).FinishingAtStart(); // finished weapon
                             }
                         }
                         return null;

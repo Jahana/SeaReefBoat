@@ -38,7 +38,7 @@ namespace XI.QuestContent.Modules.Era.Outlands
                         (weather == Weather.None || weather == Weather.Sunshine) && // Module change
                         q.Trade.HasExactly(Item.BottleOfIlluminink, Item.SheetOfParchment))
                     {
-                        return QuestReply.ProgressEvent(7, Item.SheetOfParchment, Item.BottleOfIlluminink);
+                        return QuestReply.ProgressEvent(7, Item.SheetOfParchment, Item.BottleOfIlluminink).FinishingAtStart();
                     }
                     return null;
                 });
@@ -59,13 +59,13 @@ namespace XI.QuestContent.Modules.Era.Outlands
                     {
                         if (q.Trade.HasExactly(Item.BottleOfIlluminink, Item.SheetOfParchment))
                         {
-                            return QuestReply.ProgressEvent(7, Item.SheetOfParchment, Item.BottleOfIlluminink);
+                            return QuestReply.ProgressEvent(7, Item.SheetOfParchment, Item.BottleOfIlluminink).FinishingAtStart();
                         }
                         else if (
                             !q.Player.HasKeyItem(KeyItem.MoonlightOre) &&
                             q.Trade.HasExactly(Item.ChunkOfLightOre))
                         {
-                            return QuestReply.ProgressEvent(8);
+                            return QuestReply.ProgressEvent(8).FinishingAtStart();
                         }
                     }
                     return null;

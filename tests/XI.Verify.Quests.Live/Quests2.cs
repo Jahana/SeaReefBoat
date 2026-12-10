@@ -1003,9 +1003,10 @@ internal static partial class Program
         Console.WriteLine("Forge Your Destiny: the forging, three Vana'diel days");
         Warp(89.0f, -7.0f, -8.0f, Norg);
         Near(jaucribaix);
+        // 27's finish runs as the event starts (RD1 M3): the clock is read before the trade
+        sys = long.Parse(Lua("report(GetSystemTime())"));
         TradeItems(jaucribaix, (bomb, 1), (branch, 1));
         Check("the bomb steel and the branch: event 27", $"032:{jaucribaix}:27", Ev());
-        sys = long.Parse(Lua("report(GetSystemTime())"));
         EventEnd(jaucribaix, 27);
         Check("  taken, the waitTime 10368 s on", "0/0/True", $"{Qty(bomb)}/{Qty(branch)}/{long.TryParse(forgeVar("waitTime"), out var w) && w >= sys + 10368 && w <= sys + 10369}");
         Later(3650);

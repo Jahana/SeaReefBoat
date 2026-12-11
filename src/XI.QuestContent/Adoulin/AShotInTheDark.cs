@@ -72,7 +72,7 @@ namespace XI.QuestContent.Adoulin
                 {
                     if (q.Trade.HasExactly(Item.UmbrilOoze))
                     {
-                        return QuestReply.ProgressEvent(3012);
+                        return QuestReply.ProgressEvent(3012).FinishingAtStart();
                     }
                     return null;
                 })

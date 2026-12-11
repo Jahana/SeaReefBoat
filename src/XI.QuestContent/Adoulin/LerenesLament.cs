@@ -41,7 +41,7 @@ namespace XI.QuestContent.Adoulin
                 {
                     if (q.Trade.HasExactly((Item.SquareOfAncestralCloth, 2)))
                     {
-                        return QuestReply.ProgressEvent(24);
+                        return QuestReply.ProgressEvent(24).FinishingAtStart();
                     }
 
                     return null;

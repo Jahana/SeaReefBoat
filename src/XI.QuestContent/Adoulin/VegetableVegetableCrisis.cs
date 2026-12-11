@@ -31,7 +31,7 @@ namespace XI.QuestContent.Adoulin
                         q.Player.CharVar("VVC_Status") == 1 &&
                         q.Trade.Has(PieceOfUrundayLumber, MidriumIngot, SquareOfRaazLeather))
                     {
-                        return QuestReply.Event(5089);
+                        return QuestReply.Event(5089).FinishingAtStart();
                     }
 
                     return null;

@@ -58,7 +58,7 @@ namespace XI.QuestContent.Adoulin
                                 else
                                 {
                                     // Special event where he drinks a non-goblin drink.
-                                    return QuestReply.Event(3014);
+                                    return QuestReply.Event(3014).FinishingAtStart();
                                 }
                             }
                         }
@@ -68,7 +68,7 @@ namespace XI.QuestContent.Adoulin
                             {
                                 // We gave him Cursed Beverage.
                                 // Finishes Quest: 'Always More Quoth the Ravenous'
-                                return QuestReply.Event(3012);
+                                return QuestReply.Event(3012).FinishingAtStart();
                             }
                         }
                     }

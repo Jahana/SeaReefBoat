@@ -51,7 +51,7 @@ namespace XI.QuestContent.Adoulin
                 {
                     if (q.Trade.HasExactly(Item.BottleOfGoblinDrink))
                     {
-                        return QuestReply.ProgressEvent(3007);
+                        return QuestReply.ProgressEvent(3007).FinishingAtStart();
                     }
                     else if (q.Trade.ItemCount == 1 && q.Trade.Gil == 0)
                     {

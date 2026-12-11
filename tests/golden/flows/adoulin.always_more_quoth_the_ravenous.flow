@@ -1,14 +1,14 @@
 # Always More Quoth the Ravenous (adoulin, call-only): a level 99 Warrior in Western Adoulin; Hunger Strikes and
-# The Starving completed (GMs: their available offers would answer Westerly Breeze first). Two Goblin Drinks, two
-# Apple Juices, a Fire Crystal, an Apple Pie, a Bowl of Vegetable Gruel, two Cursed Beverages. Westerly Breeze's talks
-# go in pairs (his default 553, then his script; 553 again when it plays nothing). Fame level 1: nothing from the
-# script. 50 fame (level 2): nothing (below 3). 125 (level 3): 3010, finished: added. Accepted: 3011. Trades: an
-# Apple Juice (a drink, 58): 3014, finished: taken; a Goblin Drink: 3013 (no finish); two Goblin Drinks: nothing; the
-# Fire Crystal (neither food nor drink, not the beverage): nothing; gil alone, a Goblin Drink with gil: nothing; the
-# Apple Pie (a food, 57; ATWTTB_Can_Trade_Gruel 0): nothing; the gruel at ATWTTB_Can_Trade_Gruel 1 (a GM): 5068 (the
-# script's, not the quest's), finished: taken, 19716 gil, the var 0; a Cursed Beverage: 3012, finished: taken, completed
-# (the raw completeQuest), 1500 exp, 1000 bayld, BAYLD_OBTAINED, 30 fame (Westerly_Breeze_Wait 0 already). Completed:
-# talks: nothing; an Apple Juice, a Cursed Beverage: nothing.
+# The Starving completed (GMs: their available offers would answer Westerly Breeze first). Two Goblin Drinks, two Apple
+# Juices, a Fire Crystal, an Apple Pie, a Bowl of Vegetable Gruel, two Cursed Beverages. Westerly Breeze's talks go in
+# pairs (his default 553, then his script; 553 again when it plays nothing). Fame level 1: nothing from the script. 50
+# fame (level 2): nothing (below 3). 125 (level 3): 3010, finished: added. Accepted: 3011. Trades: an Apple Juice (a
+# drink, 58): 3014, its finish at the trade (RD1 M3): taken; a Goblin Drink: 3013 (no finish); two Goblin Drinks:
+# nothing; the Fire Crystal (neither food nor drink, not the beverage): nothing; gil alone, a Goblin Drink with gil:
+# nothing; the Apple Pie (a food, 57; ATWTTB_Can_Trade_Gruel 0): nothing; the gruel at ATWTTB_Can_Trade_Gruel 1 (a GM):
+# 5068 (the script's, not the quest's), finished: taken, 19716 gil, the var 0; a Cursed Beverage: 3012, its finish at
+# the trade (RD1 M3): taken, completed (the raw completeQuest), 1500 exp, 1000 bayld, 30 fame (BAYLD_OBTAINED at the
+# finish) (Westerly_Breeze_Wait 0 already). Completed: talks: nothing; an Apple Juice, a Cursed Beverage: nothing.
 lists WesternAdoulin/Westerly_Breeze/onTrigger WesternAdoulin/Westerly_Breeze/onTrade WesternAdoulin/onEventFinish/3010 WesternAdoulin/onEventFinish/3012 WesternAdoulin/onEventFinish/3014
 char zone=WesternAdoulin pos=63.5,32,123 job=WAR lvl=99
 quest Adoulin.HungerStrikes completed
@@ -38,8 +38,8 @@ trigger Westerly_Breeze                 # 553
 finish-if-event
 trigger Westerly_Breeze                 # accepted: 3011
 finish-if-event
-trade Westerly_Breeze BottleOfAppleJuice x1   # a drink, accepted: 3014
-finish                                  # tradeComplete
+trade Westerly_Breeze BottleOfAppleJuice x1   # a drink, accepted: 3014; its finish at the trade (RD1 M3): tradeComplete
+finish                                  # nothing more here
 trade Westerly_Breeze BottleOfGoblinDrink x1  # the Goblin Drink: 3013 (refused)
 finish
 trade Westerly_Breeze BottleOfGoblinDrink x2  # two items: nothing
@@ -50,8 +50,8 @@ trade Westerly_Breeze ApplePie x1       # a food, ATWTTB_Can_Trade_Gruel 0: noth
 charvar ATWTTB_Can_Trade_Gruel 1        # a GM
 trade Westerly_Breeze BowlOfVegetableGruel x1  # the gruel: 5068 (the script's)
 finish                                  # taken, 19716 gil, the var 0
-trade Westerly_Breeze BottleOfCursedBeverage x1  # the Cursed Beverage, accepted: 3012
-finish                                  # taken, completed, 1500 exp, 1000 bayld, BAYLD_OBTAINED, 30 fame
+trade Westerly_Breeze BottleOfCursedBeverage x1  # the Cursed Beverage, accepted: 3012; its finish at the trade (RD1 M3): taken, completed, 1500 exp, 1000 bayld, 30 fame
+finish                                  # only its messages (BAYLD_OBTAINED), the char update and the log pages again here
 trigger Westerly_Breeze                 # completed: 553
 finish-if-event
 trigger Westerly_Breeze                 # his script: nothing: 553

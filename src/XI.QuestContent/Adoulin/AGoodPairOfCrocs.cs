@@ -74,7 +74,7 @@ namespace XI.QuestContent.Adoulin
                         q.Trade.HasExactly(Item.VelkkNecklace) ||
                         q.Trade.HasExactly(Item.VelkkMask))
                     {
-                        return QuestReply.ProgressEvent(3002);
+                        return QuestReply.ProgressEvent(3002).FinishingAtStart();
                     }
                     return null;
                 })

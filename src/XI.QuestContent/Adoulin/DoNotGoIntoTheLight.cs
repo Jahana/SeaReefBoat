@@ -29,7 +29,7 @@ namespace XI.QuestContent.Adoulin
                         q.Player.CharVar("DNGITL_Status") == 3 &&
                         q.Trade.Has(PieceOfUrundayLumber, Item.DamascusIngot, Item.FireCrystal))
                     {
-                        return QuestReply.Event(5076);
+                        return QuestReply.Event(5076).FinishingAtStart();
                     }
 
                     return null;

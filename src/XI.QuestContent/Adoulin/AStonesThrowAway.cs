@@ -44,7 +44,7 @@ namespace XI.QuestContent.Adoulin
                     if (q.Trade.HasExactly(Item.MarbleNugget) &&
                         q.Quest.Step == 1)
                     {
-                        return QuestReply.ProgressEvent(2573);
+                        return QuestReply.ProgressEvent(2573).FinishingAtStart();
                     }
 
                     return null;

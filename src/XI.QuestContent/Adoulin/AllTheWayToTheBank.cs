@@ -73,7 +73,7 @@ namespace XI.QuestContent.Adoulin
 
                         if (!paidDefliaa && q.Trade.HasWithGil(19440))
                         {
-                            return QuestReply.Event(5069);
+                            return QuestReply.Event(5069).FinishingAtStart();
                         }
                     }
 
@@ -87,7 +87,7 @@ namespace XI.QuestContent.Adoulin
                         bool paidHujette = GetBit(q.Player.CharVar(Payments), 1);
                         if (!paidHujette && q.Trade.HasWithGil(3000))
                         {
-                            return QuestReply.Event(5070);
+                            return QuestReply.Event(5070).FinishingAtStart();
                         }
                     }
 
@@ -102,7 +102,7 @@ namespace XI.QuestContent.Adoulin
                         bool paidFlapano = GetBit(q.Player.CharVar(Payments), 2);
                         if (!paidFlapano)
                         {
-                            return QuestReply.Event(5071);
+                            return QuestReply.Event(5071).FinishingAtStart();
                         }
 
                         return QuestReply.NoAction(); // the arm taken: no Exotic Delicacies trade

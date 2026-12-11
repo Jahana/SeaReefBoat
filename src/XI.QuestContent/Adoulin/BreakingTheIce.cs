@@ -50,7 +50,7 @@ namespace XI.QuestContent.Adoulin
                     {
                         // NOTE: This event may cause Windower to hang part-way through.
 
-                        return QuestReply.ProgressEvent(26);
+                        return QuestReply.ProgressEvent(26).FinishingAtStart();
                     }
 
                     return null;

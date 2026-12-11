@@ -72,7 +72,7 @@ namespace XI.QuestContent.Adoulin
                 {
                     if (q.Trade.HasExactly((Item.TwitherymWing, 2)))
                     {
-                        return QuestReply.ProgressEvent(331);
+                        return QuestReply.ProgressEvent(331).FinishingAtStart();
                     }
                     return null;
                 })

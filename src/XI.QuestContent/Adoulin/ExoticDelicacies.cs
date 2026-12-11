@@ -37,7 +37,7 @@ namespace XI.QuestContent.Adoulin
                         // npcUtil.tradeHas(trade, { 3916, 5949, { 5954, 2 } })
                         if (q.Trade.HasQty((PinchOfSaffron, 1), (Mussel, 1), (Barnacle, 2)))
                         {
-                            return QuestReply.Event(2861);
+                            return QuestReply.Event(2861).FinishingAtStart();
                         }
                         else if (q.Trade.Has(Item.PlateOfBarnaclePaella) || q.Trade.Has(Item.PlateOfFlapanosPaella))
                         {

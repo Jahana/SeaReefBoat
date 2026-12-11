@@ -102,7 +102,7 @@ namespace XI.QuestContent.Adoulin
                 {
                     if (q.Trade.HasExactly(RequiredTradeItems))
                     {
-                        return QuestReply.ProgressEvent(2576);
+                        return QuestReply.ProgressEvent(2576).FinishingAtStart();
                     }
 
                     return null;

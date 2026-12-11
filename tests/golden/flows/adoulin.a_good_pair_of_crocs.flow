@@ -1,14 +1,15 @@
 # A Good Pair of Crocs (adoulin 93): a level 99 Warrior in Eastern Adoulin with a Velkk Necklace, two Velkk Masks and a
 # Twitherym Wing, ADOULIN_FAME_QUEST_TRACKER 1. A trade of a mask while available: no handler (Felmsy has no script, no
 # default). Felmsy: 3001, finished on 0 and on 2: not begun; on 1: begun. Accepted: 3004; a trade of the necklace and a
-# mask, of two masks, of a mask and the wing: nil (tradeHasExactly one); of a mask: 3002, finished: completed
+# mask, of two masks, of a mask and the wing: nil (tradeHasExactly one); of a mask: 3002, its finish at the trade
+# (RD1 M3): completed
 # (6 Adoulin fame, 200 bayld, 500 exp), confirmed, the tracker 2. Completed: a trade of a mask: nothing; 3000. The
 # repeat's operands (GMs): the tracker 2 and 1 with the other two available, 1 with only It Sets My Heart Aflutter
 # completed, with only A Shot in the Dark completed: 3000; all three completed, the tracker 0 and 2: 3000; 1: 3003,
 # finished on 0: deleted and begun again (accepted: 3004). Completed again (a GM): 3003 again, finished on 3: begun
-# again; a trade of the necklace: 3002, finished: completed again, the tracker 2. The tracker 1 and the quest accepted
-# by a GM on the completed quest (its completed bit kept): the repeat's 3003 (no status read), finished: deleted, begun;
-# 3004.
+# again; a trade of the necklace: 3002, its finish at the trade (RD1 M3): completed again, the tracker 2. The tracker 1
+# and the quest accepted by a GM on the completed quest (its completed bit kept): the repeat's 3003 (no status read),
+# finished: deleted, begun; 3004.
 lists EasternAdoulin/Felmsy/onTrigger EasternAdoulin/Felmsy/onTrade EasternAdoulin/onEventFinish/3001
 lists EasternAdoulin/onEventFinish/3002 EasternAdoulin/onEventFinish/3003
 char zone=EasternAdoulin pos=-51.611,-0.15,88.456 job=WAR lvl=99
@@ -29,8 +30,8 @@ finish
 trade Felmsy VelkkNecklace x1 VelkkMask x1 # both: nil
 trade Felmsy VelkkMask x2               # two masks: nil
 trade Felmsy VelkkMask x1 TwitherymWing x1 # a mask and the wing: nil
-trade Felmsy VelkkMask x1               # a mask: 3002
-finish                                  # completed (fame, bayld, exp); confirmed; tracker 2
+trade Felmsy VelkkMask x1               # a mask: 3002; its finish at the trade (RD1 M3): completed (fame, bayld, exp); confirmed; tracker 2
+finish                                  # only its messages, the char update and the log pages again here
 trade Felmsy VelkkMask x1               # completed: no trade handler: nothing
 trigger Felmsy                          # completed, the others available, tracker 2: 3000
 finish
@@ -59,8 +60,8 @@ finish
 quest Adoulin.AGoodPairOfCrocs completed # a GM
 trigger Felmsy                          # all three completed, tracker 1: 3003 again
 finish option=3                         # deleted, then begun again (any option)
-trade Felmsy VelkkNecklace x1           # the necklace: 3002
-finish                                  # completed again; confirmed; tracker 2
+trade Felmsy VelkkNecklace x1           # the necklace: 3002; its finish at the trade (RD1 M3): completed again; confirmed; tracker 2
+finish                                  # only its messages, the char update and the log pages again here
 charvar ADOULIN_FAME_QUEST_TRACKER 1    # a GM
 quest Adoulin.AGoodPairOfCrocs accepted # a GM, on the completed quest: its completed bit kept
 trigger Felmsy                          # accepted with the completed bit: the repeat, 3003 (not 3004)

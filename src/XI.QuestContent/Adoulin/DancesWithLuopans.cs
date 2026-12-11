@@ -182,7 +182,7 @@ namespace XI.QuestContent.Adoulin
                     if (q.Player.HasKeyItem(KeyItem.FistfulOfHomelandSoil) &&
                         q.Trade.Has(Item.PetrifiedLog))
                     {
-                        return QuestReply.ProgressEvent(34);
+                        return QuestReply.ProgressEvent(34).FinishingAtStart();
                     }
 
                     return null;

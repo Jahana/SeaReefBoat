@@ -52,7 +52,7 @@ namespace XI.QuestContent.Adoulin
                 {
                     if (q.Trade.HasExactly(Item.BowlOfWisdomSoup))
                     {
-                        return QuestReply.ProgressEvent(2532);
+                        return QuestReply.ProgressEvent(2532).FinishingAtStart();
                     }
                     else if (q.Trade.ItemCount == 1 && q.Trade.Gil == 0)
                     {

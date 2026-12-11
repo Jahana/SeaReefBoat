@@ -78,7 +78,7 @@ namespace XI.QuestContent.CrystalWar
                         q.Player.CharVar("sayItWithAHandbagCS") == 2 &&
                         q.Trade.HasExactly(SquareOfLaminatedRamLeather, Item.SquareOfSheepLeather, Item.SpoolOfSilkThread))
                     {
-                        return QuestReply.Event(910);
+                        return QuestReply.Event(910).FinishingAtStart();
                     }
                     return null;
                 })

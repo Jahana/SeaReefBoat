@@ -2,11 +2,12 @@
 # main flow). Erlene below ADVANCED_JOB_LEVEL 30: no section: her default 15; a trade of 12 sheets while available: no
 # trade handler (nothing). ADVANCED_JOB_LEVEL 29 (a setting step): 10 (1), finished: begun. Crawlers' Nest [S]: Tucker
 # at Option 0, 12 berries: 14 (the test fails at Option 0); 6, finished: Option 1; 11 berries: 14; 12 berries and a
-# Flint Stone: 14 (not berries alone); a full inventory, 12 berries: 8 (1), finished: the sheet does not fit: nothing
-# confirmed, Option 1 kept; freed: 8, finished: one sheet, Option 2; 18 berries (12 and 6): 10 (one sheet: floor(18/12);
-# 12 taken, 6 back), finished: Option 3. Option 4 (a GM), 12 berries: 14 (the test wants 1-3); Option 5 (a GM): nil.
-# Eldieme [S]: Erlene, 11 or 13 sheets: nil; 12: 12 (1: a Black Mage), finished: Prog 1; 12 again at Prog 1: nil. Tucker
-# at Prog 1: nil. Erlene at Prog 2 (a GM): nil.
+# Flint Stone: 14 (not berries alone); a full inventory, 12 berries: 8 (1), its finish at the trade (RD1 M3): the sheet
+# does not fit: nothing confirmed, Option 1 kept; freed: 8, its finish at the trade (RD1 M3): one sheet, Option 2; 18
+# berries (12 and 6): 10 (one sheet: floor(18/12); 12 taken, 6 back), its finish at the trade (RD1 M3): Option 3.
+# Option 4 (a GM), 12 berries: 14 (the test wants 1-3); Option 5 (a GM): nil. Eldieme [S]: Erlene, 11 or 13 sheets: nil;
+# 12: 12 (1: a Black Mage), its finish at the trade (RD1 M3): Prog 1; 12 again at Prog 1: nil. Tucker at Prog 1: nil.
+# Erlene at Prog 2 (a GM): nil.
 lists TheEldiemeNecropolisS/Erlene/onTrigger TheEldiemeNecropolisS/Erlene/onTrade TheEldiemeNecropolisS/onEventFinish/10 TheEldiemeNecropolisS/onEventFinish/12 CrawlersNestS/Tucker/onTrigger CrawlersNestS/Tucker/onTrade CrawlersNestS/onEventFinish/6 CrawlersNestS/onEventFinish/8 CrawlersNestS/onEventFinish/10
 char zone=TheEldiemeNecropolisS pos=378.436,-39.999,17.914 job=BLM lvl=29
 mission Wotg PillarOfHope current
@@ -39,13 +40,13 @@ finish
 trade Tucker Rolanberry x12 FlintStone x1 # not berries alone: 14
 finish
 fill-inventory
-trade Tucker Rolanberry x12             # Option 1, one stack: 8 (numAwarded 1)
-finish                                  # no room for the sheet: nothing confirmed, Option 1
+trade Tucker Rolanberry x12             # Option 1, one stack: 8 (numAwarded 1); its finish at the trade (RD1 M3): no room for the sheet: nothing confirmed, Option 1
+finish                                  # only its messages here
 free-inventory
-trade Tucker Rolanberry x12             # 8 (1)
-finish                                  # one sheet; the stack taken; Option 2
-trade Tucker Rolanberry x18             # Option 2, 18 berries (12 and 6): 10 (floor(18/12) = 1; 12 confirmed)
-finish                                  # one more sheet; 12 taken, 6 back; Option 3
+trade Tucker Rolanberry x12             # 8 (1); its finish at the trade (RD1 M3): one sheet; the stack taken; Option 2
+finish                                  # only its messages here
+trade Tucker Rolanberry x18             # Option 2, 18 berries (12 and 6): 10 (floor(18/12) = 1; 12 confirmed); its finish at the trade (RD1 M3): one more sheet; 12 taken, 6 back; Option 3
+finish                                  # only its messages here
 charvar Quest[7][6]Option 4             # a GM
 trade Tucker Rolanberry x12             # Option 4: 14 (the test wants 1-3)
 finish
@@ -55,8 +56,8 @@ finish-if-event
 warp 378.436,-39.999,17.914 TheEldiemeNecropolisS # beside Erlene
 trade Erlene SheetOfVellum x11          # Prog 0, 11 sheets: nil
 trade Erlene SheetOfVellum x13          # 13 sheets: nil (not exactly 12)
-trade Erlene SheetOfVellum x12          # 12 sheets: 12 (1: a Black Mage)
-finish                                  # the sheets taken; Prog 1
+trade Erlene SheetOfVellum x12          # 12 sheets: 12 (1: a Black Mage); its finish at the trade (RD1 M3): the sheets taken; Prog 1
+finish                                  # nothing more here
 trade Erlene SheetOfVellum x12          # Prog 1: nil
 warp 218.263,-32.441,-20.239 CrawlersNestS
 trigger Tucker                          # Prog 1: nil

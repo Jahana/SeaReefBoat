@@ -51,7 +51,7 @@ namespace XI.QuestContent.CrystalWar
                 {
                     if (q.Trade.HasExactly(Item.MythrilBeastcoin))
                     {
-                        return QuestReply.ProgressEvent(65);
+                        return QuestReply.ProgressEvent(65).FinishingAtStart();
                     }
                     return null;
                 })
@@ -95,7 +95,7 @@ namespace XI.QuestContent.CrystalWar
                 {
                     if (q.Trade.HasExactly(Item.SheetOfVellum))
                     {
-                        return QuestReply.ProgressEvent(146);
+                        return QuestReply.ProgressEvent(146).FinishingAtStart();
                     }
                     return null;
                 })

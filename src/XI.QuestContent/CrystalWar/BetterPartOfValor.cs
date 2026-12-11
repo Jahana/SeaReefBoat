@@ -111,7 +111,7 @@ namespace XI.QuestContent.CrystalWar
                     if (q.Quest.Step == 3 &&
                         q.Trade.HasExactly((Item.GnoleClaw, 1)))
                     {
-                        return QuestReply.ProgressEvent(103);
+                        return QuestReply.ProgressEvent(103).FinishingAtStart();
                     }
                     return null;
                 })

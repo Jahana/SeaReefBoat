@@ -88,7 +88,7 @@ namespace XI.QuestContent.CrystalWar
                     if (q.Trade.HasExactly(Item.PhilosophersStone) &&
                         q.Quest.Step == 2)
                     {
-                        return QuestReply.ProgressEvent(30, 89, 23, 2964, 56, 0, 6029313, 0, 0);
+                        return QuestReply.ProgressEvent(30, 89, 23, 2964, 56, 0, 6029313, 0, 0).FinishingAtStart();
                     }
                     return null;
                 })

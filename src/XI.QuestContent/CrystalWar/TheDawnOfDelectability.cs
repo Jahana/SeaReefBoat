@@ -57,7 +57,7 @@ namespace XI.QuestContent.CrystalWar
                 {
                     if (q.Trade.HasExactly(Item.Pepperoni, Item.Walnut, Item.DragonFruit, Item.BastoreSweeper))
                     {
-                        return QuestReply.ProgressEvent(983);
+                        return QuestReply.ProgressEvent(983).FinishingAtStart();
                     }
                     return null;
                 })

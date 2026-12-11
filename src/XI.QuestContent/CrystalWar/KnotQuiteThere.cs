@@ -72,7 +72,7 @@ namespace XI.QuestContent.CrystalWar
                         q.Quest.Step == 1 &&
                         q.Trade.HasExactly(Item.OneHundredEightKnotQuipu))
                     {
-                        return QuestReply.ProgressEvent(106);
+                        return QuestReply.ProgressEvent(106).FinishingAtStart();
                     }
                     return null;
                 })

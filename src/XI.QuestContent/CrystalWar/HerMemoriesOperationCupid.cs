@@ -91,7 +91,7 @@ namespace XI.QuestContent.CrystalWar
                         q.Trade.HasExactly(Item.BottleOfRiceVinegar, Item.JarOfGroundWasabi, Item.SprigOfHolyBasil) &&
                         q.Quest.Step == 1)
                     {
-                        return QuestReply.ProgressEvent(4);
+                        return QuestReply.ProgressEvent(4).FinishingAtStart();
                     }
                     return null;
                 })

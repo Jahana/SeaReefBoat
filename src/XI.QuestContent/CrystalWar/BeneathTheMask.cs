@@ -72,7 +72,7 @@ namespace XI.QuestContent.CrystalWar
                 {
                     if (q.Trade.HasExactly(Item.LumpOfBeeswax, Item.JarOfRedTextileDye))
                     {
-                        return QuestReply.ProgressEvent(2);
+                        return QuestReply.ProgressEvent(2).FinishingAtStart();
                     }
                     return null;
                 })

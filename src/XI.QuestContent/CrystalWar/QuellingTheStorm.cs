@@ -147,7 +147,7 @@ namespace XI.QuestContent.CrystalWar
                             Item.GoblinMushpot,
                             Item.PinchOfTwinklePowder))
                     {
-                        return QuestReply.ProgressEvent(183);
+                        return QuestReply.ProgressEvent(183).FinishingAtStart();
                     }
                     return null;
                 })

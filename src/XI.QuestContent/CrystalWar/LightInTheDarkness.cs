@@ -89,7 +89,7 @@ namespace XI.QuestContent.CrystalWar
                     if (q.Trade.HasExactly((Item.ChunkOfGoblinChocolate, 30)) ||
                         q.Trade.HasExactlyWithGil(5000))
                     {
-                        return QuestReply.ProgressEvent(23);
+                        return QuestReply.ProgressEvent(23).FinishingAtStart();
                     }
                     return null;
                 })
@@ -167,7 +167,7 @@ namespace XI.QuestContent.CrystalWar
                     if (q.Trade.HasExactly((Item.ChunkOfGoblinChocolate, 10)) ||
                         q.Trade.HasExactlyWithGil(1000))
                     {
-                        return QuestReply.ProgressEvent(23);
+                        return QuestReply.ProgressEvent(23).FinishingAtStart();
                     }
                     return null;
                 })

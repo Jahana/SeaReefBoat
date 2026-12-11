@@ -54,7 +54,7 @@ namespace XI.QuestContent.CrystalWar
                 {
                     if (q.Trade.HasExactly(Item.HeavyQuadavChestplate, Item.HeavyQuadavBackplate))
                     {
-                        return QuestReply.ProgressEvent(41);
+                        return QuestReply.ProgressEvent(41).FinishingAtStart();
                     }
                     return null;
                 })

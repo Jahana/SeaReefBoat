@@ -63,7 +63,7 @@ namespace XI.QuestContent.CrystalWar
                     {
                         if (q.Player.CharVar("BeansAhoy") == 0)
                         {
-                            return QuestReply.Event(337); // Traded the Correct Item Dialogue
+                            return QuestReply.Event(337).FinishingAtStart(); // Traded the Correct Item Dialogue
                         }
                         else if (!q.Player.NeedToZone)
                         {

@@ -100,15 +100,15 @@ namespace XI.QuestContent.CrystalWar
 
                         if (questOption == 1)
                         {
-                            return QuestReply.ProgressEvent(8);
+                            return QuestReply.ProgressEvent(8).FinishingAtStart();
                         }
                         else if (questOption == 2)
                         {
-                            return QuestReply.ProgressEvent(10);
+                            return QuestReply.ProgressEvent(10).FinishingAtStart();
                         }
                         else if (questOption == 3)
                         {
-                            return QuestReply.ProgressEvent(11);
+                            return QuestReply.ProgressEvent(11).FinishingAtStart();
                         }
                     }
                     else
@@ -156,7 +156,7 @@ namespace XI.QuestContent.CrystalWar
                     {
                         int isMageJob = IsValidMageJob(q.Player.MainJob) ? 1 : 0;
 
-                        return QuestReply.ProgressEvent(12, isMageJob);
+                        return QuestReply.ProgressEvent(12, isMageJob).FinishingAtStart();
                     }
                     return null;
                 })

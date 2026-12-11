@@ -54,7 +54,7 @@ namespace XI.QuestContent.CrystalWar
                 {
                     if (q.Trade.HasExactly((Item.LadybugWing, 4)))
                     {
-                        return QuestReply.ProgressEvent(4);
+                        return QuestReply.ProgressEvent(4).FinishingAtStart();
                     }
                     return null;
                 })

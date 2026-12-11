@@ -4,12 +4,15 @@
 // Legendary Plan B).
 // Legendary Plan B completed, this quest available, Windurst fame level 4: needToZone 316 (Legendary Plan B's after
 // text), else 655 (0, Beetle Shell, Hecteyes Eye) (its finish, any option: begun). Completed: 659 (the same). Accepted:
-// no arm here (Legendary Plan B's completed 316 answers). The trade, accepted or completed: a Beetle Shell and a
+// 656 (the same; retail's, see below). The trade, accepted or completed: a Beetle Shell and a
 // Hecteyes Eye among the items (npcUtil.tradeHas): 657 (the same); else 656 (the same). 657's finish:
 // npcUtil.completeQuest's steps (600 x GIL_RATE gil, GIL_OBTAINED; the raw player:completeQuest, so the quest's
 // Quest[2][18] vars stay); the trade confirmed.
 // Kept as the Lua has it: the reward table names fame 40 but no fameArea, so npcUtil.completeQuest gives no fame; the
 // trade answers completed chars too, and 657 then completes again and pays 600 gil again; 655 begins on any option.
+// Retail (retailtap-20261208-215050 22:24:17): a talk while accepted plays 656 (_, 889, 939), and its update (option 2)
+// is answered with a 0x05C (0, 889, 939) (retail sends it twice) before the 0x052; the Lua had no accepted arm, so
+// Legendary Plan B's completed 316 answered. The update is sent for any 656 (the wrong trade's too: one event).
 using System;
 using XI.Quests;
 using XI.Quests.Authoring;
@@ -36,6 +39,11 @@ namespace XI.QuestContent.Windurst
                 .Npc(Zone.WindurstWoods, Npc.WindurstWoods.KopuroPopuro).Called()
                     .OnTrigger(QuestReply.Event(655, 0, Item.BeetleShell, Item.HecteyesEye));
 
+            // accepted: retail's reminder, 656 (the Lua had none; Legendary Plan B's 316 answered)
+            b.State(QuestStatus.Accepted)
+                .Npc(Zone.WindurstWoods, Npc.WindurstWoods.KopuroPopuro).Called()
+                    .OnTrigger(QuestReply.Event(656, 0, Item.BeetleShell, Item.HecteyesEye));
+
             // Kopuro-Popuro.lua onTrade (last): accepted or completed: the two among the items: the completion
             b.State(QuestStatus.Accepted).Or(QuestStatus.Completed)
                 .Npc(Zone.WindurstWoods, Npc.WindurstWoods.KopuroPopuro).Called()
@@ -47,6 +55,11 @@ namespace XI.QuestContent.Windurst
             b.State(QuestStatus.Completed)
                 .Npc(Zone.WindurstWoods, Npc.WindurstWoods.KopuroPopuro).Called()
                     .OnTrigger(QuestReply.Event(659, 0, Item.BeetleShell, Item.HecteyesEye));
+
+            // 656's update, any option (retail sends option 2): the two items again
+            b.AnyState()
+                .OnEventUpdate(Zone.WindurstWoods, 656, q =>
+                    q.Player.UpdateEvent(0, Item.BeetleShell, Item.HecteyesEye));
 
             // Kopuro-Popuro.lua onEventFinish (655, 657)
             b.AnyState()

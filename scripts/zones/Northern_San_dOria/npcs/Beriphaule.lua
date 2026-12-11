@@ -65,6 +65,12 @@ entity.onEventFinish = function(player, csid, option, npc)
         player:setGil(player:getGil() - cost)
         player:setRankPoints(0)
 
+        -- Retail (retailtap-20261208-062318 06:32:52, to San d'Oria; inferred for the other two): the
+        -- Adventurer's Certificate (Rank 3's) is gone after a change, with no message.
+        if player:hasKeyItem(xi.keyItem.ADVENTURERS_CERTIFICATE) then
+            player:delKeyItem(xi.keyItem.ADVENTURERS_CERTIFICATE)
+        end
+
         -- Remove Expeditionary Force insignias
         xi.expeditionaryForce.disposeInsigniaNationSwap(player)
 

@@ -42,6 +42,13 @@ entity.onTrigger = function(player, npc)
     end
 end
 
+entity.onEventUpdate = function(player, csid, option, npc)
+    -- THE ALL NEW C-3000 (retail: 656's update sends the two items again)
+    if csid == 656 then
+        xi.cs.questEvent(player, npc, 'windurst.the_all_new_c_3000', csid, option, 'update')
+    end
+end
+
 entity.onEventFinish = function(player, csid, option, npc)
     -- THE ALL NEW C-2000
     if csid == 285 or csid == 292 then

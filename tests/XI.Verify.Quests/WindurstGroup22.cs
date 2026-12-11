@@ -38,8 +38,11 @@ internal static partial class Program
               "Kopuro-Popuro:Event(301),Kopuro-Popuro:Event(306),Kopuro-Popuro:Event(308,0,529,940,858)," +
               "Kopuro-Popuro:Event(309,0,529,940,858),Kororo:Event(312,0,529,940,858),Kopuro-Popuro:Event(316)",
               Triggers(planB));
-        Check("windurst g22:The All-New C-3000's trigger replies are the Lua's startEvent ids, as Event",
-              "Kopuro-Popuro:Event(316),Kopuro-Popuro:Event(655,0,889,939),Kopuro-Popuro:Event(659,0,889,939)",
+        // 656 at a talk is retail's accepted reminder (retailtap-20261208-215050), not the Lua's
+        Check("windurst g22:The All-New C-3000's trigger replies are the Lua's startEvent ids and " +
+              "retail's accepted 656, as Event",
+              "Kopuro-Popuro:Event(316),Kopuro-Popuro:Event(655,0,889,939),Kopuro-Popuro:Event(656,0,889,939)," +
+              "Kopuro-Popuro:Event(659,0,889,939)",
               Triggers(c3000));
         Check("windurst g22:Can Cardians Cry?'s trigger replies are the Lua's startEvent ids, as Event",
               "Apururu:Event(319,0,20000),Apururu:Event(320,0,20000),Apururu:Event(330)",

@@ -89,7 +89,7 @@ namespace XI.QuestContent.Missions.Bastok
                     if (q.Player.MissionStatus(AreaId) == 2 &&
                         q.Trade.Matches((Item.FragRock, 1)))
                     {
-                        return QuestReply.ProgressEvent(99);
+                        return QuestReply.ProgressEvent(99).FinishingAtStart();
                     }
 
                     return null;

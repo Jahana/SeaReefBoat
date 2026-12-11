@@ -43,11 +43,11 @@ namespace XI.QuestContent.Missions.Sandoria
 
             if (!isRepeated && q.Trade.Matches((Item.OrcishMailScales, 1)))
             {
-                return QuestReply.ProgressEvent(firstId);
+                return QuestReply.ProgressEvent(firstId).FinishingAtStart();
             }
             else if (isRepeated && q.Trade.Matches((Item.BatFang, 1)))
             {
-                return QuestReply.ProgressEvent(repeatId);
+                return QuestReply.ProgressEvent(repeatId).FinishingAtStart();
             }
 
             return null;

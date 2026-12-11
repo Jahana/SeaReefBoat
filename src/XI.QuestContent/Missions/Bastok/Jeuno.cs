@@ -100,7 +100,10 @@ namespace XI.QuestContent.Missions.Bastok
                     if (q.Player.MissionStatus(AreaId) == 2 &&
                         q.Trade.Matches((Item.DelkfuttKey, 1)))
                     {
-                        return QuestReply.ProgressCutscene(1);
+                        // RD1 M3: with the key item held the finish takes nothing (it only sets the status), so
+                        // the trade is left unmarked (the no-take rule)
+                        var reply = QuestReply.ProgressCutscene(1);
+                        return q.Player.HasKeyItem(KeyItem.DelkfuttKey) ? reply : reply.FinishingAtStart();
                     }
 
                     return null;

@@ -33,11 +33,11 @@ namespace XI.QuestContent.Missions.Sandoria
             {
                 if (!q.Player.HasCompletedMission(AreaId, MissionId))
                 {
-                    return QuestReply.ProgressEvent(firstId);
+                    return QuestReply.ProgressEvent(firstId).FinishingAtStart();
                 }
                 else
                 {
-                    return QuestReply.ProgressEvent(repeatId);
+                    return QuestReply.ProgressEvent(repeatId).FinishingAtStart();
                 }
             }
 

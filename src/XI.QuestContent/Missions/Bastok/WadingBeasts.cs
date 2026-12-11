@@ -70,11 +70,11 @@ namespace XI.QuestContent.Missions.Bastok
                     {
                         if (!q.Player.HasCompletedMission(MissionLog.Bastok, Mission.Bastok.WadingBeasts))
                         {
-                            return QuestReply.ProgressEvent(372);
+                            return QuestReply.ProgressEvent(372).FinishingAtStart();
                         }
                         else
                         {
-                            return QuestReply.ProgressEvent(373);
+                            return QuestReply.ProgressEvent(373).FinishingAtStart();
                         }
                     }
 

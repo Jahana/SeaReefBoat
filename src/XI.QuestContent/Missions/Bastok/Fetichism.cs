@@ -37,11 +37,11 @@ namespace XI.QuestContent.Missions.Bastok
             {
                 if (!q.Player.HasCompletedMission(MissionLog.Bastok, Mission.Bastok.Fetichism))
                 {
-                    return QuestReply.ProgressEvent(1008);
+                    return QuestReply.ProgressEvent(1008).FinishingAtStart();
                 }
                 else
                 {
-                    return QuestReply.ProgressEvent(1005);
+                    return QuestReply.ProgressEvent(1005).FinishingAtStart();
                 }
             }
 

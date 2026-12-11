@@ -183,7 +183,7 @@ namespace XI.QuestContent.Missions.Windurst
                         q.Player.MissionStatus(AreaId) == 3 &&
                         q.Player.HasKeyItem(KeyItem.MagicDrainedStarSeeker))
                     {
-                        return QuestReply.ProgressCutscene(120);
+                        return QuestReply.ProgressCutscene(120).FinishingAtStart();
                     }
 
                     return null;

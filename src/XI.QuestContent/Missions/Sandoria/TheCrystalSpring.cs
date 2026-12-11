@@ -38,7 +38,7 @@ namespace XI.QuestContent.Missions.Sandoria
 
         // a trade of exactly one Crystal Bass plays the given event
         static QuestReply BassTrade(IQuestContext q, int csid) =>
-            q.Trade.Matches((Item.CrystalBass, 1)) ? QuestReply.ProgressEvent(csid) : null;
+            q.Trade.Matches((Item.CrystalBass, 1)) ? QuestReply.ProgressEvent(csid).FinishingAtStart() : null;
 
         // the first run's mission NPCs: status 0 ORIGINAL_MISSION_OFFSET + 68, 2 the given event
         static QuestReply FirstRunTrigger(IQuestContext q, int csid, ZoneText offset)

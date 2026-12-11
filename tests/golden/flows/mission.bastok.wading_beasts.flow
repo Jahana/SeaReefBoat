@@ -4,10 +4,10 @@
 # Mines' and Metalworks' finish with option 0 (not 4) does nothing; Port Bastok's with option 4 begins the mission
 # (YOU_ACCEPT_THE_MISSION). Section 2 (2-2 current): Argus, Cleades, Rashid and Malduc each play their zone's
 # ORIGINAL_MISSION_OFFSET + 21. Alois: two eggs: no match, no event; one egg: 372 (the mission not completed), whose
-# finish completes it (250 rank points) and takes the egg. Completed: the mission current again (a GM) with one egg
-# traded again: 373 (completed before), whose finish completes it once more. Rival zone-in, another mission's script:
-# the login in Bastok Markets plays Seekers of Adventure's Rumors from the West onZoneIn, which returns 22 (the trace
-# records only that return, with no event packet).
+# finish, run as it starts (RD1 M3), completes it (250 rank points) and takes the egg. Completed: the mission current
+# again (a GM) with one egg traded again: 373 (completed before), whose finish, run as it starts (RD1 M3), completes it
+# once more. Rival zone-in, another mission's script: the login in Bastok Markets plays Seekers of Adventure's Rumors
+# from the West onZoneIn, which returns 22 (the trace records only that return, with no event packet).
 lists BastokMarkets/Cleades/onTrigger BastokMarkets/onEventFinish/1001 BastokMines/Rashid/onTrigger BastokMines/onEventFinish/1001 Metalworks/Malduc/onTrigger Metalworks/Alois/onTrade Metalworks/onEventFinish/1001 Metalworks/onEventFinish/372 Metalworks/onEventFinish/373 PortBastok/Argus/onTrigger PortBastok/onEventFinish/1001
 char zone=BastokMarkets pos=-358,-10,-168 job=WAR lvl=10 nation=1
 mission Rov Resonance current
@@ -38,8 +38,8 @@ trigger Malduc                          # section 2: ORIGINAL_MISSION_OFFSET + 2
 warp 96,-20,14 Metalworks
 walk 97,-20,14
 trade Alois LizardEgg x2                # two eggs: tradeMatches fails: no event
-trade Alois LizardEgg x1                # 372
-finish                                  # completed: 250 rank points; the egg taken
+trade Alois LizardEgg x1                # 372; its finish at the trade (RD1 M3): completed: 250 rank points; the egg taken
+finish                                  # only the log pages here
 mission Bastok WadingBeasts current     # a GM
-trade Alois LizardEgg x1                # 373: done before
-finish                                  # completed again
+trade Alois LizardEgg x1                # 373: done before; its finish at the trade (RD1 M3): completed again
+finish                                  # only the log pages here

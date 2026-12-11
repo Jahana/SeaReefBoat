@@ -133,7 +133,7 @@ namespace XI.QuestContent.Missions.Windurst
                     if (q.Player.MissionStatus(AreaId) == 3 &&
                         q.Trade.Matches((Item.RustyDagger, 3)))
                     {
-                        return QuestReply.ProgressEvent(151);
+                        return QuestReply.ProgressEvent(151).FinishingAtStart();
                     }
 
                     return null;

@@ -65,7 +65,7 @@ namespace XI.QuestContent.Missions.Windurst
                     if (q.Player.MissionStatus(AreaId) == 5 &&
                         q.Trade.Matches((Item.OnzOfMythrilSand, 1)))
                     {
-                        return QuestReply.ProgressEvent(255);
+                        return QuestReply.ProgressEvent(255).FinishingAtStart();
                     }
 
                     return null;

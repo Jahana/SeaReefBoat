@@ -179,7 +179,7 @@ namespace XI.QuestContent.Missions.Windurst
                         missionStatus <= 4)
                     {
                         // TODO: The decompiled event shows a param[7]. Might be based on race?
-                        return QuestReply.ProgressCutscene(23, 0, 0, 1, 0, 0, 0, 0, 0);
+                        return QuestReply.ProgressCutscene(23, 0, 0, 1, 0, 0, 0, 0, 0).FinishingAtStart();
                     }
 
                     return null;

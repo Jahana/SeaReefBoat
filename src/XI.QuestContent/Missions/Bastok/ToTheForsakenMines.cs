@@ -42,11 +42,11 @@ namespace XI.QuestContent.Missions.Bastok
             {
                 if (q.Player.HasCompletedMission(AreaId, MissionId))
                 {
-                    return QuestReply.ProgressEvent(1006);
+                    return QuestReply.ProgressEvent(1006).FinishingAtStart();
                 }
                 else
                 {
-                    return QuestReply.ProgressEvent(1010);
+                    return QuestReply.ProgressEvent(1010).FinishingAtStart();
                 }
             }
 

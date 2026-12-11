@@ -31,7 +31,7 @@ namespace XI.QuestContent.Missions.Bastok
         {
             b.State(current: true)
                 .Npc(Zone.Giddeus, Npc.Giddeus.UuZhoumo)
-                .OnTrade(q => q.Trade.Matches((Item.AspirKnife, 1)) ? QuestReply.ProgressEvent(41) : null)
+                .OnTrade(q => q.Trade.Matches((Item.AspirKnife, 1)) ? QuestReply.ProgressEvent(41).FinishingAtStart() : null)
                 .OnTrigger(q =>
                 {
                     int missionStatus = q.Player.MissionStatus(MissionLog.Bastok);

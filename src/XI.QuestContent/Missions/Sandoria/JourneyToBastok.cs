@@ -56,7 +56,7 @@ namespace XI.QuestContent.Missions.Sandoria
                     if (q.Player.MissionStatus(MissionLog.Sandoria) == 5 &&
                         q.Trade.Matches((Item.OnzOfMythrilSand, 1)))
                     {
-                        return QuestReply.ProgressEvent(205);
+                        return QuestReply.ProgressEvent(205).FinishingAtStart();
                     }
 
                     return null;

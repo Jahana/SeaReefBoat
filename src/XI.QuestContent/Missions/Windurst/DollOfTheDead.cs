@@ -78,7 +78,7 @@ namespace XI.QuestContent.Missions.Windurst
                     if ((missionStatus == 4 || missionStatus == 5) &&
                         q.Trade.Matches((Item.ClumpOfGoobbueHumus, 1)))
                     {
-                        return QuestReply.ProgressCutscene(13);
+                        return QuestReply.ProgressCutscene(13).FinishingAtStart();
                     }
 
                     return null;

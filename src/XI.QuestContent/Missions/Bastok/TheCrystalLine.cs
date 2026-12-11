@@ -72,7 +72,7 @@ namespace XI.QuestContent.Missions.Bastok
                     if (q.Player.MissionStatus(MissionLog.Bastok) == 1 &&
                         q.Trade.Matches((Item.FadedCrystal, 1)))
                     {
-                        return QuestReply.ProgressEvent(506);
+                        return QuestReply.ProgressEvent(506).TakingTrade();
                     }
 
                     return null;

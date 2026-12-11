@@ -125,7 +125,7 @@ namespace XI.QuestContent.Missions.Sandoria
                     if (q.Trade.Matches((Item.ParanaShield, 2)) &&
                         q.Player.MissionStatus(MissionLog.Sandoria) == 6)
                     {
-                        return QuestReply.ProgressEvent(457);
+                        return QuestReply.ProgressEvent(457).FinishingAtStart();
                     }
 
                     return null;

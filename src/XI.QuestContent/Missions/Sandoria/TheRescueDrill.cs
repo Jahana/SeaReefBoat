@@ -388,7 +388,7 @@ namespace XI.QuestContent.Missions.Sandoria
                 {
                     if (q.Player.MissionStatus(AreaId) == 9 && q.Trade.Matches((Item.BronzeSword, 1)))
                     {
-                        return QuestReply.ProgressEvent(2);
+                        return QuestReply.ProgressEvent(2).FinishingAtStart();
                     }
 
                     return null;

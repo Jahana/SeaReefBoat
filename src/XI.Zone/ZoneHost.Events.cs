@@ -720,7 +720,15 @@ namespace XI.Zone
         {
             c.TradeMarks[e.EventId] = -1; // once
             var before = s.PacketList.Last;
-            OnEventFinish(c, (ushort)e.EventId, (uint)option);
+            e.FinishingEarly = true;
+            try
+            {
+                OnEventFinish(c, (ushort)e.EventId, (uint)option);
+            }
+            finally
+            {
+                e.FinishingEarly = false;
+            }
             e.FinishedEarly = true;
             // OnEventFinish lets the NPC walk again: it waits for the event's end
             if (e.TargetEntity != null) LocalVars(e.TargetEntity)["pauseNPCPathing"] = 1;
@@ -737,6 +745,18 @@ namespace XI.Zone
                 node = next;
             }
             return afterEvent;
+        }
+
+        // an event's update, string update or release asked by its finish while that finish runs at the event's start
+        // (FinishEventAtStart): the event packet is not sent yet, so the client would get them before the event they act
+        // on. Refused, with a script error line, so a golden replay of a trade whose marked finish does this fails (no
+        // finish marked by FinishingAtStart / finishingAtStart may update or release its event)
+        private bool RefusedInEarlyFinish(CharData c, string call)
+        {
+            if (!c.CurrentEvent.FinishingEarly) return false;
+            log_($"lua: {call}: event {c.CurrentEvent.EventId}'s finish runs as the event starts (RD1 M3), before its " +
+                 "event packet: refused");
+            return true;
         }
 
         // the end (0x05B) of an event whose finish ran at its start: the held messages, nothing run again

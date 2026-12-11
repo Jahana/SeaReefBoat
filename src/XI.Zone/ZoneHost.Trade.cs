@@ -462,10 +462,12 @@ namespace XI.Zone
             // CLuaBaseEntity
             m["confirmTrade"] = l => Ret(l, Pc(l, "confirmTrade") is CharData c && FinishNpcTrade(c, "confirmTrade", true));
             m["tradeComplete"] = l => Ret(l, Pc(l, "tradeComplete") is CharData c && FinishNpcTrade(c, "tradeComplete", false));
-            // ours, no C++ binding (RD1 M2 / M3): a Lua NPC's onTrade names, before its startEvent, the event that takes the
-            // trade, as a C# quest's reply does with QuestReply.TakingTrade / FinishingAtStart: takingTrade(csid) shows its
-            // slots taken before the event; finishingAtStart(csid[, option]) runs its onEventFinish with the option (0) before
-            // the event packet, its messages held to the event's end (retail: the work at the trade, the message at the end)
+            // ours, no C++ binding (RD1 M2 / M3): a Lua NPC's onTrade names, before its startEvent, the event that
+            // takes the trade, as a C# quest's reply does with QuestReply.TakingTrade / FinishingAtStart:
+            // takingTrade(csid) shows its slots taken before the event; finishingAtStart(csid[, option]) runs its
+            // onEventFinish with the option (0) before the event packet, its messages held to the event's end (retail:
+            // the work at the trade, the message at the end); that finish may not update or release its event
+            // (refused: RefusedInEarlyFinish)
             m["takingTrade"] = l => MarkTradeEvent(l, "takingTrade", early: false);
             m["finishingAtStart"] = l => MarkTradeEvent(l, "finishingAtStart", early: true);
             m["getTrade"] = l =>

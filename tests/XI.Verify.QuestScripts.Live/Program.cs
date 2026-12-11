@@ -265,6 +265,8 @@ internal static partial class Program
             RunPlatformP11();
             RunPlatformP11Watch();
             RunCarryHarness2();
+            // RD1 M3: an early finish's update / release refused (EarlyFinishGuard.cs)
+            RunEarlyFinishGuard();
             // quest rework C2 Task 3: the mission kind (C2.cs)
             RunC2();
             RunEngineInfra1();

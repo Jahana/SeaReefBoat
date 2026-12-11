@@ -26,6 +26,7 @@ namespace XI.Zone
         public uint EventFlags;
         public bool CanSkip, IsHidden;
         public bool FinishedEarly;                                       // its finish ran as it started (RD1 M3)
+        public bool FinishingEarly;                                      // that finish running now, before its packet
         public readonly List<BasicPacket> HeldMessages = new List<BasicPacket>(); // that finish's messages, sent at its end
 
         public bool HasCutsceneOption(int option) => CutsceneOptions.Contains(option);
@@ -46,6 +47,7 @@ namespace XI.Zone
             CanSkip = false;
             IsHidden = false;
             FinishedEarly = false;
+            FinishingEarly = false;
             HeldMessages.Clear();
         }
     }

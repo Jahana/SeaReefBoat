@@ -616,6 +616,7 @@ namespace XI.Zone
             m["updateEventString"] = l =>
             {
                 if (Pc(l, "updateEventString") is not CharData c) return 0;
+                if (RefusedInEarlyFinish(c, "updateEventString")) return 0;
                 var strings = new string[4];
                 for (int i = 0; i < 4; i++) strings[i] = l.Type(2 + i) == LuaNative.LUA_TSTRING ? l.ToStringValue(2 + i) : "";
                 var nums = new uint[9];

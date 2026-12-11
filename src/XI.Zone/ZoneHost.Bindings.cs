@@ -581,6 +581,7 @@ namespace XI.Zone
         private int UpdateEvent(LuaState l)
         {
             if (Pc(l, "updateEvent") is not CharData c) return 0;
+            if (RefusedInEarlyFinish(c, "updateEvent")) return 0;
             var values = new List<(int, uint)>();
             if (l.IsTable(2))
             {
@@ -605,6 +606,7 @@ namespace XI.Zone
         private int Release(LuaState l)
         {
             if (Pc(l, "release") is not CharData c) return 0;
+            if (RefusedInEarlyFinish(c, "release")) return 0;
             var s = SessionOf(c);
             if (s == null) return 0;
             var mode = EventucoffMode.Standard;

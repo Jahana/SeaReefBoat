@@ -1207,7 +1207,8 @@ function CBaseEntity:takingTrade(csid)
 end
 
 ---Ours, not the C++'s: in an onTrade, before its startEvent, the event whose onEventFinish runs (with the option)
----as it starts, its messages held to the event's end
+---as it starts, its messages held to the event's end; that onEventFinish may not update or release its event
+---(refused, with an error line: the event packet is not sent yet)
 ---@param csid integer
 ---@param option integer?
 ---@return nil

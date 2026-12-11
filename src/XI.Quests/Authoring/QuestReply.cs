@@ -300,8 +300,9 @@ namespace XI.Quests.Authoring
         // sends only the finish's message at its end (0x02A / 0x036 after the 0x05B, before the 0x052), so a char
         // dropped mid-cutscene keeps it all. The bridge runs the event's own finish, with option, as the event starts
         // and holds its messages to the end (ZoneHost.FinishEventAtStart). For a finish that reads the option only
-        // as the trade's reply already knows it (pass that), with no onEventUpdate. Events only, set once; takes the
-        // trade (TakingTrade) too
+        // as the trade's reply already knows it (pass that), with no onEventUpdate, and no update or release of its
+        // event (the event packet is not sent yet: refused, ZoneHost.RefusedInEarlyFinish). Events only, set once;
+        // takes the trade (TakingTrade) too
         public QuestReply FinishingAtStart(int option = 0)
         {
             if (!IsEvent(Kind))

@@ -1,6 +1,6 @@
 # golden trace: ahtUrhgan.olduum
 seed 7
-flow 4b9800d44990bc818847671e4a7ea118575869bb003493ff135892a47b319f29
+flow 0d4dcd95e881c1d022024dcb20bb15816b1aea669584a716fdef9f9b8a993b07
 recorder csharp-rerecord
 lua-at 8964d451748a043c5660856d4c5b5d67638b0db5
 world server_variables b320b049abe126dd
@@ -279,29 +279,41 @@ step finish-if-event
 packets
 step trade Excavation_Site Pickaxe x1
 packets
+  01E @3e0725510e3f5572
+  01D @f8579df92de4b1ca
   034 @a335db8a9716f7ad
+  055 @a3cba452114e55b2
   0DF @e86c6ce1bb1d2923
   037 @676c09eb86d9e153
+char_inventory - location=0|slot=1|itemId=605|quantity=3|bazaar=0|signature=|extra=null
+char_inventory + location=0|slot=1|itemId=605|quantity=2|bazaar=0|signature=|extra=null
 char_quest_state - quest_key=ahtUrhgan.olduum|area=6|quest_id=2|status=1|step=0|progress=null|repeat_by=0
 char_quest_state + quest_key=ahtUrhgan.olduum|area=6|quest_id=2|status=1|step=1|progress=null|repeat_by=0
 char_vars + varname=Quest[6][2]Prog|value=1|expiry=0
-ret onTrade=number:0
-step localvar mineFail 0
-packets
-step charvar Quest[6][2]Prog 1
-packets
+chars keyitems +160:01
+ret onEventFinish=nil:nil,onTrade=number:0
 step finish
 packets
-  01E @3e0725510e3f5572
-  01D @f8579df92de4b1ca
   0DF @e86c6ce1bb1d2923
   037 @7b1b7bd2a760339c
   052 @3c1f8adddcc5ad8a
   055 @a3cba452114e55b2
-char_inventory - location=0|slot=1|itemId=605|quantity=3|bazaar=0|signature=|extra=null
-char_inventory + location=0|slot=1|itemId=605|quantity=2|bazaar=0|signature=|extra=null
+step delkeyitem Electrocell
+packets
+  055 @f6da2e180d426593
+chars keyitems +160:00
+step delkeyitem Electropot
+packets
+  055 @f6da2e180d426593
+step delkeyitem Electrolocomotive
+packets
+  055 @f6da2e180d426593
+step keyitem Electrocell
+packets
+  055 @a3cba452114e55b2
 chars keyitems +160:01
-ret onEventFinish=nil:nil
+step charvar Quest[6][2]Prog 1
+packets
 step trade Excavation_Site Pickaxe x1
 packets
 ret onTrade=nil:nil

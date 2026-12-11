@@ -1,6 +1,6 @@
 # golden trace: outlands.the_immortal_lu_shang
 seed 7
-flow 2948bbd8ddddbfd6882b71946678eaaadf59ba6ae33f40bdf074bc5fbe95d965
+flow 92df2ec77cdfda5790ea1e9dd912e326450f3a717a715996bb304dc617ad5ec2
 recorder csharp-rerecord
 lua-at 0fad61802ae0f41a1c67076a91618d5070685aae
 world server_variables b320b049abe126dd
@@ -55,7 +55,7 @@ packets
   0DF @c9a9c76cd64a8249
   037 @676c09eb86d9e153
 ret onTrigger=number:0
-step finish
+step finish-if-event
 packets
   0DF @c9a9c76cd64a8249
   037 @7b1b7bd2a760339c
@@ -67,7 +67,7 @@ packets
   0DF @c9a9c76cd64a8249
   037 @676c09eb86d9e153
 ret onTrigger=nil:nil
-step finish-if-event
+step finish
 packets
   0DF @c9a9c76cd64a8249
   037 @7b1b7bd2a760339c
@@ -75,6 +75,18 @@ packets
   056 @83dd886f05dc0ae5
 char_quest_state + quest_key=outlands.the_immortal_lu_shang|area=5|quest_id=196|status=1|step=0|progress=null|repeat_by=0
 chars quests +344:10
+ret onEventFinish=nil:nil
+step trigger Irmilant
+packets
+  032 @9e20c3134d5d7d48
+  0DF @c9a9c76cd64a8249
+  037 @676c09eb86d9e153
+ret onTrigger=number:0
+step finish-if-event
+packets
+  0DF @c9a9c76cd64a8249
+  037 @7b1b7bd2a760339c
+  052 @3c1f8adddcc5ad8a
 ret onEventFinish=nil:nil
 step trade Irmilant PieceOfAncientLumber x1 BrokenLuShangsFishingRod x1
 packets
@@ -129,15 +141,17 @@ packets
   056 @087cd687f7b9a33d
 step trigger Irmilant
 packets
-  032 @9e20c3134d5d7d48
+  032 @659a6f22fca2bacf
   0DF @c9a9c76cd64a8249
   037 @676c09eb86d9e153
-ret onTrigger=number:0
+ret onTrigger=nil:nil
 step finish
 packets
   0DF @c9a9c76cd64a8249
   037 @7b1b7bd2a760339c
   052 @3c1f8adddcc5ad8a
+  056 @83dd886f05dc0ae5
+chars quests +344:10
 ret onEventFinish=nil:nil
 step trade Irmilant PieceOfAncientLumber x1 BrokenLuShangsFishingRod x1 LightCrystal x1
 packets
@@ -160,6 +174,7 @@ char_profile - fame_bastok=10
 char_profile - fame_sandoria=10
 char_profile + fame_bastok=20
 char_profile + fame_sandoria=20
+chars quests +344:00
 ret onEventFinish=nil:nil,onTrade=nil:nil
 step finish
 packets

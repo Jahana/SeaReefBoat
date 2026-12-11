@@ -89,8 +89,9 @@ internal static partial class Program
     // failure) and the Leypoint's trade 2 (each the only quest line there that can answer: the Leypoint's other trades
     // take other items), Dabhuh's trade 583; the draw's bound (a roll of exactly 50, which the seeded RNG does not
     // give); the zone-in replies' kinds (the engine reads a cutscene id, never a kind: equivalent in play, pinned as
-    // the Lua's); and Olduum's nil cell (a GM's Prog outside 1..3 at 0's or 6's finish: the Lua's addKeyItem(nil) /
-    // delKeyItem(nil) raise, which the recorder refuses, so no flow can take it). The Wait bounds, the ring, band and
+    // the Lua's); and Olduum's nil cell (a GM's Prog outside 1..3 at 6's finish, or at 0's, which since RD1 M3 runs as
+    // it starts, right after the draw, so only these pins reach it: the Lua's addKeyItem(nil) / delKeyItem(nil) raise,
+    // which the recorder refuses, so no flow can take it). The Wait bounds, the ring, band and
     // cell tests of 7 and 8, the mining failure and Saliyahf's 692 at Prog 3 are flows (olduum#bounds, olduum#draws,
     // striking_a_balance). The container counts per Prog (pk qm3, pk ahaadah, sb count) are extra structural checks,
     // not a stand-in for any flow: every Prog's section is flowed, and no mutant is caught by them alone.

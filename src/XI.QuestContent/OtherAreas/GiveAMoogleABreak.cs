@@ -75,7 +75,7 @@ namespace XI.QuestContent.OtherAreas
                     {
                         if (q.Trade.Matches((Item.PowerBow, 1), (Item.BeetleRing, 1)))
                         {
-                            return QuestReply.ProgressEvent(30007);
+                            return QuestReply.ProgressEvent(30007).FinishingAtStart();
                         }
                         return null;
                     })

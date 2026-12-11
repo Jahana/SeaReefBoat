@@ -884,9 +884,10 @@ internal static partial class Program
         TalkMoogle();
         Check("a zone change on: event 30006", $"034:{moogleNpc}:30006:0,0,0,0,0,{bow},{ring}", Ev());
         EndEvent(30006);
+        // 30007's finish runs at the trade (RD1 M3): the clock is read before it
+        sys = long.Parse(Lua("report(GetSystemTime())"));
         TradeItems(moogleNpc, (bow, 1), (ring, 1));
         Check("the bow and the ring: event 30007", $"032:{moogleNpc}:30007", Ev());
-        sys = long.Parse(Lua("report(GetSystemTime())"));
         EndEvent(30007);
         Check("  tradeComplete, Prog 1, the Timer a minute on", "0/0/1/True",
               $"{Qty(bow)}/{Qty(ring)}/{moogleVar("Prog")}/{long.TryParse(moogleVar("Timer"), out var tm) && tm >= sys + 60 && tm <= sys + 61}");

@@ -2,12 +2,13 @@
 # hasCompletedFirstQuest; missions as group 1's flows). Louxiard 21, finished: the mustZone and Prog 1; Louxiard: the
 # mustZone set: nil (his default 37). Out to Garlaige Citadel [S] and back: Louxiard 22, finished: Prog 2. Rholont 23,
 # finished: begun, 7 Plumes d'Or. Rholont: a plume held, none traded: 33. A plume each to Rongelouts N Distaud (25),
-# Louxiard (26), Sabiliont (27), Machionage (28), Loillie (29), Elnonde (30), Illeuse (31), finished: confirmed, their
-# bits; Rongelouts again: his bit set: nil. Option 63 (a GM: Illeuse's bit cleared, no plume held): Rholont: fewer than
-# 7, the Timer 0: 34, finished: the Timer the next conquest tally; Rholont: before it: 46. The Timer 1 (a GM, a past
-# time): 35, finished: the Timer 0, one plume (7 - 6 traded). Rholont: the plume held: 33. Illeuse 31, finished: the
-# seventh bit. Rholont: 7 traded: 24, finished: completed (a Deathstone), Claws of the Griffon's Timer the next day;
-# Rholont: Claws available, its Timer tomorrow: nil (32).
+# Louxiard (26), Sabiliont (27), Machionage (28), Loillie (29), Elnonde (30), Illeuse (31), each finish running as its
+# event starts (RD1 M3): the plume taken (confirmed), their bits; Rongelouts again: his bit set: nil. Option 63 (a GM:
+# Illeuse's bit cleared, no plume held): Rholont: fewer than 7, the Timer 0: 34, finished: the Timer the next conquest
+# tally; Rholont: before it: 46. The Timer 1 (a GM, a past time): 35, finished: the Timer 0, one plume (7 - 6 traded).
+# Rholont: the plume held: 33. Illeuse 31, whose finish runs as it starts (RD1 M3): the seventh bit. Rholont: 7 traded:
+# 24, finished: completed (a Deathstone), Claws of the Griffon's Timer the next day; Rholont: Claws available, its Timer
+# tomorrow: nil (32).
 lists SouthernSanDoriaS/Louxiard/onTrigger SouthernSanDoriaS/Louxiard/onTrade SouthernSanDoriaS/Rholont/onTrigger SouthernSanDoriaS/Elnonde/onTrade SouthernSanDoriaS/Illeuse/onTrade SouthernSanDoriaS/Loillie/onTrade SouthernSanDoriaS/Machionage/onTrade SouthernSanDoriaS/Rongelouts_N_Distaud/onTrade SouthernSanDoriaS/Sabiliont/onTrade SouthernSanDoriaS/onEventFinish/21 SouthernSanDoriaS/onEventFinish/22 SouthernSanDoriaS/onEventFinish/23 SouthernSanDoriaS/onEventFinish/24 SouthernSanDoriaS/onEventFinish/34 SouthernSanDoriaS/onEventFinish/35
 char zone=SouthernSanDoriaS pos=-92.005,-4,49.356 job=WAR lvl=99
 quest CrystalWar.SteamedRams completed  # hasCompletedFirstQuest (Steamed Rams' arm)
@@ -30,28 +31,28 @@ finish                                  # begun; 7 Plumes d'Or
 trigger Rholont                         # a plume held, 0 traded: 33
 finish
 walk 1.5,1.999,-22.006
-trade Rongelouts_N_Distaud PlumeDor x1  # 25
-finish                                  # confirmed; bit 0
+trade Rongelouts_N_Distaud PlumeDor x1  # 25; its finish at the trade (RD1 M3): the plume taken; bit 0
+finish                                  # nothing more here
 trade Rongelouts_N_Distaud PlumeDor x1  # bit 0 set: nil
 finish-if-event
 walk -92.005,-4,49.356
-trade Louxiard PlumeDor x1              # 26
-finish                                  # bit 1
+trade Louxiard PlumeDor x1              # 26; its finish at the trade (RD1 M3): the plume taken; bit 1
+finish                                  # nothing more here
 walk 10.853,1.999,-87.515
-trade Sabiliont PlumeDor x1             # 27
-finish                                  # bit 2
+trade Sabiliont PlumeDor x1             # 27; its finish at the trade (RD1 M3): the plume taken; bit 2
+finish                                  # nothing more here
 walk -253.751,-3.601,109.453
-trade Machionage PlumeDor x1            # 28
-finish                                  # bit 3
+trade Machionage PlumeDor x1            # 28; its finish at the trade (RD1 M3): the plume taken; bit 3
+finish                                  # nothing more here
 walk 79.831,-7.798,-22.367
-trade Loillie PlumeDor x1               # 29
-finish                                  # bit 4
+trade Loillie PlumeDor x1               # 29; its finish at the trade (RD1 M3): the plume taken; bit 4
+finish                                  # nothing more here
 walk 87.144,1.999,-0.122
-trade Elnonde PlumeDor x1               # 30
-finish                                  # bit 5
+trade Elnonde PlumeDor x1               # 30; its finish at the trade (RD1 M3): the plume taken; bit 5
+finish                                  # nothing more here
 walk -42.748,1.999,-36.378
-trade Illeuse PlumeDor x1               # 31
-finish                                  # bit 6: all seven traded, no plume left
+trade Illeuse PlumeDor x1               # 31; its finish at the trade (RD1 M3): the plume taken; bit 6: all seven traded, no plume left
+finish                                  # nothing more here
 charvar Quest[7][15]Option 63           # a GM: Illeuse's bit cleared (6 traded, no plume held)
 walk -167.043,-2,55.484
 trigger Rholont                         # no plume, 6 traded, the Timer 0: 34
@@ -64,8 +65,8 @@ finish                                  # the Timer 0; 1 plume (7 - 6)
 trigger Rholont                         # the plume held: 33
 finish
 walk -42.748,1.999,-36.378
-trade Illeuse PlumeDor x1               # bit 6 unset: 31
-finish                                  # bit 6: 7 traded
+trade Illeuse PlumeDor x1               # bit 6 unset: 31; its finish at the trade (RD1 M3): the plume taken; bit 6: 7 traded
+finish                                  # nothing more here
 walk -167.043,-2,55.484
 trigger Rholont                         # 7 traded: 24
 finish                                  # completed (a Deathstone); Claws of the Griffon's Timer: tomorrow

@@ -1,8 +1,8 @@
 # Olduum's reissue: a level 75 Warrior in Whitegate with two Pickaxes, Olduum completed (a GM), no ring, band or cell.
 # Dkhaaya: Wait 0, Reissue 0: 7 ([7] = 1); finished with option 0: not 99: nothing; 7 ([7] = 1), option 99: Reissue 1;
 # Dkhaaya: Reissue 1, no cell: 7 ([7] = 2), finished. Aydeewa: one Pickaxe (Reissue 1, Wait past, no ring, band, cell):
-# the draw; a GM pins a failure (mineFail 1): finished: mineFail cleared, no cell, the pickaxe taken; the second
-# Pickaxe: the draw; a GM pins a success with the Electropot (mineFail 0, Prog 2): finished: the Electropot. Whitegate:
+# the draw, whose finish runs as it starts (RD1 M3): a success (Prog 1, the Electrocell), the pickaxe taken; GMs take
+# any cell; the second Pickaxe: the draw, its finish at the trade; GMs then set the Electropot and Prog 2. Whitegate:
 # Dkhaaya 8 ([0] = Electropot); update option 1: updateEvent(Electropot); finished with a full bag: the band does not
 # fit: nothing; freed: 8 again, a GM sets Reissue 0 while it is open: finished: Reissue not 1: nothing; Reissue 1 (a
 # GM): 8, finished: the band, the Electropot taken, Prog 0, Reissue 0. Wajaom: the band with a full bag:
@@ -20,13 +20,18 @@ finish option=99                        # Reissue 1
 trigger Dkhaaya                         # Reissue 1, no cell: 7 ([7] = 2)
 finish
 warp 392,0.984,349.642 AydeewaSubterrane
-trade Excavation_Site Pickaxe x1        # Reissue 1, Wait past, nothing held: the draw; 0
-localvar mineFail 1                     # a GM pins a failure
-finish                                  # mineFail cleared; no cell; the pickaxe taken
-trade Excavation_Site Pickaxe x1        # the draw; 0
-localvar mineFail 0                     # a GM pins a success
-charvar Quest[6][2]Prog 2               # a GM pins the Electropot
-finish                                  # the Electropot; the pickaxe taken
+trade Excavation_Site Pickaxe x1        # Reissue 1, Wait past, nothing held: the draw; 0; its finish at the trade (RD1 M3): a success: Prog 1, the Electrocell; the pickaxe taken
+finish                                  # only the key item list again here
+delkeyitem Electrocell                  # a GM takes any cell the draw gave (it ran at the trade)
+delkeyitem Electropot
+delkeyitem Electrolocomotive
+trade Excavation_Site Pickaxe x1        # the draw; 0; its finish at the trade (RD1 M3): a success: Prog 2, the Electropot; the pickaxe taken
+finish                                  # only the key item list again here
+delkeyitem Electrocell                  # a GM sets the cell the rest needs (the draw ran at the trade)
+delkeyitem Electropot
+delkeyitem Electrolocomotive
+keyitem Electropot
+charvar Quest[6][2]Prog 2
 warp -71.7,0,-5.842 AhtUrhganWhitegate
 trigger Dkhaaya                         # Reissue 1, the Electropot: 8 ([0] = Electropot)
 update 8 option=1                       # updateEvent(keyItems[2]) = Electropot

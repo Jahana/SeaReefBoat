@@ -1,22 +1,25 @@
-# The Immortal Lu Shang (outlands 196): Irmilant in Rabao, a quest inside an NPC script that also holds Indomitable Spirit.
-# The rod offer (77), an Accepted trigger and wrong trades that do nothing, the trade (78) completing it, then the offer and
-# the trade again while Completed.
+# The Immortal Lu Shang (outlands 196): Irmilant in Rabao, a quest inside an NPC script that also holds Indomitable
+# Spirit. The rod offer (77), an Accepted trigger and wrong trades that do nothing, the trade (78) completing it, then
+# the offer and the trade again while Completed. Irmilant's default (76, DefaultActions) takes every other trigger, the
+# first included.
 char zone=Rabao pos=3.78,9.54,56.21
 item PieceOfAncientLumber x2
 item BrokenLuShangsFishingRod x2
 item LightCrystal x2
 login
+trigger Irmilant                # the default's turn: 76 (DefaultActions; triggers alternate it with the offers)
+finish-if-event                 # nothing
 trigger Irmilant                # the rod, Available: 77
 finish                          # accepted
-trigger Irmilant                # Accepted: nothing
-finish-if-event
+trigger Irmilant                # Accepted, no offer: the default, 76
+finish-if-event                 # nothing
 trade Irmilant PieceOfAncientLumber x1 BrokenLuShangsFishingRod x1   # no crystal: nothing
 finish-if-event
 trade Irmilant PieceOfAncientLumber x1 BrokenLuShangsFishingRod x1 LightCrystal x1   # 78; its finish at the trade (RD1 M3): completed: the rod, the title, 10 fame in two nations
-finish                          # only its messages and log pages here
+finish                          # only its messages, the char update and the log pages again here
 trigger Irmilant                # Completed, the second rod: 77 again
 finish
 trade Irmilant PieceOfAncientLumber x1 BrokenLuShangsFishingRod x1 LightCrystal x1   # Completed: 78 again; its finish at the trade (RD1 M3): the three taken; a new rod; fame
-finish                          # only its messages and log pages here
-trigger Irmilant                # no rod left: nothing
-finish-if-event
+finish                          # only its messages, the char update and the log pages again here
+trigger Irmilant                # no rod left, no offer: the default, 76
+finish-if-event                 # nothing

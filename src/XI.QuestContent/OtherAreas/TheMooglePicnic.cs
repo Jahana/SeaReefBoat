@@ -78,7 +78,7 @@ namespace XI.QuestContent.OtherAreas
                     {
                         if (q.Trade.Matches((Item.ShrimpLure, 1), (Item.StickOfSelbinaButter, 1)))
                         {
-                            return QuestReply.ProgressEvent(30011);
+                            return QuestReply.ProgressEvent(30011).FinishingAtStart();
                         }
                         return null;
                     })

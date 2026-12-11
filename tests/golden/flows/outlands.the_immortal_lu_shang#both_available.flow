@@ -1,17 +1,24 @@
-# Both Irmilant quests available at once with the rod and the Serpent Rumors in hand: The Immortal Lu Shang is checked first
-# (77 before 131), Indomitable Spirit after it. Both then run on from the same NPC script.
+# Both Irmilant quests available at once with the rod and the Serpent Rumors in hand: The Immortal Lu Shang is checked
+# first (77 before 131), Indomitable Spirit after it. Both then run on from the same NPC script. Irmilant's default (76,
+# DefaultActions) takes every other trigger, the first included.
 char zone=Rabao pos=3.78,9.54,56.21
 item BrokenLuShangsFishingRod
 item SaberShoot
 item SpoolOfOpalSilk
 keyitem SerpentRumors
 login
+trigger Irmilant                # the default's turn: 76 (DefaultActions; triggers alternate it with the offers)
+finish-if-event                 # nothing
 trigger Irmilant                # both offers: 77 wins
 finish                          # Lu Shang accepted
+trigger Irmilant                # the default's turn: 76
+finish-if-event                 # nothing
 trigger Irmilant                # Lu Shang no longer offers: 131
 finish                          # Indomitable Spirit accepted
-trade Irmilant SaberShoot x1 SpoolOfOpalSilk x1   # past Lu Shang's trade check: 132
-finish                          # the timer set
+trade Irmilant SaberShoot x1 SpoolOfOpalSilk x1   # past Lu Shang's trade check: 132; its finish at the trade (RD1 M3): the shoot and the silk taken; the timer set
+finish                          # nothing more here
 wait jst=8
+trigger Irmilant                # the default's turn: 76
+finish-if-event                 # nothing
 trigger Irmilant                # 134
 finish                          # completed

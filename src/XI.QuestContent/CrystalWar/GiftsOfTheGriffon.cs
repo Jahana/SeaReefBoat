@@ -60,7 +60,7 @@ namespace XI.QuestContent.CrystalWar
             if (q.Trade.HasExactly(Item.PlumeDor) &&
                 !q.Quest.IsVarBitsSet("Option", tradeEventId - 25))
             {
-                return QuestReply.ProgressEvent(tradeEventId);
+                return QuestReply.ProgressEvent(tradeEventId).FinishingAtStart();
             }
             return null;
         }

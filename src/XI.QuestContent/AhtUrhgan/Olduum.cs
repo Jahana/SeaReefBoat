@@ -15,9 +15,10 @@
 // Pickaxe: the same draw as above. The Leypoint: a trade of the band with no ring: ITEM_CANNOT_BE_OBTAINED (the ring)
 // with no free slot, else 2; with the band held, a talk: LEYPOINT + 1 (the band); 2's finish: with no ring and the ring
 // given, the trade completed and Wait = now + 60 (the era module olduum: now + 86400). Kept as the Lua has it: 4 begins
-// it on any option; keyItems[Prog] outside 1..3 is a Lua nil, which only a GM reaches (updateEvent(nil) sends no
-// parameter: UpdateEvent()); the mining draws come in the trade handler (before the lookup picks an action); 0's finish
-// completes the trade whatever was drawn; the accepted section has no Leypoint; 7 is played with no parameter when the
+// it on any option; keyItems[Prog] outside 1..3 is a Lua nil, which only a GM reaches at 6 / 8 (updateEvent(nil) sends
+// no parameter: UpdateEvent()); at 0 nothing does since 0's finish runs as it starts (RD1 M3), right after the draw
+// sets Prog; the mining draws come in the trade handler (before the lookup picks an action); 0's finish completes the
+// trade whatever was drawn; the accepted section has no Leypoint; 7 is played with no parameter when the
 // ring, band or Wait holds. Not as the Lua has it, but as it ends: the Lua's addKeyItem(nil) / delKeyItem(nil) raise an
 // argument error, which the port throws (InvalidOperationException) at the same point: 0's finish stops before the
 // trade is completed (the Pickaxe kept), 6's after the completion (the cell kept). No flow shows it: the recorder
@@ -93,12 +94,12 @@ namespace XI.QuestContent.AhtUrhgan
                 int drawn = q.Player.RandomInt(1, 3);
                 q.Quest.SetStep(drawn);
 
-                return QuestReply.ProgressEvent(0).Option(0, KeyItemAt(drawn));
+                return QuestReply.ProgressEvent(0).Option(0, KeyItemAt(drawn)).FinishingAtStart();
             }
             else
             {
                 q.Player.SetLocalVar("mineFail", 1);
-                return QuestReply.ProgressEvent(0).Option(1, 1);
+                return QuestReply.ProgressEvent(0).Option(1, 1).FinishingAtStart();
             }
         }
 

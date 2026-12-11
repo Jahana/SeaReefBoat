@@ -88,7 +88,7 @@ namespace XI.QuestContent.Sandoria
                             // npcUtil.tradeHasExactly(trade, { { 'gil', 100 } })
                             q.Trade.HasExactlyWithGil(100))
                         {
-                            return QuestReply.ProgressEvent(608 + questProgress);
+                            return QuestReply.ProgressEvent(608 + questProgress).FinishingAtStart();
                         }
                         return null;
                     })
@@ -112,7 +112,7 @@ namespace XI.QuestContent.Sandoria
                         // npcUtil.tradeHasExactly(trade, xi.item.PARCEL_FOR_THE_MAGIC_SHOP)
                         q.Trade.HasExactly(Item.ParcelForTheMagicShop))
                     {
-                        return QuestReply.ProgressEvent(535);
+                        return QuestReply.ProgressEvent(535).FinishingAtStart();
                     }
                     return null;
                 })
@@ -122,7 +122,7 @@ namespace XI.QuestContent.Sandoria
                         // npcUtil.tradeHasExactly(trade, xi.item.PARCEL_FOR_THE_AUCTION_HOUSE)
                         q.Trade.HasExactly(Item.ParcelForTheAuctionHouse))
                     {
-                        return QuestReply.ProgressEvent(540);
+                        return QuestReply.ProgressEvent(540).FinishingAtStart();
                     }
                     return null;
                 })
@@ -132,7 +132,7 @@ namespace XI.QuestContent.Sandoria
                         // npcUtil.tradeHasExactly(trade, xi.item.PARCEL_FOR_THE_PUB)
                         q.Trade.HasExactly(Item.ParcelForThePub))
                     {
-                        return QuestReply.ProgressEvent(539);
+                        return QuestReply.ProgressEvent(539).FinishingAtStart();
                     }
                     return null;
                 })

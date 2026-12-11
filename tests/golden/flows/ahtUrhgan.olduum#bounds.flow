@@ -1,13 +1,13 @@
-# Olduum's bounds: Wait at the clock (GetSystemTime() is 1800000000 in the harness) and the ring, band and cell tests
-# of 7 and 8, each state made by a GM. Main: a level 75 Warrior in Whitegate with a Pickaxe, Olduum completed, Wait
-# 1800000000 (now), Reissue 0, nothing held. Dkhaaya: Wait not ahead: 7 ([7] = 1); option 99, Wait not ahead: Reissue
-# 1. Aydeewa: the Pickaxe (Reissue 1, Wait <= now): the draw; a GM pins the Electrolocomotive: the cell. Reissue 0 (a
-# GM): Dkhaaya 7 ([7] = 1); option 99, the cell held: nothing. Reissue 1 (a GM): 8; a GM takes the cell while it is
-# open: finished: no cell: nothing. The cell back (a GM): 8; a GM gives the ring while it is open: finished: the ring
-# held: nothing. Reissue 0, the cell taken (GMs): Dkhaaya, the ring held: 7 (no parameter); option 99: the ring held:
-# nothing. Bob (Reissue 1, Wait now, the Electropot): 8, finished: Wait not ahead: the band, the cell taken, Prog 0,
-# Reissue 0. Carl (Reissue 1, Wait 0, the Electrocell): 8; a GM gives a band while it is open: finished: the band
-# held: nothing.
+# Olduum's bounds: Wait at the clock (GetSystemTime() is 1800000000 in the harness) and the ring, band and cell tests of
+# 7 and 8, each state made by a GM. Main: a level 75 Warrior in Whitegate with a Pickaxe, Olduum completed, Wait
+# 1800000000 (now), Reissue 0, nothing held. Dkhaaya: Wait not ahead: 7 ([7] = 1); option 99, Wait not ahead: Reissue 1.
+# Aydeewa: the Pickaxe (Reissue 1, Wait <= now): the draw, whose finish runs as it starts (RD1 M3); GMs then set the
+# Electrolocomotive and Prog 3. Reissue 0 (a GM): Dkhaaya 7 ([7] = 1); option 99, the cell held: nothing. Reissue 1 (a
+# GM): 8; a GM takes the cell while it is open: finished: no cell: nothing. The cell back (a GM): 8; a GM gives the ring
+# while it is open: finished: the ring held: nothing. Reissue 0, the cell taken (GMs): Dkhaaya, the ring held: 7 (no
+# parameter); option 99: the ring held: nothing. Bob (Reissue 1, Wait now, the Electropot): 8, finished: Wait not ahead:
+# the band, the cell taken, Prog 0, Reissue 0. Carl (Reissue 1, Wait 0, the Electrocell): 8; a GM gives a band while it
+# is open: finished: the band held: nothing.
 lists AhtUrhganWhitegate/Dkhaaya/onTrigger AhtUrhganWhitegate/onEventFinish/7 AhtUrhganWhitegate/onEventFinish/8 AydeewaSubterrane/Excavation_Site/onTrade
 char zone=AhtUrhganWhitegate pos=-71.7,0,-5.842 job=WAR lvl=75
 char bob zone=AhtUrhganWhitegate pos=-71.7,0,-5.842 job=WAR lvl=75
@@ -28,10 +28,13 @@ login
 trigger Dkhaaya                         # Wait = now, not ahead; Reissue 0: 7 ([7] = 1)
 finish option=99                        # Wait = now, not ahead: Reissue 1
 warp 392,0.984,349.642 AydeewaSubterrane
-trade Excavation_Site Pickaxe x1        # Reissue 1, Wait = now (<= now), nothing held: the draw; 0
-localvar mineFail 0                     # a GM pins a success
-charvar Quest[6][2]Prog 3               # a GM pins the Electrolocomotive
-finish                                  # the Electrolocomotive; the pickaxe taken
+trade Excavation_Site Pickaxe x1        # Reissue 1, Wait = now (<= now), nothing held: the draw; 0; its finish at the trade (RD1 M3): a success: Prog 1, the Electrocell; the pickaxe taken
+finish                                  # only the key item list again here
+delkeyitem Electrocell                  # a GM sets the cell the rest needs (the draw ran at the trade)
+delkeyitem Electropot
+delkeyitem Electrolocomotive
+keyitem Electrolocomotive
+charvar Quest[6][2]Prog 3
 warp -71.7,0,-5.842 AhtUrhganWhitegate
 charvar Quest[6][2]Reissue 0            # a GM
 trigger Dkhaaya                         # Reissue 0 (the cell not read): 7 ([7] = 1)

@@ -117,7 +117,7 @@ namespace XI.QuestContent.OtherAreas
                         if (q.Trade.Matches((itemId, 1)))
                         {
                             q.Player.SetLocalVar("MONSTROSITY_UNLOCK", entry.Species);
-                            return QuestReply.ProgressEvent(CityEvent(q.Zone) + Trade, itemId);
+                            return QuestReply.ProgressEvent(CityEvent(q.Zone) + Trade, itemId).FinishingAtStart();
                         }
                     }
                     return null;

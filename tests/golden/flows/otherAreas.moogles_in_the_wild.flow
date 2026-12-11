@@ -8,11 +8,11 @@
 # questSeen 1: no section: the menu. Out of the zone and back (questSeen is a local var): 30013, option 1: begun.
 # Accepted, questSeen 1: nil: the menu. Out and back: Prog 0: 30014 (0, 0, 0, 0, 0, the mantle, the hat), finished:
 # questSeen 1; questSeen 0 (a GM): 30014 again at once, finished: questSeen 1: nil: the menu. The mantle and the hat
-# traded: 30015, finished: both taken, Prog 1, Timer now + 60; the two again (GMs), traded: 30015 again at once. Out and
-# back: Prog 1, the Timer ahead: nil: the menu. A day later (wait jst=1): 30016, finished: completed (Mog's Loving
-# Master), the Mog Safe and Mog Safe 2 + 10. Available, then accepted again with Prog 1 (GMs: a status set back from
-# completed keeps the completed bit, so available first): 30016 again at once, finished: completed again (the safes + 10
-# again). Completed: no section: the menu.
+# traded: 30015, whose finish runs as it starts (RD1 M3): both taken, Prog 1, Timer now + 60; the two again (GMs),
+# traded: 30015 again at once. Out and back: Prog 1, the Timer ahead: nil: the menu. A day later (wait jst=1): 30016,
+# finished: completed (Mog's Loving Master), the Mog Safe and Mog Safe 2 + 10. Available, then accepted again with Prog
+# 1 (GMs: a status set back from completed keeps the completed bit, so available first): 30016 again at once, finished:
+# completed again (the safes + 10 again). Completed: no section: the menu.
 lists BastokMines/Moogle/onTrigger BastokMines/Moogle/onTrade BastokMines/onEventFinish/30013 BastokMines/onEventFinish/30014 BastokMines/onEventFinish/30015 BastokMines/onEventFinish/30016
 char zone=BastokMines pos=116.9,-1.6,-72 job=WAR lvl=75 nation=1
 setting ENABLE_AMK 0                    # AMK 1 (30023 at the Moogle) off: #kinds shows it
@@ -45,12 +45,12 @@ localvar Quest[4][102]questSeen 0       # a GM
 trigger Moogle                          # 30014 again at once (Progress: no fallback turn)
 finish                                  # questSeen 1
 trigger Moogle                          # questSeen 1: nil; the menu
-trade Moogle RaptorMantle x1 WoolHat x1 # 30015
-finish                                  # both taken; Prog 1; Timer now + 60
+trade Moogle RaptorMantle x1 WoolHat x1 # 30015; its finish at the trade (RD1 M3): both taken; Prog 1; Timer now + 60
+finish                                  # nothing more here
 item RaptorMantle                       # a GM
 item WoolHat                            # a GM
-trade Moogle RaptorMantle x1 WoolHat x1 # 30015 again at once (Progress: no fallback turn)
-finish                                  # both taken; Prog 1; Timer now + 60
+trade Moogle RaptorMantle x1 WoolHat x1 # 30015 again at once (Progress: no fallback turn); its finish at the trade (RD1 M3): both taken; Prog 1; Timer now + 60
+finish                                  # nothing more here
 warp -6,0,-50 BastokMarkets
 warp 116.9,-1.6,-72 BastokMines
 zoneline BastokMines

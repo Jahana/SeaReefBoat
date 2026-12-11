@@ -2,12 +2,13 @@
 # San d'Oria's Suspicious Elvaan (script: gladiatorOnTrigger: CHATTER 881 until completed, then GLADIATOR_INTRO 886),
 # the Feretory's zone-in. ENABLE_MONSTROSITY 1; ENABLE_SOA / ENABLE_ROV 0 (their city cutscenes). A Lizard Tail.
 # Available: the Elvaan: no section: 881 (the script); the tail traded: no section, the script has no onTrade: nothing.
-# The Hume: the tail traded: nothing. The Hume 40, finished: begun. The Hume, no ring: 41 (priorityEvent). The Elvaan, no ring: 882 (INTRO, Progress);
-# again: 882 (no fallback turn). The tail traded: MONSTROSITY_UNLOCK 43 (LIZARD), 883 (926), finished: the local
-# cleared, the tail taken (tradeComplete), the Ring of Supernal Disjunction, setMonstrosityData(43, 43). The Elvaan, the
-# ring: 884 (HAS_RING). The Hume, the ring: 42. The Feretory (a warp; its zone-in left open): the quest's onZoneIn: 2;
-# updated with option 1: updateIntroEvent (race, face, the Lizard's starter); finished: completed (no reward). The
-# Feretory's zone-in made the char a monster (MON): the completed section is #completed's.
+# The Hume: the tail traded: nothing. The Hume 40, finished: begun. The Hume, no ring: 41 (priorityEvent). The Elvaan,
+# no ring: 882 (INTRO, Progress); again: 882 (no fallback turn). The tail traded: MONSTROSITY_UNLOCK 43 (LIZARD), 883
+# (926), whose finish runs as it starts (RD1 M3): the local cleared, the tail taken (tradeComplete), the Ring of
+# Supernal Disjunction, setMonstrosityData(43, 43). The Elvaan, the ring: 884 (HAS_RING). The Hume, the ring: 42. The
+# Feretory (a warp; its zone-in left open): the quest's onZoneIn: 2; updated with option 1: updateIntroEvent (race,
+# face, the Lizard's starter); finished: completed (no reward). The Feretory's zone-in made the char a monster (MON):
+# the completed section is #completed's.
 lists PashhowMarshlands/Suspicious_Hume/onTrigger PashhowMarshlands/onEventFinish/40 NorthernSanDoria/Suspicious_Elvaan/onTrigger NorthernSanDoria/Suspicious_Elvaan/onTrade NorthernSanDoria/onEventFinish/883 Feretory/onZoneIn/1 Feretory/onEventUpdate/2 Feretory/onEventFinish/2
 char zone=NorthernSanDoria pos=83.7,-0.2,42.7 job=WAR lvl=75
 setting ENABLE_MONSTROSITY 1
@@ -31,8 +32,8 @@ trigger Suspicious_Elvaan               # no ring: 882
 finish
 trigger Suspicious_Elvaan               # 882 again (Progress: no fallback turn)
 finish
-trade Suspicious_Elvaan LizardTail x1   # MONSTROSITY_UNLOCK 43; 883 (926)
-finish                                  # the tail taken; the ring; setMonstrosityData(43, 43)
+trade Suspicious_Elvaan LizardTail x1   # MONSTROSITY_UNLOCK 43; 883 (926); its finish at the trade (RD1 M3): the tail taken; the ring; setMonstrosityData(43, 43)
+finish                                  # only its messages and the key item list again here
 trigger Suspicious_Elvaan               # the ring: 884
 finish
 trigger Suspicious_Elvaan               # 884 again (Progress: no fallback turn)

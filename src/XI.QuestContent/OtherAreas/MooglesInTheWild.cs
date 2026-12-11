@@ -77,7 +77,7 @@ namespace XI.QuestContent.OtherAreas
                     {
                         if (q.Trade.Matches((Item.RaptorMantle, 1), (Item.WoolHat, 1)))
                         {
-                            return QuestReply.ProgressEvent(30015);
+                            return QuestReply.ProgressEvent(30015).FinishingAtStart();
                         }
                         return null;
                     })

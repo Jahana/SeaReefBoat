@@ -23,7 +23,7 @@ using XI.Zone;
 // --ip/--port, the world's IPC router between them (IpcServer on an in-memory channel), and a scripted client speaking
 // the encrypted map protocol (MapFraming + the session key).
 //
-// For the run, Valley of Sorrows (128) moves to 127.0.0.2:54299 (process B); Cape Teriggan (113) stays on
+// For the run, Valley of Sorrows (128) moves to 127.0.0.2:47299 (process B); Cape Teriggan (113) stays on
 // 127.0.0.1:54230 (process A). The zone_settings row is restored at the end.
 //   1. A: the pending session from the world's CharZone, the login (accounts_sessions updated, no KillSession)
 //   2. A: the zone line z352 to Valley of Sorrows: the 0x00B names B, chars / accounts_sessions / the key, the
@@ -41,8 +41,8 @@ using XI.Zone;
 //  12. SendToZone's own player cap check (the zone filled up after the zone line), then Xzonea zoning to B: its party
 //      and alliance picked up there
 //  13. the alliance dissolved and a party kick across the processes (AllianceDissolve, PlayerKick)
-//  14. real processes: XI.Host world and two XI.Host map processes (Cape Teriggan on 127.0.0.3:54298, Valley of Sorrows
-//      on 127.0.0.2:54299 under --lazy, both rows restored) over ZeroMQ, the test as the lobby's dealer handing a char to
+//  14. real processes: XI.Host world and two XI.Host map processes (Cape Teriggan on 127.0.0.3:47298, Valley of Sorrows
+//      on 127.0.0.2:47299 under --lazy, both rows restored) over ZeroMQ, the test as the lobby's dealer handing a char to
 //      A and as its client over UDP: the login on A, the zone line to B (which loads its zone for it), the KillSession
 //      back to A
 //  15. a --lazy map process at A's address (MapConfig::lazyZones): nothing loaded at the start, the login's zone loaded
@@ -71,7 +71,9 @@ internal static class Program
     private const ushort PortBastok = 236, BastokJeunoAirship = 224, LowerJeuno = 245, CaedarvaMire = 79, LeujaoamSanctum = 69;
     private const ushort LeujaoamCleansing = 6900;
     private const string BIp = "127.0.0.2";
-    private const ushort BPort = 54299;
+    // part 14's ports (B's, A's and the world's IPC) sit below Windows' dynamic range (49152-65535): a port in it can be
+    // held by any process's short-lived socket when a map binds it
+    private const ushort BPort = 47299;
 
     private static void Check(string name, object expected, object actual)
     {
@@ -359,8 +361,8 @@ internal static class Program
         Check("XI.Host.dll built beside the suite", true, host != null);
         if (host == null) return;
         string root = Directory.GetParent(FindDataDir()).FullName;
-        const string Endpoint = "tcp://127.0.0.1:54913", AIp = "127.0.0.3";
-        const ushort APort = 54298;
+        const string Endpoint = "tcp://127.0.0.1:47913", AIp = "127.0.0.3";
+        const ushort APort = 47298;
 
         // both zones on addresses of their own, so each map process's start (which drops its sessions) touches only these
         var saved = new Dictionary<ushort, (string Ip, ushort Port)>();

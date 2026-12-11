@@ -629,13 +629,15 @@ internal static class Program
         void MeleeBlow(MobEntity m)
         {
             ClaimBySwing(m);
-            m.Hp = 1;
+            // the claim's own swings can kill a weak mob: 1 HP on a dead one would read as alive (IsAlive is Hp > 0)
+            if (m.IsAlive) m.Hp = 1;
             for (int i = 0; i < 30 && m.IsAlive; i++) Tick(400);
         }
         Action<MobEntity> WsBlow(ushort wsid) => m =>
         {
             ClaimBySwing(m);
-            m.Hp = 1;
+            // the claim's own swings can kill a weak mob: 1 HP on a dead one would read as alive (IsAlive is Hp > 0)
+            if (m.IsAlive) m.Hp = 1;
             c.Tp = 1000;
             Send(0x01A, 28, b =>
             {

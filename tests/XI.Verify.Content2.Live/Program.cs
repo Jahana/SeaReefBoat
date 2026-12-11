@@ -428,8 +428,9 @@ internal static class Program
             }
         }
         // the mob brought to 1 HP and killed by the char's swings; the packets of the kill. killDetail: how the claim
-        // and the swings went, for a failure's detail
+        // and the swings went, for a failure's detail. killDied: the mob seen at 0 HP when the swings ended
         string killDetail = "";
+        bool killDied = false;
         string KillState(MobEntity m)
         {
             float dx = m.X - c.X, dy = m.Y - c.Y, dz = m.Z - c.Z;
@@ -444,8 +445,12 @@ internal static class Program
             s.PacketList.Clear();
             var packets = new List<BasicPacket>();
             ClaimBySwing(m);
+            packets.AddRange(s.PacketList);
+            s.PacketList.Clear();
             killDetail = "claimed: " + KillState(m);
-            m.Hp = 1;
+            // a weak mob can die to the claim's own swings: 1 HP on a dead one would read as alive (IsAlive is Hp > 0)
+            // and the loop below would wait out its 80 ticks on a corpse
+            if (m.IsAlive) m.Hp = 1;
             for (int i = 0; i < 80 && m.IsAlive; i++)
             {
                 // the client turns the char to its target as the mob moves about it (a swing needs the char facing it:
@@ -458,6 +463,7 @@ internal static class Program
             int swings = packets.Count(p => Opcode(p) == 0x028 && BitConverter.ToUInt32(p.Buffer, 5) == c.Id);
             var msgs = packets.Where(p => Opcode(p) == 0x029).Select(p => BitConverter.ToUInt16(p.Buffer, 24));
             killDetail += $"; the char's swings {swings}, 0x029s [{string.Join(",", msgs)}], after: " + KillState(m);
+            killDied = !m.IsAlive;
             // the death's handlers (onMobDeath, the DEFEATED_MOB listeners) on the ticks after
             for (int i = 0; i < 8; i++)
             {
@@ -722,20 +728,20 @@ internal static class Program
         var weak = NextWendigo();
         var weakKill = Kill(weak);
         Check($"a level {weak.MLvl} {weak.Name} killed: too weak for kill credit (checkKillCredit), no progress",
-              $"True//{82 << 16}", $"{!weak.IsAlive}/{BasicOf(weakKill, trialComplete - 1, trialComplete)}/{Var("[trial]1")}",
+              $"True//{82 << 16}", $"{killDied}/{BasicOf(weakKill, trialComplete - 1, trialComplete)}/{Var("[trial]1")}",
               killDetail);
         var tough = NextWendigo();
         Lua($"GetMobByID({tough.Id}):setMobLevel(70)");
         var toughKill = Kill(tough);
         Check($"a {tough.Name} at level 70 (a GM's setMobLevel) killed: the day's element in any: 1 (MAGIAN_TRIAL_COMPLETE - 1: 49 to go)",
-              $"True/{trialComplete - 1}:82:49/{(82 << 16) + 1}", $"{!tough.IsAlive}/{BasicOf(toughKill, trialComplete - 1, trialComplete)}/{Var("[trial]1")}",
+              $"True/{trialComplete - 1}:82:49/{(82 << 16) + 1}", $"{killDied}/{BasicOf(toughKill, trialComplete - 1, trialComplete)}/{Var("[trial]1")}",
               killDetail);
         Lua("player:setWeather(xi.weather.RAIN)");
         var wet = NextWendigo();
         Lua($"GetMobByID({wet.Id}):setMobLevel(70)");
         var wetKill = Kill(wet);
         Check($"another in the rain: the day's element 1 and the weather's 5: 6 (43 to go)",
-              $"True/{trialComplete - 1}:82:43/{(82 << 16) + 7}", $"{!wet.IsAlive}/{BasicOf(wetKill, trialComplete - 1, trialComplete)}/{Var("[trial]1")}",
+              $"True/{trialComplete - 1}:82:43/{(82 << 16) + 7}", $"{killDied}/{BasicOf(wetKill, trialComplete - 1, trialComplete)}/{Var("[trial]1")}",
               killDetail);
         Lua("player:setWeather(xi.weather.NONE)");
         Equip(0, CharStats.SlotMain);
@@ -743,7 +749,7 @@ internal static class Program
         Lua($"GetMobByID({bare.Id}):setMobLevel(70)");
         var bareKill = Kill(bare);
         Check("the Pugilists off (onItemUnequip removes the listener): a kill gives nothing", $"True//{(82 << 16) + 7}",
-              $"{!bare.IsAlive}/{BasicOf(bareKill, trialComplete - 1, trialComplete)}/{Var("[trial]1")}",
+              $"{killDied}/{BasicOf(bareKill, trialComplete - 1, trialComplete)}/{Var("[trial]1")}",
               killDetail);
         Check("no script errors", "", string.Join(" | ", ScriptErrors()));
 

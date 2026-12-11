@@ -170,6 +170,12 @@ namespace XI.Profile
                     stream.Dispose();
                 }
             }
+            // an exception past the session's own catch (the credential's DB read in AuthenticateAsync): logged, else it
+            // would be lost on the unobserved task, the connection closed with no line saying why
+            catch (Exception e)
+            {
+                _log($"{peer.Address} connection error: {e.Message}");
+            }
             finally
             {
                 lock (_connections)

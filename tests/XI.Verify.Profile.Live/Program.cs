@@ -45,6 +45,22 @@ internal static class Program
 
     private static void CheckTrue(string name, bool cond) => Check(name, true, cond);
 
+    // the last request's account and kind and how its connection ended, for a section an exception ends
+    private static string _lastRequest = "none";
+
+    // a section ended by an exception (a reply's head or body read when the server did not answer: the 2026-12 sweeps
+    // under a gate's load) counts one FAIL naming the last request, and the run goes on with the next section
+    private static async Task Section(string name, Func<Task> section)
+    {
+        try { await section(); }
+        catch (Exception ex)
+        {
+            _fail++;
+            Console.WriteLine($"FAIL {name}: ended by {ex.GetType().Name}: {ex.Message}; the last request: {_lastRequest}");
+            Console.WriteLine(ex.StackTrace);
+        }
+    }
+
     private static ResultSet Sql(IDatabase db, string query, params object[] args)
     {
         var bound = args.Select(a => a switch
@@ -195,11 +211,21 @@ internal static class Program
     private static async Task<Reply> Request(int port, uint accid, ProfRequest request, byte[] body, byte kind = 2, uint? sizeOverride = null)
     {
         body ??= Array.Empty<byte>();
+        string what = $"{request} as account {accid}";
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        // each label names the step under way, so the last one set is where it ended
+        _lastRequest = $"{what}: connecting (TLS, the hello)";
         using var tls = await Connect(port, accid, Hash[accid]);
         var reply = new Reply();
+        _lastRequest = $"{what}: connected, no open answer";
         await tls.WriteAsync(new byte[ProfOpenData.Size]);
         reply.Open = await ReadExactly(tls, ProfOpenAns.Size);
-        if (reply.Open == null) return reply;
+        if (reply.Open == null)
+        {
+            _lastRequest = $"{what}: connected, closed or timed out before the open answer ({clock.ElapsedMilliseconds} ms)";
+            return reply;
+        }
+        _lastRequest = $"{what}: the open answer, the request not sent";
         var header = new byte[ProfSendReqData.Size];
         header[0] = kind;
         header[1] = (byte)((ushort)request >> 8);
@@ -208,9 +234,16 @@ internal static class Program
         await tls.WriteAsync(header);
         await tls.WriteAsync(body);
         await tls.FlushAsync();
+        _lastRequest = $"{what}: the open answer, the request sent, no answer";
         reply.Head = await ReadExactly(tls, ProfRecvAns.Size);
-        if (reply.Head == null) return reply;
+        if (reply.Head == null)
+        {
+            _lastRequest = $"{what}: the open answer, the request sent, closed or timed out without an answer ({clock.ElapsedMilliseconds} ms)";
+            return reply;
+        }
         reply.Body = reply.Size == 0 ? Array.Empty<byte>() : await ReadExactly(tls, (int)reply.Size);
+        _lastRequest = $"{what}: answered error {reply.Error}, size {reply.Size}" + (reply.Body == null ? ", the body not read" : "") +
+                       $" ({clock.ElapsedMilliseconds} ms)";
         return reply;
     }
 
@@ -405,12 +438,14 @@ internal static class Program
         int pp = engine.ProfilePort, ip = engine.IrcPort;
         CheckTrue("listening on ephemeral ports", pp != 0 && ip != 0 && pp != 51220 && ip != 51240);
 
-        await Authentication(pp);
-        await Characters(pp);
-        await Misc(pp);
-        await Files(db, pp);
-        await IrcAndPresence(db, engine, pp, ip);
+        await Section("authentication", () => Authentication(pp));
+        await Section("characters", () => Characters(pp));
+        await Section("misc", () => Misc(pp));
+        await Section("files", () => Files(db, pp));
+        await Section("irc and presence", () => IrcAndPresence(db, engine, pp, ip));
         lock (log) CheckTrue("logged sign ons", log.Any(l => l.Contains($"account {A} signed on, udp port slot 3")));
+        // after a failure, the engine's lines: a refused connection or a session's error is the server side's reason
+        if (_fail > 0) lock (log) foreach (var l in log) Console.WriteLine($"  engine: {l}");
     }
 
     private static async Task Authentication(int pp)
@@ -418,9 +453,11 @@ internal static class Program
         // a wrong hash, a banned account and a stale (3h) session of an offline account: closed before the open answer
         var saved = Hash[A];
         Hash[A] = new byte[16];
-        var r = await Request(pp, A, ProfRequest.LoadMyStatus, null);
+        Reply r;
+        // put back even when the request throws: the sections after this one go on (Section)
+        try { r = await Request(pp, A, ProfRequest.LoadMyStatus, null); }
+        finally { Hash[A] = saved; }
         CheckTrue("wrong session hash: closed without an open answer", r.Open == null);
-        Hash[A] = saved;
         r = await Request(pp, Banned, ProfRequest.LoadMyStatus, null);
         CheckTrue("banned account (status & 1 == 0): refused", r.Open == null);
         r = await Request(pp, Stale, ProfRequest.LoadMyStatus, null);

@@ -428,7 +428,8 @@ internal static class Program
             s.PacketList.Clear();
             var packets = new List<BasicPacket>();
             ClaimBySwing(m);
-            m.Hp = 1;
+            // the claim's own swings can kill a weak mob: 1 HP on a dead one would read as alive (IsAlive is Hp > 0)
+            if (m.IsAlive) m.Hp = 1;
             // a bare-handed swing every 8 s: up to 80 s for one to land
             for (int i = 0; i < 200 && m.IsAlive; i++)
             {

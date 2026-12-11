@@ -28,6 +28,9 @@
 // Kept as the Lua has it: 957 begins on any option; the sub-quests are added and completed with no status check of
 // their own; the Gravestone's 5 answers again at Prog3 2 (its finish sets 2 again); the Lilac is confirmed in the
 // trade, before the event; the third tiny fragment is taken whether held or not; no completed section.
+// RD1 M3: 6 is not marked FinishingAtStart (the no-take list): the Lilac is taken in onTrade and the finish takes
+// none of the trade, the shape of Osker's cs 148, whose retail capture (retailtap-20261128-181057 18:59:46) has the
+// key item at the finish, as here.
 // Rival containers (golden flows #rivals, #rivals2, #rivals3): Waking the Colossus at Halver (567), A Taste for Meat at
 // Thierride (526) and the WotG mission A Hawk in Repose at the Weathered Gravestone (502 / 503) answer the same talks
 // and trades at Progress; Of Malign Maladies' #rivals plays 958 / 959 against its own Amaura replies;

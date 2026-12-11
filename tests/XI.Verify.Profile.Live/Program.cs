@@ -232,7 +232,12 @@ internal static class Program
         header[2] = (byte)request;
         BinaryPrimitives.WriteUInt32LittleEndian(header.AsSpan(4), sizeOverride ?? (uint)body.Length);
         await tls.WriteAsync(header);
-        await tls.WriteAsync(body);
+        // no write for an empty body: on Windows a 0-byte SslStream write sends an empty TLS record (22 bytes), which
+        // the server may leave unread (its read of 0 bytes takes nothing; only a read-ahead with the header takes it),
+        // and a socket closed with bytes unread resets the connection (RST), which can drop the answer before this
+        // side reads it: the 2026-12 sweeps' lost answers, all to empty-body requests (DONE 'Profile.Live: the lost
+        // answers were the test client's empty TLS record')
+        if (body.Length > 0) await tls.WriteAsync(body);
         await tls.FlushAsync();
         _lastRequest = $"{what}: the open answer, the request sent, no answer";
         reply.Head = await ReadExactly(tls, ProfRecvAns.Size);

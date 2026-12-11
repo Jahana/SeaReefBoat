@@ -712,7 +712,8 @@ namespace XI.Zone
         // RD1 M3: the event's finish run now, with the option its trade reply gave (FinishingAtStart): what it writes
         // goes before the event packet, as retail's (retailtap-20261115-160607 16:17:09 The Amazin' Scorpio cs 484: the
         // gil and the stinger's 0x01E, then the 0x034, then the log pages); the 0x02A / 0x036 messages it sends are held
-        // to its end (16:17:46: the GIL_OBTAINED 0x02A after the 0x05B, before the 0x052). A char dropped mid-cutscene
+        // to its end (16:17:46: the GIL_OBTAINED 0x02A after the 0x05B, before the 0x052), and its messageName 0x027s
+        // with them (no capture: a message, as the 0x02A; no marked finish sends one yet). A char dropped mid-cutscene
         // keeps it all, which is the point of the ruling (2026-12-07). The 0x0AA spell lists it sends go just after the
         // event packet (returned: retailtap-20261125-082153 08:48:25, a trust cipher at Gondebaud: the 0x034, then the
         // 0x0AA, the YOU_LEARNED_TRUST 0x02A at the end)
@@ -737,7 +738,7 @@ namespace XI.Zone
             {
                 var next = node.Next;
                 ushort op = node.Value.GetOpcode();
-                if (op == 0x02A || op == 0x036 || op == 0x0AA)
+                if (op == 0x027 || op == 0x02A || op == 0x036 || op == 0x0AA)
                 {
                     (op == 0x0AA ? afterEvent : e.HeldMessages).Add(node.Value);
                     s.PacketList.Remove(node);

@@ -40,7 +40,7 @@ namespace XI.QuestContent.Missions.Cop
                          q.Trade.Matches((Item.GrayChip, 1))))
                     {
                         // ToDo Uncaptured CS 51 seems to imply you traded the wrong item
-                        return QuestReply.ProgressEvent(52, GilReward(q));
+                        return QuestReply.ProgressEvent(52, GilReward(q)).FinishingAtStart();
                     }
 
                     return null;

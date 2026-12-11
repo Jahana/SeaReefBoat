@@ -50,7 +50,7 @@ namespace XI.QuestContent.Missions.Rov
                         int rotzParam =
                             q.Player.HasCompletedMission(MissionLog.Zilart, Mission.Zilart.TheCelestialNexus) ? 3 : 1;
 
-                        return QuestReply.ProgressEvent(17, rotzParam, 23);
+                        return QuestReply.ProgressEvent(17, rotzParam, 23).FinishingAtStart();
                     }
 
                     return null;

@@ -38,7 +38,7 @@ namespace XI.QuestContent.Missions.Toau
                     if (q.Player.MissionStatus(AreaId) == 2 &&
                         (q.Trade.Matches((Item.Gil, 1000)) || q.Trade.Matches((Item.ImperialBronzePiece, 1))))
                     {
-                        return QuestReply.ProgressEvent(3022).TextTable(0);
+                        return QuestReply.ProgressEvent(3022).FinishingAtStart().TextTable(0);
                     }
 
                     return null;

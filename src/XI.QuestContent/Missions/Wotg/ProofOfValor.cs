@@ -190,7 +190,7 @@ namespace XI.QuestContent.Missions.Wotg
                         {
                             q.Mission.SetLocalVar("numSignatures", orc.Signatures);
 
-                            return QuestReply.ProgressEvent(136, orc.Item);
+                            return QuestReply.ProgressEvent(136, orc.Item).FinishingAtStart();
                         }
                     }
 
@@ -220,7 +220,7 @@ namespace XI.QuestContent.Missions.Wotg
                 {
                     if (q.Trade.Matches((Item.AnglersCassoulet, 1)) && q.Mission.IsVarBitsSet("Remind", 0))
                     {
-                        return QuestReply.ProgressEvent(135);
+                        return QuestReply.ProgressEvent(135).FinishingAtStart();
                     }
 
                     return null;
@@ -239,7 +239,7 @@ namespace XI.QuestContent.Missions.Wotg
 
                         q.Mission.SetLocalVar("numSignatures", numSignatures);
 
-                        return QuestReply.ProgressEvent(134);
+                        return QuestReply.ProgressEvent(134).FinishingAtStart();
                     }
 
                     return null;
@@ -263,7 +263,7 @@ namespace XI.QuestContent.Missions.Wotg
                 {
                     if (q.Trade.Matches((Item.GnoleClaw, 1)))
                     {
-                        return QuestReply.ProgressEvent(144);
+                        return QuestReply.ProgressEvent(144).TakingTrade();
                     }
 
                     return null;
@@ -304,7 +304,7 @@ namespace XI.QuestContent.Missions.Wotg
 
                         q.Mission.SetLocalVar("numSignatures", numSignatures);
 
-                        return QuestReply.ProgressEvent(133);
+                        return QuestReply.ProgressEvent(133).FinishingAtStart();
                     }
 
                     return null;

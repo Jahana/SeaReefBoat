@@ -323,11 +323,10 @@ namespace XI.Zone
             int top = lua_.Top;
             var outerNpc = c.InteractionNpc;
             bool outerInOnTrade = c.InOnTrade;
-            int outerTaken = c.TradeTakenByEvent, outerFinish = c.TradeFinishOption;
+            var outerMarks = c.TradeMarks;
             c.InteractionNpc = npc as NpcEntity;
             c.InOnTrade = true;
-            c.TradeTakenByEvent = -1;
-            c.TradeFinishOption = -1;
+            c.TradeMarks = new();
             try
             {
                 lua_.GetPath("InteractionGlobal.onTrade");
@@ -346,8 +345,7 @@ namespace XI.Zone
                 lua_.SetTop(top);
                 c.InteractionNpc = outerNpc;
                 c.InOnTrade = outerInOnTrade;
-                c.TradeTakenByEvent = outerTaken;
-                c.TradeFinishOption = outerFinish;
+                c.TradeMarks = outerMarks;
             }
         }
 
@@ -439,7 +437,8 @@ namespace XI.Zone
         }
 
         // takingTrade / finishingAtStart: only inside an onTrade (else an error: nothing would read the mark), a csid of
-        // 0-65535 and an option of 0 or more; a later mark in the same trade replaces an earlier one (as the C# replies')
+        // 0-65535 and an option of 0 or more; marks are per csid (a later one for the same csid replaces it, as the C#
+        // replies')
         private int MarkTradeEvent(LuaState l, string name, bool early)
         {
             if (Pc(l, name) is not CharData c) return 0;
@@ -448,8 +447,7 @@ namespace XI.Zone
             if (early && !l.IsNil(3) && !l.IsNumber(3)) throw new LuaException($"{name}: an option of 0 or more");
             long option = early && l.IsNumber(3) ? l.ToIntegral(3) : 0;
             if (option is < 0 or > int.MaxValue) throw new LuaException($"{name}: an option of 0 or more");
-            c.TradeTakenByEvent = (int)l.ToIntegral(2);
-            c.TradeFinishOption = early ? (int)option : -1;
+            c.TradeMarks[(int)l.ToIntegral(2)] = early ? (int)option : -1;
             return 0;
         }
 

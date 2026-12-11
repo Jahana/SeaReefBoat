@@ -28,7 +28,7 @@ namespace XI.QuestContent.Missions.Wotg
                 {
                     if (q.Trade.Matches((Item.Lilac, 1)) && q.Mission.Var("Status") == 1)
                     {
-                        return QuestReply.ProgressEvent(503, 0, 23, 1753, 0, 0, 0, 1, 3871);
+                        return QuestReply.ProgressEvent(503, 0, 23, 1753, 0, 0, 0, 1, 3871).FinishingAtStart();
                     }
 
                     return null;

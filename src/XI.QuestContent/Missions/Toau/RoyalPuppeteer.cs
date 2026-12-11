@@ -33,7 +33,7 @@ namespace XI.QuestContent.Missions.Toau
                 {
                     if (q.Player.MissionStatus(AreaId) == 1 && q.Trade.Matches((Item.VialOfJodysAcid, 1)))
                     {
-                        return QuestReply.ProgressEvent(279);
+                        return QuestReply.ProgressEvent(279).FinishingAtStart();
                     }
 
                     return null;

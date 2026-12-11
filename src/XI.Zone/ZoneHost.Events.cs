@@ -690,9 +690,11 @@ namespace XI.Zone
             log_($"event: {c.Name} start {e.EventId} ({e.Type}) params [{string.Join(", ", e.Params)}]");
             // retail: an accepted trade's finish does its work before the event it starts (RD1 M3; FinishingAtStart),
             // else its items go before it (RD1 M2; the reply's TakingTrade)
-            bool early = c.InOnTrade && c.TradeTakenByEvent == e.EventId && c.TradeFinishOption >= 0;
-            var afterEvent = early ? FinishEventAtStart(s, c, e) : null;
-            if (!early && c.InOnTrade && c.TradeTakenByEvent == e.EventId) PreviewNpcTrade(c);
+            int mark = -1;
+            bool marked = c.InOnTrade && c.TradeMarks.TryGetValue(e.EventId, out mark);
+            bool early = marked && mark >= 0;
+            var afterEvent = early ? FinishEventAtStart(s, c, e, mark) : null;
+            if (marked && !early) PreviewNpcTrade(c);
             if (e.Strings.Count == 0)
                 s.PacketList.AddLast(e.Params.Count > 0 || e.TextTable != -1 ? EventPackets.EventNum(c, e) : EventPackets.Event(c, e));
             else
@@ -714,10 +716,9 @@ namespace XI.Zone
         // keeps it all, which is the point of the ruling (2026-12-07). The 0x0AA spell lists it sends go just after the
         // event packet (returned: retailtap-20261125-082153 08:48:25, a trust cipher at Gondebaud: the 0x034, then the
         // 0x0AA, the YOU_LEARNED_TRUST 0x02A at the end)
-        private List<BasicPacket> FinishEventAtStart(MapSession s, CharData c, EventInfo e)
+        private List<BasicPacket> FinishEventAtStart(MapSession s, CharData c, EventInfo e, int option)
         {
-            int option = c.TradeFinishOption;
-            c.TradeFinishOption = -1; // once
+            c.TradeMarks[e.EventId] = -1; // once
             var before = s.PacketList.Last;
             OnEventFinish(c, (ushort)e.EventId, (uint)option);
             e.FinishedEarly = true;

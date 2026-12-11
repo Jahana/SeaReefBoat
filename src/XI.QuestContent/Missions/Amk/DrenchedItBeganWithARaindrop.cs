@@ -40,7 +40,7 @@ namespace XI.QuestContent.Missions.Amk
                         if (q.Trade.Matches((Item.OrcishPlateArmor, 1), (Item.QuadavBackscale, 1),
                                             (Item.YagudoCaulk, 1)))
                         {
-                            return QuestReply.ProgressEvent(30024);
+                            return QuestReply.ProgressEvent(30024).FinishingAtStart();
                         }
 
                         return null;

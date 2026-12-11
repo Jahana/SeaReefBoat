@@ -11,6 +11,9 @@ entity.onTrade = function(player, npc, trade)
         player:getCurrentMission(xi.mission.log_id.COP) >= xi.mission.id.cop.THREE_PATHS and
         npcUtil.tradeHas(trade, xi.item.SNOW_LILY)
     then
+        -- RD1 M2 (ruling 2026-12-07, inferred: no capture): the lily shown taken before the cutscene; its finish
+        -- warps, so it still confirms the trade at the end (takingTrade, ours)
+        player:takingTrade(32)
         player:startCutscene(32)
     end
 end

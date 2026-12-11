@@ -60,7 +60,7 @@ namespace XI.QuestContent.Missions.Rov
                     if (q.Trade.Matches((Item.ClumpOfBeePollen, 3)) &&
                         q.Player.MissionStatus(AreaId) == 1)
                     {
-                        return QuestReply.ProgressEvent(178, 0, 0, 0, 0, 0, 0, q.Player.HasJob(0) ? 1 : 0);
+                        return QuestReply.ProgressEvent(178, 0, 0, 0, 0, 0, 0, q.Player.HasJob(0) ? 1 : 0).FinishingAtStart();
                     }
 
                     return null;
@@ -73,7 +73,7 @@ namespace XI.QuestContent.Missions.Rov
                     if (q.Trade.Matches((Item.MandragoraDewdrop, 3)) &&
                         q.Player.MissionStatus(AreaId) == 2)
                     {
-                        return QuestReply.ProgressEvent(370, 0, 0, 0, 0, 0, 0, q.Player.HasJob(0) ? 1 : 0);
+                        return QuestReply.ProgressEvent(370, 0, 0, 0, 0, 0, 0, q.Player.HasJob(0) ? 1 : 0).FinishingAtStart();
                     }
 
                     return null;

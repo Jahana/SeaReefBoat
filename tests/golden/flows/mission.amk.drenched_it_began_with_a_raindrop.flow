@@ -1,12 +1,12 @@
-# Drenched! It Began with a Raindrop (AMK 2), a Bastok char (nation 1) of level 10 with AMK 2 current, in each home
-# Mog House: Bastok Mines, Bastok Markets and Port Bastok. In the first, the Moogle's trigger: AMK 2 has none: the
-# Moogle's own script (xi.moghouse.moogleTrigger) answers with a release (its onTrigger false); two of the three items
-# traded: no match, AMK 2 answers nothing and the Moogle's script neither (onTrade false). Then in each zone one
-# Orcish Plate Armor, one Quadav Backscale and one Yagudo Caulk (given by the item lines, a GM's before each later
-# zone) traded: 30024 (progressEvent); its finish completes AMK 2 (Hasten! In a Jam in Jeuno? current) and takes the
-# three items. Before each later zone a GM's addMission makes AMK 2 current again (the warning line: over AMK 3).
-# After the last, a fourth set traded with AMK 3 current: AMK 2 answers nothing, nor does the Moogle's script (onTrade
-# false), and the items stay. The rival lines (ASA, RoV, SoA, ACP) keep the other logs' first missions quiet.
+# Drenched! It Began with a Raindrop (AMK 2), a Bastok char (nation 1) of level 10 with AMK 2 current, in each home Mog
+# House: Bastok Mines, Bastok Markets and Port Bastok. In the first, the Moogle's trigger: AMK 2 has none: the Moogle's
+# own script (xi.moghouse.moogleTrigger) answers with a release (its onTrigger false); two of the three items traded: no
+# match, AMK 2 answers nothing and the Moogle's script neither (onTrade false). Then in each zone one Orcish Plate
+# Armor, one Quadav Backscale and one Yagudo Caulk (given by the item lines, a GM's before each later zone) traded:
+# 30024 (progressEvent); its finish, run as it starts (RD1 M3), completes AMK 2 (Hasten! In a Jam in Jeuno? current) and
+# takes the three items. Before each later zone a GM's addMission makes AMK 2 current again (the warning line: over AMK
+# 3). After the last, a fourth set traded with AMK 3 current: AMK 2 answers nothing, nor does the Moogle's script
+# (onTrade false), and the items stay. The rival lines (ASA, RoV, SoA, ACP) keep the other logs' first missions quiet.
 uncovered: 1/Moogle/onTrade@AlZahbi -- the section needs xi.moghouse.inMogHouseInHomeNation (moghouse.lua:133-165), false in AlZahbi for every nation (true only in zones 230-232, 234-236 and 238-241), and no module replaces it
 uncovered: 1/-/onEventFinish:30024@AlZahbi -- the lookup runs the section's check for a finish too (interaction_lookup.lua:316-317, the C# states alike), and that check (xi.moghouse.inMogHouseInHomeNation, moghouse.lua:133-165) is false in AlZahbi for every nation, so the finish never runs, whoever plays 30024 (the refusal shown in UpperJeuno by drenched_it_began_with_a_raindrop#abroad)
 uncovered: 1/Moogle/onTrade@AhtUrhganWhitegate -- the section needs xi.moghouse.inMogHouseInHomeNation (moghouse.lua:133-165), false in AhtUrhganWhitegate for every nation (true only in zones 230-232, 234-236 and 238-241), and no module replaces it
@@ -46,24 +46,24 @@ trigger Moogle                          # no trigger in AMK 2
 finish-if-event
 trade Moogle OrcishPlateArmor x1 QuadavBackscale x1 # two of the three
 finish-if-event
-trade Moogle OrcishPlateArmor x1 QuadavBackscale x1 YagudoCaulk x1 # 30024
-finish                                  # AMK 2 completed, the items taken
+trade Moogle OrcishPlateArmor x1 QuadavBackscale x1 YagudoCaulk x1 # 30024; its finish at the trade (RD1 M3): AMK 2 completed, the items taken
+finish                                  # only the log pages here
 warp -98.9,-4.8,-77.5 BastokMarkets
 mission Amk DrenchedItBeganWithARaindrop current # a GM
 item OrcishPlateArmor
 item QuadavBackscale
 item YagudoCaulk
 zoneline BastokMarkets                  # into the Mog House
-trade Moogle OrcishPlateArmor x1 QuadavBackscale x1 YagudoCaulk x1 # 30024
-finish                                  # AMK 2 completed, the items taken
+trade Moogle OrcishPlateArmor x1 QuadavBackscale x1 YagudoCaulk x1 # 30024; its finish at the trade (RD1 M3): AMK 2 completed, the items taken
+finish                                  # only the log pages here
 warp -3,1.407,49 PortBastok
 mission Amk DrenchedItBeganWithARaindrop current # a GM
 item OrcishPlateArmor
 item QuadavBackscale
 item YagudoCaulk
 zoneline PortBastok                     # into the Mog House
-trade Moogle OrcishPlateArmor x1 QuadavBackscale x1 YagudoCaulk x1 # 30024
-finish                                  # AMK 2 completed, the items taken
+trade Moogle OrcishPlateArmor x1 QuadavBackscale x1 YagudoCaulk x1 # 30024; its finish at the trade (RD1 M3): AMK 2 completed, the items taken
+finish                                  # only the log pages here
 item OrcishPlateArmor
 item QuadavBackscale
 item YagudoCaulk

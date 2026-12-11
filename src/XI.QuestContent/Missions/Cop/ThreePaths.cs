@@ -118,7 +118,7 @@ namespace XI.QuestContent.Missions.Cop
                 .OnEventFinish(Zone.OldtonMovalpolos, 1, q => q.Mission.SetStatusAt(8, Louverance))
                 .Npc(Zone.MineShaft2716, Npc.MineShaft2716._0d0).OnTrade(q =>
                     q.Mission.StatusAt(Louverance) == 11 && q.Trade.Matches((Item.GoldKey, 1))
-                        ? QuestReply.ProgressEvent(3)
+                        ? QuestReply.ProgressEvent(3).FinishingAtStart()
                         : null)
                 .OnEventFinish(Zone.MineShaft2716, 3, q =>
                 {

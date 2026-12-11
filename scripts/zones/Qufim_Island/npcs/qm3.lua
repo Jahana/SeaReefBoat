@@ -13,6 +13,9 @@ entity.onTrade = function(player, npc, trade)
         player:getCurrentMission(xi.mission.log_id.ACP) == xi.mission.id.acp.THE_ECHO_AWAKENS and
         npcUtil.tradeHas(trade, { 2740, 2741, 2742 })
     then
+        -- RD1 M2 / M3 (ruling 2026-12-07, inferred: no capture): the finish completes the mission and takes the
+        -- three items as the event starts (finishingAtStart, ours)
+        player:finishingAtStart(31)
         player:startEvent(31)
     end
 end

@@ -29,7 +29,7 @@ namespace XI.QuestContent.Missions.Wotg
                 {
                     if (q.Trade.Matches((Item.PunchBug, 1)))
                     {
-                        return QuestReply.ProgressEvent(35, 64, 23, 1756, 0, 0, 0, 0, 0);
+                        return QuestReply.ProgressEvent(35, 64, 23, 1756, 0, 0, 0, 0, 0).FinishingAtStart();
                     }
 
                     return null;

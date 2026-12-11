@@ -5,13 +5,14 @@
 # (Event, Missionary accepted / completed with its mustZone): a Progress ties with 7 and plays first (an Event there
 # would lose to 7); an Event at priority 101 loses to 7 and beats 8 / 12 on every talk (at 100 it would tie with them
 # and cycle: the second talk would play theirs; at Progress it would beat 7); 27 (replaceDefault, 20) loses to 8.
-# For the Birds completed (no mustZone), Better available. Talk 1: 20 and 7: 20, finished: begun. Prog 0: 21 loses to
-# 7. Missionary accepted (a GM): 21, twice. The Soiled Letter and a Demon Pen traded: 22 and 9 (Progress): a tie: 22,
-# finished: the pen and the letter taken (each handler's tradeHas confirmed its item), Prog 1, Wait now + 60. The two
-# again (GMs): the cycle: 9, finished: Missionary completed, its mustZone set. Prog 1, the wait not over: 23 beats 12,
-# twice. Missionary available (a GM): 7 beats 23. The wait over (Wait now, a GM): 24 and 7: 24, finished: Prog 2. 7
-# beats 25. Missionary accepted (a GM): 25 beats 8, twice. Prog 3 (a GM), Missionary available (a GM): 26 and 7: 26,
-# finished: completed. Missionary accepted (a GM): 27 loses to 8.
+# For the Birds completed (no mustZone), Better available. Talk 1: 20 and 7: 20, finished: begun. Prog 0: 21 loses to 7.
+# Missionary accepted (a GM): 21, twice. The Soiled Letter and a Demon Pen traded: 22 and 9 (Progress): a tie: 22,
+# finished as it starts (RD1 M3; 22's own mark, since the trade marks are per csid): the pen and the letter taken (each
+# handler's tradeHas confirmed its item), Prog 1, Wait now + 60. The two again (GMs): the cycle: 9, its finish at the
+# trade (RD1 M3): Missionary completed, its mustZone set. Prog 1, the wait not over: 23 beats 12, twice. Missionary
+# available (a GM): 7 beats 23. The wait over (Wait now, a GM): 24 and 7: 24, finished: Prog 2. 7 beats 25. Missionary
+# accepted (a GM): 25 beats 8, twice. Prog 3 (a GM), Missionary available (a GM): 26 and 7: 26, finished: completed.
+# Missionary accepted (a GM): 27 loses to 8.
 lists OldtonMovalpolos/Koblakiq/onTrigger OldtonMovalpolos/Koblakiq/onTrade OldtonMovalpolos/onEventFinish/7 OldtonMovalpolos/onEventFinish/9 OldtonMovalpolos/onEventFinish/20 OldtonMovalpolos/onEventFinish/22 OldtonMovalpolos/onEventFinish/24 OldtonMovalpolos/onEventFinish/26
 char zone=OldtonMovalpolos pos=-63.4,22.8,-117.5 job=WAR lvl=75
 quest OtherAreas.ForTheBirds completed
@@ -27,12 +28,12 @@ trigger Koblakiq                        # 21 (101) beats 8 (Event): 21
 finish
 trigger Koblakiq                        # 21 again (no tie, no cycle)
 finish
-trade Koblakiq SoiledLetter x1 DemonPen x1 # 22 and 9 (both Progress): a tie: 22
-finish                                  # the pen and the letter taken; Prog 1; Wait now + 60
+trade Koblakiq SoiledLetter x1 DemonPen x1 # 22 and 9 (both Progress): a tie: 22; its finish at the trade (RD1 M3): the pen and the letter taken; Prog 1; Wait now + 60
+finish                                  # nothing more here
 item SoiledLetter                       # a GM
 item DemonPen                           # a GM
-trade Koblakiq SoiledLetter x1 DemonPen x1 # the tie's cycle: 9
-finish                                  # only its message here: Missionary completed (4000 gil); the letter and the pen taken; its mustZone 11, at the trade
+trade Koblakiq SoiledLetter x1 DemonPen x1 # the tie's cycle: 9; its finish at the trade (RD1 M3): the letter and the pen taken; Missionary completed (4000 gil); its mustZone 11
+finish                                  # only its messages and the log pages again here
 trigger Koblakiq                        # Prog 1, the wait not over: 23 (101) beats Missionary's 12 (Event): 23
 finish
 trigger Koblakiq                        # 23 again

@@ -77,7 +77,7 @@ namespace XI.QuestContent.Missions.Wotg
 
                     if (!q.Mission.MustZone && q.Trade.Matches((QuizItem(chosenItemIndex), 1)))
                     {
-                        return QuestReply.ProgressEvent(3, 0, 0, 0, 0, 0, 0, 0, chosenItemIndex);
+                        return QuestReply.ProgressEvent(3, 0, 0, 0, 0, 0, 0, 0, chosenItemIndex).FinishingAtStart();
                     }
 
                     return null;

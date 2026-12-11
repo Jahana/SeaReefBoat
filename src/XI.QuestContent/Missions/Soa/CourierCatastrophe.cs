@@ -55,7 +55,7 @@ namespace XI.QuestContent.Missions.Soa
 
                         if (matches)
                         {
-                            return QuestReply.ProgressEvent(167, 8, 0, 5, 0);
+                            return QuestReply.ProgressEvent(167, 8, 0, 5, 0).FinishingAtStart();
                         }
 
                         return null;

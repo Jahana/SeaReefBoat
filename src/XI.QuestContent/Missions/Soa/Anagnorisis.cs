@@ -62,7 +62,7 @@ namespace XI.QuestContent.Missions.Soa
 
                         if (q.Trade.Matches((rewardItem, 1)))
                         {
-                            return QuestReply.ProgressEvent(1544, rewardItem, 23, 2964, 975, 4063, 1999, 1999, 4);
+                            return QuestReply.ProgressEvent(1544, rewardItem, 23, 2964, 975, 4063, 1999, 1999, 4).FinishingAtStart();
                         }
 
                         return null;

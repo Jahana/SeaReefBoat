@@ -283,7 +283,7 @@ namespace XI.Quests.Authoring
         // (RD1 M2) a copy for an onTrade handler's accepting branch, whose event's finish (or update) confirms the trade:
         // retail takes an accepted trade's items before the event (the 0x01E and the inventory's resync ahead of the
         // 0x032 / 0x034, a refused one sends none), so the bridge shows them taken as the event starts and the confirm
-        // then takes them (ZoneHost.PreviewNpcTrade). Events only, set once; a closure's reply only (the mark is per char)
+        // then takes them (ZoneHost.PreviewNpcTrade). Events only, set once; a closure's reply only (the mark is per char and csid)
         public QuestReply TakingTrade()
         {
             if (!IsEvent(Kind))

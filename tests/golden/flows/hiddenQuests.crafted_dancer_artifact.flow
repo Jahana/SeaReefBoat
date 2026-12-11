@@ -2,9 +2,10 @@
 # pieces) in Upper Jeuno, The Road to Divadom completed and HQuest[DncArtifact]Prog 1 (GMs: that quest's completion
 # writes it). Olgald (default 10122): Prog 1: 10167 (Prog 2, Status 7); Prog 2: 10168 once per zone, then his default.
 # Bastok Markets, Matthias (default 499): Prog 2: 492, finished on 1: Option 1, Prog 4. Prog 4: 494 (0). A trade of the
-# tiara's three cloths plus a fourth item: nothing (tradeHasExactly); the three: 495 (0), finished: confirmed, Timer
-# tomorrow, Prog 5. 496 (not yet). Timer past (a GM): 497 (Dancer's Tiara (M), 0), finished: the tiara, Status 6, Prog
-# 3. 493 (1, 0, 0), finished on 0: nothing; on 1 (made): nothing; on 3: Option 3, Prog 4. 494 (2).
+# tiara's three cloths plus a fourth item: nothing (tradeHasExactly); the three: 495 (0), its finish at the trade
+# (RD1 M3): confirmed, Timer tomorrow, Prog 5. 496 (not yet). Timer past (a GM): 497 (Dancer's Tiara (M), 0), finished:
+# the tiara, Status 6, Prog 3. 493 (1, 0, 0), finished on 0: nothing; on 1 (made): nothing; on 3: Option 3, Prog 4. 494
+# (2).
 # The Timer set to today (a GM) counts as past: the check is Timer <= today.
 lists UpperJeuno/Olgald/onTrigger UpperJeuno/onEventFinish/10167 BastokMarkets/Matthias/onTrigger BastokMarkets/Matthias/onTrade BastokMarkets/onEventFinish/492 BastokMarkets/onEventFinish/493 BastokMarkets/onEventFinish/495 BastokMarkets/onEventFinish/497
 char zone=UpperJeuno pos=-53,0,101.9 job=DNC lvl=99 race=1
@@ -31,8 +32,8 @@ finish option=1                         # Option 1, Prog 4
 trigger Matthias                        # Prog 4: 494 (0)
 finish
 trade Matthias SquareOfImperialSilkCloth x1 SquareOfWolfFelt x1 SquareOfSilverBrocade x1 FireCrystal x1   # not exactly: nothing
-trade Matthias SquareOfImperialSilkCloth x1 SquareOfWolfFelt x1 SquareOfSilverBrocade x1   # 495 (0)
-finish                                  # confirmed, Timer tomorrow, Prog 5
+trade Matthias SquareOfImperialSilkCloth x1 SquareOfWolfFelt x1 SquareOfSilverBrocade x1   # 495 (0); its finish at the trade (RD1 M3): confirmed, Timer tomorrow, Prog 5
+finish                                  # nothing more here
 trigger Matthias                        # Prog 5, not yet: 496
 finish
 charvar HQuest[DncArtifact]Timer 8000   # a GM: the Timer is today (the check is Timer <= today)
@@ -47,8 +48,8 @@ finish option=3                         # Option 3, Prog 4
 trigger Matthias                        # 494 (2)
 finish
 charvar HQuest[DncArtifact]Option 2     # a GM: the bangles
-trade Matthias SquareOfKarakulCloth x1 SquareOfRainbowCloth x1 SquareOfRainbowVelvet x1   # 495 (1)
-finish                                  # confirmed, Timer tomorrow, Prog 5
+trade Matthias SquareOfKarakulCloth x1 SquareOfRainbowCloth x1 SquareOfRainbowVelvet x1   # 495 (1); its finish at the trade (RD1 M3): confirmed, Timer tomorrow, Prog 5
+finish                                  # nothing more here
 charvar HQuest[DncArtifact]Timer 0      # a GM: the day past
 trigger Matthias                        # 497 (the bangles (M), 0)
 finish                                  # the bangles; Status 4, Prog 3

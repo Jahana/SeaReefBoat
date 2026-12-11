@@ -49,7 +49,7 @@ namespace XI.QuestContent.Abyssea
                 {
                     if (q.Trade.HasQty((Item.ClionidWing, 3)))
                     {
-                        return QuestReply.Event(160);
+                        return QuestReply.Event(160).FinishingAtStart();
                     }
                     return null;
                 })

@@ -101,7 +101,7 @@ namespace XI.QuestContent.HiddenQuests
                     if (q.Quest.Step == 4 &&
                         q.Trade.HasExactly(DncArtifactOptions[selectedArtifact].Cloths))
                     {
-                        return QuestReply.ProgressEvent(495, selectedArtifact - 1);
+                        return QuestReply.ProgressEvent(495, selectedArtifact - 1).FinishingAtStart();
                     }
 
                     return null;

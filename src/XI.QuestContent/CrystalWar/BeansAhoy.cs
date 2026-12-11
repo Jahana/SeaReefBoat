@@ -67,7 +67,7 @@ namespace XI.QuestContent.CrystalWar
                         }
                         else if (!q.Player.NeedToZone)
                         {
-                            return QuestReply.Event(340); // Quest Complete Dialogue
+                            return QuestReply.Event(340).FinishingAtStart(); // Quest Complete Dialogue
                         }
                         return QuestReply.NoAction(); // the salt at needToZone: no reply (not the 339 fallback)
                     }

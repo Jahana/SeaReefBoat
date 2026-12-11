@@ -116,7 +116,7 @@ namespace XI.QuestContent.HiddenQuests
                     if (TradeTable.TryGetValue(q.Player.CharVar("[PUP]orderId"), out var recipe) &&
                         q.Trade.Matches(recipe))
                     {
-                        return QuestReply.ProgressEvent(795);
+                        return QuestReply.ProgressEvent(795).FinishingAtStart();
                     }
 
                     return null;

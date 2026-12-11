@@ -37,11 +37,11 @@ namespace XI.QuestContent.HiddenQuests
                     {
                         if (q.Player.HasCompletedMission(MissionLog.Windurst, Mission.Windurst.WrittenInTheStars))
                         {
-                            return QuestReply.ProgressEvent(291);
+                            return QuestReply.ProgressEvent(291).FinishingAtStart();
                         }
                         else
                         {
-                            return QuestReply.ProgressEvent(292);
+                            return QuestReply.ProgressEvent(292).FinishingAtStart();
                         }
                     }
 

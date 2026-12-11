@@ -216,12 +216,13 @@ namespace XI.QuestContent.HiddenQuests
                         q.Trade.Matches(item.Materials))
                     {
                         return QuestReply.ProgressEvent(732 + artifactOffset, item.Result, item.Currency,
-                            item.CurrencyAmt);
+                            item.CurrencyAmt).FinishingAtStart();
                     }
                     else if (craftingStage == 1 &&
                         q.Trade.Matches((item.Currency, item.CurrencyAmt)))
                     {
-                        return QuestReply.ProgressEvent(734 + artifactOffset, 0, item.Currency, item.CurrencyAmt);
+                        return QuestReply.ProgressEvent(734 + artifactOffset, 0, item.Currency, item.CurrencyAmt)
+                            .FinishingAtStart();
                     }
 
                     return null;

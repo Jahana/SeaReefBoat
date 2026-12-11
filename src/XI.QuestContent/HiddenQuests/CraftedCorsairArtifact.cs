@@ -83,11 +83,11 @@ namespace XI.QuestContent.HiddenQuests
 
             if (questProgress == 2 && q.Trade.Matches(materials))
             {
-                return QuestReply.ProgressEvent(materialsCsid);
+                return QuestReply.ProgressEvent(materialsCsid).FinishingAtStart();
             }
             else if (questProgress == 3 && q.Trade.Matches(pieces))
             {
-                return QuestReply.ProgressEvent(piecesCsid);
+                return QuestReply.ProgressEvent(piecesCsid).FinishingAtStart();
             }
 
             return null;

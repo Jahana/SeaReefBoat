@@ -52,7 +52,7 @@ namespace XI.QuestContent.Abyssea
                 {
                     if (q.Trade.HasQty((Item.LambentScale, 2)))
                     {
-                        return QuestReply.Event(164);
+                        return QuestReply.Event(164).FinishingAtStart();
                     }
                     return null;
                 })

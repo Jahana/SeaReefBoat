@@ -2,14 +2,14 @@
 // hidden quests). Davoi: Wall of Banishing (_45d) !pos 181 0.1 -218; Sedal-Godjal !pos 185 -3 -116; the ponds _45g
 // (Groaning) !pos 101 0.1 60, _45h (Howling) !pos 21 0.1 -258, _45i (Wailing) !pos 380 0.1 -181, _45j (Screaming) !pos
 // -219 0.1 -101. Reward: the Crimson Orb key item. One section (the Crimson Orb not held). The wall: Prog 0-1: Prog 1,
-// nil (its script: the cave is sealed off); Prog 2 or more: MAY_BE_SOME_WAY_TO_BREAK. Sedal-Godjal: Prog 0: 24
+// nil (the wall's default: the cave is sealed off); Prog 2 or more: MAY_BE_SOME_WAY_TO_BREAK. Sedal-Godjal: Prog 0: 24
 // (canSkip, replaceDefault); 1: 22 (canSkip), finished on 1: Prog 2, the White Orb; 2: 21 (canSkip); 3: the cutscene 25
 // (0, 0, 0, 136), finished: the Cursed Orb taken, quest:complete (the Crimson Orb, the vars cleared). A pond at Prog 2
 // whose Option bit is unset: the local npcOffset, ORB_QUEST_OFFSET, the cutscene 50 + offset (0, the ponds done, race);
 // else nil (its default: the pool is the color of blood). The pond cutscenes' finish: the bit set, ORB_QUEST_OFFSET +
 // done + 1 (0, 0, 0, the next orb), the orb swapped for the next (White, Pink, Red, Blood, Cursed); on the fourth pond
 // Curse I (power 50, 600 s), ORB_QUEST_OFFSET + 5, Prog 3. Kept as the Lua has it: the wall's Prog 0-1 arm writes Prog
-// 1 and falls through to the wall's script; a pond's finish reads the offset from the local var its trigger wrote (a
+// 1 and falls through to the wall's default; a pond's finish reads the offset from the local var its trigger wrote (a
 // zone change clears it: offset 0); the finish counts the ponds before setting the bit.
 using XI.Quests;
 using XI.Quests.Authoring;

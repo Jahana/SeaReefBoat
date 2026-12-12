@@ -4,8 +4,8 @@
 # messageSpecial, no event). Available: Imperial Whitegate at Prog 0: nil: the default; area 13 (walked into after the
 # zone-in lock: three ticks): 925, finished: Prog 1; area 13 again: nothing; the gate 926, option 1: nothing; 926,
 # option 0: the Imperial Missive, begun. Ru'Lude Gardens: _6r9 at Prog 1: 10115 (Prog 2); at Prog 2 without the letters:
-# nil: the door's script 138. Halver 567, option 1: nothing; option 0: the San d'Orian letter; again: nil: his script
-# (Bastok: a showText). Iron Eater 968, option 0: the Bastokan letter. Kupipi 429, option 0: the Windurstian letter.
+# nil: the door's script 138. Halver 567, option 1: nothing; option 0: the San d'Orian letter; again: nil: the default
+# (567 a ProgressEvent). Iron Eater 968, option 0: the Bastokan letter. Kupipi 429, option 0: the Windurstian letter.
 # _6r9 with the three: 10116, option 1: nothing; option 0: the Jeuno letter; again: nil: 138. Whitegate: the gate 927,
 # option 1: nothing; option 0: the five key items taken, the Present for Megomak; again: no handler of section 4: the
 # default. Mount Zhayolm: the door 154, option 0: nothing; three Slabs with the Present only: nil; the door 154, option
@@ -48,7 +48,7 @@ trigger Halver                          # Prog 2, no San d'Orian letter: 567
 finish option=1                         # nothing
 trigger Halver                          # 567
 finish option=0                         # the San d'Orian Approval Letter
-trigger Halver                          # the letter held: nil: his script (Bastok: HALVER_OFFSET + 1092, a showText)
+trigger Halver                          # the letter held: nil; the default's turn (567, a ProgressEvent, left the var at 0): HALVER_OFFSET + 1092
 finish-if-event
 warp 91,-19,1 Metalworks
 trigger Iron_Eater                      # 968

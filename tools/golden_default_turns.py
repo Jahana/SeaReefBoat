@@ -1,27 +1,32 @@
 """List golden-flow triggers that land on an NPC default's turn while the step comment expects the NPC's script.
 
 An NPC with a DefaultActions entry (scripts/zones/<zone>/DefaultActions.lua) and a script whose onTrigger has a body
-(npcs/<NPC>.lua, comments aside) alternates the two on each trigger: interaction_lookup.lua's onHandler plays the highest-priority
-handler action (the default, unless a quest's or a mission's outranks it) when the char's
-[Action][<NPC>][onTrigger]UseFallback local var is 0 and sets it to 1, and runs the script otherwise, setting it to 0 (a
-script turn that starts no event and sends no messageText falls back to the handler's next action, often the
-default; a showText does not count, so a script that only shows a text is followed by the default's). Local vars clear on zoning
-(login, warp, rezone, zoneline, route), a flow's `localvar [Action][<NPC>][onTrigger]UseFallback <n>` sets one, and trades
-take no part. On the default's turn the script is never asked, so a step there checks nothing of the script's (a
-quest's or a mission's check holds there: their handler is asked first). A flow puts a default turn before such a check
-(see the Too Many Chefs and Indomitable Spirit flows).
+(npcs/<NPC>.lua, comments aside) alternates the two on each trigger: interaction_lookup.lua's onHandler plays the
+highest-priority handler action (the default, unless a quest's or a mission's outranks it) when the char's
+[Action][<NPC>][onTrigger]UseFallback local var is 0 and sets it to 1 (to 0 after a Progress-priority action, which
+plays whatever the var), and runs the script otherwise, setting it to 0 (a script turn that starts no event and sends no
+messageText falls back to the handler's next action, often the default; a showText does not count, so a script that only
+shows a text is followed by the default's). Local vars clear on zoning (login, warp, rezone, zoneline, route), a flow's
+`localvar [Action][<NPC>][onTrigger]UseFallback <n>` sets one, and trades take no part. On the default's turn the script
+is never asked, so a step there checks nothing of the script's (a quest's or a mission's check holds there: their
+handler is asked first). A flow puts a default turn before such a check (see the Too Many Chefs and Indomitable Spirit
+flows).
 
 The scan follows that alternation through each flow, per char (the bob:/dan: prefixes) and NPC, and checks it against
 the trace: on a predicted default turn an event default must play its event, and a message default no event and its
 message (0x036; a constant plus an offset, such as HALVER_OFFSET + 1092, resolved through the zone's IDs.lua). When the
-trace disagrees (a handler above the default took the trigger, such as a mission's), it stops following that NPC in
-the rest of that flow (a zone-in included, a localvar step aside) and lists the step under "not followed". It lists a
+trace disagrees (a handler above the default took the trigger, such as a mission's), it stops following that NPC in the
+rest of that flow (a zone-in included, a localvar step aside) and lists the step under "not followed". It lists a
 default turn as a step to look at when its comment names other events and not the default, or when its comment names
 neither the default (the word "default", the event id, the message constant or its id, or "text" / "message") nor a
 mission (whose handler outranks the default, so the check holds on either turn) and the char's next step (finishes and
-waits aside) does not trigger the same NPC again (a pair: the next talk is the script's turn, in the same state). An
-NPC is looked up in the zone the char is in, followed from the char lines (zone=; char <name> for a named char), warps, zonelines and routes (a zone
-change an event makes goes unseen, so an NPC of the same name there is looked up in the old zone).
+waits aside) does not trigger the same NPC again (a pair: the next talk is the script's turn, in the same state). An NPC
+is looked up in the zone the char is in, followed from the char lines (zone=; char <name> for a named char), warps,
+zonelines and routes (a zone change an event makes goes unseen, so an NPC of the same name there is looked up in the old
+zone). Known limits: a default turn whose comment names the default and still claims a script answer is not listed, and
+an NPC is not followed past a handler's takeover (a Progress-priority action, such as a progressEvent or an
+importantEvent's first play, leaves the var at 0, which the count does not model), so a later default turn of that NPC
+in the rest of the flow (a zone-in included, until a localvar step) goes unseen.
 
 usage: py -3 -I tools/golden_default_turns.py [csharp root]
 """

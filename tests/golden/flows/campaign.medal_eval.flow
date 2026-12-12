@@ -1,16 +1,16 @@
 # quest rework C5 CO4: the Campaign Evaluation Official Alfred in Southern San d'Oria [S] (menu cs 315, result cs 314,
 # nation 1). The wall clock is fixed (unix 1_800_000_000), so the seal/evaluation epochs set as char vars drive every
-# branch deterministically. A level 99 Warrior, allegiance 1, holding the Bronze Ribbon (a GM) = rank 1:
-#   - evalEpoch in the future, points 0: trigger -> 315 (1, rank 1, 30-day validity, 1,0,0,0,1); finish 1 -> the result
+# branch deterministically. A level 99 Warrior, allegiance 1, holding the Bronze Ribbon (a GM) = rank 1. Alfred has a
+# DefaultActions event too, 314 without params, which takes every other talk (interaction_lookup.lua onHandler): each
+# scenario talks twice, the default's turn (314, finished on 0: nothing) and then the script's (the menu 315):
+#   - evalEpoch in the future, points 0: 315 (1, rank 1, 30-day validity, 1,0,0,0,1); finish 1 -> the result
 #     preview 314 with the seal's days left; confirming the result (314 option 1) is too soon -> nothing.
 #   - evalEpoch 0 (due), points 10000: hold (10000 is below the rank-2 threshold 20000 but not below rank 1's 10000) ->
 #     the seal re-set, no medal change.
 #   - points 20000: promote -> the Brass Ribbon granted, points spent to 0, the seal re-set (now rank 2).
 #   - rank 2, points 0, due: demote -> the Brass Ribbon removed, the seal re-set (back to rank 1).
-#   - a cancel, and the result preview with another option: each does nothing (no medal, no re-seal).
-#   - a final fresh trigger with option 2 on the menu (315) itself, before the preview opens: the menu's own "other
-#     option" arm (does nothing). The engine skips every other re-open of an identical event (the 0x032 number:0 the
-#     trace shows), so this arm needs a menu event the engine does not skip -- a fresh (even-numbered) trigger.
+#   - a cancel on the menu, the result preview with another option (2), and the menu's own other option (2): each
+#     does nothing (no medal, no re-seal).
 char zone=SouthernSanDoriaS pos=94,1,-58 job=WAR lvl=99
 login
 allegiance 1
@@ -18,30 +18,42 @@ keyitem BronzeRibbonOfService
 charvar [campaign]sealEpoch 0
 charvar [campaign]evalEpoch 1900000000
 charvar [campaign]points 0
-trigger Alfred
-finish option=1
-finish option=1
+trigger Alfred                          # the default's turn after the login: 314 (no params)
+finish                                  # option 0: the result's other option, nothing
+trigger Alfred                          # the script's turn: the menu 315
+finish option=1                         # evaluate: the preview 314, the seal's days left
+finish option=1                         # confirm: the evaluation not due: too soon, nothing
 charvar [campaign]evalEpoch 0
 charvar [campaign]points 10000
-trigger Alfred
-finish option=1
-finish option=1
+trigger Alfred                          # the default's turn: 314 (no params)
+finish                                  # option 0: the result's other option, nothing
+trigger Alfred                          # the script's turn: 315
+finish option=1                         # the preview 314
+finish option=1                         # confirm, 10000 points at rank 1: hold, the seal re-set
 charvar [campaign]evalEpoch 0
 charvar [campaign]points 20000
-trigger Alfred
-finish option=1
-finish option=1
+trigger Alfred                          # the default's turn: 314 (no params)
+finish                                  # option 0: the result's other option, nothing
+trigger Alfred                          # the script's turn: 315
+finish option=1                         # the preview 314
+finish option=1                         # confirm, 20000 points: promote: Brass Ribbon, points 0 (seal re-set: no diff)
 charvar [campaign]evalEpoch 0
 charvar [campaign]points 0
-trigger Alfred
-finish option=1
-finish option=1
-trigger Alfred
-finish option=2
-trigger Alfred
-finish option=1073741824
-trigger Alfred
-finish option=1
-finish option=2
-trigger Alfred
-finish option=2
+trigger Alfred                          # the default's turn: 314 (no params)
+finish                                  # option 0: the result's other option, nothing
+trigger Alfred                          # the script's turn: 315 (rank 2)
+finish option=1                         # the preview 314
+finish option=1                         # confirm, rank 2, 0 points: demote: Brass Ribbon gone (seal re-set: no diff)
+trigger Alfred                          # the default's turn: 314 (no params)
+finish                                  # option 0: the result's other option, nothing
+trigger Alfred                          # the script's turn: 315
+finish option=1073741824                # cancelled: nothing
+trigger Alfred                          # the default's turn: 314 (no params)
+finish                                  # option 0: the result's other option, nothing
+trigger Alfred                          # the script's turn: 315
+finish option=1                         # the preview 314
+finish option=2                         # the preview's other option: nothing
+trigger Alfred                          # the default's turn: 314 (no params)
+finish                                  # option 0: the result's other option, nothing
+trigger Alfred                          # the script's turn: 315
+finish option=2                         # the menu's other option: nothing

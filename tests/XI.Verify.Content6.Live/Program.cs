@@ -1407,6 +1407,37 @@ internal static class Program
         Check("  page 1 asked for (option 18): its regime with the zone id in num[4]", "3,3,0,0,197,40,44,687", Upds());
         EventEnd(100, 0);
 
+        Console.WriteLine("Field Manuals / Grounds Tome: a captured book plays its own event (retail)");
+        // LSB has one event per zone (Batallia 61, Valkurm 47, West Sarutabaruta 52, Eldieme 100); retail plays each
+        // book's own:
+        // retailtap-20261114-141639 14:23:42 (Batallia 17207876: 62), 20261115-160607 19:33:26 (17207875: 61),
+        // 20261115-073824 09:22:49 (Valkurm 17199756: 46), 20261113-045236 04:58:39 (West Sarutabaruta 17248859: 54),
+        // 20261128-181057 19:07:14 (Eldieme 17576433: 101)
+        foreach (var (bookZone, book, csid, where) in new (ushort, uint, int, string)[]
+        {
+            (105, 17207875, 61, "Batallia Downs"), (105, 17207876, 62, "Batallia Downs"),
+            (103, 17199756, 46, "Valkurm Dunes"), (103, 17199755, 47, "Valkurm Dunes (not captured: the zone's)"),
+            (115, 17248859, 54, "West Sarutabaruta"), (195, 17576433, 101, "The Eldieme Necropolis"),
+        })
+        {
+            var bk = zone.ZoneInfoOf(bookZone).NpcById[book];
+            if (c.Zone != bookZone) WarpTo(bookZone, bk.X + 1.5f, bk.Y, bk.Z);
+            Near(book);
+            Talk(book);
+            Check($"  {where}, book {book}: its menu {csid}", csid.ToString(), Cur());
+            EventEnd(csid, 0);
+        }
+        // the hunt prompt (an active hunt) starts the same book's event
+        var huntBook = zone.ZoneInfoOf(105).NpcById[17207876];
+        WarpTo(105, huntBook.X + 1.5f, huntBook.Y, huntBook.Z);
+        Lua("player:setCharVar('[hunt]status', 1)");
+        Near(17207876);
+        Talk(17207876);
+        Check("  Batallia Downs, book 17207876 with a hunt active: its hunt prompt 62", "62", Cur());
+        EventEnd(62, 0);
+        Lua("player:setCharVar('[hunt]status', 0)");
+        Check("no script errors", "", string.Join(" | ", ScriptErrors()));
+
         Console.WriteLine("Churano-Shurano (Windurst Waters): the Magicked Astrolabe's gil and key item come with the update (retail, RD1 G4)");
         const ushort WindurstWaters = 238;
         WarpTo(WindurstWaters, -60.8f, -11.2f, 98.9f);

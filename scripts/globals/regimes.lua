@@ -118,6 +118,8 @@ local regimeInfo =
             [xi.zone.VALKURM_DUNES] =
             {
                 event = 47,
+                -- retail plays each book's own event: 17199756 46 (retailtap-20261115-073824 09:22:49)
+                npcEvent = { [17199756] = 46 },
                 page =
                 {
                     { 7, 1, 0, 0, 15, 19, 475,  7 },
@@ -142,6 +144,9 @@ local regimeInfo =
             [xi.zone.BATALLIA_DOWNS] =
             {
                 event = 61,
+                -- retail plays each book's own event: 17207875 61 (retailtap-20261115-160607 19:33:26),
+                -- 17207876 62 (retailtap-20261114-141639 14:23:42)
+                npcEvent = { [17207876] = 62 },
                 page =
                 {
                     { 5, 2, 0, 0, 23, 26, 630, 72 },
@@ -262,6 +267,8 @@ local regimeInfo =
             [xi.zone.WEST_SARUTABARUTA] =
             {
                 event = 52,
+                -- retail plays each book's own event: 17248859 54 (retailtap-20261113-045236 04:58:39)
+                npcEvent = { [17248859] = 54 },
                 page =
                 {
                     { 6, 0, 0, 0, 1, 5, 270, 26 },
@@ -771,6 +778,9 @@ local regimeInfo =
             [xi.zone.THE_ELDIEME_NECROPOLIS] =
             {
                 event = 100,
+                -- retail plays each book's own event: 17576433 101 (retailtap-20261128-181057 19:07:14,
+                -- retailtap-20261129-132023 13:29:15)
+                npcEvent = { [17576433] = 101 },
                 page =
                 {
                     { 6, 0, 0, 0, 42, 46, 950, 671 },
@@ -1057,7 +1067,7 @@ xi.regime.clearRegimeVars = function(player)
     end
 end
 
-xi.regime.bookOnTrigger = function(player, regimeType)
+xi.regime.bookOnTrigger = function(player, regimeType, npc)
     local cipher = 0 -- Trust Alter Ego Extravaganza
     local active = xi.extravaganza.campaignActive()
 
@@ -1069,9 +1079,12 @@ xi.regime.bookOnTrigger = function(player, regimeType)
     end
 
     local info = regimeInfo[regimeType].zone[player:getZoneID()]
+    -- a book with its own event on retail (npcEvent, from captures) plays it; the others the zone's (LSB's)
+    local event = info.npcEvent and npc and info.npcEvent[npc:getID()] or info.event
+
     -- checks if hunt is active, if so prompts player to cancel
     if player:getCharVar('[hunt]status') >= 1 then
-        player:startEvent(info.event, 0, 0, 3, 1, 0, 0, player:getCurrency('valor_point'), player:getCharVar('[hunt]id'))
+        player:startEvent(event, 0, 0, 3, 1, 0, 0, player:getCurrency('valor_point'), player:getCharVar('[hunt]id'))
 
     elseif
         (regimeType == xi.regime.type.FIELDS and xi.settings.main.ENABLE_FIELD_MANUALS == 1) or
@@ -1094,7 +1107,7 @@ xi.regime.bookOnTrigger = function(player, regimeType)
             arg4 = 1
         end
 
-        player:startEvent(info.event, 0, arg2, cipher, arg4, 0, 0, player:getCurrency('valor_point'), player:getCharVar('[regime]id'))
+        player:startEvent(event, 0, arg2, cipher, arg4, 0, 0, player:getCurrency('valor_point'), player:getCharVar('[regime]id'))
     else
         player:printToPlayer('Disabled.')
     end

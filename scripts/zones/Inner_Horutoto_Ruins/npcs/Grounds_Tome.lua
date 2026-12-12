@@ -6,7 +6,7 @@
 local entity = {}
 
 entity.onTrigger = function(player, npc)
-    xi.regime.bookOnTrigger(player, xi.regime.type.GROUNDS)
+    xi.regime.bookOnTrigger(player, xi.regime.type.GROUNDS, npc)
 end
 
 entity.onEventUpdate = function(player, csid, option, npc)

@@ -5,13 +5,14 @@
 # option 10: not begun; 10057 again (a new draw), option 0: begun. A GM sets ItemSet 0: set 2 traded: nil (the trade's
 # ItemSet > 0 check). A GM sets ItemSet 2 (the draw fixed): 10059 (set 2:
 # items 1-3, [4] = [5] = 0, text 1); set 2 less one item: nil; set 2 and a Goblin Pie: nil; set 2 exactly: 10058 ([6] =
-# 1), finished: completed (4000 gil, Ducal Dupe), fame +5 x3, the trade taken, the mustZone (the completed state's 10058
-# finish runs in the same lookup and is skipped by that mustZone). Completed: ItemSet 0 (cleared by the completion),
-# the mustZone: 10060; a trade of set 2: nil (ItemSet 0). Out to Upper Jeuno and back (the mustZone cleared): 10057 (a
-# draw), option 10: ItemSet 0; 10057 (a draw), option 0: kept; a GM sets ItemSet 1: 10059 (set 1: five items, text 0);
-# set 1 less one: nil; set 1 traded: 10058 ([6] = 0), finished: the trade taken, the mustZone, ItemSet 0, 4000 gil, fame +5 x3. A GM sets
-# ItemSet 2 with the mustZone still set: 10059; set 2 traded: 10058, finished: the mustZone set: nothing (the items
-# kept, no gil). The Lua error arm (ItemSet 0 while accepted) is not flowed: see the README.
+# 1), its finish at the trade (RD1 M3): completed (4000 gil, Ducal Dupe), fame +5 x3, the trade taken, the mustZone
+# (the completed state's 10058 finish runs in the same lookup and is skipped by that mustZone). Completed: ItemSet 0
+# (cleared by the completion), the mustZone: 10060; a trade of set 2: nil (ItemSet 0). Out to Upper Jeuno and back (the
+# mustZone cleared): 10057 (a draw), option 10: ItemSet 0; 10057 (a draw), option 0: kept; a GM sets ItemSet 1: 10059
+# (set 1: five items, text 0); set 1 less one: nil; set 1 traded: 10058 ([6] = 0), its finish at the trade (RD1 M3):
+# the trade taken, the mustZone, ItemSet 0, 4000 gil, fame +5 x3. A GM sets ItemSet 2 with the mustZone still set:
+# 10059; set 2 traded: 10058, its finish at the trade (RD1 M3): the mustZone set: nothing (the items kept, no gil). The
+# Lua error arm (ItemSet 0 while accepted) is not flowed: see the README.
 lists RuludeGardens/Taillegeas/onTrigger RuludeGardens/Taillegeas/onTrade RuludeGardens/onEventFinish/10057 RuludeGardens/onEventFinish/10058 RuludeGardens/onEventFinish/10059 RuludeGardens/onEventFinish/10060
 warning: quests: jeuno.ducal_hospitality: one finish of 10058 ran 2 handlers (2/-/onEventFinish:10058, 3/-/onEventFinish:10058) -- the Lua runs it twice too: its sections at Ducal_Hospitality.lua:162 (accepted) and :243 (completed) at lua-at 3f5cf4f2 hold the finish, and the lookup reads each check after the earlier handlers ran, so the first's status change lets the second match
 char zone=RuludeGardens pos=29.5,2,58 job=WAR lvl=75

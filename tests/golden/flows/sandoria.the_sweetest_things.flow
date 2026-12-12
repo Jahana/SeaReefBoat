@@ -1,11 +1,12 @@
 # The Sweetest Things (sandoria 8): Raimbroy in Southern San d'Oria (no NPC script, no default; Mixed Signals names him
 # in a .todo file only, not loaded). Fame 49 (level 1): no section, nothing. Fame 50: a trade while available (no trade
 # handler: nothing); 532 (Prog 1); 533 option 1 (Prog 2); 534 option 1 (nothing); 534 option 0 (begun). Accepted: 536
-# twice; a chip (522); four pots (522); five pots and a chip (522); six pots (522); five pots: 535 (400 x GIL_RATE: 400); its finish completes
-# it (fame +10, Apiarist), takes the pots, adds 400 gil and sets the local var Quest[0][8]firstComplete 1; the completed
-# state's finish of the same 535 then runs (firstComplete 1: cleared to 0, no second reward). Completed: 537; five pots
-# again: 535, finish (firstComplete 0): the pots taken, Apiarist, 400 gil, fame +10. A chip once completed: 522. A
-# local var 1 set by GM: five pots, 535, finish: only the latch cleared (the pots kept).
+# twice; a chip (522); four pots (522); five pots and a chip (522); six pots (522); five pots: 535 (400 x GIL_RATE:
+# 400); its finish, run at the trade (RD1 M3), completes it (fame +10, Apiarist), takes the pots, adds 400 gil and sets
+# the local var Quest[0][8]firstComplete 1; the completed state's finish of the same 535 then runs (firstComplete 1:
+# cleared to 0, no second reward). Completed: 537; five pots again: 535, its finish at the trade (RD1 M3; firstComplete
+# 0): the pots taken, Apiarist, 400 gil, fame +10. A chip once completed: 522. A local var 1 set by GM: five pots, 535,
+# its finish at the trade (RD1 M3): only the latch cleared (the pots kept).
 # Both finishes run on the completing 535 (the latch is set and cleared in the same step), as the event starts (RD1 M3):
 # its trade (trace step 26) pays once (gil 1000 to 1400), and the repeat's trade (trace step 30) pays (1400 to 1800,
 # firstComplete 0).

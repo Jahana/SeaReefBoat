@@ -5,7 +5,11 @@ return {
     ['Achtelle']                 = { text = ID.text.ACHTELLE_FROM_ADOULIN },
     ['Adjutant']                 = { text = ID.text.TOO_BUSY },
     ['Aissaville']               = { event = 605 },
-    ['Alfred']                   = { event = 314 },
+    -- Alfred: the C5 CO4 Campaign Evaluation Official. No DefaultActions entry (LSB's was event 314, from before he had
+    -- a script; 314 is also the evaluation's result): his script is the sole handler, so every talk opens the menu 315
+    -- (retail's first talk after a zone-in opened it in all three captures: retailtap-20261123-103119,
+    -- -20261124-190752, -20261125-124956), and a bare 314 can no longer confirm an evaluation without the menu (user
+    -- ruling 2026-12-12).
     ['Andagge']                  = { event = 53 },
     ['Areuhat']                  = { text = ID.text.ONE_OF_THESE_CITIES },
     ['Ashmea_B_Greinner']        = { text = ID.text.BASEBORN_PEASANT },

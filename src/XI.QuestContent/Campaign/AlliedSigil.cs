@@ -609,10 +609,12 @@ namespace XI.QuestContent.Campaign
             return null;
         }
 
-        // xi.campaign.evalOnEventFinish(player, csid, option, npc): the menu (315) opens the result preview (314), whose
-        // num2 is the days left on the seal (DaysLeft, -1187 when expired [R F3]); confirming the result (314 option 1)
-        // runs the evaluation if the cadence has elapsed -- promote (a new medal + reset points), hold (re-seal only, the
-        // captured "reset my seal") or demote (remove the top medal) -- and re-seals for MedalValidDays
+        // xi.campaign.evalOnEventFinish(player, csid, option, npc): the menu (315) opens the result preview (314),
+        // whose num2 is the days left on the seal (DaysLeft, -1187 when expired [R F3]); confirming the result (314
+        // option 1) runs the evaluation if the cadence has elapsed -- promote (a new medal + reset points), hold
+        // (re-seal only, the captured "reset my seal") or demote (remove the top medal) -- and re-seals for
+        // MedalValidDays. Alfred has no DefaultActions entry (dropped 2026-12-12), so the only 314 he plays is the
+        // preview the menu opened
         public static object EvalOnEventFinish(ILuaGlobalCall c)
         {
             var q = c.Q;

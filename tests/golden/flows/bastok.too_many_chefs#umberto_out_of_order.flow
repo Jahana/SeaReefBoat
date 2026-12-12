@@ -1,19 +1,30 @@
-# Too Many Chefs, Umberto out of order: the quest accepted with the var at 0 to 4 (no event), and after the completion.
+# Too Many Chefs, Umberto out of order: the quest accepted with the var at 0, 1, 3 and 4, and after the completion: his
+# script plays nothing, so each script turn plays his default (411), which takes every other trigger.
 char zone=BastokMarkets pos=-57,-4,-134
 fame Bastok 325
 login
 quest Bastok.TooManyChefs accepted
-trigger Umberto                 # var 0: nothing
+trigger Umberto                 # the default's turn: 411
+finish-if-event                 # nothing
+trigger Umberto                 # the script's turn, var 0: nothing, so the default: 411
 finish-if-event
 charvar TOO_MANY_CHEFS 1
-trigger Umberto                 # nothing
+trigger Umberto                 # the default's turn: 411
+finish-if-event                 # nothing
+trigger Umberto                 # the script's turn, var 1: nothing, so the default: 411
 finish-if-event
 charvar TOO_MANY_CHEFS 3
-trigger Umberto                 # nothing
+trigger Umberto                 # the default's turn: 411
+finish-if-event                 # nothing
+trigger Umberto                 # the script's turn, var 3: nothing, so the default: 411
 finish-if-event
 charvar TOO_MANY_CHEFS 4
-trigger Umberto                 # nothing
+trigger Umberto                 # the default's turn: 411
+finish-if-event                 # nothing
+trigger Umberto                 # the script's turn, var 4: nothing, so the default: 411
 finish-if-event
 quest Bastok.TooManyChefs completed
-trigger Umberto                 # Completed: nothing
+trigger Umberto                 # the default's turn: 411
+finish-if-event                 # nothing
+trigger Umberto                 # the script's turn, Completed: nothing, so the default: 411
 finish-if-event

@@ -1,7 +1,7 @@
 # Too Many Chefs (bastok 86): Ferghus and Leonhardt in Metalworks, Raginmund in Bastok Markets [S] (a past zone), Umberto in
 # Bastok Markets; one NPC-script quest over five states of the char var TOO_MANY_CHEFS. A full run: the fame guard, the offer
-# declined then accepted, each step in order, a wrong trade, the Red Oven Mitt, Aileen's Delight at the end. The NPCs' defaults
-# stay in their scripts. Ferghus offers it only with ENABLE_WOTG on (the default).
+# declined then accepted, each step in order, a wrong trade, the Red Oven Mitt, Aileen's Delight at the end. Umberto's default
+# (411) takes every other trigger; the others' stay in their scripts. Ferghus offers it only with ENABLE_WOTG on (the default).
 char zone=Metalworks pos=-23,-10,-27
 item RedOvenMitt x2
 item SilverBeastcoin
@@ -44,9 +44,13 @@ finish                          # TOO_MANY_CHEFS 5
 trigger Ferghus                 # 420
 finish-if-event
 warp -57,-4,-134 BastokMarkets
-trigger Umberto                 # 473
+trigger Umberto                 # the default's turn (the first trigger after the warp): 411
+finish-if-event                 # nothing
+trigger Umberto                 # the script's turn: 473
 finish                          # Aileen's Delight, 50 fame, completed
-trigger Umberto                 # nothing
+trigger Umberto                 # the default's turn: 411
+finish-if-event                 # nothing
+trigger Umberto                 # the script's turn, Completed: nothing, so the default: 411
 finish-if-event
 warp -23,-10,-27 Metalworks
 trigger Ferghus                 # Completed: 420

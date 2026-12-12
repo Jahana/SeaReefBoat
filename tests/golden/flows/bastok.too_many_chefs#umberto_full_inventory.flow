@@ -6,8 +6,12 @@ login
 quest Bastok.TooManyChefs accepted
 charvar TOO_MANY_CHEFS 5
 fill-inventory
-trigger Umberto                 # 473
-finish                          # the inventory full: not completed, TOO_MANY_CHEFS stays 5
+trigger Umberto                 # the default's turn (the first trigger after login): 411
+finish-if-event                 # nothing
+trigger Umberto                 # the script's turn: 473
+finish                          # the inventory full: ITEM_CANNOT_BE_OBTAINED (6387) only, not completed, TOO_MANY_CHEFS stays 5
 free-inventory
-trigger Umberto                 # 473 again
+trigger Umberto                 # the default's turn: 411
+finish-if-event                 # nothing
+trigger Umberto                 # the script's turn: 473 again
 finish                          # Aileen's Delight, 50 fame, completed

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -49,8 +50,19 @@ namespace XI.Common
     // ShowWarning / ShowError messages are routed to warn / error, every other line stays info.
     // Deliberate differences: a C# line has no source location, so %!, %#, %s, %g and %@ print nothing and %* / %q
     // their 32 blanks (JSON: an empty file and function, line 0), and a "(%!:%#)" group left empty by that, with the
-    // blank before it, is dropped from the line; %^ / %$ (spdlog's colour range) print nothing; each line is written
-    // at once, not by spdlog's worker thread.
+    // blank before it, is dropped from the line; %^ / %$ (spdlog's colour range) print nothing.
+    // With a queue (queueSize > 0; the host passes SpdlogQueueSize) the lines go out as spdlog's async loggers send
+    // them (logging::InitializeLog: init_thread_pool(8192, 1), async_logger): the caller formats a line (its time and
+    // thread are the caller's) and queues it, and one writer thread writes the queue in order to the console and the
+    // file, so a sink that stalls (a slow disk, a console pipe nobody reads) holds up the writer, not a map's tick. A
+    // full queue makes the caller wait (spdlog's default overflow policy, block). Dispose and the process's exit write
+    // what is queued first, as spdlog::shutdown does. Deliberate differences: a critical line is written before Write
+    // returns (the crash and terminate paths end the process right after it; a queue still full after DrainWaitMs loses
+    // it, so those paths still end the process); the drains wait at most DrainWaitMs (spdlog's join has no limit), and
+    // a writer still stuck in a sink then keeps the file; a line after Dispose is written by its caller, once the
+    // writer is done; the mutex back-off notice, written by the writer, carries the writer's thread; and the file is
+    // flushed after each line (spdlog: flush_on(warn), flush_every(5s)), which the shared file's append under its mutex
+    // needs. Without a queue (the tests' default) each line is written before Write returns.
     public sealed class ServerLog : IDisposable
     {
         public const string Critical = "critical", Error = "error", Lua = "lua", Warn = "warn", Info = "info",
@@ -67,16 +79,33 @@ namespace XI.Common
         private Mutex fileMutex_;
         private string openPath_;
         private long noMutexUntil_;
+        private readonly BlockingCollection<Queued> queue_;
+        private readonly Thread writer_;
+
+        // a queued line, or (Line null) a marker Flush waits on; Done is set once it is written
+        private sealed class Queued
+        {
+            public DateTimeOffset Now;
+            public string Line;
+            public ManualResetEventSlim Done;
+        }
+
+        // spdlog's thread pool queue (init_thread_pool(8192, 1))
+        public const int SpdlogQueueSize = 8192;
 
         // how long a line waits for the file's mutex, and how long after a wait that timed out lines are written
         // without it; settable for the tests
         public static int MutexWaitMs = 5000, MutexBackOffMs = 30000;
 
+        // the longest a critical line, Dispose or the process's exit waits for the queue to be written (ms, 0 or
+        // more)
+        public static int DrainWaitMs = 10000;
+
         public LogSettings Settings => settings_;
 
-        // logFile null: the console only
+        // logFile null: the console only; queueSize 0: no writer thread, each line written before Write returns
         public ServerLog(string serverName, LogSettings settings, TextWriter console, string logFile,
-                         bool appendDate = false, Func<DateTimeOffset> now = null)
+                         bool appendDate = false, Func<DateTimeOffset> now = null, int queueSize = 0)
         {
             serverName_ = serverName ?? "";
             settings_ = settings ?? new LogSettings();
@@ -84,7 +113,17 @@ namespace XI.Common
             logFile_ = logFile;
             appendDate_ = appendDate;
             now_ = now ?? (() => DateTimeOffset.Now);
+            if (queueSize > 0)
+            {
+                queue_ = new BlockingCollection<Queued>(new ConcurrentQueue<Queued>(), queueSize);
+                writer_ = new Thread(WriteQueue) { IsBackground = true, Name = $"{serverName_} log writer" };
+                writer_.Start();
+                AppDomain.CurrentDomain.ProcessExit += OnProcessExit;
+            }
         }
+
+        // the lines queued so far, not yet written (0 without a queue)
+        public int Pending => queue_?.Count ?? 0;
 
         // the switch of a logger's lines (critical and error always print)
         public bool Enabled(string logger) => logger switch
@@ -141,6 +180,91 @@ namespace XI.Common
             string line = settings_.Json
                 ? JsonLine(logger, message, now)
                 : Format(settings_.Pattern, logger, message, now);
+            // no queue, the writer itself, or a queue Dispose closed: written here
+            if (queue_ == null || Thread.CurrentThread == writer_)
+            {
+                WriteSinks(now, line);
+                return;
+            }
+            var item = new Queued { Now = now, Line = line };
+            if (logger != Critical)
+            {
+                try
+                {
+                    queue_.Add(item);
+                }
+                catch (InvalidOperationException)
+                {
+                    WriteAfterDispose(now, line);
+                }
+                return;
+            }
+            // a critical line: written before Write returns, waiting at most DrainWaitMs in all (a queue full behind
+            // a stalled sink loses it, so the crash or terminate path that follows still ends the process)
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            using var done = item.Done = new ManualResetEventSlim();
+            try
+            {
+                if (!queue_.TryAdd(item, DrainWaitMs)) return;
+            }
+            catch (InvalidOperationException)
+            {
+                WriteAfterDispose(now, line);
+                return;
+            }
+            done.Wait(Math.Max(0, DrainWaitMs - (int)clock.ElapsedMilliseconds));
+        }
+
+        // a line after Dispose closed the queue: written by the caller once the writer is done, so it follows the
+        // lines this thread queued before it
+        private void WriteAfterDispose(DateTimeOffset now, string line)
+        {
+            writer_.Join(DrainWaitMs);
+            WriteSinks(now, line);
+        }
+
+        // waits up to timeoutMs for the lines queued so far to be written; false if they were not (true without a
+        // queue)
+        public bool Flush(int timeoutMs)
+        {
+            if (queue_ == null || Thread.CurrentThread == writer_) return true;
+            using var done = new ManualResetEventSlim();
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            try
+            {
+                if (!queue_.TryAdd(new Queued { Done = done }, timeoutMs)) return false;
+            }
+            catch (InvalidOperationException)
+            {
+                // closed by Dispose, which writes what is left
+                return writer_.Join(Math.Max(0, timeoutMs - (int)clock.ElapsedMilliseconds));
+            }
+            return done.Wait(Math.Max(0, timeoutMs - (int)clock.ElapsedMilliseconds));
+        }
+
+        // the writer thread: each queued line in order; a sink that throws loses that line, not the writer
+        private void WriteQueue()
+        {
+            foreach (var item in queue_.GetConsumingEnumerable())
+            {
+                try
+                {
+                    if (item.Line != null) WriteSinks(item.Now, item.Line);
+                }
+                catch (Exception) { }
+                try
+                {
+                    item.Done?.Set();
+                }
+                catch (ObjectDisposedException) { } // its waiter gave up
+            }
+        }
+
+        private void OnProcessExit(object sender, EventArgs e) => Flush(DrainWaitMs);
+
+        // a line to the console and the file
+        private void WriteSinks(DateTimeOffset now, string line)
+        {
             lock (lock_)
             {
                 console_?.WriteLine(line);
@@ -391,6 +515,13 @@ namespace XI.Common
 
         public void Dispose()
         {
+            if (queue_ != null)
+            {
+                AppDomain.CurrentDomain.ProcessExit -= OnProcessExit;
+                queue_.CompleteAdding();
+                // a writer still stuck in a sink after the wait keeps the file (the process's end closes it)
+                if (Thread.CurrentThread != writer_ && !writer_.Join(DrainWaitMs)) return;
+            }
             lock (lock_)
             {
                 file_?.Dispose();

@@ -172,7 +172,8 @@ internal static class Program
         string go = Path.Combine(dir, "go");
         const int Lines = 3000;
         var writers = new[] { "p", "q" }.Select(tag => System.Diagnostics.Process.Start(
-            Child("--log-writer", together, tag, Lines.ToString(), go))).ToList();
+            Child("--log-writer", together, tag, Lines.ToString(), go,
+                  tag == "q" ? ServerLog.SpdlogQueueSize.ToString() : "0"))).ToList();
         System.Threading.Thread.Sleep(1500);
         File.WriteAllText(go, "");
         foreach (var w in writers)
@@ -182,7 +183,7 @@ internal static class Program
         }
         var written = File.Exists(together) ? File.ReadAllLines(together) : Array.Empty<string>();
         var whole = new HashSet<string>(Enumerable.Range(0, Lines).SelectMany(i => new[] { $"p {i}", $"q {i}" }));
-        Check("two processes on one log file at once: every line there, whole", $"{2 * Lines}/0",
+        Check("two processes on one log file at once (one queued): every line there, whole", $"{2 * Lines}/0",
               $"{written.Count(whole.Contains)}/{written.Count(l => !whole.Contains(l))}");
         Check("JSON_ENABLED: renderJsonLine's object",
               "{\"ts\":\"2022-12-03T19:25:12.812Z\",\"lvl\":\"error\",\"source\":{\"file\":\"\",\"line\":0," +
@@ -192,6 +193,80 @@ internal static class Program
         using (var log = new ServerLog("map", new LogSettings { Json = true }, jc, null, false, () => at))
             log.Write(ServerLog.Info, "x");
         Check("  the sink writes it when on", ServerLog.JsonLine(ServerLog.Info, "x", at), jc.ToString().Trim());
+
+        // the queue (the host's, spdlog's async loggers): the same lines, written by the writer thread
+        var qc = new StringWriter();
+        string qfile = Path.Combine(dir, "log", "queued-server.log");
+        using (var log = new ServerLog("map", new LogSettings(), qc, qfile, false, () => at,
+                                       ServerLog.SpdlogQueueSize))
+        {
+            log.Write(ServerLog.Info, "do_init: connecting to database");
+            log.Write(ServerLog.Warn, "a warning");
+            log.Write(ServerLog.Lua, "from print");
+            log.Write(ServerLog.DebugLogger, "a debug line");
+            log.Debug("SQL", "preparedStmt: SELECT 1");
+        }
+        Check("a queued log: the same lines as written at once, on the console and in the file (Dispose writes "
+              + "the queue)", console.ToString() + "|" + console.ToString(),
+              qc.ToString() + "|" + (File.Exists(qfile) ? File.ReadAllText(qfile) : "no file"));
+
+        // a stalled sink (a console nobody reads): Write does not wait for it until the queue is full, then waits
+        // (spdlog's block policy); the lines go out in order once it moves
+        using (var gate = new System.Threading.ManualResetEventSlim())
+        {
+            var held = new HeldWriter(gate);
+            var log = new ServerLog("map", new LogSettings { Pattern = "%v" }, held, null, false, () => at, 4);
+            log.Write(ServerLog.Info, "l0");
+            bool entered = held.Entered.Wait(5000); // the writer holds l0 in the stalled sink
+            var timer = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 1; i <= 4; i++) log.Write(ServerLog.Info, $"l{i}");
+            timer.Stop();
+            Check("  a stalled sink: Write returns while the queue has room (5 lines, a queue of 4)",
+                  "True/True/4", $"{entered}/{timer.ElapsedMilliseconds < 1000}/{log.Pending}");
+            using var started = new System.Threading.ManualResetEventSlim();
+            var blocked = System.Threading.Tasks.Task.Run(() =>
+            {
+                started.Set();
+                log.Write(ServerLog.Info, "l5");
+            });
+            started.Wait(5000);
+            bool waited = !blocked.Wait(300);
+            gate.Set();
+            bool through = blocked.Wait(5000);
+            bool flushed = log.Flush(5000);
+            Check("  the queue full: the next Write waits until the sink moves, then every line in order",
+                  "True/True/True/l0|l1|l2|l3|l4|l5",
+                  $"{waited}/{through}/{flushed}/{string.Join("|", held.Lines)}");
+            log.Dispose();
+            log.Write(ServerLog.Info, "l6");
+            Check("  a line after Dispose: written at once", "l6", held.Lines.LastOrDefault());
+        }
+
+        // a critical line is written before Write returns (the crash path ends the process right after it); the
+        // caller's thread, not the writer's, is the line's %t
+        {
+            var cc = new StringWriter();
+            using var log = new ServerLog("map", new LogSettings { Pattern = "%t %v" }, cc, null, false, () => at,
+                                          ServerLog.SpdlogQueueSize);
+            log.Write(ServerLog.Info, "i");
+            log.Write(ServerLog.Critical, "c");
+            string atOnce = cc.ToString();
+            int caller = 0;
+            var other = new System.Threading.Thread(() =>
+            {
+                caller = Environment.CurrentManagedThreadId;
+                log.Write(ServerLog.Info, "from another thread");
+            });
+            other.Start();
+            other.Join();
+            log.Flush(5000);
+            string me = Environment.CurrentManagedThreadId.ToString();
+            Check("  a critical line: written (after the lines before it) when Write returns",
+                  $"{me} i|{me} c", string.Join("|", atOnce.Split(Environment.NewLine,
+                      StringSplitOptions.RemoveEmptyEntries)));
+            Check("  %t: the thread that wrote the line", $"{caller} from another thread",
+                  cc.ToString().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries).LastOrDefault());
+        }
         Check("--append-date: daily_file_sink's name", Path.Combine("log", "map-server_2022-12-03.log"),
               ServerLog.DailyName(Path.Combine("log", "map-server.log"), at));
 
@@ -225,6 +300,37 @@ internal static class Program
             Check("  the crash line written first, and no FailFast message", "True",
                   (output.Contains("crash: EXCEPTION_ACCESS_VIOLATION: ForceCrash") &&
                    !output.Contains("FailFast")).ToString());
+
+            var qpsi = Child("--force-crash", "--queued");
+            qpsi.RedirectStandardOutput = true;
+            qpsi.RedirectStandardError = true;
+            using var queued = System.Diagnostics.Process.Start(qpsi);
+            string qout = queued.StandardOutput.ReadToEnd() + queued.StandardError.ReadToEnd();
+            queued.WaitForExit(60000);
+            var qlines = qout.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            int lastQueued = Array.FindLastIndex(qlines, l => l == "queued 199");
+            int crashLine = Array.FindIndex(qlines,
+                l => l.StartsWith("crash: EXCEPTION_ACCESS_VIOLATION: ForceCrash", StringComparison.Ordinal));
+            Check("  a queued log: the crash line written after the 200 queued before it, then 0xC0000005",
+                  "200/True/C0000005",
+                  $"{qlines.Count(l => l.StartsWith("queued ", StringComparison.Ordinal))}/" +
+                  $"{lastQueued >= 0 && crashLine > lastQueued}/{(uint)queued.ExitCode:X8}");
+        }
+    }
+
+    // a console that holds each line until the gate opens (a sink that stalls); Entered is set once a line waits
+    private sealed class HeldWriter : TextWriter
+    {
+        private readonly System.Threading.ManualResetEventSlim gate_;
+        public readonly System.Threading.ManualResetEventSlim Entered = new System.Threading.ManualResetEventSlim();
+        public readonly List<string> Lines = new List<string>();
+        public HeldWriter(System.Threading.ManualResetEventSlim gate) => gate_ = gate;
+        public override System.Text.Encoding Encoding => System.Text.Encoding.UTF8;
+        public override void WriteLine(string value)
+        {
+            Entered.Set();
+            gate_.Wait();
+            lock (Lines) Lines.Add(value);
         }
     }
 
@@ -242,8 +348,8 @@ internal static class Program
     private static int Main(string[] args)
     {
         // a child of RunServerLog's: <n> lines "<tag> <i>" to the file once the go file is there (given up after
-        // 60 s, so a parent that died does not leave it waiting)
-        if (args.Length == 5 && args[0] == "--log-writer")
+        // 60 s, so a parent that died does not leave it waiting), through a queue of the size given (0: none)
+        if (args.Length == 6 && args[0] == "--log-writer")
         {
             var waited = System.Diagnostics.Stopwatch.StartNew();
             while (!File.Exists(args[4]))
@@ -251,14 +357,24 @@ internal static class Program
                 if (waited.ElapsedMilliseconds > 60000) return 3;
                 System.Threading.Thread.Sleep(10);
             }
-            using var log = new ServerLog("map", new LogSettings { Pattern = "%v" }, null, args[1]);
+            using var log = new ServerLog("map", new LogSettings { Pattern = "%v" }, null, args[1],
+                                          queueSize: int.Parse(args[5]));
             for (int i = 0; i < int.Parse(args[3]); i++) log.Write(ServerLog.Info, $"{args[2]} {i}");
+            log.Flush(60000); // a busy disk: more than Dispose's DrainWaitMs
             return 0;
         }
-        // the child RunServerLog crashes: CrashDump.Force as the ForceCrash binding calls it
+        // the child RunServerLog crashes: CrashDump.Force as the ForceCrash binding calls it; with --queued, the
+        // crash line on the critical logger of a queued log, as the host has it, after 200 queued lines
         if (args.Length > 0 && args[0] == "--force-crash")
         {
-            CrashDump.Log = s => Console.WriteLine(s);
+            if (args.Length > 1 && args[1] == "--queued")
+            {
+                var log = new ServerLog("map", new LogSettings { Pattern = "%v" }, Console.Out, null,
+                                        queueSize: ServerLog.SpdlogQueueSize);
+                for (int i = 0; i < 200; i++) log.Write(ServerLog.Info, $"queued {i}");
+                CrashDump.Log = s => log.Write(ServerLog.Critical, s);
+            }
+            else CrashDump.Log = s => Console.WriteLine(s);
             CrashDump.Force();
             return 2;
         }

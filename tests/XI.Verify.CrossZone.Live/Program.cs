@@ -452,7 +452,8 @@ internal static class Program
                   $"{Q1(db, "SELECT CONCAT_WS('/', pos_zone, pos_prevzone) FROM chars WHERE charid = ?", FId)} {Session()}");
             Check("A closes its session on B's KillSession", true,
                   WaitFor(() => mapA.Saw($"Closing session of charid {FId} on request of other process"), 10_000));
-            Check("B loaded Valley of Sorrows for the login (EnsureZoneLoaded)", true, mapB.Saw("zone: Valley_of_Sorrows loaded"));
+            Check("B loaded Valley of Sorrows for the login (EnsureZoneLoaded)", true,
+                  WaitFor(() => mapB.Saw("zone: Valley_of_Sorrows loaded"), 10_000));
         }
         finally
         {

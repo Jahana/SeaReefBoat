@@ -153,13 +153,14 @@ internal static class Program
             SqlQueryRetryCount = int.Parse(Get("db.retry", "1")),
         };
         // Application::prepareLogging: log/<server name>-server.log (--log, --append-date), the lines as the
-        // logging.* settings say
+        // logging.* settings say, written by a writer thread off spdlog's 8192-line queue (logging::InitializeLog's
+        // async loggers), so a stalled console or disk does not hold up a map's tick
         string serverName = args[0] == "login" ? "connect" : args[0];
         string logFile = o.TryGetValue("log", out var lf) ? lf : Path.Combine("log", $"{serverName}-server.log");
         if (!Path.IsPathRooted(logFile)) logFile = Path.Combine(root, logFile);
         var logSettings = XI.Common.LogSettings.From(settings);
         using var serverLog = new XI.Common.ServerLog(serverName, logSettings, Console.Out, logFile,
-            o.TryGetValue("append-date", out var ad) && ad != "0");
+            o.TryGetValue("append-date", out var ad) && ad != "0", queueSize: XI.Common.ServerLog.SpdlogQueueSize);
         serverLog_ = serverLog;
         // debug::init / setCoreDumpsEnabled (main.GENERATE_CORE_DUMP): the crash report and its minidump
         XI.Common.CrashDump.Log = s => serverLog.Write(XI.Common.ServerLog.Critical, s);

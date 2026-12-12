@@ -7,9 +7,9 @@
 # xi.instance.onEventFinish, nothing with no instance). Prog 0 again (a GM): 5 again (a Progress: the Adit has a
 # script, and an Event would give it the next turn), finished: Prog 1. Prog 1: nil, then the Adit's own script,
 # xi.instance.onTrigger: with the Mine Shaft Key held (a GM) instance 9300's registration requirement holds first and
-# it plays 3 (finished on option 0: no instance asked for). Without the Mine Shaft Key the script raises (9300 fails,
-# 9301 "Fire in the Hole" has no instance script: GetCachedInstanceScript gives nil, instance.lua:310 indexes it),
-# which the recorder refuses: no flow talks to the Adit without it. Solitary Ant Prog 1 with the key: 7 (no finish).
+# it plays 3 (finished on option 0: no instance asked for). Without the Mine Shaft Key nothing plays (9300 fails, and
+# 9301 "Fire in the Hole" has no instance script: instance.lua refuses the row, where the C++'s copy raises; see
+# instance.ruhotz_silvermines.light_in_the_darkness#refused). Solitary Ant Prog 1 with the key: 7 (no finish).
 # Nothing on Lua sets Prog 2 (the instance 9301 is not implemented): Prog 2 and the key taken (GMs): Solitary Ant 8,
 # finished: the key again, Prog 1. A warp into Ruhotz Silvermines with no instance puts the char back into the previous
 # zone at 0,0,0, its previous zone Ruhotz Silvermines (ZoneHost InstanceCharAttach, CZoneInstance::IncreaseZoneCounter's
@@ -38,7 +38,7 @@ finish                                  # Prog 1
 charvar Quest[7][36]Prog 0              # a GM: a second 5 shows its kind (an Event would alternate with the script)
 trigger Stonehoused_Adit                # Prog 0, the key: 5 again (a Progress: the Adit's script gets no turn)
 finish                                  # Prog 1
-keyitem MineShaftKey                    # a GM: the Adit's script finds 9300 first (9301 has no script: it raises)
+keyitem MineShaftKey                    # a GM: the Adit's script finds 9300 first (without it: nothing)
 trigger Stonehoused_Adit                # Prog 1: nil: the Adit's own script: 9300's registration, 3
 finish                                  # option 0: no instance asked for
 delkeyitem MineShaftKey                 # a GM

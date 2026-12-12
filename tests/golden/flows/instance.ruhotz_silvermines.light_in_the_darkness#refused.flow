@@ -1,9 +1,10 @@
 # Light in the Darkness, the entry refused without the key: a level 99 Warrior in North Gustaberg [S] by the Stonehoused
 # Adit (the quest accepted at Prog 4, no Mine Shaft Key; GMs). The Adit's own script (xi.instance.onTrigger over Ruhotz
 # Silvermines' lookup) asks row 9300, this instance's registryRequirements: no key, refused; then row 9301 (Fire in the
-# Hole), which has no script: the engine logs that GetCachedInstanceScript has no Lua object for 9301, and
-# instance.lua:310 raises indexing it (the step's expect-error matches both lines; the TODO row "Crystal War instance
-# and battlefield scripts missing"). No packet.
+# Hole), which has no script: GetCachedInstanceScript logs an error that it has no Lua object for 9301 (ShowError in the
+# C++; the step's expect-error) and gives nil, and instance.lua's checkRegistryReqs refuses the row (the C++'s copy
+# indexes the nil and raises). No row is left: the Adit's script ignores the false. No event or message (the 0x00E
+# updates, then the release). The Corroded Door's refusal: #refused_door.
 char zone=NorthGustabergS pos=-433,36.708,279.983 job=WAR lvl=99
 quest CrystalWar.TheFightingFourth completed
 quest CrystalWar.BetterPartOfValor completed
@@ -17,4 +18,4 @@ mission Soa Abomination current
 quest CrystalWar.LightInTheDarkness accepted
 charvar Quest[7][19]Prog 4
 login
-trigger Stonehoused_Adit expect-error "instance"
+trigger Stonehoused_Adit expect-error "Could not retrieve Lua object for instance 9301"

@@ -2,7 +2,7 @@
 // scripts/zones/Ruhotz_Silvermines/instances/light_in_the_darkness.lua (quest rework C5 I1). The Crystal War quest
 // Light in the Darkness (CrystalWar/LightInTheDarkness.cs) sends the char here; Pashhow Marshlands [S]'s Corroded Door
 // and North Gustaberg [S]'s Stonehoused Adit enter through xi.instance (Lua, instance.lua's lookup row 9300; the next
-// row, 9301 Fire in the Hole, has no script, so a char this one refuses makes instance.lua raise). registryRequirements
+// row, 9301 Fire in the Hole, has no script, and instance.lua refuses it: the C++'s copy raises). registryRequirements
 // and entryRequirements alike: the Mine Shaft Key. onInstanceCreated spawns the ten Quadav (ID.mob.
 // SAPPHIRINE_QUADAV_OFFSET + 0 to 9: nine Sapphirine and the Sapphire); onInstanceCreatedCallback is xi.instance's;
 // afterInstanceRegister: the key taken, then 4 when the quest is accepted at Prog 4 or 7. onInstanceTimeUpdate (no

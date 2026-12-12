@@ -304,10 +304,17 @@ local getInstanceName = function(player, instanceId)
     }
 end
 
+-- A lookup row with no instance script (Ruhotz Silvermines' 9301, Fire in the Hole): GetCachedInstanceScript logs
+-- it and gives nil, and the row is refused. The C++'s copy indexes the nil and raises, so every char without the
+-- Mine Shaft Key at the Stonehoused Adit or the Corroded Door got a Lua error, and the door's own fallback message
+-- never ran.
+
 -- Party leader registering
 local checkRegistryReqs = function(player, instanceId)
     local instanceObj = GetCachedInstanceScript(instanceId)
-    if type(instanceObj.registryRequirements) == 'function' then
+    if instanceObj == nil then
+        return false
+    elseif type(instanceObj.registryRequirements) == 'function' then
         return instanceObj.registryRequirements(player)
     else
         print('xi.instance: checkReqs: registryRequirements function not set for instance: ' .. instanceId)
@@ -318,7 +325,9 @@ end
 -- Further players joining
 local checkEntryReqs = function(player, instanceId)
     local instanceObj = GetCachedInstanceScript(instanceId)
-    if type(instanceObj.entryRequirements) == 'function' then
+    if instanceObj == nil then
+        return false
+    elseif type(instanceObj.entryRequirements) == 'function' then
         return instanceObj.entryRequirements(player)
     else
         print('xi.instance: checkReqs: entryRequirements function not set for instance: ' .. instanceId)

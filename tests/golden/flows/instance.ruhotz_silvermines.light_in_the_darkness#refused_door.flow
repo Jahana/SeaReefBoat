@@ -1,0 +1,20 @@
+# Light in the Darkness, the entry refused without the key at the Corroded Door: a level 99 Warrior in Pashhow
+# Marshlands [S] (the quest accepted at Prog 4, no Mine Shaft Key; GMs). The quest has no turn at the door at Prog 4.
+# The door's own script (xi.instance.onTrigger over Ruhotz Silvermines' lookup): row 9300 refuses (no key); row 9301 has
+# no instance script (GetCachedInstanceScript logs an error, as the C++'s ShowError: the step's expect-error;
+# instance.lua refuses the row where the C++'s copy raises), so onTrigger gives false and the door says
+# NOTHING_OUT_OF_ORDINARY (6409; the script's own 'TODO: confirm this').
+char zone=PashhowMarshlandsS pos=-383,21.97,456.359 job=WAR lvl=99
+quest CrystalWar.TheFightingFourth completed
+quest CrystalWar.BetterPartOfValor completed
+quest CrystalWar.FiresOfDiscontent completed
+mission Wotg BackToTheBeginning completed
+mission Wotg CaitSith current
+mission Asa BurgeoningDread current
+mission Acp ACrystallineProphecyFin current
+mission Rov ARhapsodyForTheAges current
+mission Soa Abomination current
+quest CrystalWar.LightInTheDarkness accepted
+charvar Quest[7][19]Prog 4
+login
+trigger Corroded_Door expect-error "Could not retrieve Lua object for instance 9301"

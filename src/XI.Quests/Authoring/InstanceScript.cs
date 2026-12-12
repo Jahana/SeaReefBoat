@@ -107,9 +107,9 @@ namespace XI.Quests.Authoring
         int? ZoneMobId(int zone, string key);
         // SpawnMob(id, instance): the mob of the run spawned; null for nil
         IBattlefieldMob SpawnMob(int id, IInstanceRun instance);
-        // xi.instance.onInstanceCreatedCallback(player, instance) (the Lua default, instance.lua:433)
+        // xi.instance.onInstanceCreatedCallback(player, instance) (the Lua default, instance.lua:442)
         void OnInstanceCreatedCallback(IBattlefieldPlayer player, IInstanceRun instance);
-        // xi.instance.updateInstanceTime(instance, elapsed, zones[zone].text) (instance.lua:557)
+        // xi.instance.updateInstanceTime(instance, elapsed, zones[zone].text) (instance.lua:566)
         void UpdateInstanceTime(IInstanceRun instance, int elapsed, int zone);
         // utils.randomEntry(players) over the players as a Lua array: the one the script RNG picks; null for nil
         IBattlefieldPlayer RandomEntry(IReadOnlyList<IBattlefieldPlayer> players);

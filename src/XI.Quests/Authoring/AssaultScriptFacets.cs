@@ -55,7 +55,7 @@ namespace XI.Quests.Authoring
         void MessageTextSelf(IBattlefieldPlayer player, int textId);
         // player:instanceEntry(npc, response)
         void InstanceEntry(IBattlefieldPlayer player, IBattlefieldNpc npc, int response);
-        // xi.instance.onInstanceCreatedCallback(player, instance, entranceParams) (instance.lua:433), the table built
+        // xi.instance.onInstanceCreatedCallback(player, instance, entranceParams) (instance.lua:442), the table built
         // from the entrance: { instanceID, entryEvent, confirmEvent, memberEvent }
         void OnInstanceCreatedCallback(IBattlefieldPlayer player, IInstanceRun instance, AssaultEntrance entrance);
         // xi.assault.contents[assaultId].suggestedLevel: null when the content or the field is nil

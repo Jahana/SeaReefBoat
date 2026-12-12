@@ -1,30 +1,44 @@
 # Indomitable Spirit (outlands 201): Irmilant in Rabao. The offer with the Serpent Rumors (131), a wrong trade, the trade (132)
 # setting IndomitableSpiritTimer, waiting before the tally (133), the ending after it (134), the Completed talk (135), then the
-# trade, the wait and the ending again while Completed.
+# trade, the wait and the ending again while Completed. His default (76, DefaultActions) takes every other trigger.
 char zone=Rabao pos=3.78,9.54,56.21
 item SaberShoot x2
 item SpoolOfOpalSilk x2
 login
-trigger Irmilant                # no Serpent Rumors: nothing
-finish-if-event
+trigger Irmilant                # no Serpent Rumors; the default's turn: 76 (DefaultActions)
+finish-if-event                 # nothing
+trigger Irmilant                # the script's turn, no Serpent Rumors: neither quest plays, so the default: 76
+finish-if-event                 # nothing
+trigger Irmilant                # the default's turn: 76
+finish-if-event                 # nothing
 keyitem SerpentRumors
-trigger Irmilant                # 131
+trigger Irmilant                # the script's turn: 131
 finish                          # accepted
 trade Irmilant SaberShoot x1    # wrong trade: nothing
 finish-if-event
 trade Irmilant SaberShoot x1 SpoolOfOpalSilk x1   # 132; its finish at the trade (RD1 M3): the shoot and the silk taken, the timer set to the next tally
 finish                          # nothing more here
+trigger Irmilant                # the default's turn: 76
+finish-if-event                 # nothing
 trigger Irmilant                # before the tally: 133
 finish-if-event
 wait jst=8
+trigger Irmilant                # the default's turn: 76
+finish-if-event                 # nothing
 trigger Irmilant                # after it: 134
 finish                          # completed, the Ebisu Fishing Rod, the title, the timer deleted
+trigger Irmilant                # the default's turn: 76
+finish-if-event                 # nothing
 trigger Irmilant                # Completed: 135
 finish-if-event
 trade Irmilant SaberShoot x1 SpoolOfOpalSilk x1   # Completed: 132 again; its finish at the trade (RD1 M3): the shoot and the silk taken, IndomitableSpiritTimer set
 finish                          # nothing more here
+trigger Irmilant                # the default's turn: 76
+finish-if-event                 # nothing
 trigger Irmilant                # 133
 finish-if-event
 wait jst=8
-trigger Irmilant                # 134 again
-finish
+trigger Irmilant                # the default's turn: 76
+finish-if-event                 # nothing
+trigger Irmilant                # after it: 134 again
+finish                          # the rod is Rare and held: ITEM_CANNOT_BE_OBTAINED only, the timer kept

@@ -34,9 +34,11 @@ internal static partial class Program
               "Kopuro-Popuro:Event(285,0,856,846,4368),Kopuro-Popuro:Event(288,0,856,846,4368),Kororo:Event(291)," +
               "Boizo-Naizo:Event(290),Kopuro-Popuro:Event(293)",
               Triggers(c2000));
-        Check("windurst g22:Legendary Plan B's trigger replies are the Lua's startEvent ids, as Event",
-              "Kopuro-Popuro:Event(301),Kopuro-Popuro:Event(306),Kopuro-Popuro:Event(308,0,529,940,858)," +
-              "Kopuro-Popuro:Event(309,0,529,940,858),Kororo:Event(312,0,529,940,858),Kopuro-Popuro:Event(316)",
+        // the items in retail's order (root, hide, cloth: retailtap-20261207-175946's 308 and 314), not the Lua's
+        Check("windurst g22:Legendary Plan B's trigger replies are the Lua's startEvent ids, " +
+              "retail's item order, as Event",
+              "Kopuro-Popuro:Event(301),Kopuro-Popuro:Event(306),Kopuro-Popuro:Event(308,0,940,858,529)," +
+              "Kopuro-Popuro:Event(309,0,940,858,529),Kororo:Event(312,0,940,858,529),Kopuro-Popuro:Event(316)",
               Triggers(planB));
         // 656 at a talk is retail's accepted reminder (retailtap-20261208-215050), not the Lua's
         Check("windurst g22:The All-New C-3000's trigger replies are the Lua's startEvent ids and " +
@@ -52,7 +54,7 @@ internal static partial class Program
         string Trade(QuestScriptDefinition def, QuestStatus status, params (int Item, int Qty)[] items) =>
             W15Reply(W15Handlers(def, QuestHandlerKind.OnTrade).Single(), status, 1, items).Reply;
         Check("windurst g22:the trades: the items, then one missing, as Event (Can Cardians Cry?: none)",
-              "Event(292,200),Event(288,0,856,846,4368)|Event(314,0,529,940,858),Event(309,0,529,940,858)" +
+              "Event(292,200),Event(288,0,856,846,4368)|Event(314,700,940,858,529),Event(309,0,940,858,529)" +
               "|Event(657,0,889,939),Event(656,0,889,939)|Event(325,0,20000,5000),null",
               Trade(c2000, QuestStatus.Accepted, (QC.Item.InsectWing, 1), (QC.Item.RabbitHide, 1),
                     (QC.Item.TwoLeafMandragoraBud, 1)) + "," +

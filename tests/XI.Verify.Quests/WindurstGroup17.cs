@@ -18,9 +18,10 @@ internal static partial class Program
 
         Check("windurst g17:Mandragora Mad clean", "", string.Join(" | ", QuestScriptValidator.Validate(mad)));
 
-        // Yoran-Oran's trigger replies in declaration order (available 249, accepted 256)
-        Check("windurst g17:the trigger replies are the Lua's startEvent ids, as Event",
-              "Yoran-Oran:Event(249),Yoran-Oran:Event(256)",
+        // Yoran-Oran's trigger replies in declaration order (available: retail's offer 248, not the Lua's 249;
+        // accepted 256)
+        Check("windurst g17:the trigger replies are retail's offer and the Lua's reminder, as Event",
+              "Yoran-Oran:Event(248),Yoran-Oran:Event(256)",
               string.Join(",", W15Handlers(mad, QuestHandlerKind.OnTrigger).Select(h =>
                   $"{h.Entity}:{W15Reply(h, QuestStatus.Accepted, 1).Reply}")));
 

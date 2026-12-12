@@ -2,8 +2,8 @@
 // B3b, Windurst group 17; call-only: every branch of his script is this quest's, so his script only calls it).
 // Yoran-Oran : !pos -109.987 -14 203.338 239. He has a default action (event 245, Windurst_Walls/DefaultActions.lua):
 // after a zone-in the first talk plays it and the next his script. Blast from the Past and Toraimarai Turmoil (C#) answer
-// him from their own containers, and the CoP and Windurst missions (Lua) from their own sections, before his script.
-// Trigger: available: 249 (its finish, any option: begun); accepted: 256; completed: nothing. Trade, not available,
+// him from their own containers, and the CoP and Windurst missions (C#) from their own sections, before his script.
+// Trigger: available: 248 (its finish, any option: begun); accepted: 256; completed: nothing. Trade, not available,
 // exactly one of (npcUtil.tradeHas(trade, item, true)): a Cornette: 251 (200 x GIL_RATE); a Pinch of Yuhtunga Sulfur:
 // 252 (250); a Three-Leaf Mandragora Bud: 253 (1200); a Four-Leaf Mandragora Bud: 254 (120); a Snobby Letter: 255 (5500);
 // anything else: 250. 251-255's finish: npcUtil.completeQuest with Windurst fame 10 / 10 / 22 / 10 / 36 by the event,
@@ -11,10 +11,12 @@
 // The fame differs by event, which one QuestReward (one per quest) cannot say: each finish makes the calls
 // npcUtil.completeQuest makes for a table of fame alone (addFame, then the raw player:completeQuest, so the quest's
 // Quest[2][34] vars stay), so no QuestReward is declared.
-// Kept as the Lua has it: 249 begins on any option; the turn-ins read no status (a completed char repeats them, each
-// completing the quest again with its fame); the completed talk plays nothing; any trade that is not exactly one of the
-// five items, while not available, plays 250 (two Cornettes too); the event arguments and the gil are the amount x
-// GIL_RATE (the engine's integral getter, llround).
+// The offer is retail's 248 (retailtap-20261207-175946: 248 at 18:15:45, the quest accepted at its finish, 18:15:52),
+// not the Lua's 249 (what 249 is on retail is not known).
+// Kept as the Lua has it (for its 249): 248 begins on any option (retail's one finish sent option 0); the turn-ins
+// read no status (a completed char repeats them, each completing the quest again with its fame); the completed talk
+// plays nothing; any trade that is not exactly one of the five items, while not available, plays 250 (two Cornettes
+// too); the event arguments and the gil are the amount x GIL_RATE (the engine's integral getter, llround).
 using System;
 using XI.Quests;
 using XI.Quests.Authoring;
@@ -41,9 +43,9 @@ namespace XI.QuestContent.Windurst
 
         protected override void Build(QuestScriptBuilder b)
         {
-            // Yoran-Oran.lua onTrigger: available: 249
+            // Yoran-Oran.lua onTrigger: available: the offer, retail's 248 (the Lua's 249)
             b.State(QuestStatus.Available)
-                .Npc(Zone.WindurstWalls, Npc.WindurstWalls.YoranOran).Called().OnTrigger(QuestReply.Event(249));
+                .Npc(Zone.WindurstWalls, Npc.WindurstWalls.YoranOran).Called().OnTrigger(QuestReply.Event(248));
 
             // accepted: 256 (completed: nothing)
             b.State(QuestStatus.Accepted)
@@ -67,8 +69,8 @@ namespace XI.QuestContent.Windurst
                         return QuestReply.Event(250);
                     });
 
-            // Yoran-Oran.lua onEventFinish
-            b.AnyState().OnEventFinish(Zone.WindurstWalls, 249, q => q.Quest.Begin());
+            // Yoran-Oran.lua onEventFinish (the offer: 248 here, 249 in the Lua)
+            b.AnyState().OnEventFinish(Zone.WindurstWalls, 248, q => q.Quest.Begin());
 
             foreach (var t in TurnIns)
             {

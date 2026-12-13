@@ -771,8 +771,6 @@ internal static class Program
         // ---- Sturdy Pyxis ----
         Console.WriteLine("Sturdy Pyxis: the chests out of kills (spawn_pyxis' DEATH listener, SetPyxisData)");
         var pyxides = konschtatInfo.Npcs.Where(n => n.Name == "Sturdy_Pyxis").ToList();
-        // the zone's npcs.yaml has a few out from the start (status normal, no chest data)
-        var chestsSeen = pyxides.Where(n => n.Status == NpcEntity.StatusNormal).Select(n => n.Id).ToHashSet();
         int NV(uint id, string v) => int.Parse(Lua($"report(GetNPCByID({id}):getLocalVar('{v}'))"));
         void SetLights(int pearl, int azure, int ruby, int amber) =>
             Lua($"xi.abyssea.resetPlayerLights(player) xi.abyssea.addPlayerLights(player, 1, {pearl}) xi.abyssea.addPlayerLights(player, 5, {azure}) " +
@@ -790,6 +788,7 @@ internal static class Program
             return $"034:{id}:{ev}" + (l.Count > 0 ? ":" + string.Join(",", l) : "");
         }
         int TempCount() => c.Items.Count(i => i.Location == Container.TempItems && i.ItemId != 0);
+        string FreeSlots() => Lua("report(player:getFreeSlotsCount())");
         // the light table's mobs killed (melee: only pearlescent light) until a chest comes out of one
         List<BasicPacket> chestKill = null;
         MobEntity chestMob = null;
@@ -806,19 +805,25 @@ internal static class Program
                 }
                 var m = lightPrey[nextPrey++];
                 if (!m.IsSpawned || !m.IsAlive) continue;
+                ClearDrops();
+                // the chest out of this kill: one out now that was not before it (npcs.yaml has three out from the
+                // start, and a chest the test did not finish stays out to its timer). Not one never seen: GetPyxisID
+                // hands out only the hidden pyxides (64 of the zone's 80; its first reset adds the 13 cutscene_only
+                // ones, never the three) and then the same ids again, so a long hunt (2026-12-12, seed 1207848031: 58
+                // blue chests) found no new chest after the 64th and spent every try's 40 kills
+                var outBefore = pyxides.Where(n => n.Status == NpcEntity.StatusNormal).Select(n => n.Id).ToHashSet();
                 s.PacketList.Clear();
                 chestMob = m;
                 MeleeBlow(m);
                 chestKill = new List<BasicPacket>(s.PacketList);
-                found = pyxides.FirstOrDefault(n => n.Status == NpcEntity.StatusNormal && !chestsSeen.Contains(n.Id));
+                found = pyxides.FirstOrDefault(n => n.Status == NpcEntity.StatusNormal && !outBefore.Contains(n.Id));
             }
             // (kept unkillable through the chests: the zone's mobs wander by; the Atma section ends it)
             Lua("player:setHP(player:getMaxHP())");
-            if (found != null) chestsSeen.Add(found.Id);
             s.PacketList.Clear();
             return found;
         }
-        // a chest of the type: the lights set for it, chests spawned until one is (the others left to their timers)
+        // a chest of the type: the lights set for it, chests spawned until one is (the others taken away)
         NpcEntity ChestOfType(int type, int pearl, int azure, int ruby, int amber, int tries = 12)
         {
             // the temporary items cleared first (GiveTempItem's ALLREADY_POSSESS_TEMP_ITEM is in no zone's IDs: a nil message id)
@@ -852,6 +857,18 @@ internal static class Program
         // been used the next kill finds none, sets them all usable again and looks up chest 0 (luautils::GetNPCByID's warning)
         expectedWarnings.Add("lua: GetNPCByID NPC doesn't exist (0)");
         int forbiddenKey = int.Parse(Lua("report(xi.item.FORBIDDEN_KEY)"));
+        // the kills' drops taken away before each kill: a solo char's treasure pool gives each drop at once, into a
+        // slot of its own (CTreasurePool::checkTreasureItem; stacks merge only on the client's sort,
+        // GP_CLI_COMMAND_ITEM_STACK, which the test does not send), so the kills for the chests could fill the 30
+        // slots, and a chest's item then had nowhere to go (2026-12-08, seed 1207848031: full by the gold chests).
+        // Kept: the gil, the sword, the Forbidden Keys. Each stack by its slot (delItem takes the first stack
+        // SearchItem finds, which need not be the one named)
+        void ClearDrops()
+        {
+            foreach (var i in c.Items.Where(i => i.Location == Container.Inventory && i.Slot != 0 &&
+                                                 i.ItemId != BronzeSword && i.ItemId != forbiddenKey).ToList())
+                Lua($"player:delItemAt({i.ItemId}, {i.Quantity}, xi.inv.INVENTORY, {i.Slot})");
+        }
         // the experience points away from the level 75 cap (the light kills filled them) for the EXP chests
         Lua("player:delExp(20000)");
         Lua("player:addCurrency('cruor', 50000)");
@@ -1068,7 +1085,8 @@ internal static class Program
                     break;
                 case 2:
                 case 3:
-                    if (!c.Items.Any(i => i.Location == Container.Inventory && i.ItemId == first)) problems.Add($"no item {first}");
+                    if (!c.Items.Any(i => i.Location == Container.Inventory && i.ItemId == first))
+                        problems.Add($"no item {first} ({FreeSlots()} free slots)");
                     if (!NamesFull().Contains($"{Text(AbysseaKonschtat, "OBTAINS_ITEM")}:{first}:")) problems.Add("no OBTAINS_ITEM");
                     if (NV(ch.Id, $"{prefix}1") != 0) problems.Add($"{prefix}1 not cleared");
                     // the inventory kept from filling up over the chests
@@ -1077,7 +1095,7 @@ internal static class Program
                 case 4:
                 {
                     var item = c.Items.FirstOrDefault(i => i.Location == Container.Inventory && i.ItemId == first);
-                    if (item == null) problems.Add($"no augmented item {first}");
+                    if (item == null) problems.Add($"no augmented item {first} ({FreeSlots()} free slots)");
                     else if (Lua($"local it = player:findItem({first}) report(it and it:getAugment(0)[1] or -1)") != $"{NV(ch.Id, "ITEM1AUGMENT1")}")
                         problems.Add($"augment {Lua($"local it = player:findItem({first}) report(it and it:getAugment(0)[1] or -1)")} not {NV(ch.Id, "ITEM1AUGMENT1")}");
                     if (NV(ch.Id, "ITEM1ID") != 0) problems.Add("ITEM1ID not cleared");

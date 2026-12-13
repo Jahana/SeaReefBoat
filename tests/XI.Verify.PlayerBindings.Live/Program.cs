@@ -25,8 +25,9 @@ using XI.Zone;
 // messagePublic / messageCombat, sendEmote, showPosition, enableEntities, showNPC, teleport, getData / resetData);
 // batch 7's char and NPC half (renameEntity, setAllegiance / setPriorityRender in the packets, setNpcFlags, the flag
 // getters, addSeals, the assault points and missions, delTitle, unseenKeyItem, hasLearnedAbility, setVolatileCharVar,
-// setCostume2, delItemAt, the gear getters, restoreMP, the rune removals, hasBustEffect, getWorldAngle and the sides,
-// getPartyMember, messageStandard, sendEmptyEntityUpdateToPlayer, hasListener, clearLocalVarsWithPrefix, die); batch 8
+// setCostume2, delItemAt, findItem / delItem taking the lowest slot of two stacks, the gear getters, restoreMP, the
+// rune removals, hasBustEffect, getWorldAngle and the sides, getPartyMember, messageStandard,
+// sendEmptyEntityUpdateToPlayer, hasListener, clearLocalVarsWithPrefix, die); batch 8
 // (traverser stones, getCurrentGPItem, the storage slip getters, claimed deeds, sendPartialMissionLog, the maze, the
 // contest getters, restoreFromChest); batch 9 (the objective packet, getItems, pet names, delCurrentQuest, getHistory); batch 10
 // (addLinkpearl, the confrontation getters, the party effects, reloadParty, doWildCard, doRandomDeal, healingWaltz,
@@ -758,6 +759,21 @@ internal static class Program
         Check("delItemAt: two of the three; the wrong item there: nothing", "true/1/false",
             $"{Lua($"report(tostring(player:delItemAt({DistilledWater}, 2, 0, {water?.Slot ?? 0})))")}/{c.FindItem(Container.Inventory, water?.Slot ?? 0)?.Quantity}/" +
             $"{Lua($"report(tostring(player:delItemAt({AnniversaryRing}, 1, 0, {water?.Slot ?? 0})))")}");
+        // SearchItem (findItem, delItem): the lowest slot holding the item, as CItemContainer::SearchItem scans, not
+        // the first stack in c.Items. The water's last one taken, then a crystal, a water and the crystal taken away:
+        // a second water in the crystal's lower slot, added to the list after the first
+        const ushort FireCrystal = 4096;
+        Lua($"player:delItemAt({DistilledWater}, 1, 0, {water?.Slot ?? 0}) player:addItem({FireCrystal}, 1) player:addItem({DistilledWater}, 1)");
+        var crystal = c.Items.Find(i => i.ItemId == FireCrystal && i.Location == Container.Inventory);
+        Lua($"player:delItemAt({FireCrystal}, 1, 0, {crystal?.Slot ?? 0}) player:addItem({DistilledWater}, 1)");
+        List<byte> WaterSlots() => c.Items.Where(i => i.ItemId == DistilledWater && i.Location == Container.Inventory).Select(i => i.Slot).ToList();
+        var waters = WaterSlots();
+        Check("two waters, the lower slot later in the list", "2/True", $"{waters.Count}/{waters.Count == 2 && waters[1] < waters[0]}");
+        int low = waters.Count == 2 ? waters[1] : -1, high = waters.Count == 2 ? waters[0] : -1;
+        Check("findItem and delItem: the lower slot's stack", $"{low}/true/{high}",
+            $"{Lua($"report(player:findItem({DistilledWater}):getSlotID())")}/{Lua($"report(tostring(player:delItem({DistilledWater}, 1)))")}/" +
+            string.Join(",", WaterSlots()));
+        Lua($"player:delItem({DistilledWater}, 1)");
         var ringMods = stats.Items.Equipment(AnniversaryRing).Mods;
         int ringMod = ringMods.Count > 0 ? (int)ringMods[0].Mod : (int)Mod.HP;
         Check("getGearModFromSlot: the ring's own mod", $"{ringMods.Where(x => (int)x.Mod == ringMod).Sum(x => x.Value)}", Lua($"report(player:getGearModFromSlot(xi.slot.RING1, {ringMod}))"));

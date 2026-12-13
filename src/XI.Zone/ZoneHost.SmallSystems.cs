@@ -157,9 +157,8 @@ namespace XI.Zone
 
         // ---- slips, deeds ------------------------------------------------------------------------------------------
 
-        // SearchItem in the inventory: the first stack of it
-        private static Item FirstInInventory(CharData c, ushort itemId) =>
-            c.Items.Where(i => i.Location == Container.Inventory && i.ItemId == itemId).OrderBy(i => i.Slot).FirstOrDefault();
+        // SearchItem in the inventory: the lowest slot holding it
+        private static Item FirstInInventory(CharData c, ushort itemId) => SearchItem(c, Container.Inventory, itemId);
 
         private void SaveSlipExtra(CharData c, Item slip, byte[] extra) =>
             Exec("UPDATE char_inventory SET extra = ? WHERE charid = ? AND location = ? AND slot = ? LIMIT 1",

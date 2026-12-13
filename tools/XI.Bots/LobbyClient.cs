@@ -53,7 +53,14 @@ namespace XI.Bots
         public List<Character> Characters { get; } = new List<Character>();
         // the last 0x20's slot count: the chars and, under login.CHARACTER_CREATION, the empty slots up to content_ids
         public int ListSlots { get; private set; }
-        public TimeSpan Timeout = TimeSpan.FromSeconds(15);
+        // the wait for one lobby reply. The login server handles one request at a time (handler.h: the read handlers
+        // run on the main thread, in the C++ too), and a char creation is about 14 autocommitted statements
+        // (login_helpers.cpp has no transaction either), so a herd's later requests wait behind the others' database
+        // work: 15 s timed out twice on the 0x20 char list in a 20-bot herd that took 36 s (2026-12-12; 12 to 19 s in
+        // the runs around it)
+        public TimeSpan Timeout = TimeSpan.FromSeconds(60);
+        // the longest wait for one reply so far (the swarm's summary shows the slowest)
+        public TimeSpan SlowestReply { get; private set; }
         // the 0x26's client version (view_session.cpp compares its first 6 characters with login.CLIENT_VER's): not older
         // than settings/default/login.lua's CLIENT_VER, which VER_LOCK 2 refuses
         public string ClientVersion = "30261006_0";
@@ -207,7 +214,13 @@ namespace XI.Bots
         {
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(Timeout);
-            try { return await ch.Reader.ReadAsync(cts.Token); }
+            var waited = System.Diagnostics.Stopwatch.StartNew();
+            try
+            {
+                var reply = await ch.Reader.ReadAsync(cts.Token);
+                if (waited.Elapsed > SlowestReply) SlowestReply = waited.Elapsed;
+                return reply;
+            }
             catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw new TimeoutException($"lobby: no {what}"); }
             catch (ChannelClosedException) { throw new IOException($"lobby: socket closed waiting for {what}"); }
         }

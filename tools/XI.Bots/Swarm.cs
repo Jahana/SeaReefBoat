@@ -33,6 +33,7 @@ namespace XI.Bots
         public readonly List<Bot> Bots = new List<Bot>();
         public readonly ConcurrentBag<double> RoundTrips = new ConcurrentBag<double>();
         public readonly ConcurrentBag<double> LobbyMs = new ConcurrentBag<double>();
+        public readonly ConcurrentBag<double> LobbyReplyMs = new ConcurrentBag<double>(); // each lobby's slowest reply
         public readonly ConcurrentBag<double> ZoneMs = new ConcurrentBag<double>();
         private readonly Dictionary<string, HashSet<int>> _arrived = new Dictionary<string, HashSet<int>>();
         private readonly object _logLock = new object();
@@ -233,8 +234,10 @@ namespace XI.Bots
         public string Summary()
         {
             var rt = RoundTrips.ToList();
+            double slowest = LobbyReplyMs.IsEmpty ? double.NaN : LobbyReplyMs.Max();
             return $"round trips {rt.Count}: p50 {Percentile(rt, 50):0.0} ms, p99 {Percentile(rt, 99):0.0} ms, max {(rt.Count > 0 ? rt.Max() : double.NaN):0.0} ms; " +
-                   $"lobby p50 {Percentile(LobbyMs, 50):0} ms; zone change p50 {Percentile(ZoneMs, 50):0} ms p99 {Percentile(ZoneMs, 99):0} ms; " +
+                   $"lobby p50 {Percentile(LobbyMs, 50):0} ms, slowest reply {slowest:0} ms; " +
+                   $"zone change p50 {Percentile(ZoneMs, 50):0} ms p99 {Percentile(ZoneMs, 99):0} ms; " +
                    $"timeouts {Bots.Sum(b => b.Map?.Timeouts ?? 0)}, undecipherable {Bots.Sum(b => b.Map?.BadDatagrams ?? 0)}";
         }
     }

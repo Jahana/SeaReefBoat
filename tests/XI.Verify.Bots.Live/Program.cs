@@ -18,6 +18,7 @@ using StatsRow = (long Ticks, double P50, double P99, double Max, long Dropped, 
 // (tools/XI.Bots): XI.Host world, search, profile, login and two map processes as child processes, on a port block of
 // their own (55xxx) and a database of their own (xidb_bots, made fresh from xidb's schema and static data each run).
 //
+//   0. the host-stall rule (HostStalled) on fixed windows from a failed run
 //   1. xidb_bots: every xidb table (CREATE TABLE LIKE), the static rows (accounts, chars and the other player tables
 //      left empty), the triggers; zone_settings: West Ronfaure (100) on map A 127.0.0.1:55232, Northern San d'Oria
 //      (231) on map B 127.0.0.1:55233, every other zone on 55299 (nothing listens there)
@@ -47,6 +48,14 @@ internal static class Program
     // stall across its end makes it longer, not shorter of ticks
     private const double HostStallRate = 0.85;
     private const double HostStallMs = 1000;
+    // the steady check's longest tick. A shorter host-wide pause is set aside too: a window of one map with a tick this
+    // long or more, while an overlapping idle window of the other map, with no tick this long of its own, ran at least
+    // half as long short of its idle median rate (a busy window's ticks, or an idle one's long tick, may be its own
+    // work: only a quiet idle clock counts). 2026-12-12 (main f4cd88ffa): mapA steady with one 598 ms tick (the same
+    // window's p99 46.48 ms), while idle mapB's overlapping window ran 275 ticks in 5.05 s against its median 63.9/s
+    // (about 750 ms short), 0.852 of it, above the rate sign's 0.85. The rate sign stays: an idle window just after a
+    // herd leaves dips to 0.71-0.92 with its own departure saves, where one mid-run holds 0.99-1.02
+    private const double SteadyMaxMs = 250;
 
     private static bool Idle(StatsRow x) => x.Sessions == 0 && x.Pending == 0;
 
@@ -54,29 +63,43 @@ internal static class Program
     private static double Rate(List<StatsRow> stats, int i) =>
         i < 1 ? double.NaN : stats[i].Ticks / Math.Max(0.001, (stats[i].At - stats[i - 1].At).TotalSeconds);
 
-    // per window: its stall sign, and what shows it (for the check's detail)
-    private static (bool Sign, string Why)[] StallSigns(List<StatsRow> stats)
+    // per window: its stall sign, the time an idle window lost (its ticks short of the idle median rate, in ms; 0 when
+    // not idle or not known), and what shows them (for the check's detail)
+    private static (bool Sign, double LostMs, string Why)[] StallSigns(List<StatsRow> stats)
     {
         var rates = Enumerable.Range(1, Math.Max(0, stats.Count - 1)).Where(i => Idle(stats[i])).Select(i => Rate(stats, i)).OrderBy(r => r).ToList();
         double median = rates.Count < 5 ? 0 : rates[rates.Count / 2]; // 5 idle windows at least, else the rate tells nothing
         return stats.Select((x, i) =>
         {
             double rate = Rate(stats, i);
-            bool slowIdle = Idle(x) && median > 0 && rate < HostStallRate * median;
-            return (x.Max >= HostStallMs || slowIdle,
-                    FormattableString.Invariant($"{x.Ticks} ticks, {rate:0.0}/s (idle median {median:0.0}/s), max {x.Max:0.0} ms"));
+            bool known = Idle(x) && median > 0 && i >= 1;
+            bool slowIdle = known && rate < HostStallRate * median;
+            double seconds = i < 1 ? 0 : (stats[i].At - stats[i - 1].At).TotalSeconds;
+            double lost = known ? Math.Max(0, seconds * median - x.Ticks) / median * 1000 : 0;
+            string why = FormattableString.Invariant($"{x.Ticks} ticks, {rate:0.0}/s (idle median {median:0.0}/s");
+            if (known) why += FormattableString.Invariant($", {lost:0} ms short");
+            why += FormattableString.Invariant($"), max {x.Max:0.0} ms");
+            return (x.Max >= HostStallMs || slowIdle, lost, why);
         }).ToArray();
     }
 
-    // a window of one map set aside for a stall of the whole host: it shows a stall's sign and so does a window of the other
-    // map overlapping it; one map slow alone is never set aside. Returns the other map's window that shows it, or null
+    // a window of one map set aside for a stall of the whole host: it shows a stall's sign and so does a window of the
+    // other map overlapping it; or its longest tick is SteadyMaxMs or more and an overlapping idle window of the other
+    // map, with no tick that long of its own, lost at least half as long. One map slow alone is never set aside.
+    // Returns the other map's window that shows it, or null
     private static string HostStalled(List<StatsRow> stats, int i, List<StatsRow> other)
     {
-        if (i < 1 || !StallSigns(stats)[i].Sign) return null;
+        if (i < 1) return null;
+        bool sign = StallSigns(stats)[i].Sign, pause = stats[i].Max >= SteadyMaxMs;
+        if (!sign && !pause) return null;
         var signs = StallSigns(other);
         DateTime from = stats[i - 1].At, to = stats[i].At;
         for (int j = 1; j < other.Count; j++)
-            if (other[j].At > from && other[j - 1].At < to && signs[j].Sign) return signs[j].Why;
+        {
+            if (other[j].At <= from || other[j - 1].At >= to) continue;
+            if (sign && signs[j].Sign) return signs[j].Why;
+            if (pause && signs[j].LostMs >= stats[i].Max / 2 && other[j].Max < SteadyMaxMs) return signs[j].Why;
+        }
         return null;
     }
     private const int World = 55003, Search = 55002, Profile = 55220, Irc = 55240, MapA = 55232, MapB = 55233,
@@ -112,6 +135,41 @@ internal static class Program
         return null;
     }
 
+    // the host-stall rule on fixed windows: 2026-12-12's run (main f4cd88ffa, run 3) as mapA's and mapB's stats rows
+    private static void CheckStallRule()
+    {
+        var t0 = new DateTime(2026, 12, 12, 16, 20, 0);
+        // mapB: 12 windows of 5.05 s, idle at 322 ticks (63.8/s, longest tick 8 ms); window `at` (6, the one
+        // overlapping mapA's window 6 most) runs `ticks`, with a `max` tick, and with `busy` 20 sessions
+        List<StatsRow> RowsB(int ticks, bool busy = false, double max = 8.0, int at = 6) => Enumerable.Range(0, 12)
+            .Select(k =>
+            {
+                long n = busy && k == at ? 20 : 0;
+                return ((long)(k == at ? ticks : 322), 0.1, 2.0, k == at ? max : 8.0, 0L, n, 0L, n, 27L, 143L,
+                        t0.AddSeconds(5.05 * k));
+            }).ToList();
+        // mapA steady: 20 sessions, 300 ticks every 5 s from 0.36 s after mapB's lines; window 6 with a `max` tick
+        List<StatsRow> RowsA(double max) => Enumerable.Range(0, 12).Select(k =>
+            (300L, 0.6, k == 6 ? 46.5 : 8.0, k == 6 ? max : 10.0, 0L, 20L, 0L, 20L, 48L, 186L,
+             t0.AddSeconds(0.36 + 5.0 * k)))
+            .ToList();
+        Check("the stall rule: a 598 ms tick while the idle map ran 47 ticks (about 740 ms) short: set aside",
+              HostStalled(RowsA(597.8), 6, RowsB(275)) != null);
+        Check("  the same tick with the idle map on time: kept", HostStalled(RowsA(597.8), 6, RowsB(322)) == null);
+        Check("  the idle map 13 ticks (about 200 ms) short, under half the tick: kept",
+              HostStalled(RowsA(597.8), 6, RowsB(309)) == null);
+        Check("  the idle map 47 ticks short with a 400 ms tick of its own: kept",
+              HostStalled(RowsA(597.8), 6, RowsB(275, max: 400)) == null);
+        Check("  the idle map 47 ticks short in the window before, not overlapping: kept",
+              HostStalled(RowsA(597.8), 6, RowsB(275, at: 5)) == null);
+        Check("  the other map busy, 47 ticks short: kept (only an idle clock counts)",
+              HostStalled(RowsA(597.8), 6, RowsB(275, busy: true)) == null);
+        Check("  the other map busy with a 1566 ms tick of its own: kept",
+              HostStalled(RowsA(597.8), 6, RowsB(322, busy: true, max: 1566)) == null);
+        Check("  a 3303 ms tick while the idle map lost a third of its ticks: set aside (2026-11-06)",
+              HostStalled(RowsA(3303), 6, RowsB(215)) != null);
+    }
+
     private static int Main(string[] argv)
     {
         var o = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -122,6 +180,9 @@ internal static class Program
         }
         int Arg(string k, int d) => o.TryGetValue(k, out var v) ? int.Parse(v, CultureInfo.InvariantCulture) : d;
         int bots = Arg("bots", 20), soak = Arg("soak", 60), laps = Arg("laps", 1), tick = Arg("tick", 300), prefetch = Arg("prefetch", 1);
+
+        Console.WriteLine("0. the host-stall rule on fixed windows");
+        CheckStallRule();
 
         string admin = $"Server=127.0.0.1;Port={DbPort};User ID=root;Password=root;AllowUserVariables=true;Default Command Timeout=120";
         try
@@ -259,9 +320,10 @@ internal static class Program
                                                    s.Sessions == stats[i + 1].Sessions &&
                                                    !zoneOuts.Any(t => t > stats[i - 1].At - ZoneOutSlack && t < s.At + ZoneOutSlack)).ToList();
                 // A steady window the whole host stalled in is set aside (neither steady nor herd): both maps show a
-                // stall's sign in overlapping windows (HostStalled). The 2026-11-06 failure was such a window (mapA steady, max
-                // 3303 ms, while mapB with no char lost a third of its ticks); so was 2026-12-05's (mapA idle at 111 ticks,
-                // p99 45.8 ms, while mapB stalled 3204 ms).
+                // stall's sign in overlapping windows (HostStalled). The 2026-11-06 failure was such a window (mapA
+                // steady, max 3303 ms, while mapB with no char lost a third of its ticks); so was 2026-12-05's (mapA
+                // idle at 111 ticks, p99 45.8 ms, while mapB stalled 3204 ms); and 2026-12-12's a shorter one (mapA
+                // steady, max 598 ms, while idle mapB's window ran about 750 ms short: SteadyMaxMs).
                 var otherMap = m == mapA ? mapB : mapA;
                 var stalls = steady.Select(s => (Row: s, Why: HostStalled(stats, stats.IndexOf(s), statsOf[otherMap])))
                                    .Where(x => x.Why != null).ToList();
@@ -270,7 +332,8 @@ internal static class Program
                 var herd = stats.Except(steady).Except(hostStalled).ToList();
                 double steadyP99 = steady.Count == 0 ? 0 : steady.Max(s => s.P99), steadyMax = steady.Count == 0 ? 0 : steady.Max(s => s.Max);
                 double herdMax = herd.Count == 0 ? 0 : herd.Max(s => s.Max);
-                Check($"{m.Name}: map tick bounded while steady", steady.Count > 0 && steadyP99 < 25 && steadyMax < 250,
+                Check($"{m.Name}: map tick bounded while steady",
+                      steady.Count > 0 && steadyP99 < 25 && steadyMax < SteadyMaxMs,
                       FormattableString.Invariant($"tick p50 {p50:0.00} ms; {zoneOuts.Count} 0x00B; {steady.Count} steady windows: p99 {steadyP99:0.00} ms, max {steadyMax:0.0} ms; {stats.Sum(s => s.Ticks)} ticks") +
                       string.Concat(stalls.Select(x => FormattableString.Invariant(
                           $"; set aside for a host-wide stall: {x.Row.Ticks} ticks, max {x.Row.Max:0.0} ms, with {otherMap.Name} {x.Why}"))));

@@ -100,6 +100,7 @@ namespace XI.Bots
                 chars = await lobby.CharList(ct);
                 mine = Mine(chars);
             }
+            _swarm.LobbyReplyMs.Add(lobby.SlowestReply.TotalMilliseconds);
             Check("char create", mine != null, $"list: {string.Join(",", chars.Select(c => c.Name))}");
             if (mine != null) CharId = mine.Id;
         }
@@ -149,6 +150,7 @@ namespace XI.Bots
                 Selection = await lobby.Select(mine, ct);
                 Check("lobby select", Selection.MapPort != 0, $"world {world}, map {IpText(Selection.MapIp)}:{Selection.MapPort}");
                 _swarm.LobbyMs.Add(sw.Elapsed.TotalMilliseconds);
+                _swarm.LobbyReplyMs.Add(lobby.SlowestReply.TotalMilliseconds);
             }
 
             Map = new MapClient { ReplyTimeout = TimeSpan.FromMilliseconds(_swarm.Config.ReplyTimeoutMs) };

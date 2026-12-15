@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using XI.Ipc;
 using XI.Map;
 using XI.Persistence;
@@ -10,7 +11,8 @@ using XI.Zone;
 // XI.Verify.ItemUse.Live -- live gate for c2s 0x037 ITEM_USE (ZoneHost.ItemUse): CItemState's start (onItemCheck, the
 // BATTLE2 item start, the claimed stack), its finish after the activation time (onItemUse per target, the item finish
 // BATTLE2, one off the stack in char_inventory), the interrupt on a move, the end after the animation time and the
-// zone-out cancel; charged equipment (charges, use and reuse delays, exdata saved); and the refusals (validation,
+// zone-out cancel; charged equipment (charges, use and reuse delays, exdata saved); an item recast's end (the
+// ITEM_ATTR of the slot's item, an empty one for an emptied slot or one past the size); and the refusals (validation,
 // too far, a target the item may not take, a claimed stack, an item that is not usable).
 //
 // Exit codes: 0 = all checks passed; 1 = a check failed; 3 = DB not reachable (prerequisite).
@@ -382,6 +384,30 @@ internal static class Program
         unix += 60;
         Use(5);
         Check("ring: within its 3600s reuse delay, UNABLE_TO_USE_ITEM", $"{me}/0/0/56/False", $"{Messages(0)}/{c.UsingItem}");
+
+        // ---- an item recast's end (CCharRecastContainer::Check): the ITEM_ATTR of whatever GetItem finds in its slot,
+        // then ITEM_SAME. An emptied slot, or one past the container's size, gets the null item's: all zero but the
+        // container and slot ----
+        // 0x020 ITEM_ATTR: container/slot/item/quantity/lock flag/attr all zero; then the 0x020 and 0x01D in order
+        string RecastEnd(byte slot)
+        {
+            c.Recasts.Add(RecastType.Item, (ushort)(slot << 8), 1000);
+            Clear();
+            Advance(1001);
+            var sent = ss[0].PacketList.Where(p => Opcode(p) == 0x020 || Opcode(p) == 0x01D).ToList();
+            return string.Join(",", sent.Select(p => Opcode(p) == 0x01D ? "1D" :
+                $"{p.Buffer[14]}/{p.Buffer[15]}/{BitConverter.ToUInt16(p.Buffer, 12)}/{BitConverter.ToUInt32(p.Buffer, 4)}/" +
+                $"{p.Buffer[16]}/{p.Buffer.Skip(17).Take(24).All(x => x == 0)}"));
+        }
+        Check("recast end: an emptied slot's ITEM_ATTR, then ITEM_SAME", "0/9/0/0/0/True,1D", RecastEnd(9));
+        byte past = (byte)(c.StorageSize[(int)Container.Inventory] + 1);
+        var beyond = new Item { Location = Container.Inventory, Slot = past, ItemId = 4148, Quantity = 1 };
+        c.Items.Add(beyond);
+        Check("recast end: an antidote past the inventory's size, the empty ITEM_ATTR", $"0/{past}/0/0/0/True,1D", RecastEnd(past));
+        c.StorageSize[(int)Container.Inventory]++;
+        Check("recast end: the antidote within the size, its ITEM_ATTR", $"0/{past}/4148/1/0/True,1D", RecastEnd(past));
+        c.StorageSize[(int)Container.Inventory]--;
+        c.Items.Remove(beyond);
 
         // ---- paralysis at the finish: the paralyzed message and the cancel, nothing used; the state holds the char ----
         string canChange = "";

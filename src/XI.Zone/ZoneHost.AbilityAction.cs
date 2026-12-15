@@ -817,19 +817,16 @@ namespace XI.Zone
         private CharRecastContainer NewCharRecasts(CharData c) =>
             new CharRecastContainer(c.Id, (q, a) => Exec(q, a), () => NowMs(), () => UnixNow(), id => AbilityItemReady(c, id), log_);
 
-        // CCharRecastContainer::Check's item refresh: ITEM_ATTR for the item at (slot << 8 | container), then ITEM_SAME
+        // CCharRecastContainer::Check's expired item recast: the ITEM_ATTR of what getStorage(container)->GetItem(slot)
+        // holds (nothing past the container's size; an emptied slot's ITEM_ATTR is the null item's, all zero but the
+        // container and slot), then ITEM_SAME
         private void AbilityItemReady(CharData c, ushort id)
         {
             byte slot = (byte)(id >> 8 & 0xFF);
             var container = (Container)(id & 0xFF);
-            foreach (var item in c.Items)
-            {
-                if (item.Location == container && item.Slot == slot)
-                {
-                    PushTo(c, GameOkPackets.ItemAttr(item, GameOkPackets.LockFlagFor(c, item)));
-                    break;
-                }
-            }
+            var item = StorageItem(c, container, slot);
+            PushTo(c, item != null ? GameOkPackets.ItemAttr(item, GameOkPackets.LockFlagFor(c, item))
+                                   : GameOkPackets.EmptySlotAttr(container, slot));
             PushTo(c, GameOkPackets.ItemSame(1, CharData.MaxContainers, c.SyncedContainers));
         }
 

@@ -573,7 +573,7 @@ internal static partial class Program
         string add = st.WsPoints is int points
             ? $"player:addItem({{ id = {st.Value}, exdata = {{ unlockPoints = {points} }} }})"
             : $"player:addItem({st.Value}, {st.Amount})";
-        // the char's count of the item in every container, as the zone holds it (no player:getItemCount binding)
+        // the char's count of the item in every container, as the zone holds it
         long Count() => c.Items.Where(i => i.ItemId == st.Value).Sum(i => (long)i.Quantity);
         long before = Count();
         Lua(add);

@@ -26,7 +26,7 @@ using XI.Zone;
 // batch 7's char and NPC half (renameEntity, setAllegiance / setPriorityRender in the packets, setNpcFlags, the flag
 // getters, addSeals, the assault points and missions, delTitle, unseenKeyItem, hasLearnedAbility, setVolatileCharVar,
 // setCostume2, delItemAt, findItem / delItem taking the lowest slot of two stacks, the gear getters, restoreMP, the
-// rune removals, hasBustEffect, getWorldAngle and the sides, getPartyMember, messageStandard,
+// rune removals, hasBustEffect, getWorldAngle and the sides, getPartyMember, messageStandard, getItemCount,
 // sendEmptyEntityUpdateToPlayer, hasListener, clearLocalVarsWithPrefix, die); batch 8
 // (traverser stones, getCurrentGPItem, the storage slip getters, claimed deeds, sendPartialMissionLog, the maze, the
 // contest getters, restoreFromChest); batch 9 (the objective packet, getItems, pet names, delCurrentQuest, getHistory); batch 10
@@ -220,7 +220,7 @@ internal static class Program
         Give(2, ScrollOfCure, 1);
         Give(3, Potion, 1);
         Give(4, AnniversaryRing, 1);
-        // a temporary item, for delContainerItems
+        // a temporary item: CharZoneIn's ClearTempItems takes it at the zone-in (delContainerItems gets one of its own)
         Sql(db, "INSERT INTO char_inventory(charid,location,slot,itemId,quantity,extra) VALUES (?,3,1,?,1,?)",
             BoundValue.Of(CharId), BoundValue.Of(Potion), BoundValue.Of(new byte[24]));
         Sql(db, "INSERT IGNORE INTO char_unlocks(charid) VALUES (?)", BoundValue.Of(CharId));
@@ -323,6 +323,12 @@ internal static class Program
               $"{c.Items.Exists(i => i.Location == Container.Inventory && i.Slot == 60)}/{CharStats.EquippedItem(c, 14) != null}/" +
               Scalar(db, "SELECT COUNT(*) FROM char_inventory WHERE charid = ? AND location = 0 AND slot = 60", BoundValue.Of(CharId)) + "/" +
               (Lua("report(player:getFreeSlotsCount())") == $"{30 - c.Items.Count(i => i.Location == Container.Inventory && i.Slot >= 1 && i.Slot <= 30)}"));
+        // (the zone-in cleared the fixture's temporary potion: a new one, taken away again)
+        Check("getItemCount: the inventory's potion and a temporary one (every container); item 0, none; the temporary one taken",
+              "1/2/0/true/1",
+              Lua($"report(player:getItemCount({Potion})) player:addTempItem({Potion}) report(player:getItemCount({Potion})) " +
+                  $"report(player:getItemCount(0)) report(tostring(player:delItem({Potion}, 1, xi.inv.TEMPITEMS))) " +
+                  $"report(player:getItemCount({Potion}))").Replace(",", "/"));
         Check("delItem: the potion", "true/", Lua($"report(tostring(player:delItem({Potion}, 1)))") + "/" +
             Scalar(db, "SELECT quantity FROM char_inventory WHERE charid = ? AND location = 0 AND slot = 3", BoundValue.Of(CharId)));
         Check("delItem: none left", "false", Lua($"report(tostring(player:delItem({Potion}, 1)))"));
@@ -445,8 +451,10 @@ internal static class Program
         Lua("player:delStatusEffect(xi.effect.STUN)");
 
         Console.WriteLine("batch 3: containers, NPCs, the char's settings");
-        Check("delContainerItems: the temporary item gone", "true/",
-            Lua("report(tostring(player:delContainerItems(xi.inv.TEMPITEMS)))") + "/" +
+        int potionsHeld = int.Parse(Lua($"report(player:getItemCount({Potion}))"));
+        Check("delContainerItems: a temporary potion added, then gone (the count, the row)", $"{potionsHeld + 1}/true/{potionsHeld}/",
+            Lua($"player:addTempItem({Potion}) report(player:getItemCount({Potion})) " +
+                $"report(tostring(player:delContainerItems(xi.inv.TEMPITEMS))) report(player:getItemCount({Potion}))").Replace(",", "/") + "/" +
             Scalar(db, "SELECT itemId FROM char_inventory WHERE charid = ? AND location = 3", BoundValue.Of(CharId)));
         Check("getStorageItem: the ring in inventory slot 4, an emptied slot", $"{AnniversaryRing}/nil",
             Lua("report(player:getStorageItem(0, 4, 255):getID()) report(tostring(player:getStorageItem(3, 1, 255)))").Replace(",", "/"));
@@ -1043,8 +1051,8 @@ internal static class Program
               string.Join(",", Of(0x020).ConvertAll(pk => pk.Buffer[15])));
         // The size bound: the inventory one smaller and an imbued item in the slot above it, as a container shrunk
         // below its highest filled slot leaves one. No scan sees it: hasItem, findItem(s), getItems, getWornUses,
-        // incrementItemWear, checkImbuedItems, hasBazaar and the flush, which leaves it dirty. At the old size again
-        // they do
+        // incrementItemWear, checkImbuedItems, hasBazaar, getItemCount and the flush, which leaves it dirty. At the old
+        // size again they do
         const ushort ImbuedItem = 5365;
         int invSize = c.StorageSize[(int)Container.Inventory];
         string FreeSlots() => Lua("report(player:getFreeSlotsCount())");
@@ -1058,11 +1066,12 @@ internal static class Program
             Lua($"local n = 0 for _, it in ipairs(player:getItems()) do if it:getID() == {ImbuedItem} then n = n + 1 end end " +
                 $"report(tostring(player:hasItem({ImbuedItem})) .. '/' .. tostring(player:findItem({ImbuedItem}) ~= nil) .. '/' .. " +
                 $"#player:findItems({ImbuedItem}) .. '/' .. #player:findItems({ImbuedItem}, 0) .. '/' .. n .. '/' .. " +
-                $"player:getWornUses({ImbuedItem}) .. '/' .. tostring(player:checkImbuedItems()))") + $"/{c.HasBazaar}";
+                $"player:getWornUses({ImbuedItem}) .. '/' .. tostring(player:checkImbuedItems()))") + $"/{c.HasBazaar}/" +
+            Lua($"report(player:getItemCount({ImbuedItem}))");
         int AboveAttrs() => Of(0x020).Count(pk => pk.Buffer[15] == invSize);
         s.PacketList.Clear();
         Advance(100);
-        Check("an item above the size: no scan sees it, the flush leaves it dirty", $"True/{invSize - 1}/false/false/0/0/0/0/false/False/0/0/True",
+        Check("an item above the size: no scan sees it, the flush leaves it dirty", $"True/{invSize - 1}/false/false/0/0/0/0/false/False/0/0/0/True",
               $"{slotFree}/{c.StorageSize[(int)Container.Inventory]}/{Scans()}/{Lua($"report(player:incrementItemWear({ImbuedItem}))")}/" +
               $"{AboveAttrs()}/{above.Dirty}");
         // GetFreeSlotsCount is size - m_count, and m_count still counts it; GetItem (getStorageItem, delItemAt) stops at
@@ -1076,7 +1085,7 @@ internal static class Program
         Lua("player:changeContainerSize(0, 1)");
         s.PacketList.Clear();
         Advance(100);
-        Check("at the old size again: every scan sees it, the flush sends it", $"{invSize}/true/true/1/1/1/3/true/True/1/False",
+        Check("at the old size again: every scan sees it, the flush sends it", $"{invSize}/true/true/1/1/1/3/true/True/1/1/False",
               $"{c.StorageSize[(int)Container.Inventory]}/{Scans()}/{AboveAttrs()}/{above.Dirty}");
         Check("at the old size again: getStorageItem reaches it, one more free slot", $"{free0 - 1}/true",
               $"{FreeSlots()}/{Lua($"report(tostring(player:getStorageItem(0, {invSize}, 255) ~= nil))")}");

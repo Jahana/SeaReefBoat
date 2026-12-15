@@ -309,6 +309,18 @@ namespace XI.Zone
                     }
                 return 1;
             };
+            // getItemCount(itemId): charutils::getItemCount, the quantity of it summed over every container (ForEachItem:
+            // within each size); 0 for a non-char or item 0
+            m["getItemCount"] = l =>
+            {
+                if (Entity(l) is not CharData c) return Ret(l, 0);
+                ushort id = (ushort)l.ToIntArg(2);
+                uint count = 0;
+                if (id != 0)
+                    foreach (var item in c.Items)
+                        if (item.ItemId == id && c.InSize(item)) count = unchecked(count + item.Quantity);
+                return Ret(l, count);
+            };
             m["getEquipmentModelIds"] = l =>
             {
                 var c = Entity(l) as CharData;

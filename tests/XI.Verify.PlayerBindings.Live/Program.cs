@@ -43,7 +43,7 @@ internal static class Program
     private const ushort SouthernSandoria = 230;
     private const ushort SpellCure = 1, SpellStone = 159, ScrollOfCure = 4609, Potion = 4112, AnniversaryRing = 15793,
                          FightersRoll = 98, BronzeCap = 12448, SalutaryRobe = 11340, WarpCudgel = 17040,
-                         AshClub = 17024;
+                         AshClub = 17024, CopperRing = 13454;
 
     private static void Check(string name, object expected, object actual)
     {
@@ -225,6 +225,10 @@ internal static class Program
             BoundValue.Of(CharId), BoundValue.Of(Potion), BoundValue.Of(new byte[24]));
         Sql(db, "INSERT IGNORE INTO char_unlocks(charid) VALUES (?)", BoundValue.Of(CharId));
         Sql(db, "INSERT INTO char_equip(charid,equipslotid,slotid,containerid) VALUES (?,13,4,0)", BoundValue.Of(CharId));
+        // a ring in slot 60 of the 30-slot inventory, equipped as the second ring: CItemContainer::InsertItem refuses the
+        // slot, so the C++ never loads it
+        Give(60, CopperRing, 1);
+        Sql(db, "INSERT INTO char_equip(charid,equipslotid,slotid,containerid) VALUES (?,14,60,0)", BoundValue.Of(CharId));
 
         var s = new MapSession { CharId = CharId, AccountId = CharId };
         zone.OnLogin(s);
@@ -314,6 +318,11 @@ internal static class Program
             Lua($"report(tostring(player:hasVisitedZone({SouthernSandoria}))) report(tostring(player:hasVisitedZone(100)))").Replace(",", "/"));
 
         Console.WriteLine("delItem, getPartySize, the container size, canUseMisc, changeMusic");
+        Check("a row above the inventory's size (slot 60 of 30): not loaded nor equipped, its row kept, not a used slot",
+              "False/False/1/True",
+              $"{c.Items.Exists(i => i.Location == Container.Inventory && i.Slot == 60)}/{CharStats.EquippedItem(c, 14) != null}/" +
+              Scalar(db, "SELECT COUNT(*) FROM char_inventory WHERE charid = ? AND location = 0 AND slot = 60", BoundValue.Of(CharId)) + "/" +
+              (Lua("report(player:getFreeSlotsCount())") == $"{30 - c.Items.Count(i => i.Location == Container.Inventory && i.Slot >= 1 && i.Slot <= 30)}"));
         Check("delItem: the potion", "true/", Lua($"report(tostring(player:delItem({Potion}, 1)))") + "/" +
             Scalar(db, "SELECT quantity FROM char_inventory WHERE charid = ? AND location = 0 AND slot = 3", BoundValue.Of(CharId)));
         Check("delItem: none left", "false", Lua($"report(tostring(player:delItem({Potion}, 1)))"));
@@ -1038,6 +1047,8 @@ internal static class Program
         // they do
         const ushort ImbuedItem = 5365;
         int invSize = c.StorageSize[(int)Container.Inventory];
+        string FreeSlots() => Lua("report(player:getFreeSlotsCount())");
+        int free0 = int.Parse(FreeSlots());
         Lua("player:changeContainerSize(0, -1)");
         bool slotFree = c.FindItem(Container.Inventory, (byte)invSize) == null;
         var above = new Item { Location = Container.Inventory, Slot = (byte)invSize, ItemId = ImbuedItem, Quantity = 1, CharPrice = 100, Dirty = true };
@@ -1054,12 +1065,36 @@ internal static class Program
         Check("an item above the size: no scan sees it, the flush leaves it dirty", $"True/{invSize - 1}/false/false/0/0/0/0/false/False/0/0/True",
               $"{slotFree}/{c.StorageSize[(int)Container.Inventory]}/{Scans()}/{Lua($"report(player:incrementItemWear({ImbuedItem}))")}/" +
               $"{AboveAttrs()}/{above.Dirty}");
+        // GetFreeSlotsCount is size - m_count, and m_count still counts it; GetItem (getStorageItem, delItemAt) stops at
+        // the size
+        log.RemoveAll(l => l.StartsWith("CLuaBaseEntity::delItem:"));
+        Check("above the size: a used slot all the same; getStorageItem and delItemAt do not reach it (no 'kept item' error)",
+              $"{free0 - 2}/false/false/0/True",
+              $"{FreeSlots()}/{Lua($"report(tostring(player:getStorageItem(0, {invSize}, 255) ~= nil))")}/" +
+              $"{Lua($"report(tostring(player:delItemAt({ImbuedItem}, 1, 0, {invSize})))")}/" +
+              $"{log.RemoveAll(l => l.StartsWith("CLuaBaseEntity::delItem:"))}/{c.Items.Contains(above)}");
         Lua("player:changeContainerSize(0, 1)");
         s.PacketList.Clear();
         Advance(100);
         Check("at the old size again: every scan sees it, the flush sends it", $"{invSize}/true/true/1/1/1/3/true/True/1/False",
               $"{c.StorageSize[(int)Container.Inventory]}/{Scans()}/{AboveAttrs()}/{above.Dirty}");
+        Check("at the old size again: getStorageItem reaches it, one more free slot", $"{free0 - 1}/true",
+              $"{FreeSlots()}/{Lua($"report(tostring(player:getStorageItem(0, {invSize}, 255) ~= nil))")}");
         c.Items.Remove(above);
+        // 0x050 equips through GetItem too (charutils::EquipItem): a ring one slot above a shrunk inventory is not put on;
+        // at the old size it is
+        Lua("player:changeContainerSize(0, -1)");
+        var ringAbove = new Item { Location = Container.Inventory, Slot = (byte)invSize, ItemId = CopperRing, Quantity = 1 };
+        c.Items.Add(ringAbove);
+        void EquipRing2(byte slot) => Send(0x050, 8, b => { b[4] = slot; b[5] = 14; b[6] = 0; });
+        EquipRing2((byte)invSize);
+        bool woreAbove = CharStats.EquippedItem(c, 14) == ringAbove;
+        Lua("player:changeContainerSize(0, 1)");
+        EquipRing2((byte)invSize);
+        Check("0x050: no ring from the slot above the size, the ring from it at the old size", "False/True",
+              $"{woreAbove}/{CharStats.EquippedItem(c, 14) == ringAbove}");
+        EquipRing2(0);
+        c.Items.Remove(ringAbove);
         Lua($"player:delItem({DistilledWater}, 1) player:delItem({Potion}, 1)");
 
         c.AddModifier(Mod.DA_DOUBLE_DMG_RATE, 100);

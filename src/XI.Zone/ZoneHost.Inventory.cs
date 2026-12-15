@@ -9,9 +9,9 @@ namespace XI.Zone
     // unless it is committed
     public sealed partial class ZoneHost
     {
-        // CItemContainer::GetItem: nothing past the container's size
+        // CItemContainer::GetItem: nothing past the container's size (nor in no container, where getStorage has none)
         private static Item StorageItem(CharData c, Container loc, byte slot) =>
-            slot <= c.StorageSize[(int)loc] ? c.FindItem(loc, slot) : null;
+            (int)loc < CharData.MaxContainers && slot <= c.StorageSize[(int)loc] ? c.FindItem(loc, slot) : null;
 
         // CItem::isBusy: of the item states Equipped, Bazaar, InTransaction and PlacedFurniture are ported
         private static bool IsBusy(CharData c, Item item) =>

@@ -657,6 +657,11 @@ namespace XI.Zone
                 }
                 c.Items.Add(item);
             }
+            // CItemContainer::InsertItem(item, slot) refuses a slot above the container's size, so a row there is never
+            // loaded (nor one of no container: getStorage has none). The C++ loads the safes before the storage, so each
+            // size is whole before its rows; here the sizes are whole once every row is read. An installed furnishing
+            // refused this way has added its storage all the same, as the C++'s AddBuff comes before its InsertItem
+            c.Items.RemoveAll(i => (int)i.Location >= CharData.MaxContainers || i.Slot > c.StorageSize[(int)i.Location]);
             // the augment pass, once every container is loaded
             if (stats_ != null)
                 foreach (var item in c.Items) stats_.Items.ApplyAugments(item);

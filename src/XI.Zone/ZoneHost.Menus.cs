@@ -374,7 +374,7 @@ namespace XI.Zone
                 disabled[i] = (p.Buffer[at] & 2) != 0;
             }
 
-            var held = c.FindItem((Container)newBag, newBagIndex);
+            var held = StorageItem(c, (Container)newBag, newBagIndex);
             var newItem = held == null ? null : items.Equipment(held.ItemId);
             // a bad packet: the reply goes out empty
             if (newItem != null && ((newItem.EquipSlots & 1 << slot) == 0 || newItemId != held.ItemId)) return w.Packet;

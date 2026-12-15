@@ -160,7 +160,7 @@ internal static class Program
         Put(2, 1, 12511);   // storage: a head
         Put(2, 2, 12544);   // a body
         Put(2, 3, 16482);   // a dagger
-        Put(2, 40, 16482);  // a dagger beyond the storage the furnishings give at first
+        Put(2, 40, 16482);  // a dagger's row beyond the storage the furnishings give at first: not loaded
         Put(1, 11, 572);    // herb seeds (3)
         Put(1, 12, 4098);   // wind crystals (3)
         Sql(db, "UPDATE char_inventory SET quantity = 3 WHERE charid = ? AND location = 1 AND slot IN (11, 12)", BoundValue.Of(CharId));
@@ -283,8 +283,10 @@ internal static class Program
         var loginMannequins = loginPackets.FindAll(p => Opcode(p) == 0x026);
         Check("updateMannequins: the installed mannequin's 0x026 at the login (safe 1, slot 8)", "1/1.8",
               $"{loginMannequins.Count}/{(loginMannequins.Count > 0 ? $"{loginMannequins[0].Buffer[5]}.{loginMannequins[0].Buffer[6]}" : "-")}");
-        Check("the dagger beyond the storage is out of reach", "True/False",
-              $"{c.FindItem(Container.Storage, 40) != null}/{c.StorageSize[(int)Container.Storage] >= 40}");
+        // CItemContainer::InsertItem refuses a slot above the size, so LoadInventory never loads the row
+        Check("the dagger's row beyond the storage: not loaded, the row kept", "False/False/1",
+              $"{c.FindItem(Container.Storage, 40) != null}/{c.StorageSize[(int)Container.Storage] >= 40}/" +
+              DbScalar("SELECT COUNT(*) FROM char_inventory WHERE charid = ? AND location = 2 AND slot = 40"));
 
         Console.WriteLine("0x0CB MYROOM_IS:");
         c.MoghouseId = 0;
@@ -445,7 +447,10 @@ internal static class Program
         Clear();
         Layout(216, 7, 1, 0, 19, 0, 23, 0);
         Check("the flowerpot in the 1F's corner, its plant kept", "C0/19/0/23/0/05/40", $"{Furn(Safe(7))}/{Safe(7).Extra[0]:X2}/{StorageSize()}");
-        Check("the dagger now in reach", true, c.StorageSize[(int)Container.Storage] >= 40);
+        Check("the dagger's slot now in reach", true, c.StorageSize[(int)Container.Storage] >= 40);
+        // the storage reaches slot 40 now: the dagger there, as its row would load at this size, for the bankin below
+        // to move out of a shrinking storage
+        c.Items.Add(new Item { Location = Container.Storage, Slot = 40, ItemId = 16482, Quantity = 1 });
         Clear();
         Layout(1, 9, 1, 1, 15, 0, 21, 0);
         Check("the bedding on the 2F: no storage (a fresh install still sends 0x01C)", "41/15/0/21/0/40/0FA,01C,00E,00E,020,01D", $"{Furn(Safe(9))}/{StorageSize()}/{Ops()}");

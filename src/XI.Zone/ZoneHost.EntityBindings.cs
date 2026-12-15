@@ -474,7 +474,7 @@ namespace XI.Zone
                 if (Entity(l) is CharData c)
                 {
                     int container = l.ToIntArg(2), slot = l.ToIntArg(3), equip = l.ToIntArg(4);
-                    if (equip == 255) item = container < CharData.MaxContainers ? c.FindItem((Container)container, (byte)slot) : null;
+                    if (equip == 255) item = StorageItem(c, (Container)container, (byte)slot);
                     else if (equip >= LinkshellItem.SlotLink1) item = LinkshellItem.Equipped(c, equip);
                     else item = CharStats.EquippedItem(c, equip);
                 }

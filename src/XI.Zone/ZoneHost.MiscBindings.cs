@@ -288,7 +288,7 @@ namespace XI.Zone
                     log_("Lua::delItemAt: Attempting to delete an item from an invalid slot. Defaulting to main inventory.");
                     container = (int)Container.Inventory;
                 }
-                if (c.FindItem((Container)container, slot) is not { } item || item.ItemId != id) return Ret(l, false);
+                if (StorageItem(c, (Container)container, slot) is not { } item || item.ItemId != id) return Ret(l, false);
                 using (var t = new ItemTransaction(this, c))
                 {
                     if (t.ClaimSlot((Container)container, slot) == null || !t.Take((Container)container, slot, (uint)quantity) || !t.Commit())

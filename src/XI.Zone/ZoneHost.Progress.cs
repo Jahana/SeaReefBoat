@@ -658,12 +658,12 @@ namespace XI.Zone
         // charutils::HasItem: every container, the recycle bin included
         private static bool HasItem(CharData c, ushort id) => c.HasItem(id);
 
-        // CItemContainer::GetFreeSlotsCount: size minus the items in slots 1..size (slot 0 holds gil), less the slots an
-        // open synth holds for its result
+        // CItemContainer::GetFreeSlotsCount: size minus m_count, the items in slots 1 and up (slot 0 holds gil), less the
+        // slots an open synth holds for its result. m_count still counts an item a shrink left above the size
         private static int FreeSlots(CharData c, Container loc)
         {
             int size = c.StorageSize[(int)loc];
-            int used = c.Items.FindAll(i => i.Location == loc && i.Slot >= 1 && i.Slot <= size).Count;
+            int used = c.Items.FindAll(i => i.Location == loc && i.Slot >= 1).Count;
             return Math.Max(size - used - (c.Synth?.HeldSlots(loc) ?? 0), 0);
         }
 

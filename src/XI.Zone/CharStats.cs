@@ -104,7 +104,9 @@ namespace XI.Zone
         {
             if ((int)container >= CharData.MaxContainers) return;
 
+            // getStorage(containerID)->GetItem(slotID): nothing past the container's size
             var item = c.FindItem(container, slotId);
+            if (item != null && !c.InSize(item)) item = null;
             var info = item == null ? null : items_.EquipmentOf(item);
             if (info == null) item = null;
 

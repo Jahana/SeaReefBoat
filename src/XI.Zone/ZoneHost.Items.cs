@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using XI.Map;
 using XI.Persistence;
 using XI.Script;
@@ -485,10 +486,11 @@ namespace XI.Zone
             Push(s, GameOkPackets.ItemSame(1, CharData.MaxContainers, c.SyncedContainers));
         }
 
-        // charutils::EmptyRecycleBin, as LoadChar does on every zone in: each item's onItemDrop, then the bin is cleared
+        // charutils::EmptyRecycleBin, as LoadChar does on every zone in: each item's onItemDrop (ForEachItem: slot
+        // order, within the size), then the bin is cleared
         private void EmptyRecycleBin(CharData c)
         {
-            var binned = c.Items.FindAll(i => i.Location == Container.RecycleBin);
+            var binned = c.ContainerItems(Container.RecycleBin).ToList();
             foreach (var item in binned) OnItemDropScript(c, item);
             Exec("DELETE FROM char_inventory WHERE charid = ? AND location = 17", BoundValue.Of(c.Id));
             c.Items.RemoveAll(i => i.Location == Container.RecycleBin);

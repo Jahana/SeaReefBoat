@@ -363,9 +363,10 @@ namespace XI.Zone
             _ => false,
         };
 
-        // charutils::isOrchestrionPlaced: an orchestrion installed in either safe
+        // charutils::isOrchestrionPlaced: an orchestrion installed in either safe (FindItem: within its size)
         private static bool IsOrchestrionPlaced(CharData c) =>
-            c.Items.Exists(i => (i.Location == Container.MogSafe || i.Location == Container.MogSafe2) && i.ItemId == ItemOrchestrion && i.PlacedFurniture);
+            c.Items.Exists(i => (i.Location == Container.MogSafe || i.Location == Container.MogSafe2) && i.ItemId == ItemOrchestrion &&
+                                i.PlacedFurniture && c.InSize(i));
 
         // CZoneEntities::SpawnConditionalNPCs: the "you only" NPCs of a mog house, sent to this char as if shown (or
         // gone) and left hidden for everyone else: the 1st floor's Moogle while in the house and not upstairs, the

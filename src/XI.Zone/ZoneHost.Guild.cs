@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using XI.Common;
 using XI.Map;
 using XI.Script;
@@ -350,10 +351,8 @@ namespace XI.Zone
         // GuildSellTransaction::start: every free stack of the item, the hinted slot first, up to the quantity
         private static List<(byte Slot, byte Quantity)> ClaimGuildSale(CharData c, ItemTransaction transaction, ushort itemNo, byte hintSlot, byte quantity, out byte claimed)
         {
-            var slots = new List<byte>();
-            foreach (var item in c.Items)
-                if (item.Location == Container.Inventory && item.ItemId == itemNo) slots.Add(item.Slot);
-            slots.Sort();
+            // SearchItems: the stacks within the size, slot order
+            var slots = c.ContainerItems(Container.Inventory).Where(i => i.ItemId == itemNo).Select(i => i.Slot).ToList();
             if (slots.Remove(hintSlot)) slots.Insert(0, hintSlot);
 
             var lots = new List<(byte, byte)>();

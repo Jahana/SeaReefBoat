@@ -653,12 +653,10 @@ namespace XI.Zone
 
         // CItemContainer::SearchItem: the lowest of slots 0..size holding it. Not the first match in c.Items, which is in
         // no slot order (InsertItemRow appends a new stack at its end)
-        private static Item SearchItem(CharData c, Container loc, ushort id) =>
-            c.Items.Where(i => i.Location == loc && i.ItemId == id && i.Slot <= c.StorageSize[(int)loc]).MinBy(i => i.Slot);
+        private static Item SearchItem(CharData c, Container loc, ushort id) => c.ContainerItems(loc).FirstOrDefault(i => i.ItemId == id);
 
         // charutils::HasItem: every container, the recycle bin included
-        private static bool HasItem(CharData c, ushort id) =>
-            id != 0 && c.Items.Exists(i => i.ItemId == id && i.Slot <= c.StorageSize[(int)i.Location]);
+        private static bool HasItem(CharData c, ushort id) => c.HasItem(id);
 
         // CItemContainer::GetFreeSlotsCount: size minus the items in slots 1..size (slot 0 holds gil), less the slots an
         // open synth holds for its result

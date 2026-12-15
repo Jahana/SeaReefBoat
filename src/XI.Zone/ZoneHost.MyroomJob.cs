@@ -187,9 +187,9 @@ namespace XI.Zone
 
                 foreach (var container in JobChangeGearContainers)
                 {
-                    var equip = c.Items.Where(i => i.Location == container && i.ItemId == itemId && i != compareItem &&
-                                                   stats.Items.Equipment(i.ItemId) != null)
-                                       .OrderBy(i => i.Slot).FirstOrDefault();
+                    // PContainer->FindItem: the lowest slot within the size
+                    var equip = c.ContainerItems(container).FirstOrDefault(i => i.ItemId == itemId && i != compareItem &&
+                                                                                stats.Items.Equipment(i.ItemId) != null);
                     if (equip == null) continue;
                     stats.EquipItem(c, equip.Slot, (byte)equipSlot, container);
                     break;

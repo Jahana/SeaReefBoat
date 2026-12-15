@@ -772,10 +772,12 @@ namespace XI.Zone
         }
 
         // InventorySyncState::flushDirtyItems (end of CCharEntity::PostTick): each item whose exdata a script changed
-        // is saved (char_inventory.extra) and its ITEM_ATTR sent
+        // is saved (char_inventory.extra) and its ITEM_ATTR sent, container by container and slot by slot (ForEachItem,
+        // so one above its container's size stays dirty)
         private void FlushDirtyItems(CharData c)
         {
-            foreach (var item in c.Items)
+            if (!c.Items.Exists(i => i.Dirty)) return;
+            foreach (var item in c.AllContainerItems())
             {
                 if (!item.Dirty) continue;
                 Exec("UPDATE char_inventory SET extra = ? WHERE charid = ? AND location = ? AND slot = ? LIMIT 1",

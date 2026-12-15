@@ -874,11 +874,11 @@ namespace XI.Zone
                 var terrain = XiMeshOf(ZoneOf(self))?.GetTerrainAt(x, y, z) ?? TerrainType.None;
                 return Ret(l, terrain is TerrainType.ShallowWater or TerrainType.DeepWater);
             };
-            // checkImbuedItems: any of the imbued items (5365..5384) in any container
+            // checkImbuedItems: any of the imbued items (5365..5384) in any container (ForEachItem: within its size)
             m["checkImbuedItems"] = l =>
             {
                 if (Pc(l, "checkImbuedItems") is not CharData c) return Ret(l, false);
-                return Ret(l, c.Items.Exists(i => i.ItemId >= 5365 && i.ItemId <= 5384));
+                return Ret(l, c.Items.Exists(i => i.ItemId >= 5365 && i.ItemId <= 5384 && c.InSize(i)));
             };
             // hasRaiseTractorMenu: a raise or tractor offer open; true for a non-char
             m["hasRaiseTractorMenu"] = l => Ret(l, Entity(l) is not CharData c || c.HasRaise != 0 || c.HasTractor != 0);

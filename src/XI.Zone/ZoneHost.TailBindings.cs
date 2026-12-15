@@ -183,7 +183,8 @@ namespace XI.Zone
                 return 0;
             };
 
-            // getItems(location): the items in that container (the inventory by default or out of range), slot order
+            // getItems(location): ForEachItem, the items in that container (the inventory by default or out of range),
+            // slot order
             m["getItems"] = l =>
             {
                 l.NewTable();
@@ -195,7 +196,7 @@ namespace XI.Zone
                     if (location >= CharData.MaxContainers) location = (int)Container.Inventory;
                 }
                 int n = 0;
-                foreach (var item in c.Items.Where(i => (int)i.Location == location).OrderBy(i => i.Slot))
+                foreach (var item in c.ContainerItems((Container)location))
                 {
                     l.PushObject(item, ItemType);
                     l.RawSetI(-2, ++n);

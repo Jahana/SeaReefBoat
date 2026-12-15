@@ -264,29 +264,29 @@ namespace XI.Zone
                 // a linkshell is not ITEM_EQUIPMENT
                 return Ret(l, slot is >= 0 and < 16 && CharStats.EquippedItem(c, slot) != null);
             };
-            // getWornUses(itemId): the use count in the first inventory stack of it
+            // getWornUses(itemId): the use count in the inventory stack SearchItem finds
             m["getWornUses"] = l =>
             {
                 if (Entity(l) is not CharData c) return Ret(l, 0);
                 ushort id = (ushort)l.ToIntArg(2);
-                var item = c.Items.Where(i => i.Location == Container.Inventory && i.ItemId == id).OrderBy(i => i.Slot).FirstOrDefault();
+                var item = SearchItem(c, Container.Inventory, id);
                 return Ret(l, item?.Extra[0] ?? 0);
             };
-            // incrementItemWear(itemId): one more use on the first inventory stack's worn-item count (capped at 255),
-            // which it returns; 0 without one
+            // incrementItemWear(itemId): one more use on the worn-item count (capped at 255) of the inventory stack
+            // SearchItem finds, which it returns; 0 without one
             m["incrementItemWear"] = l =>
             {
                 if (Entity(l) is not CharData c) return Ret(l, 0);
                 ushort id = (ushort)l.ToIntArg(2);
-                var item = c.Items.Where(i => i.Location == Container.Inventory && i.ItemId == id).OrderBy(i => i.Slot).FirstOrDefault();
+                var item = SearchItem(c, Container.Inventory, id);
                 if (item == null) return Ret(l, 0);
                 item.Extra[0] = (byte)Math.Min(item.Extra[0] + 1, byte.MaxValue);
                 Exec("UPDATE char_inventory SET extra = ? WHERE charid = ? AND location = ? AND slot = ? LIMIT 1",
                      BoundValue.Of(item.Extra), BoundValue.Of(c.Id), BoundValue.Of((byte)item.Location), BoundValue.Of(item.Slot));
                 return Ret(l, item.Extra[0]);
             };
-            // findItems(itemId, container): the stacks of it in that container (inventory when out of range), or in
-            // every container, slot order
+            // findItems(itemId, container): SearchItems, the stacks of it in that container (inventory when out of
+            // range), or in every container, slot order
             m["findItems"] = l =>
             {
                 var c = Entity(l) as CharData;
@@ -302,7 +302,7 @@ namespace XI.Zone
                 if (c == null) return 1;
                 int n = 0;
                 foreach (int container in containers)
-                    foreach (var item in c.Items.Where(i => (int)i.Location == container && i.ItemId == id).OrderBy(i => i.Slot))
+                    foreach (var item in c.ContainerItems((Container)container).Where(i => i.ItemId == id))
                     {
                         l.PushObject(item, ItemType);
                         l.RawSetI(-2, ++n);

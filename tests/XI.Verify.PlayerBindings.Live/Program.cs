@@ -1020,7 +1020,47 @@ internal static class Program
         Sql(db, "UPDATE char_inventory SET extra = ? WHERE charid = ? AND location = 0 AND slot = ?",
             BoundValue.Of(new byte[24]), BoundValue.Of(CharId), BoundValue.Of(potionItem.Slot));
         Check("a lookup item: its type's keys over blank exdata", "0", Lua($"report(GetReadOnlyItem({BonanzaPearl}):getExData().number)"));
-        Lua($"player:delItem({BonanzaPearl}, 1) player:delItem({Potion}, 1)");
+        // flushDirtyItems goes container by container, slot by slot (ForEachItem), not in c.Items' order: the pearl
+        // taken away and a water added into its slot, below the potion's and after it in the list; both changed in one
+        // tick
+        Lua($"player:delItem({BonanzaPearl}, 1) player:addItem({DistilledWater}, 1)");
+        var lowWater = c.Items.Find(i => i.ItemId == DistilledWater && i.Location == Container.Inventory);
+        Check("a water below the potion's slot, after it in the list", "True/True",
+              $"{lowWater?.Slot < potionItem.Slot}/{c.Items.IndexOf(lowWater) > c.Items.IndexOf(potionItem)}");
+        s.PacketList.Clear();
+        Lua($"player:findItem({Potion}):setExDataRaw({{ [2] = 7 }}) player:findItem({DistilledWater}):setExDataRaw({{ [2] = 8 }})");
+        Advance(100);
+        Check("the flush: ITEM_ATTR in slot order, the water's first", $"{lowWater?.Slot},{potionItem.Slot}",
+              string.Join(",", Of(0x020).ConvertAll(pk => pk.Buffer[15])));
+        // The size bound: the inventory one smaller and an imbued item in the slot above it, as a container shrunk
+        // below its highest filled slot leaves one. No scan sees it: hasItem, findItem(s), getItems, getWornUses,
+        // incrementItemWear, checkImbuedItems, hasBazaar and the flush, which leaves it dirty. At the old size again
+        // they do
+        const ushort ImbuedItem = 5365;
+        int invSize = c.StorageSize[(int)Container.Inventory];
+        Lua("player:changeContainerSize(0, -1)");
+        bool slotFree = c.FindItem(Container.Inventory, (byte)invSize) == null;
+        var above = new Item { Location = Container.Inventory, Slot = (byte)invSize, ItemId = ImbuedItem, Quantity = 1, CharPrice = 100, Dirty = true };
+        above.Extra[0] = 3;
+        c.Items.Add(above);
+        string Scans() =>
+            Lua($"local n = 0 for _, it in ipairs(player:getItems()) do if it:getID() == {ImbuedItem} then n = n + 1 end end " +
+                $"report(tostring(player:hasItem({ImbuedItem})) .. '/' .. tostring(player:findItem({ImbuedItem}) ~= nil) .. '/' .. " +
+                $"#player:findItems({ImbuedItem}) .. '/' .. #player:findItems({ImbuedItem}, 0) .. '/' .. n .. '/' .. " +
+                $"player:getWornUses({ImbuedItem}) .. '/' .. tostring(player:checkImbuedItems()))") + $"/{c.HasBazaar}";
+        int AboveAttrs() => Of(0x020).Count(pk => pk.Buffer[15] == invSize);
+        s.PacketList.Clear();
+        Advance(100);
+        Check("an item above the size: no scan sees it, the flush leaves it dirty", $"True/{invSize - 1}/false/false/0/0/0/0/false/False/0/0/True",
+              $"{slotFree}/{c.StorageSize[(int)Container.Inventory]}/{Scans()}/{Lua($"report(player:incrementItemWear({ImbuedItem}))")}/" +
+              $"{AboveAttrs()}/{above.Dirty}");
+        Lua("player:changeContainerSize(0, 1)");
+        s.PacketList.Clear();
+        Advance(100);
+        Check("at the old size again: every scan sees it, the flush sends it", $"{invSize}/true/true/1/1/1/3/true/True/1/False",
+              $"{c.StorageSize[(int)Container.Inventory]}/{Scans()}/{AboveAttrs()}/{above.Dirty}");
+        c.Items.Remove(above);
+        Lua($"player:delItem({DistilledWater}, 1) player:delItem({Potion}, 1)");
 
         c.AddModifier(Mod.DA_DOUBLE_DMG_RATE, 100);
         Check("addDamageFromMultipliers without a weapon: the damage kept", "100",

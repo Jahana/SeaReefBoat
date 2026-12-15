@@ -364,7 +364,8 @@ namespace XI.Zone
                     h_.PushTo(member, GroupComlink(member, lsNum));
                 }
 
-                foreach (var item in member.Items)
+                // ForEachItem in each container: slot order, within the size
+                foreach (var item in member.AllContainerItems())
                 {
                     if (!LinkshellItem.Is(item) || LinkshellItem.Lsid(item) != Id) continue;
                     if (requesterRank != LinkshellItem.TypeLinkshell && item != equipped) continue;

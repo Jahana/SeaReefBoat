@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace XI.Zone
 {
@@ -306,7 +307,7 @@ namespace XI.Zone
 
         // CCharEntity::hasBazaar: something in the inventory is priced and the char is not setting prices (Monstrosity
         // has no state here)
-        public bool HasBazaar => !IsSettingBazaarPrices && Items.Exists(i => i.Location == Container.Inventory && i.CharPrice != 0);
+        public bool HasBazaar => !IsSettingBazaarPrices && Items.Exists(i => i.Location == Container.Inventory && i.CharPrice != 0 && InSize(i));
 
         // CBattleEntity::PParty, CCharEntity::InvitePending and ReloadParty (charutils::ReloadParty on the next tick)
         internal ZoneHost.Party Party;
@@ -364,6 +365,19 @@ namespace XI.Zone
         public uint DeadRemainingSec => (uint)(((6 + 60) * 60 * 1000L - MsSinceDeath) / 1000);
 
         public Item FindItem(Container c, byte slot) => Items.Find(i => i.Location == c && i.Slot == slot);
+
+        // In reach of a container scan (CItemContainer::ForEachItem, FindItem, SearchItem, SearchItems: slots 0..size).
+        // A container can shrink below its highest filled slot (SetSize: "items can remain outside the size"), so Items
+        // can hold an item no scan sees
+        public bool InSize(Item i) => i.Slot <= StorageSize[(int)i.Location];
+
+        // ForEachItem over one container: its items in slots 0..size, in slot order. Items itself is in no slot order
+        // (a new stack goes on its end)
+        public IEnumerable<Item> ContainerItems(Container loc) =>
+            Items.Where(i => i.Location == loc && InSize(i)).OrderBy(i => i.Slot);
+
+        // ForEachItem over every container in turn, as the C++ loops 0..MAX_CONTAINER_ID
+        public IEnumerable<Item> AllContainerItems() => Enumerable.Range(0, MaxContainers).SelectMany(loc => ContainerItems((Container)loc));
 
         // ---- blob-backed state, kept in the C++ struct layouts the chars/char_unlocks blobs are memcpy'd from ----
 
@@ -484,9 +498,9 @@ namespace XI.Zone
         // the look the appearance packets send
         public Look ShownLook => StyleLocked ? MainLook : Look;
 
-        // charutils::HasItem: anywhere in the char's containers, the recycle bin included unless told otherwise
+        // charutils::HasItem: SearchItem in each container, the recycle bin included unless told otherwise
         public bool HasItem(ushort itemId, bool includeRecycleBin = true) =>
-            itemId != 0 && Items.Exists(i => i.ItemId == itemId && (includeRecycleBin || i.Location != Container.RecycleBin));
+            itemId != 0 && Items.Exists(i => i.ItemId == itemId && InSize(i) && (includeRecycleBin || i.Location != Container.RecycleBin));
 
         // search.messagetype / search.message: the /seacom comment; never loaded, so every login starts with none
         public byte SearchMessageType;

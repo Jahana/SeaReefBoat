@@ -1567,9 +1567,12 @@ internal static class Program
         // the NM brought to 1 HP and struck down: the char beside it, facing it, attacking (again each round, it
         // moves). The budget counts the ticks the char can act: a peiste NM's red eyes (Grim Glower: 30-45 s of a
         // petrifying gaze aura, the peiste mixin, then the last 15 s petrification) or a sleep or stun hold it as long
-        // as they last
+        // as they last. The char's accuracy is raised for it: against these NMs its hit rate sits at the 20% floor, so
+        // every swing of the budget could miss (LIVE_SEED 542161390: about 20 swings, all missed)
         void KillNm(MobEntity m)
         {
+            const short sureHit = 1000;
+            c.AddModifier(Mod.ACC, sureHit);
             int acted = 0, held = 0;
             while (acted < 150 && held < 600 && m.IsAlive && !m.IsDead)
             {
@@ -1588,6 +1591,7 @@ internal static class Program
                 m.Hp = 1;
                 Tick(400);
             }
+            c.DelModifier(Mod.ACC, sureHit);
             Tick(1000);
             Tick(1000);
         }

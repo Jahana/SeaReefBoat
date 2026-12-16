@@ -155,6 +155,21 @@ internal static class Program
             CleanupItems2(db);
         }
 
+        try
+        {
+            CleanupLoader(db);
+            RunLoader(db);
+        }
+        catch (Exception ex)
+        {
+            _fail++;
+            Console.WriteLine($"FAIL exception: {ex}");
+        }
+        finally
+        {
+            CleanupLoader(db);
+        }
+
         Console.WriteLine($"{_pass} passed, {_fail} failed");
         return _fail == 0 ? 0 : 1;
     }
@@ -1122,6 +1137,20 @@ internal static class Program
               $"{woreAbove}/{CharStats.EquippedItem(c, 14) == ringAbove}");
         EquipRing2(0);
         c.Items.Remove(ringAbove);
+        // the storage's size against the items in it (AddStorageBuff, as for a furnishing): m_count leaves out slot 0, so
+        // an item there and one in slot 1 let it grow from 0 to 1
+        int storeBefore = c.StorageSize[(int)Container.Storage];
+        var store0 = new Item { Location = Container.Storage, Slot = 0, ItemId = Potion, Quantity = 1 };
+        var store1 = new Item { Location = Container.Storage, Slot = 1, ItemId = Potion, Quantity = 1 };
+        c.Items.Add(store0);
+        c.Items.Add(store1);
+        Lua("player:changeContainerSize(2, 1)");
+        int storeGrown = c.StorageSize[(int)Container.Storage];
+        c.Items.Remove(store0);
+        c.Items.Remove(store1);
+        Lua("player:changeContainerSize(2, -1)");
+        Check("changeContainerSize(2): items in slots 0 and 1 count one against the storage's size, so it grows 0 to 1",
+              "0/1/0", $"{storeBefore}/{storeGrown}/{c.StorageSize[(int)Container.Storage]}");
         Lua($"player:delItem({DistilledWater}, 1) player:delItem({Potion}, 1)");
 
         c.AddModifier(Mod.DA_DOUBLE_DMG_RATE, 100);
@@ -1362,6 +1391,82 @@ internal static class Program
         scripts.Lua.DoString($"GetPlayerByID({SignerId}):addItem({{ id = {AshClub} }})", "=verify_inspect2");
         Check("addItem without one: unsigned", Zeros(24) + "/", Of(c.Items.FindLast(i => i.ItemId == AshClub)));
         Check("no script errors", "", string.Join(" | ", log.FindAll(l => l.StartsWith("lua:") && !l.Contains("global scripts"))));
+    }
+
+    // ---- the loader's odd data (charutils::LoadInventory / LoadFromCharStorageSQL): an item with no template, an
+    // installed furnishing priced for the bazaar, no char_storage row ----
+    private const uint LoaderId = 995881; // no other suite's (995871 is Quests.Live's)
+    private const ushort Panetiere = 3584, MarbledDrawers = 3591, NoSuchItem = 30000; // storage 65 and 45; no item_basic row
+
+    private static void CleanupLoader(IDatabase db)
+    {
+        foreach (var t in CharidTables(db))
+            Sql(db, $"DELETE FROM `{t}` WHERE charid = ?", BoundValue.Of(LoaderId));
+        Sql(db, "DELETE FROM chars WHERE charid = ?", BoundValue.Of(LoaderId));
+        Sql(db, "DELETE FROM accounts WHERE id = ?", BoundValue.Of(LoaderId));
+    }
+
+    private static void RunLoader(IDatabase db)
+    {
+        Console.WriteLine("loader: an item with no template, an installed furnishing in the bazaar, no char_storage row");
+        var dataDir = FindDataDir();
+        var stats = new CharStats(GrowthTables.Load(db), new ItemData(db), new StatSettings());
+        var loader = new CharLoader(db, Grades.Load(dataDir), AbilityTable.Load(db, _ => true), stats);
+        Sql(db, "INSERT INTO accounts(id,login,password,content_ids) VALUES (?,?,?,?)",
+            BoundValue.Of(LoaderId), BoundValue.Of("pb" + LoaderId), BoundValue.Of("x"), BoundValue.Of((byte)1));
+        InsertChar(db, LoaderId, "Loader");
+        Sql(db, "REPLACE INTO char_stats(charid, hp, mp, mjob, mlvl, sjob, slvl) VALUES (?, 300, 50, 3, 30, 0, 0)", BoundValue.Of(LoaderId));
+        Sql(db, "REPLACE INTO char_jobs SET charid = ?, unlocked = 8, whm = 30", BoundValue.Of(LoaderId));
+        Sql(db, "INSERT INTO char_storage(charid, inventory, safe) VALUES (?, 30, 50) ON DUPLICATE KEY UPDATE inventory = 30, safe = 50",
+            BoundValue.Of(LoaderId));
+        Sql(db, "REPLACE INTO char_look(charid, race) VALUES (?, 2)", BoundValue.Of(LoaderId));
+        void Give(Container loc, byte slot, ushort itemId, uint quantity, uint bazaar, byte[] extra) =>
+            Sql(db, "INSERT INTO char_inventory(charid,location,slot,itemId,quantity,bazaar,signature,extra) VALUES (?,?,?,?,?,?,'',?)",
+                BoundValue.Of(LoaderId), BoundValue.Of((byte)loc), BoundValue.Of(slot), BoundValue.Of(itemId), BoundValue.Of(quantity),
+                BoundValue.Of(bazaar), BoundValue.Of(extra));
+        var installed = new byte[24];
+        installed[1] = 0x40;
+        Give(Container.Inventory, 0, 0xFFFF, 1000, 0, new byte[24]);    // gil: spawned with no item_basic template
+        Give(Container.Inventory, 1, NoSuchItem, 1, 0, new byte[24]);   // no template: xi::items::spawn gives nothing
+        Give(Container.Inventory, 2, Potion, 1, 0, new byte[24]);
+        Give(Container.MogSafe, 1, Panetiere, 1, 100, installed);       // installed and priced: on display, so not placed
+        Give(Container.MogSafe, 2, MarbledDrawers, 1, 0, installed);    // installed: placed, the storage 45
+        Give(Container.Storage, 45, Potion, 1, 0, new byte[24]);        // the storage's last slot
+        Give(Container.Storage, 46, Potion, 1, 0, new byte[24]);        // the panetiere's 65 more would have made room
+        Give(Container.TempItems, 1, Potion, 1, 0, new byte[24]);
+
+        var c = loader.Load(LoaderId);
+        Check("the loader's char loads", true, c != null);
+        if (c == null) return;
+        bool Has(CharData ch, Container loc, byte slot) => ch.Items.Exists(i => i.Location == loc && i.Slot == slot);
+        Item At(CharData ch, Container loc, byte slot) => ch.Items.Find(i => i.Location == loc && i.Slot == slot);
+        Check("an item with no item_basic row: not loaded, its row kept; gil and the potion loaded", "True/False/True/1",
+              $"{Has(c, Container.Inventory, 0)}/{Has(c, Container.Inventory, 1)}/{Has(c, Container.Inventory, 2)}/" +
+              Scalar(db, "SELECT COUNT(*) FROM char_inventory WHERE charid = ? AND location = 0 AND slot = 1", BoundValue.Of(LoaderId)));
+        var pan = At(c, Container.MogSafe, 1);
+        var drawers = At(c, Container.MogSafe, 2);
+        Check("an installed furnishing priced for the bazaar: on display, uninstalled (in memory; the row still has the flag), not " +
+              "placed; the unpriced one placed", "True/False/False/40/True/True",
+              pan == null || drawers == null ? "none" :
+              $"{pan.InBazaar}/{pan.Installed}/{pan.PlacedFurniture}/" +
+              Scalar(db, "SELECT HEX(SUBSTRING(extra, 2, 1)) FROM char_inventory WHERE charid = ? AND location = 1 AND slot = 1",
+                     BoundValue.Of(LoaderId)) + $"/{drawers.Installed}/{drawers.PlacedFurniture}");
+        Check("the storage: the placed furnishing's 45 alone; its slot 45 loaded, slot 46 not", "45/45/True/False",
+              $"{c.StorageBuff}/{c.StorageSize[(int)Container.Storage]}/{Has(c, Container.Storage, 45)}/{Has(c, Container.Storage, 46)}");
+        Check("with a char_storage row: temporary items 50, the recycle bin 10, the temporary item loaded", "50/10/50/10/True",
+              $"{c.StorageSize[(int)Container.TempItems]}/{c.StorageSize[(int)Container.RecycleBin]}/" +
+              $"{c.ContainerBuff[(int)Container.TempItems]}/{c.ContainerBuff[(int)Container.RecycleBin]}/{Has(c, Container.TempItems, 1)}");
+
+        // no char_storage row: LoadFromCharStorageSQL sizes nothing, the temporary items and the recycle bin included
+        Sql(db, "DELETE FROM char_storage WHERE charid = ?", BoundValue.Of(LoaderId));
+        var bare = loader.Load(LoaderId);
+        Check("no char_storage row: the inventory, temporary items and recycle bin all size 0; the temporary item and the " +
+              "potion not loaded, the gil (slot 0) loaded", "0/0/0/0/0/False/False/True",
+              bare == null ? "none" :
+              $"{bare.StorageSize[(int)Container.Inventory]}/{bare.StorageSize[(int)Container.TempItems]}/" +
+              $"{bare.StorageSize[(int)Container.RecycleBin]}/{bare.ContainerBuff[(int)Container.TempItems]}/" +
+              $"{bare.ContainerBuff[(int)Container.RecycleBin]}/{Has(bare, Container.TempItems, 1)}/" +
+              $"{Has(bare, Container.Inventory, 2)}/{Has(bare, Container.Inventory, 0)}");
     }
 
     // ---- Items 2: augment mods per item on load and on the wearer, addItem's exdata / appraisal keys ----

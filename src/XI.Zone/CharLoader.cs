@@ -184,6 +184,9 @@ namespace XI.Zone
             isContentEnabled_ = isContentEnabled ?? (_ => true);
         }
 
+        // MAX_ITEMID: the item templates' bound (xi::items::lookup refuses an id at or above it)
+        private const int MaxItemId = 32768;
+
         private ResultSet Query(string sql, uint charId) => db_.Execute(sql, new List<BoundValue> { BoundValue.Of(charId) });
 
         // the char's reads (LoginReads lists them): the charid the one bound value, but SqlSpells' (and SpellExpansions)
@@ -209,7 +212,7 @@ namespace XI.Zone
         internal const string SqlSkills = "SELECT skillid, value, rank FROM char_skills WHERE charid = ?";
         internal const string SqlJobPoints = "SELECT jobid, capacity_points, job_points, job_points_spent, jptype0, jptype1, jptype2, jptype3, jptype4, jptype5, jptype6, jptype7, jptype8, jptype9 FROM char_job_points WHERE charid = ? ORDER BY jobid ASC";
         internal const string SqlStorage = "SELECT inventory, safe, locker, satchel, sack, `case`, wardrobe, wardrobe2, wardrobe3, wardrobe4, wardrobe5, wardrobe6, wardrobe7, wardrobe8 FROM char_storage WHERE charid = ?";
-        internal const string SqlInventory = "SELECT i.location, i.slot, i.itemId, i.quantity, i.bazaar, i.signature, i.extra, b.flags FROM char_inventory i " +
+        internal const string SqlInventory = "SELECT i.location, i.slot, i.itemId, i.quantity, i.bazaar, i.signature, i.extra, b.itemid AS known, b.flags FROM char_inventory i " +
             "LEFT JOIN item_basic b ON b.itemid = i.itemId WHERE i.charid = ? ORDER BY i.location, i.slot";
         internal const string SqlEquip = "SELECT slotid, equipslotid, containerid FROM char_equip WHERE charid = ?";
         internal const string SqlSpells = "SELECT char_spells.spellid FROM char_spells JOIN spell_list ON spell_list.spellid = char_spells.spellid WHERE charid = ? AND (spell_list.content_tag IS NULL OR FIND_IN_SET(spell_list.content_tag, ?))";
@@ -590,17 +593,17 @@ namespace XI.Zone
         private static bool HasSpell(CharData c, int id) => (c.SpellList[id / 8] & 1 << (id % 8)) != 0;
 
         // LoadFromCharStorageSQL: AddBuff sets each container's size (clamped to 0..80); the mog safes share one
-        // purchase, temp items are fixed at 50 and the recycle bin at 10. Storage (LOC 2) grows from the installed
-        // furnishings (LoadInventory).
+        // purchase, temp items are fixed at 50 and the recycle bin at 10. With no char_storage row every container,
+        // those two as well, stays at 0. Storage (LOC 2) grows from the installed furnishings (LoadInventory).
         private void LoadStorage(CharData c)
         {
             var r = Query(SqlStorage, c.Id);
             var s = c.StorageSize;
+            if (r == null || !r.Next()) return;
             s[(int)Container.TempItems] = 50;
             s[(int)Container.RecycleBin] = 10;
             c.ContainerBuff[(int)Container.TempItems] = 50;
             c.ContainerBuff[(int)Container.RecycleBin] = 10;
-            if (r == null || !r.Next()) return;
             // CItemContainer::AddBuff from an empty container: m_buff is the column, the size it clamped to 0..80
             byte Buff(string col, Container loc)
             {
@@ -625,7 +628,11 @@ namespace XI.Zone
             var r = Query(SqlInventory, c.Id);
             while (r != null && r.Next())
             {
-                var item = new Item { Location = (Container)r.Get<byte>("location"), Slot = r.Get<byte>("slot"), ItemId = r.Get<ushort>("itemId"), Quantity = r.Get<uint>("quantity") };
+                // xi::items::spawn: gil (0xFFFF), else the template of an item_basic row below MAX_ITEMID (32768); a row
+                // of any other id spawns nothing, so it is neither loaded nor counted (its row stays)
+                ushort itemId = r.Get<ushort>("itemId");
+                if (itemId != 0xFFFF && (itemId >= MaxItemId || r.IsNull("known"))) continue;
+                var item = new Item { Location = (Container)r.Get<byte>("location"), Slot = r.Get<byte>("slot"), ItemId = itemId, Quantity = r.Get<uint>("quantity") };
                 // a priced item goes on display (every loaded item is Free, so marking it Bazaar cannot fail)
                 item.CharPrice = r.IsNull("bazaar") ? 0 : r.Get<uint>("bazaar");
                 item.Furnishing = stats_?.Items.Furnishing(item.ItemId) != null;
@@ -648,12 +655,19 @@ namespace XI.Zone
                     ItemSignature.Set(item, signature);
                 else
                     item.Signature = ItemSignature.Get(item);
-                // an installed furnishing in a safe is placed (marking a Free item cannot fail) and adds its storage
+                // an installed furnishing in a safe is placed and adds its storage; marking it PlacedFurniture needs a
+                // Free item, so one just put on display in the bazaar is uninstalled instead (setInstalled(false), in
+                // memory: the row keeps the flag until something saves the exdata, a planted pot's growth) and adds no
+                // storage
                 if (item.Installed && (item.Location == Container.MogSafe || item.Location == Container.MogSafe2))
                 {
-                    item.PlacedFurniture = true;
-                    c.StorageBuff += stats_.Items.Furnishing(item.ItemId).Storage;
-                    c.StorageSize[(int)Container.Storage] = (byte)Math.Clamp(c.StorageBuff, 0, 80);
+                    if (item.InBazaar) item.Extra[1] &= unchecked((byte)~0x40);
+                    else
+                    {
+                        item.PlacedFurniture = true;
+                        c.StorageBuff += stats_.Items.Furnishing(item.ItemId).Storage;
+                        c.StorageSize[(int)Container.Storage] = (byte)Math.Clamp(c.StorageBuff, 0, 80);
+                    }
                 }
                 c.Items.Add(item);
             }

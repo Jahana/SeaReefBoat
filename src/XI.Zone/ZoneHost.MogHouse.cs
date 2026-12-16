@@ -448,12 +448,13 @@ namespace XI.Zone
                 }
         }
 
-        // CItemContainer::AddBuff on LOC_STORAGE; SetSize refuses a size below the items it holds
+        // CItemContainer::AddBuff on LOC_STORAGE; SetSize refuses a size below the items it holds (m_count, which does
+        // not count slot 0)
         private void AddStorageBuff(CharData c, int buff)
         {
             c.StorageBuff += buff;
             int size = Math.Clamp(c.StorageBuff, 0, 80);
-            if (size >= c.Items.Count(i => i.Location == Container.Storage)) c.StorageSize[(int)Container.Storage] = (byte)size;
+            if (size >= c.Items.Count(i => i.Location == Container.Storage && i.Slot != 0)) c.StorageSize[(int)Container.Storage] = (byte)size;
             else log_($"ItemContainer <{(int)Container.Storage}>: Bad new container size {size}");
         }
 

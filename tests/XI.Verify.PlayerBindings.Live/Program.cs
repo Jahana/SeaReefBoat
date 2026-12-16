@@ -641,6 +641,24 @@ internal static class Program
 
         c.Items.Find(i => i.ItemId == AnniversaryRing).Extra[0] = 2;
         Check("getWornUses: the ring's use count; none held", "2/0", $"{Lua($"report(player:getWornUses({AnniversaryRing}))")}/{Lua($"report(player:getWornUses({Potion}))")}");
+        // incrementItemWear: one use more and the item dirty (setDirty), nothing saved or sent until the tick's flush
+        // (InventorySyncState::flushDirtyItems), which saves the exdata and sends its ITEM_ATTR. An orb added for it
+        // (not a charged item, so the packet's Attr[0] is the count), raised twice
+        const ushort Orb = 1551;
+        Lua($"player:addItem({Orb})");
+        var orb = c.Items.Find(i => i.ItemId == Orb && i.Location == Container.Inventory);
+        string OrbUses() => Scalar(db, "SELECT ORD(SUBSTRING(extra, 1, 1)) FROM char_inventory WHERE charid = ? AND location = 0 AND slot = ?",
+                                   BoundValue.Of(CharId), BoundValue.Of(orb.Slot));
+        string OrbAttrs() => string.Join(",", Of(0x020).ConvertAll(pk => $"{pk.Buffer[15]}:{BitConverter.ToUInt16(pk.Buffer, 12)}:{pk.Buffer[17]}"));
+        string orbSaved = OrbUses();
+        s.PacketList.Clear();
+        Check("incrementItemWear: 1, then 2, the orb dirty; not saved, no ITEM_ATTR yet", $"1/2/True/{orbSaved}/",
+              $"{Lua($"report(player:incrementItemWear({Orb}))")}/{Lua($"report(player:incrementItemWear({Orb}))")}/{orb.Dirty}/" +
+              $"{OrbUses()}/{OrbAttrs()}");
+        Advance(100);
+        Check("incrementItemWear: the tick's flush saved 2 and sent the orb's ITEM_ATTR with it, clean", $"2/{orb.Slot}:{Orb}:2/False",
+              $"{OrbUses()}/{OrbAttrs()}/{orb.Dirty}");
+        Lua($"player:delItem({Orb}, 1)");
         c.Items.Find(i => i.ItemId == AnniversaryRing).Extra[0] = 0;
         Check("findItems: the ring anywhere, none in the safe", $"1/{AnniversaryRing}/0",
             Lua($"local t = player:findItems({AnniversaryRing}) report(#t .. '/' .. t[1]:getID() .. '/' .. #player:findItems({AnniversaryRing}, xi.inv.MOGSAFE))"));

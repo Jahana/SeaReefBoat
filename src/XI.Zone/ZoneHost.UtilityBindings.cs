@@ -281,8 +281,8 @@ namespace XI.Zone
                 var item = SearchItem(c, Container.Inventory, id);
                 if (item == null) return Ret(l, 0);
                 item.Extra[0] = (byte)Math.Min(item.Extra[0] + 1, byte.MaxValue);
-                Exec("UPDATE char_inventory SET extra = ? WHERE charid = ? AND location = ? AND slot = ? LIMIT 1",
-                     BoundValue.Of(item.Extra), BoundValue.Of(c.Id), BoundValue.Of((byte)item.Location), BoundValue.Of(item.Slot));
+                // setDirty: the char's flush (InventorySyncState::flushDirtyItems) saves the exdata and sends its ITEM_ATTR
+                item.Dirty = true;
                 return Ret(l, item.Extra[0]);
             };
             // findItems(itemId, container): SearchItems, the stacks of it in that container (inventory when out of

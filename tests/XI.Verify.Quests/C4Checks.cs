@@ -142,7 +142,11 @@ internal static partial class Program
         Check("c4 checks: a number item is no exception", "False", Ex(RoeItem.Of(voucher)).ToString());
         Check("c4 checks: the two pouches are", "True,True",
               $"{Ex(RoeItem.Of(XI.QuestContent.Item.SiltPouch))},{Ex(RoeItem.Of(XI.QuestContent.Item.BeadPouch))}");
-        Check("c4 checks: the pair form always is (the kept quirk)", "True", Ex(RoeItem.Of(voucher, 2)).ToString());
+        Check("c4 checks: a pair is no exception either (retail; the Lua let every pair through)", "False",
+              Ex(RoeItem.Of(voucher, 2)).ToString());
+        Check("c4 checks: a pouch in the pair form is", "True", Ex(RoeItem.Of(XI.QuestContent.Item.SiltPouch, 2)).ToString());
+        Check("c4 checks: every item must be a pouch, not any", "False",
+              Ex(RoeItem.Of(XI.QuestContent.Item.SiltPouch), RoeItem.Of(voucher, 2)).ToString());
         Check("c4 checks: one number among pairs is not", "False",
               Ex(RoeItem.Of(voucher, 2), RoeItem.Of(voucher)).ToString());
 

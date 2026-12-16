@@ -208,12 +208,16 @@ namespace XI.Quests
             return ok;
         }
 
-        // isRepeatItemRewardException: only a number element is looked at, so a { { id, n } } reward is granted on
-        // every repeat. Kept (46 repeat records; the "Content bugs the ports keep on purpose" row)
+        // isRepeatItemRewardException: a repeat gives its item again only when every item is a Silt or Bead Pouch,
+        // whatever its form. The Lua looks at number elements only, so a { { id, n } } reward came again on every
+        // repeat, against its own comment ("if any item in the rewards list doesn't match, bail out"); retail gives a
+        // pair no more than a number: 282 (Apple Pie x12) gave its pies at the first completion and nothing at five
+        // repeats (retailtap-20261114-105645, -20261115-073824), 1009 (Moat Carp x12) nothing at a repeat
+        // (retailtap-20261128-200634)
         public static bool IsRepeatItemRewardException(IReadOnlyList<RoeItem> items)
         {
             foreach (var item in items)
-                if (item.Qty == null && item.Id != SiltPouch && item.Id != BeadPouch) return false;
+                if (item.Id != SiltPouch && item.Id != BeadPouch) return false;
             return true;
         }
     }

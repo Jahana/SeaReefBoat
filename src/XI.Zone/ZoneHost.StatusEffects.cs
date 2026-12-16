@@ -30,6 +30,23 @@ namespace XI.Zone
         // the status effects' random numbers from here on seeded (the verify suites that compare two runs)
         internal void SeedEffectRng(int seed) => effectRng_ = new Random(seed);
 
+        // every roll of the zone from one seed, as the golden harness seeds them (a live suite's LIVE_SEED, so that a
+        // failing run replays): the mobs' (unless kept), the weather's, the status effects', Random01's (skill-ups,
+        // synths, fishing, automatons), RandomBelow's (treasure-pool lots and drops, nominations, gardening) and the
+        // fishing contest's. The harness keeps its own copy of these lines (Harness.cs, NewWorld): change both
+        internal void SeedRolls(int seed, bool mobs = true)
+        {
+            if (mobs) MobRng = new Random(seed);
+            var weather = new Random(seed);
+            WeatherRandom = (min, max) => weather.Next(min, max);
+            SeedEffectRng(seed);
+            var synth = new Random(seed);
+            Random01 = synth.NextDouble;
+            RandomBelow = new Random(seed).Next;
+            var contest = new Random(seed);
+            ContestRandom = (min, max) => contest.Next(min, max);
+        }
+
         // the container's link back to this host, before anything is added (and the char's latents', ZoneHost.Latents.cs)
         private void AttachEffects(BattleEntity c)
         {

@@ -173,14 +173,13 @@ internal static class Program
         zone.SendIpc = _ => { };
         using var scripts = new ScriptEngine(Path.GetDirectoryName(dataDir), log.Add, log.Add);
         zone.InitScripts(scripts);
-        // the scripts' math.random, the status effects' and the mobs' rolls from one seed (LIVE_SEED, else a fresh
-        // one), printed so that a failing run can be replayed
+        // the scripts' math.random and every zone roll (ZoneHost.SeedRolls: the mobs', the weather's, the status
+        // effects' ...) from one seed (LIVE_SEED, else a fresh one), printed so that a failing run can be replayed
         int seed = int.TryParse(Environment.GetEnvironmentVariable("LIVE_SEED"), out int given)
             ? given : Environment.TickCount & int.MaxValue;
         Console.WriteLine($"seed {seed}");
         scripts.SeedRandom(seed);
-        zone.SeedEffectRng(seed);
-        zone.MobRng = new Random(seed);
+        zone.SeedRolls(seed);
         // the scripts' wall clock (GetSystemTime) moved on by the seconds the games want
         long unixOffset = 0;
         scripts.UnixNowMs = () => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + unixOffset * 1000;

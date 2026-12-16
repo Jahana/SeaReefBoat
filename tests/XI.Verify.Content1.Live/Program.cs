@@ -231,13 +231,13 @@ internal static class Program
         scripts.VanaTicksNow = () => vanaTicks;
         scripts.UnixNowMs = () => EarthNow() * 1000 + (now % 1000);
         zone.InitScripts(scripts);
-        // the scripts' math.random and the status effects' rolls from one seed (LIVE_SEED, else a fresh one),
-        // printed so that a failing run can be replayed (the mobs' stay on 7)
+        // the scripts' math.random and the zone's rolls (ZoneHost.SeedRolls: the weather's, the status effects' ...)
+        // from one seed (LIVE_SEED, else a fresh one), printed so that a failing run can be replayed (the mobs' stay on 7)
         int seed = int.TryParse(Environment.GetEnvironmentVariable("LIVE_SEED"), out int given)
             ? given : Environment.TickCount & int.MaxValue;
         Console.WriteLine($"seed {seed}");
         scripts.SeedRandom(seed);
-        zone.SeedEffectRng(seed);
+        zone.SeedRolls(seed, mobs: false);
         var lua = scripts.Lua;
         lua.SetGlobal("GetSystemTime", l => { l.Push((double)(uint)EarthNow()); return 1; });
         var got = new List<string>();

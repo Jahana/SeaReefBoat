@@ -278,7 +278,8 @@ internal static class Program
         Roe(0x10E, 2);
         Check("ROE_COMPLETE for 2", true, MsgsD().Contains($"{M("ROE_COMPLETE")}:2:0"));
         Check("first time: triple sparks, for 2 and for 1200", "650", Q1(db, "SELECT spark_of_eminence FROM char_points WHERE charid = ?"));
-        Check("EXPERIENCE_GAINED 500 and LEVEL_UP 30 (0x02D)", true, Msgs2().Contains("8:500") && Msgs2().Contains("9:30"));
+        // retail: a level a record's exp reaches has no "attains level" line (LEVEL_UP), the HP restored all the same
+        Check("EXPERIENCE_GAINED 500 (0x02D), no LEVEL_UP line", true, Msgs2().Contains("8:500") && !Msgs2().Exists(m => m.StartsWith("9:")));
         Check("level 30: char_jobs / char_stats / char_exp", $"30/30/{500 - 100 + 500}",
               Q1(db, "SELECT CONCAT(j.war, '/', s.mlvl, '/', e.war) FROM char_jobs j JOIN char_stats s USING (charid) JOIN char_exp e USING (charid) WHERE charid = ?"));
         Check("the char at 30, HP full", $"30/30/True", $"{c.MLvl}/{c.JobLevels[1]}/{c.Hp == c.MaxHp}");

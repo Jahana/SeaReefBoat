@@ -880,14 +880,15 @@ namespace XI.Zone
         }
 
         // charutils::AddExperiencePoints as scripts call it (fromScripts: no rate, no region points, no infamy)
-        private void AddExperiencePoints(CharData c, uint exp, bool allowLimitPoints) =>
-            AddExperiencePoints(true, c, c, exp, MobTooWeak, false, allowLimitPoints);
+        // levelLine false (C# only): a level up says nothing (no MSGBASIC_LEVEL_UP), HP and MP restored all the same
+        private void AddExperiencePoints(CharData c, uint exp, bool allowLimitPoints, bool levelLine = true) =>
+            AddExperiencePoints(true, c, c, exp, MobTooWeak, false, allowLimitPoints, levelLine: levelLine);
 
         // charutils::AddExperiencePoints: a kill's EXP (the mob as PMob), a script's (the char) or a raise's (no rate, no
         // message, no limit mode by merit mode, a quiet level up); the EXPERIENCE_POINTS listener hears each gain. Not
         // ported: Abyssea's cruor (a TODO in the C++).
         private void AddExperiencePoints(bool fromScripts, CharData c, BattleEntity mob, uint exp, byte mobCheck, bool isExpChain,
-                                         bool allowLimitPoints, bool expFromRaise = false)
+                                         bool allowLimitPoints, bool expFromRaise = false, bool levelLine = true)
         {
             var stats = loader_.Stats;
             if (c.Hp <= 0 && !expFromRaise || stats == null) return;
@@ -964,7 +965,7 @@ namespace XI.Zone
                     if (c.JobExp[job] >= ExpNext(c.JobLevels[job] + 1)) c.JobExp[job] = (ushort)(ExpNext(c.JobLevels[job] + 1) - 1);
                     c.JobLevels[job]++;
                     if (c.Monstrosity != null) MonstrosityHandleLevelUp(c);
-                    LevelUp(c, stats, mob, expFromRaise);
+                    LevelUp(c, stats, mob, expFromRaise, levelLine);
                     return;
                 }
             }
@@ -1002,7 +1003,7 @@ namespace XI.Zone
         // AddExperiencePoints' level up: the level, then (unless a level restriction holds it) the gift mods, skills,
         // stats, abilities, traits (BuildingCharTraitsTable), weapon skills and the automaton rebuilt; the party reloaded
         // (a sync designee's refreshed first), the full HP / MP, the saves, then the job packets with the extended job ones
-        private void LevelUp(CharData c, CharStats stats, BattleEntity mob, bool expFromRaise = false)
+        private void LevelUp(CharData c, CharStats stats, BattleEntity mob, bool expFromRaise = false, bool levelLine = true)
         {
             int job = c.MJob;
             if (c.Monstrosity != null) RefreshMonstrositySpells(c);
@@ -1027,7 +1028,7 @@ namespace XI.Zone
 
             if (!expFromRaise)
             {
-                PushCharInRange(c, SelfPackets.BattleMessage2(c, mob, c.JobLevels[job], 0, MsgBasicLevelUp), true);
+                if (levelLine) PushCharInRange(c, SelfPackets.BattleMessage2(c, mob, c.JobLevels[job], 0, MsgBasicLevelUp), true);
                 c.Hp = c.MaxHp;
                 c.Mp = c.MaxMp;
             }

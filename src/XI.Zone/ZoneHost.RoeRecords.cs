@@ -256,7 +256,10 @@ namespace XI.Zone
             if (rewards.Exp is int exp)
             {
                 RoeReached("reward:exp");
-                AddExperiencePoints(c, (uint)Whole(exp * RoeSetting("ROE_EXP_RATE")), true);
+                // retail: a level the record's exp reaches comes with no "attains level" line (MSGBASIC_LEVEL_UP), the HP
+                // and MP restored as ever (the captures: 20 of the 22 level ups a record's exp brought, against all 122 a
+                // kill's brought with the line; the two others had a kill's chain exp line (msg 253) after, then the line)
+                AddExperiencePoints(c, (uint)Whole(exp * RoeSetting("ROE_EXP_RATE")), true, levelLine: false);
             }
 
             // retail's order (the 141 completions with accolades among the captures' 192): the exp (or limit points),

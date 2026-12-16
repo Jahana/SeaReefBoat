@@ -180,6 +180,13 @@ internal static class Program
         // the wall clock VanadielTime reads (the ENM cooldowns) on the harness's time
         scripts.UnixNowMs = () => earth0 * 1000 + (now - 1_000_000);
         zone.InitScripts(scripts);
+        // the scripts' math.random and every zone roll (ZoneHost.SeedRolls: the mobs', the weather's, the status
+        // effects' ...) from one seed (LIVE_SEED, else a fresh one), printed so that a failing run can be replayed
+        int seed = int.TryParse(Environment.GetEnvironmentVariable("LIVE_SEED"), out int given)
+            ? given : Environment.TickCount & int.MaxValue;
+        Console.WriteLine($"seed {seed}");
+        scripts.SeedRandom(seed);
+        zone.SeedRolls(seed);
         var lua = scripts.Lua;
         lua.SetGlobal("GetSystemTime", l => { l.Push((double)(uint)EarthNow()); return 1; });
         var got = new List<string>();

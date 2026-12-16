@@ -208,6 +208,13 @@ internal static class Program
         // (getVanaMidnight adds the two: on different clocks a real second passing between two calls shifts it)
         scripts.UnixNowMs = () => earth0 * 1000 + (now - 1_000_000);
         zone.InitScripts(scripts);
+        // the scripts' math.random and every zone roll (ZoneHost.SeedRolls: the mobs', the weather's, the status
+        // effects' ...) from one seed (LIVE_SEED, else a fresh one), printed so that a failing run can be replayed
+        int seed = int.TryParse(Environment.GetEnvironmentVariable("LIVE_SEED"), out int given)
+            ? given : Environment.TickCount & int.MaxValue;
+        Console.WriteLine($"seed {seed}");
+        scripts.SeedRandom(seed);
+        zone.SeedRolls(seed);
         var lua = scripts.Lua;
         lua.SetGlobal("GetSystemTime", l => { l.Push((double)(uint)EarthNow()); return 1; });
         var got = new List<string>();
@@ -1295,6 +1302,7 @@ internal static class Program
         Login();
         // the criteria and measure rolls (xirand) their low end, the contest's fish, measure and criteria set by the GM: the Gigant
         // Squid, greatest, size + weight
+        var seededContest = zone.ContestRandom;
         zone.ContestRandom = (min, max) => min;
         Lua($"InitNewFishingContest() SetContestParameters({GigantSquid}, 0, 2)");
         string Contest(string field) => Lua($"report(GetFishingContest().{field})");
@@ -1386,7 +1394,7 @@ internal static class Program
         Talk(chenon);
         EventEnd(10006, 149);
         Check("  again: nothing more (claimed)", "1/59000", $"{InvCount(PelicanRing)}/{Lua("report(player:getGil())")}");
-        zone.ContestRandom = (min, max) => Random.Shared.Next(min, max);
+        zone.ContestRandom = seededContest;
         Check("no script errors", "", string.Join(" | ", ScriptErrors()));
 
         // ---- Expeditionary Force ----

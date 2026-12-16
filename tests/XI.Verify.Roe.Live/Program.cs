@@ -363,6 +363,17 @@ internal static class Program
         Unity(0x117, 1);
         Check("0x117 Kind 1 refused", "True/0", $"{log.Exists(l => l.Contains("Kind not 0x0"))}/{s.PacketList.Count}");
 
+        Console.WriteLine("addRegimeExp (ours: a training regime's pay):");
+        {
+            // retail: the regime's exp line is a 0x029 msg 8, and a level it reaches has no LEVEL_UP line (35 of 35 pays)
+            int lvl = c.JobLevels[1];
+            c.Hp = 1;
+            Clear();
+            Lua("player:addRegimeExp(20000)");
+            Check("the exp line a 0x029 (8, 20000); no 0x02D exp or LEVEL_UP line; one level up, HP full", $"True/False/{lvl + 1}/True",
+                  $"{Msgs().Contains("8:20000:0")}/{Msgs2().Exists(m => m.StartsWith("8:") || m.StartsWith("9:"))}/{c.JobLevels[1]}/{c.Hp == c.MaxHp}");
+        }
+
         Console.WriteLine("addExp limit mode / addCapacityPoints:");
         c.JobLevels[1] = 75; c.MLvl = 75; c.MeritMode = true; c.LimitPoints = 9900; c.MeritPoints = 0;
         Clear();

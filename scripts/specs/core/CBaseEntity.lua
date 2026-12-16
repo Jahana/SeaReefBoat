@@ -2045,6 +2045,13 @@ end
 function CBaseEntity:addExp(exp, allowLimitPoints)
 end
 
+---Ours, not the C++'s: a training regime's exp, as addExp but its line a 0x029 (messageBasic) and a level it reaches
+---with no LEVEL_UP line (retail)
+---@param exp integer
+---@return nil
+function CBaseEntity:addRegimeExp(exp)
+end
+
 ---@param capacity integer
 ---@return nil
 function CBaseEntity:addCapacityPoints(capacity)

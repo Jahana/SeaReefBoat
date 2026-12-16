@@ -888,7 +888,8 @@ namespace XI.Zone
         // message, no limit mode by merit mode, a quiet level up); the EXPERIENCE_POINTS listener hears each gain. Not
         // ported: Abyssea's cruor (a TODO in the C++).
         private void AddExperiencePoints(bool fromScripts, CharData c, BattleEntity mob, uint exp, byte mobCheck, bool isExpChain,
-                                         bool allowLimitPoints, bool expFromRaise = false, bool levelLine = true)
+                                         bool allowLimitPoints, bool expFromRaise = false, bool levelLine = true,
+                                         bool basicLine = false)
         {
             var stats = loader_.Stats;
             if (c.Hp <= 0 && !expFromRaise || stats == null) return;
@@ -912,6 +913,10 @@ namespace XI.Zone
                     else PushTo(c, SelfPackets.BattleMessage2(c, c, (int)exp, 0, gained));
                     c.ExpChainNumber++;
                 }
+                // basicLine (C# only): the line as a 0x029 (messageBasic), as retail pays a training regime's exp; a
+                // capped or merit-mode char's LIMIT_POINTS_GAINED goes the same way (retail sends script-paid limit
+                // points as a 0x029 371: the campaign pays)
+                else if (basicLine) PushTo(c, SelfPackets.BattleMessage(c, (int)exp, 0, gained));
                 else PushTo(c, SelfPackets.BattleMessage2(c, c, (int)exp, 0, gained));
             }
 
@@ -1314,6 +1319,16 @@ namespace XI.Zone
                 if (Pc(l, "addExp") is not CharData c) return 0;
                 bool allowLimitPoints = l.Type(3) != 1 || l.ToBoolean(3); // only a boolean counts
                 AddExperiencePoints(c, exp, allowLimitPoints);
+                return 0;
+            };
+            // ours, not the C++'s: a training regime's exp (regimes.lua). Retail's line for it is a 0x029 (messageBasic)
+            // right after FOV_COMPLETED_REGIME, and a level it reaches comes with no LEVEL_UP line (the captures: 35 of 35
+            // regime pays, the 4 level-ups among them; HP and MP restored as ever)
+            m["addRegimeExp"] = l =>
+            {
+                uint exp = l.ToUIntArg(2);
+                if (Pc(l, "addRegimeExp") is not CharData c) return 0;
+                AddExperiencePoints(true, c, c, exp, MobTooWeak, false, true, levelLine: false, basicLine: true);
                 return 0;
             };
             m["delExp"] = l =>

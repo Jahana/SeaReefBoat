@@ -1463,9 +1463,7 @@ xi.regime.checkRegime = function(player, mob, regimeId, index, regimeType)
 
     -- prowess buffs from completing Grounds regimes
     if regimeType == xi.regime.type.GROUNDS then
-        addGovProwessBonusEffect(player)
-
-        -- repeat clears bonus
+        -- repeat clears bonus (the prowess buff itself is given after the gil and tabs, below)
         if player:hasStatusEffect(xi.effect.PROWESS) then
             -- increase reward based on number of clears. hard caps at 2x base reward.
             local govClears  = player:getStatusEffect(xi.effect.PROWESS):getPower()
@@ -1482,6 +1480,14 @@ xi.regime.checkRegime = function(player, mob, regimeId, index, regimeType)
             -- keep track of number of clears
             player:addStatusEffect(xi.effect.PROWESS, { power = 1, origin = player })
         end
+    end
+
+    -- Award EXP for page completion
+    -- Player must be equal or greater than REGIME_REWARD_THRESHOLD levels below the minimum suggested level
+    -- retail: the exp comes first, right after FOV_COMPLETED_REGIME and before the gil and tabs, its line a 0x029 and a
+    -- level it reaches with no LEVEL_UP line (addRegimeExp, ours; the captures: 35 of 35 regime pays)
+    if player:getMainLvl() >= math.max(1, page[5] - xi.settings.main.REGIME_REWARD_THRESHOLD) then
+        player:addRegimeExp(reward * xi.settings.main.BOOK_EXP_RATE)
     end
 
     -- award gil and tabs once per day, or at every page completion if REGIME_WAIT is 0 in settings.lua
@@ -1504,10 +1510,9 @@ xi.regime.checkRegime = function(player, mob, regimeId, index, regimeType)
         player:setCharVar('[regime]lastReward', vanadielEpoch)
     end
 
-    -- Award EXP for page completion
-    -- Player must be equal or greater than REGIME_REWARD_THRESHOLD levels below the minimum suggested level
-    if player:getMainLvl() >= math.max(1, page[5] - xi.settings.main.REGIME_REWARD_THRESHOLD) then
-        player:addExp(reward * xi.settings.main.BOOK_EXP_RATE)
+    -- retail: a Grounds regime's prowess line comes after the exp, gil and tabs lines (19 of 19 captured Grounds pays)
+    if regimeType == xi.regime.type.GROUNDS then
+        addGovProwessBonusEffect(player)
     end
 
     -- repeating regimes

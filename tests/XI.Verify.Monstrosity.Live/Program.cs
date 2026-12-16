@@ -196,9 +196,9 @@ internal static class Program
         bool Listed(BasicPacket p, int id) => (p.Buffer[4 + id / 8] & 1 << (id % 8)) != 0;
         string Points(string type) => Lua($"report(player:getCurrency('{type}'))");
         var addExp = typeof(ZoneHost).GetMethod("AddExperiencePoints", BindingFlags.NonPublic | BindingFlags.Instance, null,
-            new[] { typeof(bool), typeof(CharData), typeof(BattleEntity), typeof(uint), typeof(byte), typeof(bool), typeof(bool), typeof(bool), typeof(bool) }, null);
+            new[] { typeof(bool), typeof(CharData), typeof(BattleEntity), typeof(uint), typeof(byte), typeof(bool), typeof(bool), typeof(bool), typeof(bool), typeof(bool) }, null);
         var delExp = typeof(ZoneHost).GetMethod("DelExperiencePoints", BindingFlags.NonPublic | BindingFlags.Instance);
-        void KillExp(uint exp) => addExp.Invoke(zone, new object[] { false, c, c, exp, (byte)0, false, true, false, true }); // a kill's: the level line
+        void KillExp(uint exp) => addExp.Invoke(zone, new object[] { false, c, c, exp, (byte)0, false, true, false, true, false }); // a kill's: the level line, a 0x02D
         void MonsterSkill(ushort targId, uint datSkillId) => Send(0x01A, 28, b =>
         {
             BitConverter.GetBytes(CharId).CopyTo(b, 4);

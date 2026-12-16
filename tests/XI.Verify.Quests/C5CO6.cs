@@ -215,5 +215,15 @@ internal static partial class Program
         Check("c5 co6: QM order, full bag -> hold at accepted, tell the char, qm:order:full (no silent loss) [waiver pin]",
               "Player.AddItem(4406,6) Text.Special(80:ITEM_CANNOT_BE_OBTAINED,4406) | qm:order:full | step=1",
               CO6QmRun(CampaignOpsPort.QmOnEventFinish, CO6QmChar(accepted, bagHasRoom: false), host, CampaignOpsPort.QmOrderEvent));
+
+        // the hand-in (cs 203) at ordered: the level-gated EXP through the host's PayExp (its line a 0x029, as retail's
+        // 371 at cs 203), not player:addExp (a 0x02D); the step advances to supplied (3)
+        var handHost = new CO5Host { Params = CampaignOpsParams.Defaults, Nation = CampaignNation.SanDoria };
+        handHost.SetCurrentOp(92);
+        int handExp = CampaignOpTable.ExpPaid(CampaignOpTable.ById(92), handHost.CharLevel, handHost.Params);
+        Check("c5 co6: QM hand-in at ordered -> EXP through PayExp (the 0x029 line), no Player.AddExp, step supplied (qm:supply)",
+              $"Player.SetCharVar([campaign]opStep,3,0) | qm:supply | step=3 / {handExp} / True",
+              CO6QmRun(CampaignOpsPort.QmOnEventFinish, CO6QmChar(CampaignOpsPort.StepSupplied - 1, bagHasRoom: true), handHost,
+                       CampaignOpsPort.QmHandInEvent) + $" / {string.Join(",", handHost.ExpPays)} / {handExp > 0}");
     }
 }

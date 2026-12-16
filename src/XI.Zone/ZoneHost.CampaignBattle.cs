@@ -246,8 +246,10 @@ namespace XI.Zone
         //
         // CARRY: the per-char combat contribution (damage / healing dealt, enhancing casts) is not tracked by the live
         // battle yet, so the accrued Score is 0 and the pay is 0 until a follow-up wires real tracking into the Inputs
-        // below; the medal-rank cap, Festa multiplier and CAMPAIGN_BONUS mod are already read live. The real 371 "gains
-        // limit points" / 7159 "earned Allied Notes" / 206 wear-off packets are logged-only (as CO3 logs its messages).
+        // below; the medal-rank cap, Festa multiplier and CAMPAIGN_BONUS mod are already read live. The notes line (zone
+        // text: 7159 in zones 97 / 98, 7240 in 83, 7260 in 84) and the music are logged-only (as CO3 logs its messages);
+        // the 206 wear-off goes out with DelStatusEffect and the 371 "gains limit points" is AddExperiencePoints' own
+        // line, both a 0x029 as retail's.
         private void CampaignAwardTaggedChars(CampaignBattleData.Row row, bool alliedWin, CampaignBattleKind kind)
         {
             bool defensiveBattle = kind == CampaignBattleKind.Defensive;
@@ -261,7 +263,7 @@ namespace XI.Zone
                 if (c.Zone != row.ZoneId) continue;
                 if (!c.StatusEffects.HasStatusEffect(EffectId.AlliedTags)) continue;
 
-                // the tags always wear off when the battle ends (msg 206 [R], logged-only)
+                // the tags always wear off when the battle ends (msg 206 [R]: DelStatusEffect's wear-off line, a 0x029)
                 c.StatusEffects.DelStatusEffect(EffectId.AlliedTags);
 
                 if (!alliedWin)
@@ -278,14 +280,17 @@ namespace XI.Zone
 
                 if (pay.Exp > 0)
                 {
-                    AddExperiencePoints(c, (uint)pay.Exp, allowLimitPoints: true);   // paid as limit points at 99 [R]
+                    // paid as limit points at 99 [R]; retail's line is a 0x029 371 after the tags' 206 (retailtap-20261123-103119
+                    // 10:46:08, -20261124-190752 19:38:13, -20261125-124956 13:21:53, -20261128-200634 22:03:35), the C++'s
+                    // a 0x02D; a level it brings keeps its LEVEL_UP line (uncaptured, the C++'s)
+                    AddExperiencePoints(true, c, c, (uint)pay.Exp, MobTooWeak, false, true, basicLine: true);
                     SetCampaignAlliedNotes(c, CampaignAlliedNotes(c) + pay.Notes);
                     SetCharVar(c, XI.QuestContent.Campaign.AlliedSigil.PointsVar,
                         CharVar(c, XI.QuestContent.Campaign.AlliedSigil.PointsVar) + pay.Exp, 0);
                 }
 
                 log_($"Campaign award zone {row.ZoneId} char {c.Id}: exp {pay.Exp} notes {pay.Notes} " +
-                     $"(msgs 371/7159/206 logged-only)");
+                     $"(the notes line logged-only)");
 
                 // CO8: complete an accepted field op (CampaignOpKind.FieldBattle) whose theatre this won battle matches.
                 // The tagged, in-zone char is exactly a confirmed participant; if their current op is such a field op at

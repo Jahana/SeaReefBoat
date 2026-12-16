@@ -44,5 +44,9 @@ namespace XI.QuestContent.Campaign
         void SetCurrentOp(int opId);
         bool OpCompleted(int opId);
         void SetOpCompleted(int opId);
+
+        // an op's EXP pay (the Quartermaster hand-in, an instanced op's report): as player:addExp, but its line a 0x029
+        // (messageBasic), as retail sends every captured campaign pay's (10 of 10, limit points: msg 371)
+        void PayExp(int exp);
     }
 }

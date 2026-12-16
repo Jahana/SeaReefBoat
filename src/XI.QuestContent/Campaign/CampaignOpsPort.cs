@@ -172,7 +172,7 @@ namespace XI.QuestContent.Campaign
                         // instanced op (CO7) has no Quartermaster, so the ops NPC report pays its EXP here. The guard keeps
                         // supply ops unchanged (they are not OfferableInstanced) -- no double EXP.
                         if (res.NotesPaid > 0) q.Player.AddCurrency(AlliedSigil.AlliedNotes, res.NotesPaid);
-                        if (res.ExpPaid > 0 && CampaignOpTable.OfferableInstanced(op)) q.Player.AddExp(res.ExpPaid);
+                        if (res.ExpPaid > 0 && CampaignOpTable.OfferableInstanced(op)) host.PayExp(res.ExpPaid);
                         SetStep(q, StepNone);
                         c.Reached(OpsReport);
                     }
@@ -308,7 +308,7 @@ namespace XI.QuestContent.Campaign
             {
                 // the hand-in: pay the level-gated EXP, then the char reports back to the ops NPC
                 int exp = CampaignOpTable.ExpPaid(op, host.CharLevel, host.Params);
-                if (exp > 0) q.Player.AddExp(exp);
+                if (exp > 0) host.PayExp(exp);
                 SetStep(q, StepSupplied);
                 c.Reached(QmSupply);
             }

@@ -213,8 +213,18 @@ internal static partial class Program
         Check("c5 co8: ops report op 22 (step supplied): OpsReport, pays 1332 Allied Notes, NO AddExp, current cleared",
               $"Player.AddCurrency({AlliedSigil.AlliedNotes},1332) Player.SetCharVar({CampaignOpsPort.StepVar},0,0) | ops:report / 0,1332",
               rep + $" / {hostr.CurrentOp},{fr.Currency(AlliedSigil.AlliedNotes)}");
-        Check("c5 co8: the report paid no EXP (field op ExpReward 0, guard stays OfferableInstanced)", "False",
-              fr.Calls.Any(x => x.StartsWith("Player.AddExp")).ToString());
+        Check("c5 co8: the report paid no EXP (field op ExpReward 0, guard stays OfferableInstanced)", "False/0",
+              $"{fr.Calls.Any(x => x.StartsWith("Player.AddExp"))}/{hostr.ExpPays.Count}");
+
+        // an instanced op's report (CO7: Brave Dawn I, op 61, no Quartermaster) pays its EXP here, through the host's
+        // PayExp (its line a 0x029, as retail's 371 at Everbloom Hollow's cs 10000), not player:addExp
+        var fi = CO8OpsChar(medalRank: 4, step: CampaignOpsPort.StepSupplied);
+        var hosti = CO8OpsHost(currentOp: 61);
+        int instExp = CampaignOpTable.ExpPaid(CampaignOpTable.ById(61), hosti.CharLevel, hosti.Params);
+        string repi = CO8Run(fi, hosti, report, confirm);
+        Check("c5 co8: an instanced op's report (61) pays its EXP through PayExp, no Player.AddExp",
+              $"ops:report / {instExp} / False / True",
+              $"{repi.Split(" | ").Last()} / {string.Join(",", hosti.ExpPays)} / {fi.Calls.Any(x => x.StartsWith("Player.AddExp"))} / {instExp > 0}");
 
         // abandon leaves no refund (ruling 2026-11-24): an accepted field op is abandoned like any op; the credit is
         // gone. Drive the abandon event (308) with the abandon option (2).

@@ -47,6 +47,8 @@ internal static partial class Program
         public readonly List<int> CompletedWrites = new();
         public bool OpCompleted(int opId) => Completed.Contains(opId);
         public void SetOpCompleted(int opId) { Completed.Add(opId); CompletedWrites.Add(opId); }
+        public readonly List<int> ExpPays = new();
+        public void PayExp(int exp) => ExpPays.Add(exp);
     }
 
     // a playable test op (a decoded base id), to drive the engine; the shipped rows stay Undecoded by design.

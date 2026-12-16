@@ -160,23 +160,44 @@ namespace XI.Zone
                     Payload = new ConquestAddCounter { Count = 1, Region = region }.ToBytes(),
                 });
 
-            // for the owner's whole alliance
-            OnMobDeath(m, owner);
-
-            if (m.CallForHelp) return;
-            TryLearningSpells(owner, m);
-            m.UsedSkillIds.Clear();
-            foreach (var member in ForAlliance(owner))
-                // CBaseEntity::getZone: the zone id alone, so a member in another instance of the zone is
-                // credited, as the C++
-                if (ZoneOf(member) == ZoneOf(owner))
-                    RoeEvent(RoeEventMobKill, member, new (string, object)[] { ("mob", m), ("atkType", m.LastHitAtkType) });
-
-            if (m.GiveExp && !owner.StatusEffects.HasStatusEffect(EffectBattlefield))
+            // retail: the kill's EXP first, then onMobDeath's lines and the RoE kill progress; the C++ pays it after both.
+            // In the captures (1,070 kills with an exp line) the kill's exp line comes before its training regime's lines
+            // (FOV_DEFEATED_TARGET 558 and on: 231 of 231 kills, retailtap-20261114-141639 14:25:54 ...) and before every
+            // DefeatMob record's progress (697 / 698: 3,018 of 3,018 lines; records 12-14, 4082, the Unity and Conflict
+            // ones).
+            // The EXP pass writes HiPcLvl (the highest level of the alliance within its range, members who never fought the
+            // mob included), which kill credit reads (checkKillCredit: the training regimes, the magian trials, the RoE
+            // mobXP requirement); the C++ reads it before that write, so onMobDeath, the blue magic and the RoE kill events
+            // see the level as it stood, and the loot (after the EXP in both orders) the EXP pass's. Kill credit grades by
+            // that level, not the char's, so a level this EXP brings changes no credit either.
+            byte hiPcLvl = m.HiPcLvl;
+            if (!m.CallForHelp && m.GiveExp && !owner.StatusEffects.HasStatusEffect(EffectBattlefield))
             {
                 DistributeExperiencePoints(owner, m, now);
                 DistributeCapacityPoints(owner, m, now);
             }
+            byte expPassHiPcLvl = m.HiPcLvl;
+            m.HiPcLvl = hiPcLvl;
+            try
+            {
+                // for the owner's whole alliance
+                OnMobDeath(m, owner);
+
+                if (m.CallForHelp) return;
+                TryLearningSpells(owner, m);
+                m.UsedSkillIds.Clear();
+                foreach (var member in ForAlliance(owner))
+                    // CBaseEntity::getZone: the zone id alone, so a member in another instance of the zone is
+                    // credited, as the C++
+                    if (ZoneOf(member) == ZoneOf(owner))
+                        RoeEvent(RoeEventMobKill, member, new (string, object)[] { ("mob", m), ("atkType", m.LastHitAtkType) });
+            }
+            finally
+            {
+                // the C++'s EXP pass, after these, takes the higher of its own level and HiPcLvl as it then stood
+                m.HiPcLvl = Math.Max(expPassHiPcLvl, m.HiPcLvl);
+            }
+
             if (owner.Monstrosity != null)
             {
                 if (owner.Monstrosity.Belligerency) DropItems(owner, m, now);

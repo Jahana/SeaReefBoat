@@ -35,8 +35,11 @@ namespace XI.Zone
             LoadRoeRecords();
         }
 
-        // xi.roe.initialize: the table the C++ parse would fill, then the timed schedule, which clears Timed (the guard
-        // of 0x10C stays dead, as the row says). Its condition is the Lua's: ENABLE_ROE is only tested for nil or false
+        // xi.roe.initialize: the table the C++ parse would fill, then the timed schedule. The C++'s ParseTimedSchedule
+        // resets TimedRecords after the records set it, so with timed records on 0x10C's 'Cannot start a timed record'
+        // guard never fires and AddActiveTimedRecord keeps the last block's record active; the timed flags are kept here
+        // (the schedule's 14 records are the 14 flagged timed). Its condition is the Lua's: ENABLE_ROE is only tested for
+        // nil or false
         private void LoadRoeRecords()
         {
             var r = roe_;
@@ -61,7 +64,6 @@ namespace XI.Zone
 
             if (!RoeTimedEnabled()) return;
             Array.Clear(r.TimedTable);
-            r.Timed.SetAll(false);
             for (int day = 0; day < 7; day++)
                 for (int block = 0; block < 6; block++)
                     r.TimedTable[day, block] = (ushort)RoeRecords.TimedSchedule[day][block];

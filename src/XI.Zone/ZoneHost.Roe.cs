@@ -145,10 +145,11 @@ namespace XI.Zone
             l.Pop(1);
         }
 
-        // roeutils::ParseTimedSchedule: day (1-7, Sunday first) -> block (1-6, four JST hours each) -> record
+        // roeutils::ParseTimedSchedule: day (1-7, Sunday first) -> block (1-6, four JST hours each) -> record. The C++
+        // resets TimedRecords here, after ParseRecords set it from the records' timed flags, which leaves 0x10C's guard
+        // dead and AddActiveTimedRecord unable to drop the last block's record; the flags are kept (LoadRoeRecords too)
         private void ParseRoeTimedSchedule(LuaState l)
         {
-            roe_.Timed.SetAll(false);
             Array.Clear(roe_.TimedTable);
             if (!l.IsTable(1)) return;
 

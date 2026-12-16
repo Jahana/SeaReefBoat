@@ -1,12 +1,25 @@
-# reqs.mobSystem and reqs.zoneNot: one rabbit (a Beast) moves 4009 (Beasts); 4008 (Aquans) does not. West Ronfaure is
-# not one of the zones zoneNot lists, so that req passes too.
+# reqs.mobSystem and reqs.zoneNot: 4009 (Beasts) in slot 30 (Saturday 04:30 JST, wait sys=41400). A rabbit (a Beast)
+# moves it, 1/20; then a Bomb (Arcana) does not: mobSystem fails. West Ronfaure is not one of the zones zoneNot lists,
+# so that req passes.
+# First Step Forward (1) taken, done and claimed, so a later login gives the char the block's timed record in slot 30
+# (RoeOnCharLoad: AddActiveTimedRecord); 0x10C refuses a timed record (the guard), so slot 30 is the only way in. The
+# harness starts Friday 17:00 JST (4016's block); wait sys= moves the wall clock half an hour into the record's block
+# before the login (on the block's first second the first tick's RoE hour would add the record again).
 char zone=WestRonfaure pos=0,0,0 job=BLM lvl=5
 spell 159
 login
+record take 1
+record progress 1 1
+record claim 1
+logout
+wait sys=41400
+login
 tick 2000
-record take 4009
-record take 4008
 cast Stone #17186822
 tick 3000
 cast Stone #17186822
 tick 3000
+spawn #17187061
+cast Stone #17187061
+tick 3000
+kill #17187061

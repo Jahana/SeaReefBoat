@@ -1,10 +1,20 @@
-# reqs.zoneNot, the arm that passes: 4018 (Arcana, mobXP) on a Bomb (Arcana, level 8-10) in West Ronfaure, a zone its
-# zoneNot does not list: the kill moves it, 1/20. The sibling roe.reqs#zone_not kills a Mechanical_Menace (also Arcana).
+# reqs.zoneNot, the arm that passes: 4018 (Arcana, mobXP) in slot 30 (Sunday 16:30 JST, wait sys=171000) on a Bomb
+# (Arcana, level 8-10) in West Ronfaure, a zone its zoneNot does not list: the kill moves it, 1/20. The sibling
+# roe.reqs#zone_not kills a Mechanical_Menace (also Arcana).
+# First Step Forward (1) taken, done and claimed, so a later login gives the char the block's timed record in slot 30
+# (RoeOnCharLoad: AddActiveTimedRecord); 0x10C refuses a timed record (the guard), so slot 30 is the only way in. The
+# harness starts Friday 17:00 JST (4016's block); wait sys= moves the wall clock half an hour into the record's block
+# before the login (on the block's first second the first tick's RoE hour would add the record again).
 char zone=WestRonfaure pos=0,0,0 job=BLM lvl=10
 spell 159
 login
+record take 1
+record progress 1 1
+record claim 1
+logout
+wait sys=171000
+login
 tick 2000
-record take 4018
 spawn #17187061
 cast Stone #17187061
 tick 3000

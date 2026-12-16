@@ -1,12 +1,25 @@
-# reqs.atkType, the magic arm: 4020 (atkType 1) and 4021 (atkType 2), a rabbit killed by the second Stone: 4021 moves,
-# 4020 does not. The first Stone lands damage, so the credit check reads the mob's highest-level-attacker at the kill.
+# reqs.atkType, a magic kill and a physical one: 4021 (atkType 2, magic) in slot 30 (Sunday 00:30 JST, wait
+# sys=113400). A rabbit killed by the second Stone moves it, 1/20 (the first Stone lands damage, so the credit check
+# reads the mob's highest-level-attacker at the kill); a second rabbit, a Stone then the harness kill (a physical last
+# hit), does not: atkType fails. roe.reqs#atk_type passes 4020 (physical) on the harness kill.
+# First Step Forward (1) taken, done and claimed, so a later login gives the char the block's timed record in slot 30
+# (RoeOnCharLoad: AddActiveTimedRecord); 0x10C refuses a timed record (the guard), so slot 30 is the only way in. The
+# harness starts Friday 17:00 JST (4016's block); wait sys= moves the wall clock half an hour into the record's block
+# before the login (on the block's first second the first tick's RoE hour would add the record again).
 char zone=WestRonfaure pos=0,0,0 job=BLM lvl=5
 spell 159
 login
+record take 1
+record progress 1 1
+record claim 1
+logout
+wait sys=113400
+login
 tick 2000
-record take 4020
-record take 4021
 cast Stone #17186822
 tick 3000
 cast Stone #17186822
 tick 3000
+cast Stone #17186823
+tick 3000
+kill #17186823

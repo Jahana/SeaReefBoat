@@ -156,8 +156,8 @@ internal static partial class Program
         Check("c1 sync: ProjectInto fills all four", $"{a.ToHex()}/{k.ToHex()}",
               $"{Convert.ToHexString(aOut)}/{Convert.ToHexString(kOut)}");
 
-        // a record in slot 30 (a timed id): one row, byte-equal projection; the same id in slot 0 as well (the engine reaches it,
-        // 0x10C's timed guard never fires) changes nothing a row can hold
+        // a record in slot 30 (a timed id): one row, byte-equal projection; the same id in slot 0 as well (stored data can hold it:
+        // 0x10C took a timed id into a normal slot until its guard worked) changes nothing a row can hold
         var s30 = new EminenceBitBlob();
         s30.RawSetSlot(30, 4019, 3);
         var timed = CharProgress.Import(7, quests, missions, null, null, null, null, null);

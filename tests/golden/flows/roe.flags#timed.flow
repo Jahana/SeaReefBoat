@@ -1,9 +1,17 @@
-# 'timed' and 'repeat', and the dead guard: the schedule's load cleared Timed, so 0x10C takes 4013 (row "0x10C's
-# timed-record guard never fires"). 4000/5000; a capacity datagram has no params.exp and fails; 1500 more completes
-# it with ROE_TIMED_CLEAR (710), not ROE_REPEAT_OR_CANCEL.
+# 'timed' and 'repeat': 4013 in slot 30 (Sunday 20:30 JST, wait sys=185400). 4000/5000; a capacity datagram has no
+# params.exp and fails; 1500 more completes it with ROE_TIMED_CLEAR (710), not ROE_REPEAT_OR_CANCEL.
+# First Step Forward (1) taken, done and claimed, so a later login gives the char the block's timed record in slot 30
+# (RoeOnCharLoad: AddActiveTimedRecord); 0x10C refuses a timed record (the guard), so slot 30 is the only way in. The
+# harness starts Friday 17:00 JST (4016's block); wait sys= moves the wall clock half an hour into the record's block
+# before the login (on the block's first second the first tick's RoE hour would add the record again).
 char zone=WestRonfaure pos=0,0,0 job=WAR lvl=30
 login
-record take 4013
+record take 1
+record progress 1 1
+record claim 1
+logout
+wait sys=185400
+login
 record event GainExperience exp=4000
 record event GainExperience capacity=50
 record event GainExperience exp=1500

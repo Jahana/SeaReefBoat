@@ -1,12 +1,20 @@
-# reqs.atkType, the physical arm: 4020 (atkType 1) and 4021 (atkType 2), one kill whose last hit is physical (the
-# harness kill): 4020 moves, 4021 does not. A Stone first sets the mob's highest-level-attacker for the mobXP credit.
-# The magic arm is roe.reqs#atk_type_magic.
+# reqs.atkType, a physical kill: 4020 (atkType 1, physical) in slot 30 (Saturday 00:30 JST, wait sys=27000), one kill
+# whose last hit is physical (the harness kill): 4020 moves. A Stone first sets the mob's highest-level-attacker for
+# the mobXP credit. roe.reqs#atk_type_magic has 4021 (magic): its magic kill moves it, a physical one does not.
+# First Step Forward (1) taken, done and claimed, so a later login gives the char the block's timed record in slot 30
+# (RoeOnCharLoad: AddActiveTimedRecord); 0x10C refuses a timed record (the guard), so slot 30 is the only way in. The
+# harness starts Friday 17:00 JST (4016's block); wait sys= moves the wall clock half an hour into the record's block
+# before the login (on the block's first second the first tick's RoE hour would add the record again).
 char zone=WestRonfaure pos=0,0,0 job=BLM lvl=5
 spell 159
 login
+record take 1
+record progress 1 1
+record claim 1
+logout
+wait sys=27000
+login
 tick 2000
-record take 4020
-record take 4021
 cast Stone #17186822
 tick 3000
 kill #17186822

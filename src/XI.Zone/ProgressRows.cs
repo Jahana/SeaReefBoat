@@ -64,7 +64,7 @@ namespace XI.Zone
                 }
                 if (chosen == null) return;
                 // The eminence array stays as loaded: a row, keyed by record id, cannot hold one id in two slots, and the
-                // engine can reach that (0x10C's timed guard never fires). Every other engine-reachable blob projects equal (but for a quest
+                // stored data can hold that (a blob saved while 0x10C's timed guard never fired, before 2026-12-16). Every other engine-reachable blob projects equal (but for a quest
                 // retail keeps current after completion stored complete-only, which comes back current+complete:
                 // QuestWireCodec.KeepsCurrentOnComplete), and the drift check just compared them.
                 chosen.ProjectInto(c.QuestLog, c.MissionLog, c.AssaultLog, c.CampaignLog);

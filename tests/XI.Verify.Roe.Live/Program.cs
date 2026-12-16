@@ -249,6 +249,14 @@ internal static class Program
         Clear();
         Roe(0x10C, 1);
         Check("a completed record that is not repeatable: refused", true, log.Exists(l => l.Contains("Cannot start a completed record")));
+        Clear();
+        // a timed record (4019, this block's, in slot 30): the guard refuses it (the C++'s ParseTimedSchedule cleared the
+        // timed flags, so 0x10C took it into a normal slot too)
+        Roe(0x10C, 4019);
+        int timedInNormal = 0;
+        for (int i = 0; i < 30; i++) if (Active(c.EminenceLog, i) == 4019) timedInNormal++;
+        Check("the timed record (4019, slot 30): refused, no normal slot takes it", "True/0/4019",
+              $"{log.Exists(l => l.Contains("Cannot start a timed record"))}/{timedInNormal}/{Active(c.EminenceLog, 30)}");
 
         Console.WriteLine("bindings:");
         Roe(0x10C, 2);
@@ -384,6 +392,7 @@ internal static class Program
         now = new DateTimeOffset(2026, 10, 14, 3, 0, 5, TimeSpan.Zero).ToUnixTimeSeconds(); // 12:00 JST
         zone.Tick();
         Check("12:00 JST: the timed record is 4008", 4008, Active(c.EminenceLog, 30));
+        Check("  the last block's 4019 no longer active, 4008 active", "False/True", $"{c.EminenceActive[4019]}/{c.EminenceActive[4008]}");
         Check("ROE_TIMED (705) for it", true, Msgs().Contains("705:4008:0"));
         Check("members counted", Q1(db, "SELECT COUNT(*) FROM char_profile WHERE unity_leader = 1 AND ? > 0"),
               Q1(db, "SELECT members_current FROM unity_system WHERE leader = 1 AND ? > 0"));

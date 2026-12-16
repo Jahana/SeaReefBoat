@@ -266,9 +266,10 @@ internal static partial class Program
         }
     }
 
-    // one record id in two active slots, reached through the engine: a timed id in slot 30 (RoeOnCharLoad leaves it alone), then 0x10C takes it into
-    // slot 0 as well (the timed guard never fires; AddEminenceRecord scans slots 0..29). A row holds the last slot, so the zone must not project
-    // eminence onto its array: the blob keeps both slots through every save and load.
+    // one record id in two active slots: a timed id in slot 30 (RoeOnCharLoad leaves it alone). 0x10C used to take it into slot 0 as well (the
+    // C++'s ParseTimedSchedule cleared the timed flags, so its guard never fired); now the guard refuses it, and the two-slot case comes only
+    // from stored data, slot 0 written into the blob. A row holds the last slot, so the zone must not project eminence onto its array: the
+    // blob keeps both slots through every save and load.
     private static void RunC1TimedDuplicate()
     {
         const ushort record = 4019;
@@ -280,7 +281,11 @@ internal static partial class Program
         Roe(0x10C, record);
         var viaEngine = new EminenceBitBlob();
         viaEngine.LoadFromBlob(c.EminenceLog);
-        Check("a timed id in slot 30: 0x10C takes it into slot 0 as well", $"{record}/{record}", $"{viaEngine.RawGetActive(0)}/{viaEngine.RawGetActive(30)}");
+        Check("a timed id in slot 30: 0x10C refuses it (the timed guard), slot 0 stays empty", $"0/{record}", $"{viaEngine.RawGetActive(0)}/{viaEngine.RawGetActive(30)}");
+        Logout();
+        e.RawSetSlot(0, record, 0);
+        Sql(db, "UPDATE chars SET eminence = ? WHERE charid = ?", BoundValue.Of(e.Bytes), BoundValue.Of(C1Timed));
+        Login();
         Lua($"player:setEminenceProgress({record}, 5)");
         Logout();
         var stored = new EminenceBitBlob();

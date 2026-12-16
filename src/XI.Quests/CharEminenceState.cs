@@ -25,10 +25,11 @@
 // so this importer folds ONLY the blob -- no soft state to leak onto the wire.
 //
 // Honest lossless boundary (documented, not silently claimed): keying by record_id collapses
-// the case of the SAME id occupying two active slots at once. The engine CAN reach it through a
-// timed id: 0x10C's timed-record guard never fires (ParseTimedSchedule resets TimedRecords after
-// the records set it, roe.cpp:198) and addEminenceRecord scans slots 0..29 only, so a timed id in
-// slot 30 can also be taken into a normal slot. A row keeps the last slot, which is why the zone
+// the case of the SAME id occupying two active slots at once. Stored data can hold it: until
+// 2026-12-16 0x10C's timed-record guard never fired (the C++'s ParseTimedSchedule resets
+// TimedRecords after the records set it, roe.cpp:198; the C# now keeps them) and addEminenceRecord
+// scans slots 0..29 only, so a timed id in slot 30 could also be taken into a normal slot, and a
+// blob saved then still has both. A row keeps the last slot, which is why the zone
 // never projects eminence onto its array (ProgressRows.Load). Every oracle
 // golden has distinct slots, so Project(Extract)==blob holds for all of them; the gate asserts
 // distinct-slot + the byte parity rather than claiming losslessness for the two-slot blob. No C++ oracle for the normalized layer (new design); verification is the

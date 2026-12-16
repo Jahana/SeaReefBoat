@@ -1,7 +1,17 @@
-# GAIN_EXPERIENCE through a real kill: 4013 (Experience Points, progressExp, goal 5000, timed) takes the kill's exp as
-# the datagram ("exp", exp) with the mob not the char, so its progress moves by what the rabbit gave.
+# GAIN_EXPERIENCE through a real kill: 4013 (Experience Points, progressExp, goal 5000, timed) in slot 30 (Sunday 20:30
+# JST, wait sys=185400) takes the kill's exp as the datagram ("exp", exp) with the mob not the char, so its progress
+# moves by what the rabbit gave.
+# First Step Forward (1) taken, done and claimed, so a later login gives the char the block's timed record in slot 30
+# (RoeOnCharLoad: AddActiveTimedRecord); 0x10C refuses a timed record (the guard), so slot 30 is the only way in. The
+# harness starts Friday 17:00 JST (4016's block); wait sys= moves the wall clock half an hour into the record's block
+# before the login (on the block's first second the first tick's RoE hour would add the record again).
 char zone=WestRonfaure pos=0,0,0 job=WAR lvl=5
 login
+record take 1
+record progress 1 1
+record claim 1
+logout
+wait sys=185400
+login
 tick 2000
-record take 4013
 kill #17186822

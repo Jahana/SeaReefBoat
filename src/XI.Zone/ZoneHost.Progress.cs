@@ -361,7 +361,11 @@ namespace XI.Zone
                 if (pushComplete) PushTo(c, GameOkPackets.QuestComplete(c, log));
             }
             SaveQuestsList(c);
-            if (method == "completeQuest") RoeEvent(RoeEventQuestComplete, c, NoDatagrams);
+            if (method == "completeQuest")
+            {
+                RoeEvent(RoeEventQuestComplete, c, NoDatagrams);
+                RoeAutoQuestComplete(c, log, quest);
+            }
             return 0;
         }
 

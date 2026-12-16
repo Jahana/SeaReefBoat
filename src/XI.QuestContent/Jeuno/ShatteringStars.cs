@@ -145,9 +145,12 @@ namespace XI.QuestContent.Jeuno
                 })
                 .OnEventFinish(Zone.RuludeGardens, 93, q =>
                 {
+                    // retail: the cap rises before the completion, so the quest's Level Cap Increase record pays its exp at the new
+                    // cap (retailtap-20261129-132023: a BST 60 at 18799 / 18800 rose to 61 on 707's 300). Complete cannot refuse here
+                    // (the reward holds no item)
+                    q.Player.SetLevelCap(75);
                     if (q.Quest.Complete())
                     {
-                        q.Player.SetLevelCap(75);
                         q.Text.Special(Text.RuludeGardens.YOUR_LEVEL_LIMIT_IS_NOW_75);
                     }
                 });

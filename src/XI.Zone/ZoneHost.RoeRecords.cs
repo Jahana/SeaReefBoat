@@ -58,6 +58,7 @@ namespace XI.Zone
             r.WeeklyIds.Clear();
             r.MonthlyIds.Clear();
             r.UnityIds.Clear();
+            r.AutoByQuest.Clear();
             Array.Fill(r.NotifyThresholds, 1u);
             roeRecords_.Clear();
             foreach (var record in RoeRecords.All) AddRoeRecord(record);
@@ -101,6 +102,11 @@ namespace XI.Zone
             if ((record.Flags & RoeFlags.Repeat) != 0) r.Repeatable[id] = true;
             if ((record.Flags & RoeFlags.Retro) != 0) r.Retroactive[id] = true;
             if ((record.Flags & RoeFlags.Hidden) != 0) r.Hidden[id] = true;
+            if (record.Auto && record.Reqs.QuestComplete is { } q)
+            {
+                if (!r.AutoByQuest.TryGetValue(q, out var ids)) r.AutoByQuest[q] = ids = new List<ushort>();
+                ids.Add(id);
+            }
         }
 
         // test only: a record added to the table, as xi.roe.records[id] = { ... } and xi.roe.initialize() did

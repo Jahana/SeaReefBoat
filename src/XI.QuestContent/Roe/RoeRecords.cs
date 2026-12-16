@@ -5493,11 +5493,15 @@ namespace XI.QuestContent.Roe
                     Sparks = 3000,
                 },
             });
+            // the Level Cap Increase records (705-714, Maat's limit breaks) are Auto: retail holds each in the 0x111's slot
+            // 42, a system slot, never taken by the player, and completes it at its quest's finish (706 / 707 / 708 in the
+            // captures). The job ones (871-877) have no capture
             // Level Cap Increase: 55 +
             r.Add(new RoeRecord(705)
             {
                 Trigger = RoeTrigger.CompleteQuest,
                 Flags = RoeFlags.Retro,
+                Auto = true,
                 Reqs = new RoeReqs { QuestComplete = ((int)QuestLog.Jeuno, QuestId.Jeuno.InDefiantChallenge) },
                 Reward = new RoeReward { Exp = 300, Sparks = 100 },
             });
@@ -5506,6 +5510,7 @@ namespace XI.QuestContent.Roe
             {
                 Trigger = RoeTrigger.CompleteQuest,
                 Flags = RoeFlags.Retro,
+                Auto = true,
                 Reqs = new RoeReqs { QuestComplete = ((int)QuestLog.Jeuno, QuestId.Jeuno.AtopTheHighestMountains) },
                 Reward = new RoeReward { Exp = 300, Sparks = 100 },
             });
@@ -5514,6 +5519,7 @@ namespace XI.QuestContent.Roe
             {
                 Trigger = RoeTrigger.CompleteQuest,
                 Flags = RoeFlags.Retro,
+                Auto = true,
                 Reqs = new RoeReqs { QuestComplete = ((int)QuestLog.Jeuno, QuestId.Jeuno.WhenceBlowsTheWind) },
                 Reward = new RoeReward { Exp = 300, Sparks = 100 },
             });
@@ -5522,6 +5528,7 @@ namespace XI.QuestContent.Roe
             {
                 Trigger = RoeTrigger.CompleteQuest,
                 Flags = RoeFlags.Retro,
+                Auto = true,
                 Reqs = new RoeReqs { QuestComplete = ((int)QuestLog.Jeuno, QuestId.Jeuno.RidingOnTheClouds) },
                 Reward = new RoeReward { Exp = 300, Sparks = 100 },
             });
@@ -5530,6 +5537,7 @@ namespace XI.QuestContent.Roe
             {
                 Trigger = RoeTrigger.CompleteQuest,
                 Flags = RoeFlags.Retro,
+                Auto = true,
                 Reqs = new RoeReqs { QuestComplete = ((int)QuestLog.Jeuno, QuestId.Jeuno.ShatteringStars) },
                 Reward = new RoeReward { Exp = 300, Sparks = 100 },
             });
@@ -5538,6 +5546,7 @@ namespace XI.QuestContent.Roe
             {
                 Trigger = RoeTrigger.CompleteQuest,
                 Flags = RoeFlags.Retro,
+                Auto = true,
                 Reqs = new RoeReqs { QuestComplete = ((int)QuestLog.Jeuno, QuestId.Jeuno.NewWorldsAwait) },
                 Reward = new RoeReward { Exp = 300, Sparks = 100 },
             });
@@ -5546,6 +5555,7 @@ namespace XI.QuestContent.Roe
             {
                 Trigger = RoeTrigger.CompleteQuest,
                 Flags = RoeFlags.Retro,
+                Auto = true,
                 Reqs = new RoeReqs { QuestComplete = ((int)QuestLog.Jeuno, QuestId.Jeuno.ExpandingHorizons) },
                 Reward = new RoeReward { Exp = 300, Sparks = 100 },
             });
@@ -5554,6 +5564,7 @@ namespace XI.QuestContent.Roe
             {
                 Trigger = RoeTrigger.CompleteQuest,
                 Flags = RoeFlags.Retro,
+                Auto = true,
                 Reqs = new RoeReqs { QuestComplete = ((int)QuestLog.Jeuno, QuestId.Jeuno.BeyondTheStars) },
                 Reward = new RoeReward { Exp = 300, Sparks = 100 },
             });
@@ -5562,6 +5573,7 @@ namespace XI.QuestContent.Roe
             {
                 Trigger = RoeTrigger.CompleteQuest,
                 Flags = RoeFlags.Retro,
+                Auto = true,
                 Reqs = new RoeReqs { QuestComplete = ((int)QuestLog.Jeuno, QuestId.Jeuno.DormantPowersDislodged) },
                 Reward = new RoeReward { Exp = 300, Sparks = 100 },
             });
@@ -5570,6 +5582,7 @@ namespace XI.QuestContent.Roe
             {
                 Trigger = RoeTrigger.CompleteQuest,
                 Flags = RoeFlags.Retro,
+                Auto = true,
                 Reqs = new RoeReqs { QuestComplete = ((int)QuestLog.Jeuno, QuestId.Jeuno.BeyondInfinity) },
                 Reward = new RoeReward { Exp = 300, Sparks = 100 },
             });

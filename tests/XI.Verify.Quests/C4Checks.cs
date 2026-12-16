@@ -151,8 +151,9 @@ internal static partial class Program
               Ex(RoeItem.Of(voucher, 2), RoeItem.Of(voucher)).ToString());
 
         var labels = RoeChecks.CoverageLabels();
-        // 22 triggers, 26 reqs and 8 check forms pass and fail, 11 reward labels (deeds), 9 flags (monthly, its rotation)
-        Check("c4 checks: 110 labels, each once", "110/110", $"{labels.Count}/{labels.Distinct().Count()}");
+        // 22 triggers, 26 reqs and 8 check forms pass and fail, 11 reward labels (deeds), 10 flags (monthly, its rotation,
+        // auto)
+        Check("c4 checks: 111 labels, each once", "111/111", $"{labels.Count}/{labels.Distinct().Count()}");
         var seen = new List<string>();
         RoeChecks.Run(new RoeRecord(1) { Reqs = new RoeReqs { Zone = new[] { 1 }, DmgMin = 5 } }, none, C4Params(("dmg", 5)), seen.Add);
         Check("c4 checks: every req reports, past a failed one", "req:dmgMin:pass,req:zone:fail", string.Join(",", seen.OrderBy(s => s, StringComparer.Ordinal)));

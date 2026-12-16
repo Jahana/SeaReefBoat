@@ -40,6 +40,8 @@ namespace XI.Zone
                 Monthly = new BitArray(RoeRecordCount);
             public readonly List<ushort> DailyIds = new List<ushort>(), WeeklyIds = new List<ushort>(), UnityIds = new List<ushort>(),
                 MonthlyIds = new List<ushort>();
+            // the Auto records (C# only) by the quest whose completion completes them (log, quest id), in id order
+            public readonly Dictionary<(int Log, int Quest), List<ushort>> AutoByQuest = new Dictionary<(int, int), List<ushort>>();
             public readonly uint[] NotifyThresholds = new uint[RoeRecordCount];
             public readonly ushort[,] TimedTable = new ushort[7, 6];
 
@@ -83,9 +85,11 @@ namespace XI.Zone
             r.Hidden.SetAll(false);
             r.Daily.SetAll(false);
             r.DailyIds.Clear();
-            // the monthly flag is C# only, so no C++ parity keeps it: a re-parse starts it over
+            // the monthly flag is C# only, so no C++ parity keeps it: a re-parse starts it over; so is Auto (the Lua's
+            // records have none)
             r.Monthly.SetAll(false);
             r.MonthlyIds.Clear();
+            r.AutoByQuest.Clear();
             Array.Fill(r.NotifyThresholds, 1u);
             if (!l.IsTable(1)) return;
 
@@ -394,6 +398,21 @@ namespace XI.Zone
                 }
             }
             return true;
+        }
+
+        // (C# only) after a completeQuest's CompleteQuest: the Auto records of that very quest the char neither holds
+        // nor has completed run their trigger too (RoeRecord.Auto: retail holds a Level Cap Increase record in a system
+        // slot of the 0x111, slot 42, and completes it at the quest's finish; the C# has no such slot, so the record
+        // completes at its own quest's completion, and at no other)
+        private void RoeAutoQuestComplete(CharData c, int log, int quest)
+        {
+            if (!enableRoe_ || c == null || !roe_.AutoByQuest.TryGetValue((log, quest), out var ids)) return;
+            foreach (ushort id in ids)
+            {
+                if (HasEminenceRecord(c, id) || GetEminenceRecordCompletion(c, id)) continue;
+                RoeReached("flag:auto");
+                CallOnRecordTrigger(c, id, NoDatagrams);
+            }
         }
 
         private void CallOnRecordTrigger(CharData c, ushort id, IReadOnlyList<(string Key, object Value)> payload)

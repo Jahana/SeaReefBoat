@@ -3331,13 +3331,35 @@ internal static partial class Program
         var athmDone = new Fake { Status = global::XI.Quests.QuestStatus.Accepted };
         athmq.States[1].Handlers.Single(h => h.Kind == QuestHandlerKind.OnEventFinish && h.Id == 84).Run(athmDone);
         Check("lb:Atop the Highest Mountains' 84 finish: the level limit line from Maat (no name, mode 6) before the completion",
-              "Text.MessageText(243:YOUR_LEVEL_LIMIT_IS_NOW_60,False,6),Quest.Complete()",
-              string.Join(",", athmDone.Calls.Take(2)));
+              "Text.MessageText(243:YOUR_LEVEL_LIMIT_IS_NOW_60,False,6),Player.SetLevelCap(60),Quest.Complete()",
+              string.Join(",", athmDone.Calls.Take(3)));
         var wbtwDone = new Fake { Status = global::XI.Quests.QuestStatus.Accepted };
         wbtwq.States[1].Handlers.Single(h => h.Kind == QuestHandlerKind.OnEventFinish && h.Id == 87).Run(wbtwDone);
         Check("lb:Whence Blows the Wind's 87 finish: the level limit line from Maat (no name, mode 6) before the completion (retailtap-20261129-132023)",
-              "Text.MessageText(243:YOUR_LEVEL_LIMIT_IS_NOW_65,False,6),Quest.Complete()",
-              string.Join(",", wbtwDone.Calls.Take(2)));
+              "Text.MessageText(243:YOUR_LEVEL_LIMIT_IS_NOW_65,False,6),Player.SetLevelCap(65),Quest.Complete()",
+              string.Join(",", wbtwDone.Calls.Take(3)));
+        // retail (retailtap-20261129-132023): the cap rises before the completion, so the quest's Level Cap Increase record
+        // (RoeRecord.Auto) pays its 300 exp at the new cap: a BST 60 at 18799 / 18800 rose to 61. Each of the ten finishes
+        // raises the cap, then completes
+        string CapFirst(XI.Quests.Authoring.QuestScriptDefinition def, int csid, int option, int cap)
+        {
+            var cf = new Fake { Status = QuestStatus.Accepted, Option = option };
+            def.States.SelectMany(st => st.Handlers).Single(h => h.Kind == QuestHandlerKind.OnEventFinish && h.Id == csid).Run(cf);
+            int raise = cf.Calls.IndexOf($"Player.SetLevelCap({cap})"), done = cf.Calls.IndexOf("Quest.Complete()");
+            return raise >= 0 && done > raise ? "cap first" : string.Join(",", cf.Calls);
+        }
+        Check("lb:each limit break raises the cap before it completes (In Defiant Challenge to Beyond Infinity)",
+              string.Join("/", Enumerable.Repeat("cap first", 10)),
+              string.Join("/", new[]
+              {
+                  CapFirst(idcq, 81, 0, 55), CapFirst(athmq, 84, 0, 60), CapFirst(wbtwq, 87, 0, 65),
+                  CapFirst(new XI.QuestContent.Jeuno.RidingOnTheClouds().Compile(), 90, 0, 70), CapFirst(ssq, 93, 0, 75),
+                  CapFirst(new XI.QuestContent.Jeuno.NewWorldsAwait().Compile(), 10135, 0, 80),
+                  CapFirst(new XI.QuestContent.Jeuno.ExpandingHorizons().Compile(), 10136, 0, 85),
+                  CapFirst(new XI.QuestContent.Jeuno.BeyondTheStars().Compile(), 10161, 254, 90),
+                  CapFirst(new XI.QuestContent.Jeuno.DormantPowersDislodged().Compile(), 10192, 540, 95),
+                  CapFirst(new XI.QuestContent.Jeuno.BeyondInfinity().Compile(), 10139, 0, 99),
+              }));
         string Win(ushort zone, int win, int job, QuestStatus status, int mask)
         {
             var wf = new Fake { Zone = zone, MainJob = job };
@@ -3462,8 +3484,8 @@ internal static partial class Program
         var rotcDone = new Fake { Status = global::XI.Quests.QuestStatus.Accepted };
         rotcq.States[1].Handlers.Single(h => h.Kind == QuestHandlerKind.OnEventFinish && h.Id == 90).Run(rotcDone);
         Check("lb9:Riding on the Clouds' 90 finish: the level limit line from Maat (no name, mode 6) before the completion",
-              "Text.MessageText(243:YOUR_LEVEL_LIMIT_IS_NOW_70,False,6),Quest.Complete()",
-              string.Join(",", rotcDone.Calls.Take(2)));
+              "Text.MessageText(243:YOUR_LEVEL_LIMIT_IS_NOW_70,False,6),Player.SetLevelCap(70),Quest.Complete()",
+              string.Join(",", rotcDone.Calls.Take(3)));
         Check("lb9:Beyond Infinity's 32001 handlers in the four Atori-Tutori arenas, accepted",
               $"{XI.QuestContent.Zone.BalgasDais},{XI.QuestContent.Zone.HorlaisPeak},{XI.QuestContent.Zone.QubiaArena},{XI.QuestContent.Zone.WaughroonShrine}/Accepted",
               string.Join(",", biq.States[2].Handlers.Where(h => h.Id == 32001).Select(h => h.Zone)) + "/" +

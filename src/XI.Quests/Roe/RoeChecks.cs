@@ -98,7 +98,7 @@ namespace XI.Quests
         private static readonly string[] FlagLabels =
         {
             "flag:repeat", "flag:timed", "flag:retro", "flag:daily", "flag:weekly", "flag:unity", "flag:hidden",
-            "flag:monthly", "flag:monthly:rotation",
+            "flag:monthly", "flag:monthly:rotation", "flag:auto",
         };
 
         // what the coverage gate wants reached by a trace or waived. mJobLvl, collectSparks and hasItemLevel are

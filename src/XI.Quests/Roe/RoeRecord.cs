@@ -21,7 +21,8 @@ namespace XI.Quests
     public delegate bool RoeCheck(IRoeFacts player, RoeParams p);
 
     // an element of reward.item: a number ({ id }) when Qty is null, a pair ({ { id, qty } }) otherwise.
-    // The two differ: only a number is looked at by the repeat exception
+    // Either gives Qty items (a number, one); the line that names it goes by that count, not the form: ROE_BONUS_ITEM
+    // for one ({ id } or { { id, 1 } }), ROE_BONUS_ITEM_PLURAL past one
     public readonly struct RoeItem
     {
         public int Id { get; }
@@ -109,6 +110,11 @@ namespace XI.Quests
         public int Increment { get; init; } = 1;
         public int Notify { get; init; } = 1;
         public RoeFlags Flags { get; init; }
+        // (C# only, the Lua and the C++ have none) completes at the completion of its Reqs.QuestComplete quest though not
+        // in the char's active slots (30 taken + the timed one): retail's Level Cap Increase records, which the server
+        // holds in a system slot of the 0x111 (slot 42), never taken by the player, and completes at the quest's finish
+        // (706 / 707 / 708 in the captures). Not in RoeRecordDump: the dump is the Lua's records
+        public bool Auto { get; init; }
         public RoeCheckForm Check { get; init; }
         // the two quests of RoeCheckForm.QuestEither: (log, id) each
         public (int Log, int First, int Second) EitherQuest { get; init; }

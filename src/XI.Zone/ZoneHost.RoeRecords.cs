@@ -15,7 +15,8 @@ namespace XI.Zone
     {
         private const ushort MsgRoeComplete = 690, MsgRoeRepeatOrCancel = 691, MsgRoeReceiveSparks = 692,
             MsgRoeBonusItem = 693, MsgRoeUnableBonusItem = 695, MsgRoeYetToReceive = 696, MsgRoeFirstTimeSparks = 707,
-            MsgRoeBonusItemPlural = 709, MsgRoeTimedClear = 710, MsgRoeReceivedAccolades = 741, MsgRoeReceivedDeeds = 795;
+            MsgRoeBonusItemPlural = 709, MsgRoeTimedClear = 710, MsgRoeGuildPoints = 721, MsgRoeReceivedAccolades = 741,
+            MsgRoeReceivedDeeds = 795;
         private const int RoeAllForOne = 5, RoeTenObjectives = 4085;
 
         private readonly Dictionary<ushort, RoeRecord> roeRecords_ = new Dictionary<ushort, RoeRecord>();
@@ -252,12 +253,31 @@ namespace XI.Zone
                 AddExperiencePoints(c, (uint)Whole(exp * RoeSetting("ROE_EXP_RATE")), true);
             }
 
-            // a one-time guild-points reward (the fishing Region records give 2500 Fishing GP); only on first completion,
-            // and only if the guild resolves. AddPoints writes the guild's char_points column (e.g. guild_fishing)
+            // retail's order (the 141 completions with accolades among the captures' 192): the exp (or limit points),
+            // then the accolades, before the guild points, the item and ROE_REPEAT_OR_CANCEL / ROE_TIMED_CLEAR. The Lua
+            // sends the accolades last, after the repeat line. The guild points before the item is a guess: no capture
+            // has both (no guild-points record gives an item); the capacity line before the item has one (3779)
+            if (c.UnityLeader > 0 && rewards.Accolades is int accolades)
+            {
+                double bonusAccoladeRate = 1.0;
+                // no bonus for All for One
+                if (record != RoeAllForOne) bonusAccoladeRate += (UnityLeaderRank(c.UnityLeader) - 1) * 0.05;
+                RoeReached("reward:accolades");
+                int accoladePayout = (int)Math.Floor(accolades * bonusAccoladeRate);
+                AddPoints(c, "unity_accolades", accoladePayout, Whole(RoeSetting("CAP_CURRENCY_ACCOLADES")));
+                RecordMessage(c, MsgRoeReceivedAccolades, (uint)accoladePayout,
+                             (uint)GetPointsChecked(c, "unity_accolades"));
+            }
+
+            // a one-time guild-points reward (the 19 Fishing records: 2000 to 3000 Fishing GP); only on first completion,
+            // and only if the guild resolves. AddPoints writes the guild's char_points column (e.g. guild_fishing). Retail
+            // says so (721: the points, 0; 1004 in retailtap-20261129-184423, its only sample; the 0 may be the guild,
+            // Fishing being 0), the C# reward has no Lua to follow
             if (!wasComplete && rewards.GuildPoints is { } gp && GuildById(gp.Guild) is { } guild)
             {
                 RoeReached("reward:guildPoints");
                 AddPoints(c, guild.PointsName, gp.Amount);
+                RecordMessage(c, MsgRoeGuildPoints, (uint)gp.Amount);
             }
 
             if (rewards.Capacity is int capacity)
@@ -287,18 +307,6 @@ namespace XI.Zone
                 SetEminenceCompleted(c, record, false);
             }
 
-            if (c.UnityLeader > 0 && rewards.Accolades is int accolades)
-            {
-                double bonusAccoladeRate = 1.0;
-                // no bonus for All for One
-                if (record != RoeAllForOne) bonusAccoladeRate += (UnityLeaderRank(c.UnityLeader) - 1) * 0.05;
-                RoeReached("reward:accolades");
-                int accoladePayout = (int)Math.Floor(accolades * bonusAccoladeRate);
-                AddPoints(c, "unity_accolades", accoladePayout, Whole(RoeSetting("CAP_CURRENCY_ACCOLADES")));
-                RecordMessage(c, MsgRoeReceivedAccolades, (uint)accoladePayout,
-                             (uint)GetPointsChecked(c, "unity_accolades"));
-            }
-
             if (rewards.KeyItem is int keyItem)
             {
                 RoeReached("reward:keyItem");
@@ -322,7 +330,7 @@ namespace XI.Zone
             PushTo(c, SelfPackets.BattleMessage(c, (int)p0, (int)p1, msg));
 
         // a record's completion line as retail sends it: a 0x02D from and to the char (every capture: 690, 691, 692,
-        // 693, 707, 709, 710, 741, 795; the C++ a 0x029). 695 and 696 are not captured and stay on MessageBasic.
+        // 693, 707, 709, 710, 721, 741, 795; the C++ a 0x029). 695 and 696 are not captured and stay on MessageBasic.
         private void RecordMessage(CharData c, ushort msg, uint p0 = 0, uint p1 = 0) =>
             PushTo(c, SelfPackets.BattleMessage2(c, c, (int)p0, (int)p1, msg));
 

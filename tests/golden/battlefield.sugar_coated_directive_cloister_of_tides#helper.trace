@@ -419,7 +419,6 @@ packets
   00E @8c11017c1cbcfe06
   00E @fda8bbdeb9d5e495
   034 @7b0a149744242bda
-  0DF @e86c6ce1bb1d2923
   037 @676c09eb86d9e153
 ret onTrigger=number:0
 step update 32000 option=49
@@ -441,14 +440,14 @@ packets bob
 ret onEventUpdate=nil:nil
 step finish
 packets
-  0DF @e86c6ce1bb1d2923
-  037 @97b8e55bcaa93193
   052 @3c1f8adddcc5ad8a
+  037 @97b8e55bcaa93193
 ret onEventFinish=nil:nil
 step eve: trigger WP_Entrance
 packets
   00D @003d41362135c5be
   0DF @c7224a4a6007fa67
+  00D @315cad53edf1435e
 packets eve
   00E @8c11017c1cbcfe06
   00E @fda8bbdeb9d5e495
@@ -457,7 +456,6 @@ packets eve
   0DF @c7224a4a6007fa67
   037 @50e6021278ba7b8e
   034 @7b0a149744242bda
-  0DF @c7224a4a6007fa67
   037 @dd1a23e836715fed
 packets bob
   0DF @c7224a4a6007fa67
@@ -482,18 +480,20 @@ packets bob
 ret onEventUpdate=nil:nil
 step eve: finish
 packets
+  00D @315cad53edf1435e
 packets eve
-  0DF @c7224a4a6007fa67
-  037 @2391ea107bc6ec87
   052 @3c1f8adddcc5ad8a
+  037 @2391ea107bc6ec87
 ret onEventFinish=nil:nil
 step bob: trigger WP_Entrance
 packets
   00D @9b02dc35d1778178
   0DF @85485604353acd29
+  00D @c275b14271fba3ac
 packets eve
   00D @9b02dc35d1778178
   0DF @85485604353acd29
+  00D @c275b14271fba3ac
 packets bob
   00E @8c11017c1cbcfe06
   00E @fda8bbdeb9d5e495
@@ -504,7 +504,6 @@ packets bob
   0DF @85485604353acd29
   037 @11966b3185f63be4
   034 @7b0a149744242bda
-  0DF @85485604353acd29
   037 @7f1f0481cbdec230
 ret onTrigger=number:0
 step bob: update 32000 option=49
@@ -528,10 +527,12 @@ packets bob
 ret onEventUpdate=nil:nil
 step bob: finish
 packets
+  00D @c275b14271fba3ac
+packets eve
+  00D @c275b14271fba3ac
 packets bob
-  0DF @85485604353acd29
-  037 @cc2af8b7f6661096
   052 @3c1f8adddcc5ad8a
+  037 @cc2af8b7f6661096
 ret onEventFinish=nil:nil
 step tick 2000
 packets
@@ -703,23 +704,26 @@ packets
   037 @d5e2cdc2e1b07e7c
   029 @e0ab5c3ba941d7e8
   034 @b4b3ad5f3531dff2
-  0DF @5903b8a0fcedb20b
-  037 @416862d0419d041c
 packets eve
   00D @f0a13f216a1e9e51
   0DF @5903b8a0fcedb20b
   034 @3ab61262cdec5b8f
-  0DF @c7224a4a6007fa67
-  037 @4b606e4a0918197a
 packets bob
   00D @f0a13f216a1e9e51
   0DF @5903b8a0fcedb20b
   034 @91af597a7d42e2f5
-  0DF @85485604353acd29
-  037 @68019c4229e77e84
 ret onMobDeath=nil:nil,onMobDeath=nil:nil,onMobDeath=nil:nil
 step tick 2000
 packets
+  037 @416862d0419d041c
+packets eve
+  00D @b810fa6e624ab408
+  037 @4b606e4a0918197a
+  00D @c275b14271fba3ac
+packets bob
+  00D @b810fa6e624ab408
+  00D @315cad53edf1435e
+  037 @68019c4229e77e84
 step tick 2000
 packets
 step tick 2000
@@ -759,8 +763,6 @@ packets bob
 step finish-if-event
 packets
   02D @c1f13c9a10d8d817
-  0DF @5903b8a0fcedb20b
-  037 @9720208be4cc06a3
   052 @3c1f8adddcc5ad8a
   0DF @5903b8a0fcedb20b
   061 @17783a293d06fef7
@@ -769,6 +771,11 @@ packets
   063 @205023e84afe26ee
   063 @70d0a3ebbdb42b84
   063 @c873e5f2483af23e
+  037 @9720208be4cc06a3
+packets eve
+  00D @b810fa6e624ab408
+packets bob
+  00D @b810fa6e624ab408
 char_exp - war=0
 char_exp + war=400
 char_vars + varname=Battlefield[611]XP|value=1800025200|expiry=0
@@ -777,8 +784,6 @@ step eve: finish-if-event
 packets
 packets eve
   02D @e00a246183f5567c
-  0DF @c7224a4a6007fa67
-  037 @83964e1680aefad8
   052 @3c1f8adddcc5ad8a
   0DF @c7224a4a6007fa67
   061 @17783a293d06fef7
@@ -787,6 +792,9 @@ packets eve
   063 @205023e84afe26ee
   063 @70d0a3ebbdb42b84
   063 @c873e5f2483af23e
+  037 @83964e1680aefad8
+packets bob
+  00D @315cad53edf1435e
 eve:char_exp - war=0
 eve:char_exp + war=400
 eve:char_stats - hp=3000
@@ -797,10 +805,10 @@ eve:char_vars + varname=Battlefield[611]XP|value=1800025200|expiry=0
 ret onEventFinish=nil:nil
 step bob: finish-if-event
 packets
+packets eve
+  00D @c275b14271fba3ac
 packets bob
   02D @c96dd989927d3a2f
-  0DF @85485604353acd29
-  037 @f9157dfb162b5c7d
   052 @3c1f8adddcc5ad8a
   0DF @85485604353acd29
   061 @17783a293d06fef7
@@ -809,6 +817,7 @@ packets bob
   063 @205023e84afe26ee
   063 @70d0a3ebbdb42b84
   063 @c873e5f2483af23e
+  037 @f9157dfb162b5c7d
 bob:char_exp - war=0
 bob:char_exp + war=400
 bob:char_stats - hp=3000
@@ -839,18 +848,22 @@ packets
   00D @ec7d1190d149bb5c
   067 @5224cfa043061793
   032 @05c0372aa73501c8
-  0DF @5903b8a0fcedb20b
   037 @2e7993f7d22488c2
 packets eve
   00D @c148f4efe54ef8f3
+  00D @c148f4efe54ef8f3
 packets bob
+  00D @c148f4efe54ef8f3
   00D @c148f4efe54ef8f3
 ret onTrigger=number:0
 step finish-if-event
 packets
-  0DF @5903b8a0fcedb20b
-  037 @9720208be4cc06a3
   052 @3c1f8adddcc5ad8a
+  037 @9720208be4cc06a3
+packets eve
+  00D @c148f4efe54ef8f3
+packets bob
+  00D @c148f4efe54ef8f3
 ret onEventFinish=nil:nil
 step eve: trigger WP_Entrance
 packets
@@ -862,15 +875,19 @@ step eve: finish-if-event
 packets
 step bob: trigger WP_Entrance
 packets
+  00D @c275b14271fba3ac
+packets eve
+  00D @c275b14271fba3ac
 packets bob
   032 @05c0372aa73501c8
-  0DF @85485604353acd29
   037 @400aed5f7b612a57
 ret onTrigger=number:0
 step bob: finish-if-event
 packets
+  00D @c275b14271fba3ac
+packets eve
+  00D @c275b14271fba3ac
 packets bob
-  0DF @85485604353acd29
-  037 @f9157dfb162b5c7d
   052 @3c1f8adddcc5ad8a
+  037 @f9157dfb162b5c7d
 ret onEventFinish=nil:nil

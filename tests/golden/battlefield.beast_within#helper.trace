@@ -342,7 +342,6 @@ dan:accounts_parties + partyid=$char
 step trade _1v0 BlueMagesTestimony x1
 packets
   034 @d84964e308e3179c
-  0DF @80808c3c91e0c0d3
   037 @676c09eb86d9e153
 ret onTrade=number:0
 step update 32000 option=33
@@ -378,14 +377,14 @@ packets dan
 ret onEventUpdate=nil:nil
 step finish
 packets
-  0DF @80808c3c91e0c0d3
-  037 @1037e2242a8a97ee
   052 @3c1f8adddcc5ad8a
+  037 @1037e2242a8a97ee
 ret onEventFinish=nil:nil
 step bob: trigger _1v0
 packets
   00D @1410f2a2222ce546
   0DF @77992fafb3f31890
+  00D @dd5588b78b96c67e
 packets bob
   00E @1e6b72fc8fe57d97
   00D @4625aa18d0e5ccfa
@@ -393,7 +392,6 @@ packets bob
   0DF @77992fafb3f31890
   037 @11966b3185f63be4
   034 @d84964e308e3179c
-  0DF @77992fafb3f31890
   037 @7f1f0481cbdec230
 packets cat
   0DF @77992fafb3f31890
@@ -409,18 +407,20 @@ packets bob
 ret onEventUpdate=nil:nil
 step bob: finish-if-event
 packets
+  00D @dd5588b78b96c67e
 packets bob
-  0DF @77992fafb3f31890
-  037 @11966b3185f63be4
   052 @3c1f8adddcc5ad8a
+  037 @11966b3185f63be4
 ret onEventFinish=nil:nil
 step cat: trigger _1v0
 packets
   00D @42a3ca54b03b7a07
   0DF @e5abbf218e98b0bd
+  00D @1ea9a3eb34ea56c4
 packets bob
   00D @42a3ca54b03b7a07
   0DF @e5abbf218e98b0bd
+  00D @1ea9a3eb34ea56c4
 packets cat
   00E @1e6b72fc8fe57d97
   00D @b4fd0fb200e1e553
@@ -430,7 +430,6 @@ packets cat
   0DF @e5abbf218e98b0bd
   037 @26ef2e2e93cd46ef
   034 @d84964e308e3179c
-  0DF @e5abbf218e98b0bd
   037 @1d585f34cf02df4e
 packets dan
   0DF @e5abbf218e98b0bd
@@ -444,10 +443,12 @@ packets cat
 ret onEventUpdate=nil:nil
 step cat: finish-if-event
 packets
+  00D @1ea9a3eb34ea56c4
+packets bob
+  00D @1ea9a3eb34ea56c4
 packets cat
-  0DF @e5abbf218e98b0bd
-  037 @26ef2e2e93cd46ef
   052 @3c1f8adddcc5ad8a
+  037 @26ef2e2e93cd46ef
 ret onEventFinish=nil:nil
 step dan: trigger _1v0
 packets

@@ -337,7 +337,6 @@ step trigger _081
 packets
   00E @5441026407fd6cfd
   034 @e0c00b9330dcc57b
-  0DF @e86c6ce1bb1d2923
   037 @676c09eb86d9e153
 ret onTrigger=number:0
 step update 32000 option=81
@@ -363,14 +362,14 @@ chars keyitems +153:00
 ret onEventUpdate=nil:nil
 step finish
 packets
-  0DF @e86c6ce1bb1d2923
-  037 @cd52eaa85c6f2f16
   052 @3c1f8adddcc5ad8a
+  037 @cd52eaa85c6f2f16
 ret onEventFinish=nil:nil
 step bob: trigger _081
 packets
   00D @31b08127f921187b
   0DF @44b08df7834d3f14
+  00D @eb8612c8d67f51cc
 packets bob
   00E @5441026407fd6cfd
   00D @0441100a2d039df9
@@ -378,7 +377,6 @@ packets bob
   0DF @44b08df7834d3f14
   037 @11966b3185f63be4
   034 @e0c00b9330dcc57b
-  0DF @44b08df7834d3f14
   037 @7f1f0481cbdec230
 packets cat
   0DF @44b08df7834d3f14
@@ -398,18 +396,20 @@ packets bob
 ret onEventUpdate=nil:nil
 step bob: finish
 packets
+  00D @eb8612c8d67f51cc
 packets bob
-  0DF @44b08df7834d3f14
-  037 @11966b3185f63be4
   052 @3c1f8adddcc5ad8a
+  037 @11966b3185f63be4
 ret onEventFinish=nil:nil
 step cat: trigger _081
 packets
   00D @9d9dcd664c257c70
   0DF @6ad12f1a85e31c21
+  00D @6302d1083297135c
 packets bob
   00D @9d9dcd664c257c70
   0DF @6ad12f1a85e31c21
+  00D @6302d1083297135c
 packets cat
   00E @5441026407fd6cfd
   00D @0441100a2d039df9
@@ -419,7 +419,6 @@ packets cat
   0DF @6ad12f1a85e31c21
   037 @26ef2e2e93cd46ef
   034 @e0c00b9330dcc57b
-  0DF @6ad12f1a85e31c21
   037 @1d585f34cf02df4e
 packets dan
   0DF @6ad12f1a85e31c21
@@ -437,10 +436,12 @@ packets cat
 ret onEventUpdate=nil:nil
 step cat: finish
 packets
+  00D @6302d1083297135c
+packets bob
+  00D @6302d1083297135c
 packets cat
-  0DF @6ad12f1a85e31c21
-  037 @26ef2e2e93cd46ef
   052 @3c1f8adddcc5ad8a
+  037 @26ef2e2e93cd46ef
 ret onEventFinish=nil:nil
 step dan: trigger _081
 packets
@@ -612,24 +613,18 @@ packets
   036 @5633026fa5513e5e
   036 @5633026fa5513e5e
   034 @d528e82b47ac28d5
-  0DF @f7da5925aaa951e4
-  037 @11b3856106a4a19e
 packets bob
   00D @b072a28b4b8f97ca
   00E @263d4cefd0b31194
   0DF @f7da5925aaa951e4
   0DF @f7da5925aaa951e4
   034 @b1a230d538d1c76a
-  0DF @44b08df7834d3f14
-  037 @7f1f0481cbdec230
 packets cat
   00D @b072a28b4b8f97ca
   00E @263d4cefd0b31194
   0DF @f7da5925aaa951e4
   0DF @f7da5925aaa951e4
   034 @9094c89ce1e06612
-  0DF @6ad12f1a85e31c21
-  037 @1d585f34cf02df4e
 packets dan
   00D @b072a28b4b8f97ca
   00E @263d4cefd0b31194
@@ -643,23 +638,34 @@ dan:char_effects - effectid=254|icon=254|power=677|tick=0|duration=0|subid=$char
 ret onMobDeath=nil:nil,onMobDeath=nil:nil,onMobDeath=nil:nil,onMobDeath=nil:nil
 step finish
 packets
-  0DF @f7da5925aaa951e4
-  037 @cd52eaa85c6f2f16
   052 @3c1f8adddcc5ad8a
+  037 @cd52eaa85c6f2f16
+packets bob
+  00D @df6ddea374cc9166
+packets cat
+  00D @df6ddea374cc9166
+packets dan
+  00D @df6ddea374cc9166
 ret onEventFinish=nil:nil
 step bob: finish
 packets
 packets bob
-  0DF @44b08df7834d3f14
-  037 @11966b3185f63be4
   052 @3c1f8adddcc5ad8a
+  037 @11966b3185f63be4
+packets cat
+  00D @eb8612c8d67f51cc
+packets dan
+  00D @eb8612c8d67f51cc
 ret onEventFinish=nil:nil
 step cat: finish
 packets
+packets bob
+  00D @6302d1083297135c
 packets cat
-  0DF @6ad12f1a85e31c21
-  037 @26ef2e2e93cd46ef
   052 @3c1f8adddcc5ad8a
+  037 @26ef2e2e93cd46ef
+packets dan
+  00D @6302d1083297135c
 ret onEventFinish=nil:nil
 step dan: finish
 packets

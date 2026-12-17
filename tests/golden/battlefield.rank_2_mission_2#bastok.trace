@@ -251,7 +251,9 @@ bob:accounts_parties + partyid=$char:sando
 step sando: trigger BC_Entrance
 packets
   00D @ae9ae7cc2fd558ab
+  00D @ae9ae7cc2fd558ab
 packets bob
+  00D @ae9ae7cc2fd558ab
   00D @ae9ae7cc2fd558ab
 packets sando
   00E @201735dabd4f72d5
@@ -261,7 +263,6 @@ packets sando
   00D @8e4342f8a1e27b09
   067 @82f0e50be2103c94
   034 @e26d8e6ee9753915
-  0DF @feefac69e87fedd1
   037 @77a4b76b78dad9ee
 ret onTrigger=number:0
 step sando: update 32000 option=3
@@ -285,23 +286,25 @@ packets sando
 ret onEventUpdate=nil:nil
 step sando: finish
 packets
+  00D @ae9ae7cc2fd558ab
+packets bob
+  00D @ae9ae7cc2fd558ab
 packets sando
-  0DF @feefac69e87fedd1
-  037 @d4c7c0d25f28c7a2
   052 @3c1f8adddcc5ad8a
+  037 @d4c7c0d25f28c7a2
 ret onEventFinish=nil:nil
 step trigger BC_Entrance
 packets
   0DF @e86c6ce1bb1d2923
   037 @cd52eaa85c6f2f16
   034 @e26d8e6ee9753915
-  0DF @e86c6ce1bb1d2923
   037 @11b3856106a4a19e
 packets bob
   0DF @e86c6ce1bb1d2923
 packets sando
   00D @f0a13f216a1e9e51
   0DF @e86c6ce1bb1d2923
+  00D @735feefe93f254ba
 ret onTrigger=number:0
 step update 32000 option=3
 packets
@@ -323,9 +326,10 @@ packets sando
 ret onEventUpdate=nil:nil
 step finish
 packets
-  0DF @e86c6ce1bb1d2923
-  037 @97b8e55bcaa93193
   052 @3c1f8adddcc5ad8a
+  037 @97b8e55bcaa93193
+packets sando
+  00D @735feefe93f254ba
 ret onEventFinish=nil:nil
 step bob: trigger BC_Entrance
 packets
@@ -351,19 +355,23 @@ packets
   00D @01d545f7756764bf
   00D @7297ea57c01c86a8
   032 @a03d6c0c2994b874
-  0DF @e86c6ce1bb1d2923
   037 @a57009c371eb897f
 packets bob
   00D @bf0fbc39e7fcac94
+  00D @bf0fbc39e7fcac94
 packets sando
+  00D @bf0fbc39e7fcac94
   00D @bf0fbc39e7fcac94
 ret onTrigger=number:0
 step finish option=4
 packets
   075 @5825a9e20f61dab9
-  0DF @e86c6ce1bb1d2923
-  037 @97b8e55bcaa93193
   052 @3c1f8adddcc5ad8a
+  037 @97b8e55bcaa93193
+packets bob
+  00D @bf0fbc39e7fcac94
+packets sando
+  00D @bf0fbc39e7fcac94
 ret onEventFinish=nil:nil
 step tick 2000
 packets
@@ -523,18 +531,21 @@ packets
 packets sando
   00E @6ff49d492d7070b0
   034 @72a17c05014a9eee
-  0DF @db938dbbc373a71f
-  037 @18d2c1d0d6bddf01
 step tick 2000
 packets
+packets bob
+  00D @6b729509ec8cd013
+packets sando
+  037 @18d2c1d0d6bddf01
 step sando: finish
 packets
+packets bob
+  00D @6b729509ec8cd013
 packets sando
   02A @5a21995310a44220
-  0DF @db938dbbc373a71f
-  037 @3b9fe5bae522b300
   052 @3c1f8adddcc5ad8a
   055 @5cc777111a664b41
+  037 @3b9fe5bae522b300
 sando:char_mission_state - area=0|current=8|status=10|completed_mask=0|progress=null
 sando:char_mission_state + area=0|current=8|status=11|completed_mask=0|progress=null
 sando:chars - keyitems=null

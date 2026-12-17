@@ -490,7 +490,6 @@ packets
   00E @841ce5849d3a35e3
   00E @58c5091fe9bb72d3
   034 @499277e92f38ce39
-  0DF @e86c6ce1bb1d2923
   037 @676c09eb86d9e153
 ret onTrigger=number:0
 step update 32000 option=1
@@ -516,14 +515,14 @@ packets eve
 ret onEventUpdate=nil:nil
 step finish
 packets
-  0DF @e86c6ce1bb1d2923
-  037 @97b8e55bcaa93193
   052 @3c1f8adddcc5ad8a
+  037 @97b8e55bcaa93193
 ret onEventFinish=nil:nil
 step bob: trigger Wind_Pillar_1
 packets
   00D @8ca87d5ddb5c5ea4
   0DF @44b08df7834d3f14
+  00D @bb03c85e95fa634e
 packets bob
   00E @841ce5849d3a35e3
   00E @58c5091fe9bb72d3
@@ -532,7 +531,6 @@ packets bob
   0DF @44b08df7834d3f14
   037 @11966b3185f63be4
   034 @499277e92f38ce39
-  0DF @44b08df7834d3f14
   037 @7f1f0481cbdec230
 packets cat
   0DF @44b08df7834d3f14
@@ -565,10 +563,10 @@ packets eve
 ret onEventUpdate=nil:nil
 step bob: finish
 packets
+  00D @bb03c85e95fa634e
 packets bob
-  0DF @44b08df7834d3f14
-  037 @cc2af8b7f6661096
   052 @3c1f8adddcc5ad8a
+  037 @cc2af8b7f6661096
 ret onEventFinish=nil:nil
 step cat: trigger Wind_Pillar_1
 packets
@@ -600,12 +598,15 @@ step dan: trigger Wind_Pillar_1
 packets
   00D @0767e4cce967e9c3
   0DF @eb7f7bd756aac2ba
+  00D @946cbbb5784c24f8
 packets bob
   00D @0767e4cce967e9c3
   0DF @eb7f7bd756aac2ba
+  00D @946cbbb5784c24f8
 packets cat
   00D @0767e4cce967e9c3
   0DF @eb7f7bd756aac2ba
+  00D @946cbbb5784c24f8
 packets dan
   00E @841ce5849d3a35e3
   00E @58c5091fe9bb72d3
@@ -618,7 +619,6 @@ packets dan
   0DF @eb7f7bd756aac2ba
   037 @26d40355a6c8b79a
   034 @499277e92f38ce39
-  0DF @eb7f7bd756aac2ba
   037 @104a0d9e748aaa85
 packets eve
   0DF @eb7f7bd756aac2ba
@@ -649,10 +649,14 @@ packets eve
 ret onEventUpdate=nil:nil
 step dan: finish
 packets
+  00D @946cbbb5784c24f8
+packets bob
+  00D @946cbbb5784c24f8
+packets cat
+  00D @946cbbb5784c24f8
 packets dan
-  0DF @eb7f7bd756aac2ba
-  037 @50c6e9512e00424e
   052 @3c1f8adddcc5ad8a
+  037 @50c6e9512e00424e
 ret onEventFinish=nil:nil
 step eve: trigger Wind_Pillar_1
 packets
@@ -845,21 +849,13 @@ packets
 step tick 2000
 packets
   034 @da739d98743d8f28
-  0DF @e86c6ce1bb1d2923
-  037 @a57009c371eb897f
 packets bob
   034 @82a82df386fab524
-  0DF @44b08df7834d3f14
-  037 @68019c4229e77e84
 packets dan
   034 @a62dab6cf4bc57bc
-  0DF @eb7f7bd756aac2ba
-  037 @fc96027b1849fa82
 step finish
 packets
   02D @079dcafaad04ae32
-  0DF @e86c6ce1bb1d2923
-  037 @97b8e55bcaa93193
   052 @3c1f8adddcc5ad8a
   0DF @e86c6ce1bb1d2923
   061 @aafc7fb3d974e774
@@ -869,6 +865,15 @@ packets
   063 @70d0a3ebbdb42b84
   063 @c873e5f2483af23e
   056 @8b309b8f556d2e80
+  037 @97b8e55bcaa93193
+packets bob
+  00D @62429d627bd3f885
+packets cat
+  00D @62429d627bd3f885
+packets dan
+  00D @62429d627bd3f885
+packets eve
+  00D @62429d627bd3f885
 char_exp - war=0
 char_exp + war=1000
 char_mission_state - area=6|current=530|status=524288|completed_mask=0|progress=null
@@ -887,8 +892,6 @@ step bob: finish
 packets
 packets bob
   02D @78f5a568b8822f18
-  0DF @44b08df7834d3f14
-  037 @cc2af8b7f6661096
   052 @3c1f8adddcc5ad8a
   0DF @44b08df7834d3f14
   061 @aafc7fb3d974e774
@@ -897,6 +900,13 @@ packets bob
   063 @205023e84afe26ee
   063 @70d0a3ebbdb42b84
   063 @c873e5f2483af23e
+  037 @cc2af8b7f6661096
+packets cat
+  00D @bb03c85e95fa634e
+packets dan
+  00D @bb03c85e95fa634e
+packets eve
+  00D @bb03c85e95fa634e
 bob:char_exp - war=0
 bob:char_exp + war=1000
 bob:char_stats - hp=3000
@@ -912,10 +922,12 @@ step cat: finish
 packets
 step dan: finish
 packets
+packets bob
+  00D @946cbbb5784c24f8
+packets cat
+  00D @946cbbb5784c24f8
 packets dan
   02D @24cdcd18eb346bbf
-  0DF @eb7f7bd756aac2ba
-  037 @50c6e9512e00424e
   052 @3c1f8adddcc5ad8a
   0DF @eb7f7bd756aac2ba
   061 @aafc7fb3d974e774
@@ -924,6 +936,9 @@ packets dan
   063 @205023e84afe26ee
   063 @70d0a3ebbdb42b84
   063 @c873e5f2483af23e
+  037 @50c6e9512e00424e
+packets eve
+  00D @946cbbb5784c24f8
 dan:char_exp - war=0
 dan:char_exp + war=1000
 dan:char_stats - hp=3000

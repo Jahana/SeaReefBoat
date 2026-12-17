@@ -324,7 +324,6 @@ step trigger _1v0
 packets
   00E @1e6b72fc8fe57d97
   034 @677a2dccd47ff756
-  0DF @e86c6ce1bb1d2923
   037 @676c09eb86d9e153
 ret onTrigger=number:0
 step update 32000 option=65
@@ -346,27 +345,28 @@ packets eve
 ret onEventUpdate=nil:nil
 step finish
 packets
-  0DF @e86c6ce1bb1d2923
-  037 @97b8e55bcaa93193
   052 @3c1f8adddcc5ad8a
+  037 @97b8e55bcaa93193
 ret onEventFinish=nil:nil
 step bob: trigger _1v0
 packets
+  00D @dd5588b78b96c67e
   00D @dd5588b78b96c67e
 packets bob
   00E @1e6b72fc8fe57d97
   00D @1c5807120dfa2047
   067 @8c71f583e5e03d94
   034 @677a2dccd47ff756
-  0DF @44b08df7834d3f14
   037 @400aed5f7b612a57
 ret onTrigger=number:0
 step cid: trigger _1v0
 packets
   00D @c4c7054c6aee52d4
   0DF @ba564db71ec3862d
+  00D @5ba52f68564832ed
 packets bob
   00D @c4c7054c6aee52d4
+  00D @5ba52f68564832ed
 packets cid
   00E @1e6b72fc8fe57d97
   00D @1c5807120dfa2047
@@ -376,7 +376,6 @@ packets cid
   0DF @ba564db71ec3862d
   037 @993686b8d0b0a23f
   034 @677a2dccd47ff756
-  0DF @ba564db71ec3862d
   037 @c5fbecb81c69c323
 packets eve
   0DF @ba564db71ec3862d
@@ -385,11 +384,14 @@ step eve: trigger _1v0
 packets
   00D @ea7a08c7bb588f8e
   0DF @4109931f9d029f41
+  00D @655200656c7952be
 packets bob
   00D @ea7a08c7bb588f8e
+  00D @655200656c7952be
 packets cid
   00D @ea7a08c7bb588f8e
   0DF @4109931f9d029f41
+  00D @655200656c7952be
 packets eve
   00E @1e6b72fc8fe57d97
   00D @1c5807120dfa2047
@@ -401,7 +403,6 @@ packets eve
   0DF @4109931f9d029f41
   037 @50e6021278ba7b8e
   034 @677a2dccd47ff756
-  0DF @4109931f9d029f41
   037 @dd1a23e836715fed
 ret onTrigger=number:0
 step tick 2000
@@ -515,10 +516,13 @@ packets cid
 ret onEventUpdate=nil:nil
 step cid: finish
 packets
+packets bob
+  00D @5ba52f68564832ed
 packets cid
-  0DF @ba564db71ec3862d
-  037 @0900f093f8d07798
   052 @3c1f8adddcc5ad8a
+  037 @0900f093f8d07798
+packets eve
+  00D @5ba52f68564832ed
 ret onEventFinish=nil:nil
 step kill LANCELORD_GAHEEL_JA
 packets
@@ -527,8 +531,6 @@ packets
   037 @97b8e55bcaa93193
   029 @c0d6b5018596ac46
   034 @7b83c4cd542a27b5
-  0DF @f7da5925aaa951e4
-  037 @a57009c371eb897f
 packets bob
   00D @f0a13f216a1e9e51
 packets cid
@@ -540,11 +542,16 @@ packets eve
 ret onMobDeath=nil:nil,onMobDeath=nil:nil,onMobDeath=nil:nil
 step finish
 packets
-  0DF @f7da5925aaa951e4
-  037 @97b8e55bcaa93193
   052 @3c1f8adddcc5ad8a
   056 @40da7a5467f433cd
   056 @c074b2677938fc17
+  037 @97b8e55bcaa93193
+packets bob
+  00D @15677430017f5747
+packets cid
+  00D @15677430017f5747
+packets eve
+  00D @15677430017f5747
 char_mission_state - area=4|current=28|status=1|completed_mask=0|progress=null
 char_mission_state + area=4|current=29|status=0|completed_mask=268435456|progress=null
 chars missions +280:1D +284:00 +314:01
@@ -576,8 +583,11 @@ packets eve
 ret onEventUpdate=nil:nil
 step eve: finish
 packets
+packets bob
+  00D @655200656c7952be
+packets cid
+  00D @655200656c7952be
 packets eve
-  0DF @4109931f9d029f41
-  037 @83964e1680aefad8
   052 @3c1f8adddcc5ad8a
+  037 @83964e1680aefad8
 ret onEventFinish=nil:nil

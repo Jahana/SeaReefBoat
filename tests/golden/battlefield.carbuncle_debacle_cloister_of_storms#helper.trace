@@ -289,7 +289,6 @@ dan:accounts_parties + partyid=$char
 step trade LP_Entrance LightningPendulum x1
 packets
   034 @072e8c081b2bdf0c
-  0DF @e86c6ce1bb1d2923
   037 @676c09eb86d9e153
 ret onTrade=number:0
 step update 32000 option=17
@@ -310,14 +309,14 @@ packets dan
 ret onEventUpdate=nil:nil
 step finish
 packets
-  0DF @e86c6ce1bb1d2923
-  037 @cd52eaa85c6f2f16
   052 @3c1f8adddcc5ad8a
+  037 @cd52eaa85c6f2f16
 ret onEventFinish=nil:nil
 step bob: trigger LP_Entrance
 packets
   00D @7955ef6baff763b1
   0DF @44b08df7834d3f14
+  00D @c8828fb550ef5ba5
 packets bob
   00E @131bd8411bc33f62
   00E @2efd754eaca6d356
@@ -327,7 +326,6 @@ packets bob
   0DF @44b08df7834d3f14
   037 @11966b3185f63be4
   034 @072e8c081b2bdf0c
-  0DF @44b08df7834d3f14
   037 @7f1f0481cbdec230
 packets dan
   0DF @44b08df7834d3f14
@@ -345,10 +343,10 @@ packets bob
 ret onEventUpdate=nil:nil
 step bob: finish
 packets
+  00D @c8828fb550ef5ba5
 packets bob
-  0DF @44b08df7834d3f14
-  037 @11966b3185f63be4
   052 @3c1f8adddcc5ad8a
+  037 @11966b3185f63be4
 ret onEventFinish=nil:nil
 step cat: trigger LP_Entrance
 packets
@@ -370,11 +368,14 @@ step dan: trigger LP_Entrance
 packets
   00D @28effdf864eda4be
   0DF @eb7f7bd756aac2ba
+  00D @41bfcde95930ff63
 packets bob
   00D @28effdf864eda4be
   0DF @eb7f7bd756aac2ba
+  00D @41bfcde95930ff63
 packets cat
   00D @28effdf864eda4be
+  00D @41bfcde95930ff63
 packets dan
   00E @131bd8411bc33f62
   00E @2efd754eaca6d356
@@ -388,7 +389,6 @@ packets dan
   0DF @eb7f7bd756aac2ba
   037 @26d40355a6c8b79a
   034 @072e8c081b2bdf0c
-  0DF @eb7f7bd756aac2ba
   037 @104a0d9e748aaa85
 ret onTrigger=number:0
 step dan: update 32000 option=17
@@ -404,10 +404,14 @@ packets dan
 ret onEventUpdate=nil:nil
 step dan: finish
 packets
+  00D @41bfcde95930ff63
+packets bob
+  00D @41bfcde95930ff63
+packets cat
+  00D @41bfcde95930ff63
 packets dan
-  0DF @eb7f7bd756aac2ba
-  037 @26d40355a6c8b79a
   052 @3c1f8adddcc5ad8a
+  037 @26d40355a6c8b79a
 ret onEventFinish=nil:nil
 step kill LIGHTNING_GREMLIN
 packets
@@ -503,16 +507,12 @@ packets
   037 @cd52eaa85c6f2f16
   029 @c6bf0fabe6a2b8e3
   034 @5f01fa29bb516039
-  0DF @f7da5925aaa951e4
-  037 @11b3856106a4a19e
 packets bob
   00D @588d0c5133bcfb76
   0DF @e86c6ce1bb1d2923
   0DF @f7da5925aaa951e4
   0DF @f7da5925aaa951e4
   034 @bf6f25c6c7bbaa1a
-  0DF @44b08df7834d3f14
-  037 @7f1f0481cbdec230
 packets cat
   00D @588d0c5133bcfb76
 packets dan
@@ -521,8 +521,6 @@ packets dan
   0DF @f7da5925aaa951e4
   0DF @f7da5925aaa951e4
   034 @ec56d89c2b326b92
-  0DF @eb7f7bd756aac2ba
-  037 @104a0d9e748aaa85
 char_skills + skillid=1|value=4|rank=9
 chars - pos_x=499
 chars - pos_y=41.805
@@ -533,25 +531,36 @@ chars + pos_z=-371.575
 ret onMobDeath=nil:nil,onMobDeath=nil:nil,onMobDeath=nil:nil
 step finish
 packets
-  0DF @f7da5925aaa951e4
-  037 @cd52eaa85c6f2f16
   052 @3c1f8adddcc5ad8a
+  037 @cd52eaa85c6f2f16
+packets bob
+  00D @2a367d2604e5e043
+packets cat
+  00D @2a367d2604e5e043
+packets dan
+  00D @2a367d2604e5e043
 char_vars - varname=CarbuncleDebacleProgress|value=3|expiry=0
 char_vars + varname=CarbuncleDebacleProgress|value=4|expiry=0
 ret onEventFinish=nil:nil
 step bob: finish
 packets
 packets bob
-  0DF @44b08df7834d3f14
-  037 @11966b3185f63be4
   052 @3c1f8adddcc5ad8a
+  037 @11966b3185f63be4
+packets cat
+  00D @c8828fb550ef5ba5
+packets dan
+  00D @c8828fb550ef5ba5
 ret onEventFinish=nil:nil
 step dan: finish
 packets
+packets bob
+  00D @41bfcde95930ff63
+packets cat
+  00D @41bfcde95930ff63
 packets dan
-  0DF @eb7f7bd756aac2ba
-  037 @26d40355a6c8b79a
   052 @3c1f8adddcc5ad8a
+  037 @26d40355a6c8b79a
 dan:char_vars - varname=CarbuncleDebacleProgress|value=3|expiry=0
 dan:char_vars + varname=CarbuncleDebacleProgress|value=4|expiry=0
 ret onEventFinish=nil:nil

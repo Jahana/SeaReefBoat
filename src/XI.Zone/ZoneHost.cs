@@ -377,14 +377,21 @@ namespace XI.Zone
             return w.Packet;
         }
 
-        // setAnimation: the UPDATE_HP the next PostTick turns into 0x0DF + 0x037; an event start or end sends it even
-        // when the animation stays the same
-        private void SetAnimation(MapSession s, CharData c, byte animation, bool always = false)
+        // an event's start or end (CCharEntity::tryStartNextEvent, from queueEvent and endCurrentEvent): the animation
+        // set and the update marked, UPDATE_POS and sendServerStatus_, even when the animation stays the same, so the
+        // char's next update flush (SendUpdateMask: the packet's AfterParse, or the tick's FlushServerStatus for one in
+        // the tick) sends the 0x037 after the packet's own, and no 0x0DF: retail's event start is the 0x034, its pages,
+        // then the 0x037 (6 of 6 campaign reports, retailtap-20261124-190752 19:39:47); a finish the 0x052, its
+        // deferred pages, then the 0x037 (retailtap-20261121-133607 13:58:53). Retail over the C++ here: the C++'s
+        // 0x05B handler also marks UPDATE_HP at every update and finish (0x05b_eventend.cpp:74), so its PostTick sends
+        // a 0x0DF, a 0x037 and an UPDATE_HP 0x00D after each; retail sends no 0x0DF after a finish and, mostly, nothing
+        // after an update's 0x05C and pending 0x052 (retailtap-20261125-124956 12:57:14, 12:57:16: 14 of its 24), and
+        // ours marks nothing at the 0x05B.
+        private static void SetEventAnimation(CharData c, byte animation)
         {
-            if (c.Animation == animation && !always) return;
             c.Animation = animation;
-            s.PacketList.AddLast(LoginPackets.GroupAttr(c));
-            s.PacketList.AddLast(LoginPackets.ServerStatus(c, AreaOf(c), UnixNow()));
+            c.UpdateMask |= CharStats.UpdatePos;
+            c.SendServerStatus = true;
         }
 
         // GP_CLI_COMMAND_CAMP: the effect's script changes the animation
@@ -682,6 +689,8 @@ namespace XI.Zone
             ZoneLuaCheckTriggerAreas();
             TickInstances();
             TickTransports();
+            // an event started or ended in the tick: its 0x037, as the char's PostTick
+            FlushServerStatus();
             // a level up in the tick (a kill's, a timer's): its set after the tick's lines so far (retail, not the C++'s);
             // one in the battlefields' pass below waits for the next tick or the char's next packet
             FlushLevelUpSets();

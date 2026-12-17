@@ -669,13 +669,23 @@ namespace XI.Zone
             TryStartNextEvent(s, c);
         }
 
+        // the chars whose event started or ended in the tick: their 0x037 as their PostTick sends it
+        private void FlushServerStatus()
+        {
+            List<(MapSession S, CharData C)> due = null;
+            foreach (var (c, s) in charSessions_)
+                if (c.SendServerStatus) (due ??= new List<(MapSession, CharData)>()).Add((s, c));
+            if (due != null) foreach (var (s, c) in due) SendUpdateMask(s, c);
+        }
+
         private void TryStartNextEvent(MapSession s, CharData c)
         {
             if (c.IsInEvent) return;
             if (c.EventQueue.Count == 0)
             {
-                // the next PostTick's 0x0DF + 0x037
-                SetAnimation(s, c, AnimationNone, always: true);
+                // the next update flush's 0x037 (the C++ picks the death or a mount's animation here where it applies;
+                // ours none, as before)
+                SetEventAnimation(c, AnimationNone);
                 return;
             }
 
@@ -706,7 +716,7 @@ namespace XI.Zone
                 foreach (var p in afterEvent) s.PacketList.AddLast(p);
                 PushProgressPages(c, c.DeferredLog);
             }
-            SetAnimation(s, c, AnimationEvent, always: true);
+            SetEventAnimation(c, AnimationEvent);
         }
 
         // RD1 M3: the event's finish run now, with the option its trade reply gave (FinishingAtStart): what it writes

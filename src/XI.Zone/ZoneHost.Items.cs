@@ -570,14 +570,17 @@ namespace XI.Zone
         // holds one back; here each datagram's changes go at once, merged into any 0x00D still pending.
         private void SendUpdateMask(MapSession s, CharData c)
         {
+            // the C++'s `updatemask &&`: a sendServerStatus_ alone waits for a mask (an event's start or end sets both)
             if (c.UpdateMask == 0) return;
             if (s.InZone) BroadcastCharUpdate(c, c.UpdateMask);
             if ((c.UpdateMask & CharStats.UpdateHp) != 0)
                 foreach (var m in ForAlliance(c))
                     if (m == c) Push(s, LoginPackets.GroupAttr(c));
                     else PushTo(m, LoginPackets.GroupAttr(c));
-            if (c.UpdateMask != CharStats.UpdatePos) Push(s, CharStatus(c));
+            // only a position change sends none, unless sendServerStatus_ asks for one (an event's start or end)
+            if (c.UpdateMask != CharStats.UpdatePos || c.SendServerStatus) Push(s, CharStatus(c));
             c.UpdateMask = 0;
+            c.SendServerStatus = false;
         }
 
         // charutils::SaveCharEquip: the slots as they are now, the linkshells' included

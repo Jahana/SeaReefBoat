@@ -345,7 +345,6 @@ dan:accounts_parties + partyid=$char
 step trade BC_Entrance PaladinsTestimony x1
 packets
   034 @d94ca9b87a9ccb55
-  0DF @bdd77124550558b4
   037 @676c09eb86d9e153
 ret onTrade=number:0
 step update 32000 option=81
@@ -381,14 +380,14 @@ packets dan
 ret onEventUpdate=nil:nil
 step finish
 packets
-  0DF @bdd77124550558b4
-  037 @1037e2242a8a97ee
   052 @3c1f8adddcc5ad8a
+  037 @1037e2242a8a97ee
 ret onEventFinish=nil:nil
 step bob: trigger BC_Entrance
 packets
   00D @f24d96c6a1c5391c
   0DF @e642914c01bd0500
+  00D @dfeea94469a91842
 packets bob
   00E @128218d70de3bc7f
   00E @11116a2bb4932df6
@@ -397,7 +396,6 @@ packets bob
   0DF @e642914c01bd0500
   037 @11966b3185f63be4
   034 @d94ca9b87a9ccb55
-  0DF @e642914c01bd0500
   037 @7f1f0481cbdec230
 packets cat
   0DF @e642914c01bd0500
@@ -413,18 +411,20 @@ packets bob
 ret onEventUpdate=nil:nil
 step bob: finish-if-event
 packets
+  00D @dfeea94469a91842
 packets bob
-  0DF @e642914c01bd0500
-  037 @11966b3185f63be4
   052 @3c1f8adddcc5ad8a
+  037 @11966b3185f63be4
 ret onEventFinish=nil:nil
 step cat: trigger BC_Entrance
 packets
   00D @01a5b61941ceb1f5
   0DF @346c0b2d444aef7e
+  00D @ae8e60b68d8d331c
 packets bob
   00D @01a5b61941ceb1f5
   0DF @346c0b2d444aef7e
+  00D @ae8e60b68d8d331c
 packets cat
   00E @128218d70de3bc7f
   00E @11116a2bb4932df6
@@ -435,7 +435,6 @@ packets cat
   0DF @346c0b2d444aef7e
   037 @26ef2e2e93cd46ef
   034 @d94ca9b87a9ccb55
-  0DF @346c0b2d444aef7e
   037 @1d585f34cf02df4e
 packets dan
   0DF @346c0b2d444aef7e
@@ -449,10 +448,12 @@ packets cat
 ret onEventUpdate=nil:nil
 step cat: finish-if-event
 packets
+  00D @ae8e60b68d8d331c
+packets bob
+  00D @ae8e60b68d8d331c
 packets cat
-  0DF @346c0b2d444aef7e
-  037 @26ef2e2e93cd46ef
   052 @3c1f8adddcc5ad8a
+  037 @26ef2e2e93cd46ef
 ret onEventFinish=nil:nil
 step dan: trigger BC_Entrance
 packets

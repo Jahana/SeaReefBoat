@@ -235,7 +235,6 @@ step trigger SC_Entrance
 packets
   00E @288b79b6ad6a2694
   034 @0147797d1a2398fd
-  0DF @e86c6ce1bb1d2923
   037 @676c09eb86d9e153
 ret onTrigger=number:0
 step update 32000 option=129
@@ -260,14 +259,14 @@ chars keyitems +272:00
 ret onEventUpdate=nil:nil
 step finish
 packets
-  0DF @e86c6ce1bb1d2923
-  037 @97b8e55bcaa93193
   052 @3c1f8adddcc5ad8a
+  037 @97b8e55bcaa93193
 ret onEventFinish=nil:nil
 step eve: trigger SC_Entrance
 packets
   00D @2a890df509d4b1e1
   0DF @c7224a4a6007fa67
+  00D @85637d0167b460ea
 packets eve
   00E @288b79b6ad6a2694
   00D @380a343937a148ba
@@ -275,7 +274,6 @@ packets eve
   0DF @c7224a4a6007fa67
   037 @50e6021278ba7b8e
   034 @0147797d1a2398fd
-  0DF @c7224a4a6007fa67
   037 @dd1a23e836715fed
 packets bob
   0DF @c7224a4a6007fa67
@@ -301,18 +299,20 @@ packets bob
 ret onEventUpdate=nil:nil
 step eve: finish
 packets
+  00D @85637d0167b460ea
 packets eve
-  0DF @c7224a4a6007fa67
-  037 @2391ea107bc6ec87
   052 @3c1f8adddcc5ad8a
+  037 @2391ea107bc6ec87
 ret onEventFinish=nil:nil
 step bob: trigger SC_Entrance
 packets
   00D @51e7c67eb75dde0d
   0DF @85485604353acd29
+  00D @ebd4f0aff9a8b52d
 packets eve
   00D @51e7c67eb75dde0d
   0DF @85485604353acd29
+  00D @ebd4f0aff9a8b52d
 packets bob
   00E @288b79b6ad6a2694
   00D @380a343937a148ba
@@ -322,7 +322,6 @@ packets bob
   0DF @85485604353acd29
   037 @11966b3185f63be4
   034 @0147797d1a2398fd
-  0DF @85485604353acd29
   037 @7f1f0481cbdec230
 ret onTrigger=number:0
 step bob: update 32000 option=129
@@ -347,10 +346,12 @@ packets bob
 ret onEventUpdate=nil:nil
 step bob: finish
 packets
+  00D @ebd4f0aff9a8b52d
+packets eve
+  00D @ebd4f0aff9a8b52d
 packets bob
-  0DF @85485604353acd29
-  037 @cc2af8b7f6661096
   052 @3c1f8adddcc5ad8a
+  037 @cc2af8b7f6661096
 ret onEventFinish=nil:nil
 step tick 2000
 packets
@@ -410,25 +411,24 @@ packets
   0DF @e86c6ce1bb1d2923
   037 @d5e2cdc2e1b07e7c
   034 @b5b70cd09e26ada1
-  0DF @e86c6ce1bb1d2923
   037 @416862d0419d041c
 packets eve
-  00D @a7a46231b36d7bfa
+  00D @da077aee8f85a71b
   0DF @e86c6ce1bb1d2923
   0DF @e86c6ce1bb1d2923
   076 @e9e06615a7ecfc31
   0DF @e86c6ce1bb1d2923
   034 @573ed765f46791bf
-  0DF @c7224a4a6007fa67
   037 @4b606e4a0918197a
+  00D @ebd4f0aff9a8b52d
 packets bob
-  00D @a7a46231b36d7bfa
+  00D @da077aee8f85a71b
   0DF @e86c6ce1bb1d2923
   0DF @e86c6ce1bb1d2923
   076 @d5ba36a426ce7eee
   0DF @e86c6ce1bb1d2923
   034 @af160b22749acd19
-  0DF @85485604353acd29
+  00D @85637d0167b460ea
   037 @68019c4229e77e84
 char_effects + effectid=143|icon=143|power=99|tick=0|duration=0|subid=0|subpower=0|tier=0|flags=142606848|timestamp=1799999995|sourcetype=0|sourcetypeparam=0|originid=0
 char_effects + effectid=254|icon=254|power=200|tick=0|duration=0|subid=$char|subpower=1|tier=1|flags=143130624|timestamp=1799999995|sourcetype=0|sourcetypeparam=0|originid=0
@@ -504,23 +504,28 @@ packets bob
   076 @270a3829b322c0dc
 step finish-if-event
 packets
-  0DF @e86c6ce1bb1d2923
-  037 @9720208be4cc06a3
   052 @3c1f8adddcc5ad8a
+  037 @9720208be4cc06a3
+packets eve
+  00D @3f63dd3f357fccde
+packets bob
+  00D @3f63dd3f357fccde
 ret onEventFinish=nil:nil
 step eve: finish-if-event
 packets
 packets eve
-  0DF @c7224a4a6007fa67
-  037 @83964e1680aefad8
   052 @3c1f8adddcc5ad8a
+  037 @83964e1680aefad8
+packets bob
+  00D @85637d0167b460ea
 ret onEventFinish=nil:nil
 step bob: finish-if-event
 packets
+packets eve
+  00D @ebd4f0aff9a8b52d
 packets bob
-  0DF @85485604353acd29
-  037 @f9157dfb162b5c7d
   052 @3c1f8adddcc5ad8a
+  037 @f9157dfb162b5c7d
 ret onEventFinish=nil:nil
 step tick 11000
 packets

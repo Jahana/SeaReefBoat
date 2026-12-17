@@ -63,14 +63,12 @@ order 144/onEventFinish/32001=Battlefield[69],Mission[1][19],Mission[0][8],Missi
 step trade Maat RedMagesTestimony x1
 packets
   034 @de963499224d070f
-  0DF @5a4390d2b563126a
   037 @676c09eb86d9e153
 ret onTrade=number:0
 step finish option=1
 packets
-  0DF @5a4390d2b563126a
-  037 @7b1b7bd2a760339c
   052 @3c1f8adddcc5ad8a
+  037 @7b1b7bd2a760339c
 char_quest_state - quest_key=jeuno.shattering_stars|area=3|quest_id=132|status=1|step=0|progress=null|repeat_by=0
 char_quest_state + quest_key=jeuno.shattering_stars|area=3|quest_id=132|status=1|step=0|progress={"tradedTestimony":1}|repeat_by=0
 char_vars + varname=Quest[3][132]tradedTestimony|value=1|expiry=0
@@ -139,15 +137,13 @@ step thf: trade Maat ThiefsTestimony x1
 packets
 packets thf
   034 @f533fa3d6cb4b90e
-  0DF @66caafa9bed003c9
   037 @1be4d1ee14c23d7f
 ret onTrade=number:0
 step thf: finish option=1
 packets
 packets thf
-  0DF @66caafa9bed003c9
-  037 @857c855cb1ac1690
   052 @3c1f8adddcc5ad8a
+  037 @857c855cb1ac1690
 thf:char_quest_state - quest_key=jeuno.shattering_stars|area=3|quest_id=132|status=1|step=0|progress=null|repeat_by=0
 thf:char_quest_state + quest_key=jeuno.shattering_stars|area=3|quest_id=132|status=1|step=0|progress={"tradedTestimony":1}|repeat_by=0
 thf:char_vars + varname=Quest[3][132]tradedTestimony|value=1|expiry=0
@@ -222,15 +218,13 @@ step bst: trade Maat BeastmastersTestimony x1
 packets
 packets bst
   034 @81f15f2f7e9c067d
-  0DF @9c9622dc6eaeaad9
   037 @6f7c6800bfe6b641
 ret onTrade=number:0
 step bst: finish option=1
 packets
 packets bst
-  0DF @9c9622dc6eaeaad9
-  037 @006ea9b34e7e4872
   052 @3c1f8adddcc5ad8a
+  037 @006ea9b34e7e4872
 bst:char_quest_state - quest_key=jeuno.shattering_stars|area=3|quest_id=132|status=1|step=0|progress=null|repeat_by=0
 bst:char_quest_state + quest_key=jeuno.shattering_stars|area=3|quest_id=132|status=1|step=0|progress={"tradedTestimony":1}|repeat_by=0
 bst:char_vars + varname=Quest[3][132]tradedTestimony|value=1|expiry=0
@@ -454,8 +448,11 @@ ret onZoneOut=nil:nil,onZoneIn=number:4294967295
 step trade BC_Entrance RedMagesTestimony x1
 packets
   034 @f7de5edb51e635d2
-  0DF @5a4390d2b563126a
   037 @676c09eb86d9e153
+packets thf
+  00D @da1dee4a34958784
+packets bst
+  00D @da1dee4a34958784
 ret onTrade=number:0
 step update 32000 option=97
 packets
@@ -488,9 +485,12 @@ packets bst
 ret onEventUpdate=nil:nil
 step finish
 packets
-  0DF @5a4390d2b563126a
-  037 @1037e2242a8a97ee
   052 @3c1f8adddcc5ad8a
+  037 @1037e2242a8a97ee
+packets thf
+  00D @da1dee4a34958784
+packets bst
+  00D @da1dee4a34958784
 ret onEventFinish=nil:nil
 step kill MAAT
 packets
@@ -531,15 +531,11 @@ packets
   00E @c2115a47c36af557
   02A @2c125cce1a9a9061
   034 @3f9ddb601240f609
-  0DF @5a4390d2b563126a
-  037 @6bc88ce4938d89f9
 step finish
 packets
   020 @4cc3b5e0695dc03e
   01D @f8579df92de4b1ca
   02A @8cdc7ea54f8dd40e
-  0DF @5a4390d2b563126a
-  037 @1037e2242a8a97ee
   052 @3c1f8adddcc5ad8a
   0DF @5a4390d2b563126a
   061 @000cf3d2a091309f
@@ -548,6 +544,11 @@ packets
   063 @205023e84afe26ee
   063 @70d0a3ebbdb42b84
   063 @c873e5f2483af23e
+  037 @1037e2242a8a97ee
+packets thf
+  00D @420193a1d6879d62
+packets bst
+  00D @420193a1d6879d62
 char_inventory + location=0|slot=2|itemId=4181|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
 char_quest_state - quest_key=jeuno.shattering_stars|area=3|quest_id=132|status=1|step=0|progress={"tradedTestimony":1}|repeat_by=0
 char_quest_state + quest_key=jeuno.shattering_stars|area=3|quest_id=132|status=1|step=5|progress={"tradedTestimony":1}|repeat_by=0
@@ -743,8 +744,9 @@ step thf: trade BC_Entrance ThiefsTestimony x1
 packets
 packets thf
   034 @5c52c50f6d28ab24
-  0DF @4b84909897c8153f
   037 @1be4d1ee14c23d7f
+packets bst
+  00D @7e3a63dbeda9ac66
 ret onTrade=number:0
 step thf: update 32000 option=114
 packets
@@ -777,9 +779,10 @@ ret onEventUpdate=nil:nil
 step thf: finish
 packets
 packets thf
-  0DF @4b84909897c8153f
-  037 @a04e16874807fe81
   052 @3c1f8adddcc5ad8a
+  037 @a04e16874807fe81
+packets bst
+  00D @7e3a63dbeda9ac66
 ret onEventFinish=nil:nil
 step thf: kill MAAT+4
 packets
@@ -797,10 +800,9 @@ packets thf
   036 @67fc8f4544bd813e
   02A @5248a5b93505b870
   034 @2a2933a058171d23
-  0DF @4b84909897c8153f
   037 @661104bce4fcd3e6
 packets bst
-  00D @d153ef6e44113a68
+  00D @95cbdf0c1e2f8eda
 thf:char_effects + effectid=143|icon=143|power=99|tick=0|duration=0|subid=0|subpower=0|tier=0|flags=142606848|timestamp=1799999999|sourcetype=0|sourcetypeparam=0|originid=0
 thf:char_effects + effectid=254|icon=254|power=71|tick=0|duration=0|subid=$char:thf|subpower=2|tier=1|flags=143130624|timestamp=1799999999|sourcetype=0|sourcetypeparam=0|originid=0
 thf:char_inventory - location=0|slot=1|itemId=1431|quantity=1|bazaar=0|signature=|extra=null
@@ -818,8 +820,6 @@ packets thf
   020 @4cc3b5e0695dc03e
   01D @f8579df92de4b1ca
   02A @9e79819b8c36f335
-  0DF @4b84909897c8153f
-  037 @a04e16874807fe81
   052 @3c1f8adddcc5ad8a
   0DF @4b84909897c8153f
   061 @3175162036d6848e
@@ -828,6 +828,9 @@ packets thf
   063 @205023e84afe26ee
   063 @70d0a3ebbdb42b84
   063 @c873e5f2483af23e
+  037 @a04e16874807fe81
+packets bst
+  00D @4d075bad0049eccb
 thf:char_inventory + location=0|slot=2|itemId=4181|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
 thf:char_quest_state - quest_key=jeuno.shattering_stars|area=3|quest_id=132|status=1|step=0|progress={"tradedTestimony":1}|repeat_by=0
 thf:char_quest_state + quest_key=jeuno.shattering_stars|area=3|quest_id=132|status=1|step=6|progress={"tradedTestimony":1}|repeat_by=0
@@ -1021,7 +1024,6 @@ step bst: trade BC_Entrance BeastmastersTestimony x1
 packets
 packets bst
   034 @7b832fee6dc98879
-  0DF @b0d247c0042ab676
   037 @6f7c6800bfe6b641
 ret onTrade=number:0
 step bst: update 32000 option=131
@@ -1053,9 +1055,8 @@ ret onEventUpdate=nil:nil
 step bst: finish
 packets
 packets bst
-  0DF @b0d247c0042ab676
-  037 @4ed0f860b5aed433
   052 @3c1f8adddcc5ad8a
+  037 @4ed0f860b5aed433
 ret onEventFinish=nil:nil
 step bst: kill MAAT+10
 packets
@@ -1086,7 +1087,6 @@ packets bst
   036 @ed8818a1701ca412
   02A @02aad832ded38e54
   034 @7e83bd582cdf3552
-  0DF @b0d247c0042ab676
   037 @880e5e2d5bb3f136
 bst:char_effects + effectid=143|icon=143|power=99|tick=0|duration=0|subid=0|subpower=0|tier=0|flags=142606848|timestamp=1799999999|sourcetype=0|sourcetypeparam=0|originid=0
 bst:char_effects + effectid=254|icon=254|power=72|tick=0|duration=0|subid=$char:bst|subpower=3|tier=1|flags=143130624|timestamp=1799999999|sourcetype=0|sourcetypeparam=0|originid=0
@@ -1105,8 +1105,6 @@ packets bst
   020 @4cc3b5e0695dc03e
   01D @f8579df92de4b1ca
   02A @62a87646d36b5bc3
-  0DF @b0d247c0042ab676
-  037 @4ed0f860b5aed433
   052 @3c1f8adddcc5ad8a
   0DF @b0d247c0042ab676
   061 @e65741a6cd7d8958
@@ -1115,6 +1113,7 @@ packets bst
   063 @205023e84afe26ee
   063 @70d0a3ebbdb42b84
   063 @c873e5f2483af23e
+  037 @4ed0f860b5aed433
 bst:char_inventory + location=0|slot=2|itemId=4181|quantity=1|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
 bst:char_quest_state - quest_key=jeuno.shattering_stars|area=3|quest_id=132|status=1|step=0|progress={"tradedTestimony":1}|repeat_by=0
 bst:char_quest_state + quest_key=jeuno.shattering_stars|area=3|quest_id=132|status=1|step=9|progress={"tradedTestimony":1}|repeat_by=0

@@ -175,9 +175,10 @@ namespace XI.QuestContent.Campaign
                     var res = op != null ? CampaignOps.Report(host, op) : CampaignOpReportResult.None;
                     if (res.Reported)
                     {
-                        // the report pays the Allied Notes. A supply op's EXP was paid at the Quartermaster hand-in; an
-                        // instanced op (CO7) has no Quartermaster, so the ops NPC report pays its EXP here. The guard keeps
-                        // supply ops unchanged (they are not OfferableInstanced) -- no double EXP.
+                        // the report pays the Allied Notes. A supply op's EXP was paid at the Quartermaster hand-in and a
+                        // field op's at the battle win (CO8, retail's 371 there); an instanced op (CO7) has no
+                        // Quartermaster, so the ops NPC report pays its EXP here. The guard keeps supply and field ops
+                        // unchanged (they are not OfferableInstanced) -- no double EXP.
                         if (res.NotesPaid > 0) q.Player.AddCurrency(AlliedSigil.AlliedNotes, res.NotesPaid);
                         if (res.ExpPaid > 0 && CampaignOpTable.OfferableInstanced(op)) host.PayExp(res.ExpPaid);
                         SetStep(q, StepNone);

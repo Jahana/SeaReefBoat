@@ -294,9 +294,11 @@ namespace XI.Zone
 
                 // CO8: complete an accepted field op (CampaignOpKind.FieldBattle) whose theatre this won battle matches.
                 // The tagged, in-zone char is exactly a confirmed participant; if their current op is such a field op at
-                // step accepted, flip it to supplied so the ops NPC report (CampaignOpsPort) pays the notes. There is no
-                // in-battle counter (C5-capture-20261124 F2) -- the win IS the completion. msg 7636 "objective completed,
-                // report to <NPC>" is logged-only, like every message on this path; the charvar flip is the real state.
+                // step accepted, flip it to supplied so the ops NPC report (CampaignOpsPort) pays the notes, and pay the
+                // op's EXP here: retail's 0x029 371 (888) right after msg 7636 "objective completed, report to <NPC>",
+                // after the award's 206 / 371 (retailtap-20261124-190752 19:38:13), the report paying none. There is no
+                // in-battle counter (C5-capture-20261124 F2) -- the win IS the completion. msg 7636 is logged-only, like
+                // every zone-text message on this path; the charvar flip is the real state.
                 int currentOp = c.CampaignCurrent;
                 if (currentOp > 0 &&
                     CharVar(c, XI.QuestContent.Campaign.CampaignOpsPort.StepVar)
@@ -307,8 +309,13 @@ namespace XI.Zone
                     {
                         SetCharVar(c, XI.QuestContent.Campaign.CampaignOpsPort.StepVar,
                             XI.QuestContent.Campaign.CampaignOpsPort.StepSupplied, 0);
+                        var ops = new LiveCampaignOps(this, c);
+                        int opExp = XI.QuestContent.Campaign.CampaignOpTable.ExpPaid(fieldOp, ops.CharLevel, ops.Params);
+                        if (opExp > 0) ops.PayExp(opExp);
                         log_($"Campaign field op zone {row.ZoneId} char {c.Id}: op {currentOp} ({fieldOp.OpKey}) " +
-                             $"completed on {kind} win, step -> supplied (msg 7636 logged-only)");
+                             $"completed on {kind} win, step -> supplied, exp {opExp}" +
+                             (c.Hp <= 0 ? " not paid (KO'd: AddExperiencePoints pays no char at 0 HP)" : "") +
+                             " (msg 7636 logged-only)");
                     }
                 }
             }

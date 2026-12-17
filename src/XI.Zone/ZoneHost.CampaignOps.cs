@@ -28,7 +28,8 @@ namespace XI.Zone
 
             // as player:addExp (a script's pay: no EXP rate, no conquest or prestige), its line a 0x029: retail's 371 at
             // the Quartermaster's trade, before the materiel's removal and cs 203 (retailtap-20261123-164506 17:34:22,
-            // -20261125-124956 12:56:51 / 13:10:31), and in Everbloom Hollow (cs 10000: -20261123-164506 17:41:27). A level it brings keeps its
+            // -20261125-124956 12:56:51 / 13:10:31), in Everbloom Hollow (cs 10000: -20261123-164506 17:41:27) and at a
+            // field op's battle win (after msg 7636: -20261124-190752 19:38:13). A level it brings keeps its
             // LEVEL_UP line, as the C++ (no level-up from a campaign pay captured)
             public void PayExp(int exp) =>
                 host_.AddExperiencePoints(true, c_, c_, (uint)exp, MobTooWeak, false, true, basicLine: true);

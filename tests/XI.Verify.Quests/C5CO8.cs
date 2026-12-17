@@ -2,12 +2,13 @@
 // merged engine, CO6's op table / ops-NPC port and CO7's instanced ops, so there is no Lua text to diff; every CO8
 // rule is checked over the pure helpers and the port directly. This first commit ships one op whose full success
 // lifecycle is captured -- Aegis Scream II (S) (op 22, a defensive field op; C5-capture-20261124 F2): the op-22 decode
-// (Playable, FieldBattle, Defensive, rank 4 [A], notes 1332 [R], exp 0 [A]), the OfferableField filter (disjoint from
+// (Playable, FieldBattle, Defensive, rank 4 [A], notes 1332 [R], exp 888 [R]), the OfferableField filter (disjoint from
 // the Quartermaster's Offerable and the Allied Ensign's OfferableInstanced), the CompletesOnWin theatre-match matrix,
 // the ops-NPC accept gate admitting the field op, and the report paying the notes with no EXP. The one new live glue --
-// the battle-win step flip in XI.Zone's LiveBattleHost (CampaignAwardTaggedChars) -- needs real players in a real
-// campaign fight, so it is harness-unreachable: its decision is CampaignOpsField.CompletesOnWin, pinned here, and the
-// flip itself is waived exactly as the CO3 battle path and the CO7 instance hooks are.
+// the battle-win step flip and EXP pay in XI.Zone's LiveBattleHost (CampaignAwardTaggedChars) -- needs real players in a
+// real campaign fight, so it is harness-unreachable: its decisions are CampaignOpsField.CompletesOnWin and
+// CampaignOpTable.ExpPaid, pinned here, and the flip and pay themselves are waived exactly as the CO3 battle path and
+// the CO7 instance hooks are.
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -35,8 +36,8 @@ internal static partial class Program
         Check("c5 co8: Aegis Scream II (S) = op 22, San d'Oria, FieldBattle, Defensive, Playable",
               "22/SanDoria/FieldBattle/Defensive/True",
               $"{op.Id}/{op.Nation}/{op.Kind}/{op.Group}/{op.Playable}");
-        Check("c5 co8: rank 4 [A], notes 1332 [R], exp 0 [A], no instance (field ops bind to no run)",
-              "4/1332/0/0",
+        Check("c5 co8: rank 4 [A], notes 1332 [R], exp 888 [R], no instance (field ops bind to no run)",
+              "4/1332/888/0",
               $"{op.Rank}/{op.NotesReward}/{op.ExpReward}/{op.InstanceId}");
 
         // ById(22) resolves it; ops-NPC given (the ops NPC offers and reports it, as for supply/instanced ops)
@@ -48,6 +49,14 @@ internal static partial class Program
         Check("c5 co8: op 22 is OfferableField only -- not Offerable, not OfferableInstanced",
               "False/False/True",
               $"{CampaignOpTable.Offerable(op)}/{CampaignOpTable.OfferableInstanced(op)}/{CampaignOpTable.OfferableField(op)}");
+
+        // the EXP the battle win pays (CampaignAwardTaggedChars, after the step flip): retail's 371 888 right after msg
+        // 7636 (retailtap-20261124-190752 19:38:13, a level 99 char); level-gated as every op's EXP (none under
+        // MinExpLevel 10)
+        Check("c5 co8: the win pays ExpPaid -- 888 at 99 and at 10, 0 at 9 (MinExpLevel)", "888/888/0",
+              $"{CampaignOpTable.ExpPaid(op, 99, CampaignOpsParams.Defaults)}/" +
+              $"{CampaignOpTable.ExpPaid(op, 10, CampaignOpsParams.Defaults)}/" +
+              $"{CampaignOpTable.ExpPaid(op, 9, CampaignOpsParams.Defaults)}");
     }
 
     static void CO8OfferableField()
@@ -205,15 +214,15 @@ internal static partial class Program
               CO8Run(fLow, hostLow, offer, accept) + $" / {hostLow.CurrentOp},{fLow.CharVar(CampaignOpsPort.StepVar)},{hostLow.StoredCredits}");
 
         // --- report: once the (harness-unreachable) battle win has flipped the step to supplied, the existing ops-NPC
-        // report pays the 1332 Allied Notes and NO EXP (ExpReward 0; the report EXP guard stays OfferableInstanced-only,
-        // and a field op is not OfferableInstanced), clearing the current op. This is CO6's report path, unchanged. ---
+        // report pays the 1332 Allied Notes and NO EXP (the win paid it; the report EXP guard stays OfferableInstanced-
+        // only, and a field op is not OfferableInstanced), clearing the current op. This is CO6's report path. ---
         var fr = CO8OpsChar(medalRank: 4, step: CampaignOpsPort.StepSupplied);
         var hostr = CO8OpsHost(currentOp: 22);
         string rep = CO8Run(fr, hostr, report, confirm);
         Check("c5 co8: ops report op 22 (step supplied): OpsReport, pays 1332 Allied Notes, NO AddExp, current cleared",
               $"Player.AddCurrency({AlliedSigil.AlliedNotes},1332) Player.SetCharVar({CampaignOpsPort.StepVar},0,0) | ops:report / 0,1332",
               rep + $" / {hostr.CurrentOp},{fr.Currency(AlliedSigil.AlliedNotes)}");
-        Check("c5 co8: the report paid no EXP (field op ExpReward 0, guard stays OfferableInstanced)", "False/0",
+        Check("c5 co8: the report paid no EXP (the win paid it; the guard stays OfferableInstanced)", "False/0",
               $"{fr.Calls.Any(x => x.StartsWith("Player.AddExp"))}/{hostr.ExpPays.Count}");
 
         // an instanced op's report (CO7: Brave Dawn I, op 61, no Quartermaster) pays its EXP here, through the host's

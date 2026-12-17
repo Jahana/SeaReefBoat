@@ -4,8 +4,9 @@
 // unlike a supply op (Quartermaster hand-in) or an instanced op (Allied Ensign run), its middle step is "win a
 // campaign battle of the op's theatre". The live battle host (XI.Zone's LiveBattleHost) calls this at a resolved,
 // allied-won battle for each tagged participant to decide whether that char's current op is a field op this battle
-// completes; if so it flips the op's [campaign]opStep to supplied so the ops NPC report (CampaignOpsPort) pays the
-// notes. Pure (no XI.Zone dependency): the caller passes a bool for the battle's kind, not XI.Zone's enum.
+// completes; if so it flips the op's [campaign]opStep to supplied and pays the op's EXP there (CampaignOpTable.ExpPaid,
+// retail's 371 at the win), so the ops NPC report (CampaignOpsPort) pays only the notes. Pure (no XI.Zone dependency):
+// the caller passes a bool for the battle's kind, not XI.Zone's enum.
 //
 // Theatre match only (C5-capture-20261124 F2): a Defensive field op completes on a won Defensive battle, an Offensive
 // field op on a won Offensive battle. The capture shows a defensive op completing in a defensive win; it shows no

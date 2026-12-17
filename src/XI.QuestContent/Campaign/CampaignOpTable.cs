@@ -176,15 +176,17 @@ namespace XI.QuestContent.Campaign
             // accepted (op 22 = 0x16, C5-capture-20261124 F2) [R]. Rank 4 [A] (the medal-rank gate: the tier-II
             // position, one tier below the evidence -- the 1124 capture accepted it at medal rank 5 and the 1123
             // rank-5 offer did not list it, so the exact gate is undecoded and 4 is a placeholder). No clears
-            // prerequisite (Unlock empty), like Materiel Storm II. Notes 1332 [R] (the report num0). EXP 0 [A] (no EXP packet captured;
-            // the report EXP guard stays OfferableInstanced-only so a field op pays no EXP). The loss/failure report is
-            // an uncaptured carry: a lost battle leaves the op accepted.
+            // prerequisite (Unlock empty), like Materiel Storm II. Notes 1332 [R] (the report num0). EXP 888 [R]: retail
+            // pays it at the win, a 0x029 371 right after msg 7636 'Objective completed' (retailtap-20261124-190752
+            // 19:38:13, a level 99 char: limit points; one sample, the figure's rule unknown), and the report none (the
+            // report's EXP guard stays OfferableInstanced-only). The loss/failure report is an uncaptured carry: a lost
+            // battle leaves the op accepted.
             rows.Add(new CampaignOp
             {
                 OpKey = "aegis_scream_2_s", Name = "Aegis Scream II (S)", Nation = CampaignNation.SanDoria,
                 Series = "Aegis Scream", Tier = 2, Rank = 4, Group = CampaignOpGroup.Defensive,
                 Giver = CampaignOpGiver.OpsNpc, Kind = CampaignOpKind.FieldBattle, BaseId = 22,
-                Unlock = Array.Empty<CampaignUnlock>(), ExpReward = 0, NotesReward = 1332,
+                Unlock = Array.Empty<CampaignUnlock>(), ExpReward = 888, NotesReward = 1332,
             });
 
             // Kinslayer: Baileys (S): field kill in Castle Zvahl Baileys [S] (region 23), needs the allies to hold

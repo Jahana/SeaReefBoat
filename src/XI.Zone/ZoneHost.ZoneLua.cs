@@ -23,8 +23,7 @@ namespace XI.Zone
     // and CLuaTriggerArea (ITriggerArea).
     // The CLuaBaseEntity methods xi.player.onGameIn calls that had no binding: getCharVarsWithSuffix,
     // getTraverserEpoch / setTraverserEpoch, addGearSetMod / clearGearSetMods.
-    // Not ported: m_isPCHidden (the HideFlag of the char packets: an OnZoneIn cutscene does not hide the char from the
-    // others), ReportErrorToPlayer (errors go to the log only),
+    // Not ported: ReportErrorToPlayer (errors go to the log only),
     // the isTestServer switch that leaves the trigger-area timer out (there is no such config here).
     // CLuaZone::reloadNavmesh / rebuildNavmesh are CZone::RebuildNavMesh (ZoneHost.NavMesh.cs);
     // getBattlefieldByInitiator and insertDynamicEntity are in ZoneHost.Battlefield.cs / DynamicEntities.cs. The mog
@@ -189,9 +188,12 @@ namespace XI.Zone
 
         // luautils::OnZoneIn: InteractionGlobal.onZoneIn(player, prevZone, the zone's onZoneIn); a cutscene id (or
         // { id, textTable, flags }) becomes the char's currentEvent, a cutscene that locks the char.
-        // Not ported: the invalid-zone warning (every zone id loads here), m_isPCHidden.
+        // m_isPCHidden: a zone-in cutscene hides the char (the 0x037's and the 0x00D's HideFlag) until its end, but for
+        // the ones retail shows it in (ZoneInShownCutscenes). Not ported: the invalid-zone warning (every zone id loads
+        // here).
         private void ZoneLuaOnZoneIn(CharData c)
         {
+            c.PcHidden = false;
             if (!ZoneLuaEnabled || lua_ == null) return;
             var z = AreaOf(c);
             string filename = ZoneLuaFile(z);
@@ -230,9 +232,17 @@ namespace XI.Zone
             if (c.CurrentEvent.EventId >= 0)
             {
                 c.CurrentEvent.Type = EventType.Cutscene;
+                c.PcHidden = !ZoneInShownCutscenes.Contains((c.Zone, c.CurrentEvent.EventId));
                 ZoneLuaSetLocked(c);
             }
         }
+
+        // the zone-in cutscenes retail shows the char in (the C++ hides it in every one): Delkfutt's Tower's teleports,
+        // Middle's cs 13 and Upper's cs 14 (retailtap-20261115-160607 16:49:49 and 17:03:35: the 0x037's HideFlag clear
+        // from the login on). The other 38 zone-in cutscenes in the captures hide it (Heavens Tower's 43, the Rites of
+        // Life's 22 and 36 to 39 in Lower Delkfutt's Tower, ...). Lower's own teleport (cs 14) is not captured: hidden.
+        // Upper's cs 14 from the Stellar Fulcrum (not Middle, as the sample) is taken to be shown too.
+        private static readonly HashSet<(int Zone, int Cs)> ZoneInShownCutscenes = new() { (157, 13), (158, 14) };
 
         // sol::table::get_or(i, fallback) for a number entry
         private int ZoneLuaTableInt(int table, int i, int fallback)

@@ -709,6 +709,10 @@ namespace XI.Zone
             if (c.Animation == AnimationHealing) c.StatusEffects.DelStatusEffect(EffectId.Healing);
             if (c.CurrentEvent.TargetEntity != null) LocalVars(c.CurrentEvent.TargetEntity)["pauseNPCPathing"] = 1;
             c.Locked = c.CurrentEvent.Type == EventType.Cutscene;
+            // m_isPCHidden from the event's isHidden; a hidden one marks UPDATE_HP, so the update flush tells the
+            // others (the 0x00D's HideFlag) and sends the 0x0DF (the C++; no retail capture has a hidden event start)
+            c.PcHidden = c.CurrentEvent.IsHidden;
+            if (c.PcHidden) c.UpdateMask |= CharStats.UpdateHp;
 
             var e = c.CurrentEvent;
             log_($"event: {c.Name} start {e.EventId} ({e.Type}) params [{string.Join(", ", e.Params)}]");
@@ -801,6 +805,15 @@ namespace XI.Zone
             c.CurrentEvent = new EventInfo();
             c.EventPreparation = new EventInfo();
             c.Locked = false;
+            // m_isPCHidden cleared. The C++ tells the others at the 0x05B's UPDATE_HP, with a 0x0DF that retail does
+            // not send at a hidden zone-in cutscene's end (the 33 in the captures: its 0x052, any pages, the 0x037
+            // shown, no 0x0DF); ours sends the others the 0x00D's General block alone, merged with the end's position
+            // update, at every end (a release() or a skip too, which in the C++ mark no UPDATE_HP and tell no one)
+            if (c.PcHidden)
+            {
+                c.PcHidden = false;
+                if (s.InZone) BroadcastCharUpdate(c, CharStats.UpdateHp);
+            }
             TryStartNextEvent(s, c);
         }
     }

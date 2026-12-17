@@ -123,6 +123,7 @@ namespace XI.Zone
 
             var (chocoboIndex, custom0, custom1) = MountUtils.PacketDefinition(c);
             uint flags1 = 0;
+            if (c.PcHidden) flags1 |= 0x2;                             // HideFlag: hides the char from the others
             if (z.CanUseMisc("treasure")) flags1 |= 0x8;             // unknown_0_3: zone-wide treasure pool
             flags1 |= (uint)(chocoboIndex & 7) << 5;                  // ChocoboIndex: every mount needs a valid one
             flags1 |= (uint)(c.Look.Size & 3) << 9;                   // GraphSize
@@ -406,6 +407,7 @@ namespace XI.Zone
             w.U8(48, c.Animation);
 
             uint flags0 = 0;
+            if (c.PcHidden) flags0 |= 0x1;                             // HideFlag: hides the char from itself
             if (c.InviteFlg) flags0 |= 0x10;                           // LfgFlag
             if (c.AnonymityFlg) flags0 |= 0x20;                        // AnonymousFlag
             if (c.AwayFlg) flags0 |= 0x80;                             // AwayFlag

@@ -212,10 +212,39 @@ internal static class Program
               $"{(c.LocalVars.TryGetValue("ZoningIn", out var zi) ? zi : 99)} {c.LocalVars.TryGetValue("ZoneInTime", out var zt) && zt > 0}");
         Check("onGameIn: the ]mustZone var of another zone cleared (getCharVarsWithSuffix)", "-", DbRow(db, "value", "FROM char_vars WHERE charid = ? AND varname = 'Quest[1][2]mustZone'"));
         Send(0x00C, 12);
+        // m_isPCHidden: a zone-in cutscene hides the char until its end (retail: 38 of the 40 captured, the char's own
+        // 0x00D and its 0x037s; the two it shows the char in are Middle and Upper Delkfutt's teleports, not this one)
+        var statuses = Of(0x037);
+        var own = new List<BasicPacket>(s.PacketList)
+            .FindAll(p => Opcode(p) == 0x00D && BitConverter.ToUInt32(p.Buffer, 4) == CharId);
+        Check("m_isPCHidden: the 0x037s' HideFlag (flags0 bit 0) and the char's own 0x00D's (flags1 bit 1)",
+              "True True True 1", $"{c.PcHidden} {statuses.Count > 0} " +
+              $"{statuses.TrueForAll(p => (p.Buffer[0x28] & 1) == 1)} " +
+              $"{(own.Count > 0 ? own[0].Buffer[32] >> 1 & 1 : -1)}");
+        // the 0x037 / 0x0DF / 0x052 sent, the 0x037's HideFlag and animation
+        string Sent() => string.Join(" ", new List<BasicPacket>(s.PacketList)
+            .FindAll(p => Opcode(p) is 0x032 or 0x037 or 0x052 or 0x0DF)
+            .ConvertAll(p => Opcode(p) == 0x037 ? $"037:{p.Buffer[0x28] & 1}:{p.Buffer[48]}" : $"{Opcode(p):X3}"));
 
         Console.WriteLine("the cutscene finishes through the event engine");
+        s.PacketList.Clear();
         EventEnd(14, 0);
         Check("cs 14 over, unlocked", "-1 False", $"{c.CurrentEvent.EventId} {c.Locked}");
+        Check("its end shows the char: the 0x052, the 0x037 without HideFlag, no 0x0DF (retail)", "False 052 037:0:0",
+              $"{c.PcHidden} {Sent()}");
+
+        Console.WriteLine("a hidden event (startEvent's isHidden): hidden at its start, shown at its end");
+        s.PacketList.Clear();
+        Lua($"GetPlayerByID({CharId}):startEvent(200, {{ isHidden = true }})");
+        Tick(0); // a start outside a packet: the tick's FlushServerStatus sends its update
+        Check("its start marks UPDATE_HP (the C++): the 0x032, the 0x0DF, the 0x037 hidden", "True 032 0DF 037:1:4",
+              $"{c.PcHidden} {Sent()}");
+        var others = LoginPackets.CharPc(c, zone.ZoneInfoOf(LowerDelkfutt), EntityUpdate.Update, CharStats.UpdateHp);
+        Check("the 0x00D writer (CharPc): HideFlag (flags1 bit 1)", 1, others.Buffer[32] >> 1 & 1);
+        s.PacketList.Clear();
+        EventEnd(200, 0);
+        Check("its end: the 0x052, the 0x037 shown, no 0x0DF", "-1 False 052 037:0:0",
+              $"{c.CurrentEvent.EventId} {c.PcHidden} {Sent()}");
 
         Console.WriteLine("AfterZoneIn, 4 s after the login");
         Tick(1000);
@@ -411,6 +440,7 @@ internal static class Program
             Check("the 0x00A: no event, SendCount 0", "0 0 0", $"{BitConverter.ToUInt16(login[0].Buffer, 100)} {login[0].Buffer[31]} {BitConverter.ToUInt16(login[0].Buffer, 172)}");
         else Check("one 0x00A login", 1, login.Count);
         Check("no event, not locked, not moved", "-1 False 1", $"{c2.CurrentEvent.EventId} {c2.Locked} {c2.X}");
+        Check("no zone-in cutscene: not hidden", "False", $"{c2.PcHidden}");
         Check("a fresh char: no trigger area cached", "False False", $"{zone.IsInTriggerArea(c2, 1)} {zone.IsInTriggerArea(c2, 2)}");
         got.Clear();
         zone.OnCharTimeout(s2, false);

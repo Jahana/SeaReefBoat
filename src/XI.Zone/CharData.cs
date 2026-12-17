@@ -323,6 +323,8 @@ namespace XI.Zone
         public bool EquipDirty; // char_equip / char_look need saving (SaveCharEquip, SaveCharLook)
         public bool LevelUpSetPending; // a level up's packet set, sent after the action (ZoneHost.FlushLevelUpSet)
         public bool SendServerStatus;  // CCharEntity::sendServerStatus_: the next update flush sends the 0x037 (an event start or end)
+        // CCharEntity::m_isPCHidden: the HideFlag of its 0x037 and 0x00D (a hidden event, a zone-in cutscene)
+        public bool PcHidden;
         // CCharEntity::persist(): what the next persist sweep writes (CharPersist; equip, look and char vars are
         // written as they change)
         public byte Persist;

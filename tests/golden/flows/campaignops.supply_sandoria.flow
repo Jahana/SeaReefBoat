@@ -10,8 +10,9 @@
 #   the char gets six baked apples (retail: cooked them); trades five -> nothing (not the materiel), all kept
 #   trades six -> the level-gated EXP paid at the trade (its 0x029 line), then the six taken, step supplied, the hand-in event
 #   203 (op 92, ...) after it (retailtap-20261125-124956 13:10:31); its finish: nothing
-#   walk back, trigger Rasdinice (step supplied) -> the report event 310 (current 92, 0, 100, ...)
-#   finish option=1 (report confirm) -> pays 1550 Allied Notes, sets the first-clear completion bit for op 92, current := 0
+#   walk back, trigger Rasdinice (step supplied) -> the report event 310 (the notes 1550, 0, 100, ...), made as it starts:
+#           current := 0 (the 0x80 page), the completion bit for op 92 (its 0x30 page), 1550 Allied Notes paid
+#   finish option=0 (as retail's client) -> nothing more
 #   trigger Rasdinice (current 0 again) -> the offer event once more; a cancel (0x40000000) does nothing
 char zone=SouthernSanDoriaS pos=-8.029,1.2,-34.919 job=WAR lvl=99
 login
@@ -35,6 +36,6 @@ trade Quartermaster BakedApple x6
 finish
 walk -8.029,1.2,-34.919
 trigger Rasdinice
-finish option=1
+finish option=0
 trigger Rasdinice
 finish option=1073741824

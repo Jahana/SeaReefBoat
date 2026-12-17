@@ -192,11 +192,25 @@ internal static partial class Program
         }
     }
 
+    // a talk to the ops NPC (OpsOnTrigger): the report is made there, as its cs 310 starts (retail's order)
+    static string CO8Talk(CO8Fake f, CO5Host host)
+    {
+        var c = new CO8Call(f, host);
+        try
+        {
+            CampaignOpsPort.OpsOnTrigger(c);
+            return string.Join(" ", f.Calls) + " | " + string.Join(",", c.Labels);
+        }
+        catch (Exception e)
+        {
+            return $"threw {e.GetType().Name}: {e.Message}";
+        }
+    }
+
     static void CO8PortLifecycle()
     {
         int accept = (22 << 16) | 1;                 // the capture's accept option for op 22 (0x160001 = 1441793)
         int offer = 307, report = 310;               // CampaignOpsPort OfferEvent / ReportEvent
-        int confirm = 1;                             // ReportConfirmOption
 
         // --- accept: a rank-4 San d'Oria char accepts op 22 at the ops NPC exactly as a supply/instanced op -- the one
         // credit spent, the current op set, [campaign]opStep -> accepted (1). This is the only new port behaviour. ---
@@ -213,27 +227,43 @@ internal static partial class Program
               $" | ops:accept:refused / 0,0,1",
               CO8Run(fLow, hostLow, offer, accept) + $" / {hostLow.CurrentOp},{fLow.CharVar(CampaignOpsPort.StepVar)},{hostLow.StoredCredits}");
 
-        // --- report: once the (harness-unreachable) battle win has flipped the step to supplied, the existing ops-NPC
-        // report pays the 1332 Allied Notes and NO EXP (the win paid it; the report EXP guard stays OfferableInstanced-
-        // only, and a field op is not OfferableInstanced), clearing the current op. This is CO6's report path. ---
+        // --- report: once the (harness-unreachable) battle win has flipped the step to supplied, a talk to the ops NPC
+        // starts the report event 310 (num0 the notes 1332, num2 100) and makes the report as it starts, as retail: the
+        // current op cleared, then the completion, the 1332 Allied Notes paid and NO EXP (the win paid it; the report EXP
+        // guard stays OfferableInstanced-only, and a field op is not OfferableInstanced). This is CO6's report path. ---
         var fr = CO8OpsChar(medalRank: 4, step: CampaignOpsPort.StepSupplied);
         var hostr = CO8OpsHost(currentOp: 22);
-        string rep = CO8Run(fr, hostr, report, confirm);
-        Check("c5 co8: ops report op 22 (step supplied): OpsReport, pays 1332 Allied Notes, NO AddExp, current cleared",
-              $"Player.AddCurrency({AlliedSigil.AlliedNotes},1332) Player.SetCharVar({CampaignOpsPort.StepVar},0,0) | ops:report / 0,1332",
-              rep + $" / {hostr.CurrentOp},{fr.Currency(AlliedSigil.AlliedNotes)}");
+        string rep = CO8Talk(fr, hostr);
+        Check("c5 co8: ops talk at step supplied: cs 310 (notes 1332, 0, 100), the report made as it starts -- 1332 Allied Notes, NO AddExp, current cleared, then the completion",
+              $"Player.StartEvent(310,1332,0,100,0,0,0,0,0) Player.AddCurrency({AlliedSigil.AlliedNotes},1332) Player.SetCharVar({CampaignOpsPort.StepVar},0,0) | ops:trigger:report,ops:report / 0,1332 / current 22,current 0,completed 22",
+              rep + $" / {hostr.CurrentOp},{fr.Currency(AlliedSigil.AlliedNotes)} / {string.Join(",", hostr.Writes)}");
         Check("c5 co8: the report paid no EXP (the win paid it; the guard stays OfferableInstanced)", "False/0",
               $"{fr.Calls.Any(x => x.StartsWith("Player.AddExp"))}/{hostr.ExpPays.Count}");
+        // the report's finish changes nothing, whatever its option (retail's client finishes cs 310 with 0)
+        int frCalls = fr.Calls.Count;
+        Check("c5 co8: the report's finish (option 0, and 1) changes nothing", "ops:finish:none/ops:finish:none/0/1332",
+              $"{CO8Run(fr, hostr, report, 0).Split(" | ").Last()}/{CO8Run(fr, hostr, report, 1).Split(" | ").Last()}/" +
+              $"{fr.Calls.Count - frCalls}/{fr.Currency(AlliedSigil.AlliedNotes)}");
 
         // an instanced op's report (CO7: Brave Dawn I, op 61, no Quartermaster) pays its EXP here, through the host's
         // PayExp (its line a 0x029, as retail's 371 at Everbloom Hollow's cs 10000), not player:addExp
         var fi = CO8OpsChar(medalRank: 4, step: CampaignOpsPort.StepSupplied);
         var hosti = CO8OpsHost(currentOp: 61);
         int instExp = CampaignOpTable.ExpPaid(CampaignOpTable.ById(61), hosti.CharLevel, hosti.Params);
-        string repi = CO8Run(fi, hosti, report, confirm);
+        string repi = CO8Talk(fi, hosti);
         Check("c5 co8: an instanced op's report (61) pays its EXP through PayExp, no Player.AddExp",
-              $"ops:report / {instExp} / False / True",
+              $"ops:trigger:report,ops:report / {instExp} / False / True",
               $"{repi.Split(" | ").Last()} / {string.Join(",", hosti.ExpPays)} / {fi.Calls.Any(x => x.StartsWith("Player.AddExp"))} / {instExp > 0}");
+
+        // step supplied but the current op unknown (no table row): no report; the talk falls to the abandon event 308
+        // with the current op, and its abandon clears it -- the char is not stuck
+        var fu = CO8OpsChar(medalRank: 4, step: CampaignOpsPort.StepSupplied);
+        var hostu = CO8OpsHost(currentOp: 9999, credits: 0);
+        string tu = CO8Talk(fu, hostu);
+        Check("c5 co8: a talk at step supplied with an unknown current op: no report, the abandon event 308; its abandon clears it",
+              $"Player.StartEvent(308,9999,0,0,0,0,0,0,0) | ops:trigger:in_progress / Player.SetCharVar({CampaignOpsPort.StepVar},0,0) | ops:abandon / 0,0,0",
+              tu + " / " + CO8Run(new CO8Fake { Zone = fu.Zone, Allegiance = fu.Allegiance }, hostu, 308, 2) +
+              $" / {hostu.CurrentOp},{fu.Currency(AlliedSigil.AlliedNotes)},{hostu.CompletedWrites.Count}");
 
         // abandon leaves no refund (ruling 2026-11-24): an accepted field op is abandoned like any op; the credit is
         // gone. Drive the abandon event (308) with the abandon option (2).

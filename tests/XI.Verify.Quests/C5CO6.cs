@@ -141,8 +141,8 @@ internal static partial class Program
         Check("c5 co6: accept with no credit -> NoCredit, current stays 0", "NoCredit,0",
               $"{noCredit},{broke.CurrentOp}");
 
-        // first clear only: a second report of the same op re-marks the (idempotent) completion flag; the live host
-        // pushes the 0x30/0x38 page once (Campaign.Live pins the real bytes)
+        // a second report of the same op re-marks the (idempotent) completion flag; the live host pushes the op's half
+        // (0x30 / 0x38) at every report, a repeat clear's too, as retail (the golden supply trace pins the bytes)
         Check("c5 co6: the completion flag stays set after a first clear", "True", host.OpCompleted(92).ToString());
     }
 

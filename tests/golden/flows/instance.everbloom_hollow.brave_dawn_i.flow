@@ -12,9 +12,10 @@
 #   the clock runs past ObjectiveSeconds (300): onInstanceTimeUpdate completes the run; onInstanceComplete plays the char
 #           the cs 10000 result (to self: 500, 146932096, 384) and flips the run step to supplied
 #   finish -> onEventFinish (cs 10000): out of the instance, the map dropped, a setPos to San d'Oria [S] by Rasdinice
-#   login (the zone-in back at zone 80), trigger Rasdinice (step supplied) -> the report event 310
-#   finish option=1 (report confirm) -> pays 620 Allied Notes + 110 EXP (the instanced report pays the EXP a supply op
-#           gets at the Quartermaster hand-in), sets the first-clear bit for op 61, current := 0
+#   login (the zone-in back at zone 80), trigger Rasdinice (step supplied) -> the report event 310 (the notes 620, 0,
+#           100, ...), made as it starts: current := 0, the first-clear bit for op 61, 620 Allied Notes + 110 EXP (the
+#           instanced report pays the EXP a supply op gets at the Quartermaster's trade)
+#   finish option=0 (as retail's client) -> nothing more
 # onInstanceFailure is waived: the objective is the ObjectiveSeconds time-gate (an entity-less stand-in, C5-capture-co7
 # §5), which always completes before the run's 30-minute limit, and the engine never auto-fails a run (the content must
 # call instance:fail(), which this win path does not) -- so no trace of this key reaches the failure hook. Its body (each
@@ -42,4 +43,4 @@ finish
 tick 400
 login
 trigger Rasdinice
-finish option=1
+finish option=0

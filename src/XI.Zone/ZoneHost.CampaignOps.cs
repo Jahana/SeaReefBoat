@@ -2,8 +2,8 @@
 //
 // This is the engine's state over one CharData: the credit store in two quest char vars, the all-time clears in
 // char_campaign_ops (keyed by the op's mission-log id), the region control from the live campaign map, and the current
-// op / completion flag in the CampaignLog (mission log 8). Each state change pushes the changed 0x056 page through
-// SendPartialMissionLog and persists via SaveMissionsList. The CO6 port (CampaignOpsPort) builds one of these per call
+// op / completion flag in the CampaignLog (mission log 8). Each state change pushes the changed 0x056 page (at once, or
+// inside an event's finish through SendPartialMissionLog at the release: PageNow) and persists via SaveMissionsList. The CO6 port (CampaignOpsPort) builds one of these per call
 // through the LuaGlobalFacet seam and drives CampaignOps.Accept/Report/Abandon over it. QuestContent never depends on
 // XI.Zone, so this lives behind ICampaignOpsHost.
 using XI.QuestContent.Campaign;
@@ -96,20 +96,38 @@ namespace XI.Zone
             }
 
             public int CurrentOp => c_.CampaignCurrent;
+
+            // a campaign page goes at once unless an event's finish is running, where it waits for the release as the
+            // other log pages: retail's abandon sends 0x052, 0x055, then its 0x80 (retailtap-20261123-164506 16:46:07).
+            // A change made as an event starts goes right after the event's 0x034: the report's 0x80 and 0x30 at its
+            // cs 310 (6 of 6: retailtap-20261123-164506 17:34:32 / 17:43:11, -20261124-190752 19:39:47,
+            // -20261125-124956 12:57:01 / 13:10:41 / 13:39:02), a lost op's close (cs 309) its 0x80 (13:16:36). The
+            // accept's 0x80 goes after the offer event's update (13:12:02: the accept made at the update, mode 1, its
+            // 0x052, then the 0x80, then the client's finish); ours accepts at the finish -- TODO CO6 (8).
+            private bool PageNow => !host_.finishOpen_;
+
             public void SetCurrentOp(int opId)
             {
                 c_.SetCampaignCurrent(opId);
-                host_.SendPartialMissionLog(c_, MissionLogCampaign, false); // the current-op page (port 0x80)
+                if (PageNow) host_.EmitMissionLog(c_, MissionLogCampaign, false); // the current-op page (port 0x80)
+                else host_.SendPartialMissionLog(c_, MissionLogCampaign, false);
                 host_.SaveMissionsList(c_);
             }
             public bool OpCompleted(int opId) => opId >= 0 && opId < 512 && c_.CampaignComplete(opId);
+            // the op's completion half (0x30 for ops 0-255, 0x38 above), at every report: retail sent the 0x30 at a
+            // repeat clear too (op 82 again at retailtap-20261125-124956 12:57:01, op 22 at -20261124-190752 19:39:47)
+            // and never the other half (the six reports are all ops under 256: the 0x38 for one above is [A]). Inside a
+            // finish (no caller now: the report is made as cs 310 starts) both halves wait for the release, as before.
             public void SetOpCompleted(int opId)
             {
                 if (opId < 0 || opId >= 512) return;
-                if (c_.CampaignComplete(opId)) return;      // first clear only: the bit and its 0x30/0x38 push fire once
-                c_.SetCampaignComplete(opId, true);
-                host_.SendPartialMissionLog(c_, MissionLogCampaign, true);
-                host_.SaveMissionsList(c_);
+                if (!c_.CampaignComplete(opId))
+                {
+                    c_.SetCampaignComplete(opId, true);
+                    host_.SaveMissionsList(c_);
+                }
+                if (PageNow) host_.PushTo(c_, GameOkPackets.CampaignComplete(c_, opId / 256));
+                else host_.SendPartialMissionLog(c_, MissionLogCampaign, true);
             }
         }
     }

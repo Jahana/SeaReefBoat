@@ -42,11 +42,13 @@ internal static partial class Program
 
         public int CurrentOp { get; private set; }
         public readonly List<int> CurrentOpWrites = new();
-        public void SetCurrentOp(int opId) { CurrentOp = opId; CurrentOpWrites.Add(opId); }
+        public void SetCurrentOp(int opId) { CurrentOp = opId; CurrentOpWrites.Add(opId); Writes.Add($"current {opId}"); }
+        // the current-op and completion writes in their order (the report: the slot freed, then the completion)
+        public readonly List<string> Writes = new();
         public readonly HashSet<int> Completed = new();
         public readonly List<int> CompletedWrites = new();
         public bool OpCompleted(int opId) => Completed.Contains(opId);
-        public void SetOpCompleted(int opId) { Completed.Add(opId); CompletedWrites.Add(opId); }
+        public void SetOpCompleted(int opId) { Completed.Add(opId); CompletedWrites.Add(opId); Writes.Add($"completed {opId}"); }
         public readonly List<int> ExpPays = new();
         public void PayExp(int exp) => ExpPays.Add(exp);
     }

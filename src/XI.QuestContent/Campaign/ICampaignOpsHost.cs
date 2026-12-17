@@ -1,7 +1,7 @@
 // Quest rework C5 CO5 (campaign-ops-core): the host seam the Campaign Ops engine runs over. It is self-contained (the
 // engine takes only this, so the fake checks drive every branch with one fake host, and CO6 wires a live host when the
 // ops NPC dialogue lands with the Q8 capture). XI.Zone's live host will read the char's CampaignLog, Campaign state and
-// char_campaign_ops, store the credits in char vars, and push the 0x056 pages through SendPartialMissionLog. QuestContent
+// char_campaign_ops, store the credits in char vars, and push the 0x056 pages (see SetCurrentOp below). QuestContent
 // does not depend on XI.Zone, so everything the engine needs is behind this interface.
 namespace XI.QuestContent.Campaign
 {
@@ -38,8 +38,10 @@ namespace XI.QuestContent.Campaign
         void AddCharClear(string opKey);
 
         // mission log 8 (design 5.4): the current op (d[7] of the ToAU offer page) and a completion flag. The setters
-        // write the char's CampaignLog and push the changed 0x056 page (port 0x80 for the current op, 0x30/0x38 for the
-        // completion half).
+        // write the char's CampaignLog and push the 0x056 page (port 0x80 for the current op; the op's completion half,
+        // 0x30 or 0x38, at every report, a repeat clear's too): at once, so a report made as its cs 310 starts sends them
+        // right after the event's 0x034 as retail; inside an event's finish (accept, abandon) they wait for its release
+        // through SendPartialMissionLog, a completion there both halves (no caller: the report is made at the start).
         int CurrentOp { get; }
         void SetCurrentOp(int opId);
         bool OpCompleted(int opId);

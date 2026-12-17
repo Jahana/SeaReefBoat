@@ -40,8 +40,8 @@ namespace XI.QuestContent.Campaign
         // public for CO7: the Allied Ensign (CampaignOpsInstancedPort) offers entry only while an instanced op is
         // accepted, and the instance run marks it supplied on completion so the ops NPC report (above) records the clear.
         public const int StepAccepted = 1, StepSupplied = 3;
-        // the ops NPC menu options: accept encodes the op id as (opId << 16) | 1; report confirm is 1; abandon is 2.
-        private const int AbandonOption = 2, ReportConfirmOption = 1;
+        // the ops NPC menu options: accept encodes the op id as (opId << 16) | 1; abandon is 2 (the report's finish has none).
+        private const int AbandonOption = 2;
 
         // the retail events (C5-capture-co6), shared across nations (the supply framework is one, and the Windurst
         // events are [A] off the San d'Oria capture): the ops NPC offers at 307, prompts abandon at 308 and the report
@@ -140,11 +140,26 @@ namespace XI.QuestContent.Campaign
                 c.Reached(OpsTriggerOffer);
                 q.Player.StartEventNumbers(OfferEvent, OfferCreditFigure(host), 1, 0, 1, 0, 0, 0, 0);
             }
-            else if (Step(q) == StepSupplied)
+            else if (Step(q) == StepSupplied && CampaignOpTable.ById(current) is { Playable: true } op)
             {
-                // the report (cs 310): num2 100 is the capture's constant; num0/num3 (hidden-demand/notes) are [A]
+                // the report (cs 310), made as the event starts: retail's pages (the op cleared, 0x80, then its
+                // completion, 0x30) follow the event's 0x034 in all six captured reports, and the client finishes it
+                // with option 0 (retailtap-20261123-164506 17:34:32 / 17:43:11, -20261124-190752 19:39:47,
+                // -20261125-124956 12:57:01 / 13:10:41 / 13:39:02), as RD1 M3's progress saved at the event start. num0
+                // is the notes paid (1155, 2340, 1332, 1085, 1266, 3786 there), num1 0, num2 the constant 100; num3 to
+                // num7 vary there (num3 4 to 40, num6 5 to 15, num7 0 to 7) and are [A] 0. The notes and (an instanced op's) EXP are paid here: a supply
+                // op's EXP was paid at the Quartermaster's trade and a field op's at the battle win (CO8, retail's 371
+                // there), and the guard keeps them from a second pay. An unknown current op falls to the abandon event.
                 c.Reached(OpsTriggerReport);
-                q.Player.StartEventNumbers(ReportEvent, current, 0, 100, 0, 0, 0, 0, 0);
+                q.Player.StartEventNumbers(ReportEvent, op.NotesReward, 0, 100, 0, 0, 0, 0, 0);
+                var res = CampaignOps.Report(host, op);
+                if (res.Reported)
+                {
+                    if (res.NotesPaid > 0) q.Player.AddCurrency(AlliedSigil.AlliedNotes, res.NotesPaid);
+                    if (res.ExpPaid > 0 && CampaignOpTable.OfferableInstanced(op)) host.PayExp(res.ExpPaid);
+                    SetStep(q, StepNone);
+                    c.Reached(OpsReport);
+                }
             }
             else
             {
@@ -167,26 +182,10 @@ namespace XI.QuestContent.Campaign
 
             var host = Host(c);
 
+            // the report was made as cs 310 started (OpsOnTrigger): its finish changes nothing, whatever the option
             if (q.Csid == ReportEvent)
             {
-                if (option == ReportConfirmOption && host.CurrentOp != 0 && Step(q) == StepSupplied)
-                {
-                    var op = CampaignOpTable.ById(host.CurrentOp);
-                    var res = op != null ? CampaignOps.Report(host, op) : CampaignOpReportResult.None;
-                    if (res.Reported)
-                    {
-                        // the report pays the Allied Notes. A supply op's EXP was paid at the Quartermaster hand-in and a
-                        // field op's at the battle win (CO8, retail's 371 there); an instanced op (CO7) has no
-                        // Quartermaster, so the ops NPC report pays its EXP here. The guard keeps supply and field ops
-                        // unchanged (they are not OfferableInstanced) -- no double EXP.
-                        if (res.NotesPaid > 0) q.Player.AddCurrency(AlliedSigil.AlliedNotes, res.NotesPaid);
-                        if (res.ExpPaid > 0 && CampaignOpTable.OfferableInstanced(op)) host.PayExp(res.ExpPaid);
-                        SetStep(q, StepNone);
-                        c.Reached(OpsReport);
-                    }
-                    else c.Reached(OpsFinishOther);
-                }
-                else c.Reached(OpsFinishNone);
+                c.Reached(OpsFinishNone);
                 return null;
             }
 

@@ -67,8 +67,8 @@ namespace XI.QuestContent.Campaign
             return true;
         }
 
-        // report a cleared op: pay the notes and (level-gated) EXP, mark the completion flag, record the clear, and clear
-        // the current-op slot. The op must be the char's current op; otherwise nothing happens.
+        // report a cleared op: free the current-op slot, mark the completion flag, record the clear, and give the notes and
+        // (level-gated) EXP to pay. The op must be the char's current op; otherwise nothing happens.
         public static CampaignOpReportResult Report(ICampaignOpsHost host, CampaignOp op)
         {
             if (op == null || !op.Playable) return CampaignOpReportResult.None;
@@ -77,9 +77,10 @@ namespace XI.QuestContent.Campaign
             int exp = CampaignOpTable.ExpPaid(op, host.CharLevel, host.Params);
             int notes = op.NotesReward;
 
-            host.SetOpCompleted(op.Id);   // mission-log-8 completion flag + 0x30/0x38 push
+            // the slot freed first, then the completion: retail's pages come 0x80, then 0x30 (6 of 6 reports)
+            host.SetCurrentOp(0);         // the slot is free for the next op (port 0x80)
+            host.SetOpCompleted(op.Id);   // mission-log-8 completion flag + its half's page (0x30 / 0x38)
             host.AddCharClear(op.OpKey);  // char_campaign_ops clear (feeds the x16 unlocks)
-            host.SetCurrentOp(0);         // the slot is free for the next op
             return new CampaignOpReportResult(true, exp, notes);
         }
     }

@@ -1022,6 +1022,11 @@ namespace XI.Zone
             SaveCharStats(c);
             SaveCharJob(c, job);
             SaveCharExp(c, job);
+            // a level up earlier in the action (a kill's, then a record's reward EXP that crosses none): its set
+            // carries the 0x061 and the menus, retail none before it (retailtap-20261114-105645 11:17:08: the kill's
+            // msg 9, a DefeatMob record's 8:500, the set's 0x061 the only one; -20261116-204829 21:26:06 a held
+            // GainExperience reward's)
+            if (c.LevelUpSetPending) return;
             PushCliStatus(c);
             // mid-event the status menus after the release (FlushDeferredState) carry the 0x062, merits, Monstrosity 1
             // and job points, so only what that group lacks goes now

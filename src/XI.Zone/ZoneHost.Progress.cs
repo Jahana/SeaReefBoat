@@ -260,6 +260,9 @@ namespace XI.Zone
         private void PushCliStatus(CharData c)
         {
             if (loader_.Stats is not CharStats stats) return;
+            // a level up's set pending in the action: its 0x061, built at the flush, stands for this one (retail sends
+            // none before it: a record's accolades, 741, after a kill's level up, retailtap-20261114-105645 11:17:08)
+            if (c.LevelUpSetPending) return;
             if (InActiveEvent(c)) c.DeferredLog.Status = true;
             else PushTo(c, SelfPackets.CliStatus(c, stats, UnityStatus(c)));
         }

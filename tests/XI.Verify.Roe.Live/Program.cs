@@ -372,6 +372,8 @@ internal static class Program
             Lua("player:addRegimeExp(20000)");
             Check("the exp line a 0x029 (8, 20000); no 0x02D exp or LEVEL_UP line; one level up, HP full", $"True/False/{lvl + 1}/True",
                   $"{Msgs().Contains("8:20000:0")}/{Msgs2().Exists(m => m.StartsWith("8:") || m.StartsWith("9:"))}/{c.JobLevels[1]}/{c.Hp == c.MaxHp}");
+            // the action's end (a packet's AfterParse, the tick): the level up's set, which later gains wait for
+            zone.AfterParse(s);
         }
 
         Console.WriteLine("addExp limit mode / addCapacityPoints:");

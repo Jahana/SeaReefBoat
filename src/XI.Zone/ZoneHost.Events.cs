@@ -459,6 +459,15 @@ namespace XI.Zone
                 // a finish run as the event started (RD1 M3): only its messages are left (retail: before the 0x052)
                 if (c.CurrentEvent.FinishedEarly) EndEarlyFinishedEvent(c);
                 else OnEventFinish(c, eventId, result);
+                // retail: a level-up in the finish sends its 0x01B before the release, the rest of its set after
+                // (retailtap-20261129-132023 13:23:47: the record's exp lines, the 0x01B, the 0x052, then the status
+                // menus ...; 15:09:28: 690, 707, 8, the 0x01B, the 0x052). Before EndCurrentEvent: a next event it
+                // starts comes after, as after the C++'s job packets, pushed in the level up
+                if (c.LevelUpSetPending && !c.LevelUpJobInfoSent)
+                {
+                    PushTo(c, GameOkPackets.JobInfo(c, UnixNow()));
+                    c.LevelUpJobInfoSent = true;
+                }
                 // reset if this event did not start another one
                 if (c.CurrentEvent.EventId == eventId) EndCurrentEvent(s, c);
             }

@@ -1050,6 +1050,7 @@ namespace XI.Zone
             SaveCharExp(c, job);
 
             c.LevelUpSetPending = true;
+            c.LevelUpJobInfoSent = false; // a 0x01B sent ahead is stale now: the set sends its own
 
             CallPlayerGlobal("xi.player.onPlayerLevelUp", c);
             RoeEvent(RoeEventLevelUp, c, NoDatagrams);
@@ -1060,21 +1061,24 @@ namespace XI.Zone
         // the level-up's packet set, as retail sends it: once for the action (two level-ups in one kill send one set),
         // after all of the action's own lines -- a kill's regime, RoE and treasure-pool lines, an event finish's release
         // (retailtap-20261114-141639 14:35:02: 253, 9, 558, 697 / 698 x2, then the set; -20261129-132023 13:23:48 /
-        // 15:09:28: a record's exp, the 0x052, then the set) -- where the C++ pushes its job packets in the level up. The
-        // set is the zone-in's for the same data, in this order: 0x01B, 0x063 type 9, 0x061, 0x062, 0x119, 0x063 types
-        // 2-6, 0x111, 0x0AA, 0x0AC, then 0x037, the job-extra 0x044s, 0x067 and the 64 unity pages (0x063 type 7).
-        // Retail's 0x063s, 0x111, 0x0AA and 0x0AC keep that order; its 0x01B, 0x037, 0x044s and 0x067 come at varying
-        // places (the 0x01B before the 0x063 type 9 or among the unity pages), and it ends with a 0x063 type 10 (32
-        // bytes, nearly always zero, meaning unknown) that neither the C++ nor ours sends, at the zone-in either.
-        // AfterParse (a packet's handling) and the zone tick (before its zone changes) send it; an event's release sends
-        // it with its deferred pages between its 0x063 type 6 and its 0x111 (`between`, FlushDeferredState).
+        // 15:09:28: a record's exp, the 0x052, then the set, but for its 0x01B, sent before the 0x052: OnEventEnd,
+        // LevelUpJobInfoSent) -- where the C++ pushes its job packets in the level up. The set is the zone-in's for the
+        // same data, in this order: 0x01B, 0x063 type 9, 0x061, 0x062, 0x119, 0x063 types 2-6, 0x111, 0x0AA, 0x0AC,
+        // then 0x037, the job-extra 0x044s, 0x067 and the 64 unity pages (0x063 type 7). Retail's 0x063s, 0x111, 0x0AA
+        // and 0x0AC keep that order; its 0x01B, 0x037, 0x044s and 0x067 come at varying places (the 0x01B before the
+        // 0x063 type 9 or among the unity pages), and it ends with a 0x063 type 10 (32 bytes, nearly always zero,
+        // meaning unknown) that neither the C++ nor ours sends, at the zone-in either. AfterParse (a packet's handling)
+        // and the zone tick (before its zone changes) send it; an event's release sends it with its deferred pages
+        // between its 0x063 type 6 and its 0x111 (`between`, FlushDeferredState).
         private void FlushLevelUpSet(CharData c, Action between = null)
         {
             if (!c.LevelUpSetPending) return;
             c.LevelUpSetPending = false;
+            bool jobInfoSent = c.LevelUpJobInfoSent;
+            c.LevelUpJobInfoSent = false;
             if (SessionOf(c) == null || loader_.Stats is not { } stats) { between?.Invoke(); return; }
             long now = UnixNow();
-            PushTo(c, GameOkPackets.JobInfo(c, now));
+            if (!jobInfoSent) PushTo(c, GameOkPackets.JobInfo(c, now));
             PushTo(c, GameOkPackets.StatusIcons(c, NowMs(), now));
             PushTo(c, SelfPackets.CliStatus(c, stats, UnityStatus(c)));
             PushTo(c, SelfPackets.CliStatus2(c));

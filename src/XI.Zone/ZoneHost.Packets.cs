@@ -77,6 +77,7 @@ namespace XI.Zone
                 {
                     // a zone-in resends all of a pending level-up set (the 0x00C's packets, then the client's 0x061 asks)
                     c.LevelUpSetPending = false;
+                    c.LevelUpJobInfoSent = false;
                     c.MogLockerAccess = HasMogLockerAccess(c);
                     RefreshUnityPoints(c);
                     Push(s, GameOkPackets.OnGameOk(c, AreaOf(c), UnixNow(), LoadUnity(), merits_, enableRoe_,

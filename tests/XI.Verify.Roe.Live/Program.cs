@@ -397,6 +397,25 @@ internal static class Program
         Check("char_job_points: the remainder and the point", "100/1", Q1(db, "SELECT CONCAT(capacity_points, '/', job_points) FROM char_job_points WHERE charid = ? AND jobid = 1"));
         c.JobLevels[1] = 75; c.MLvl = 75;
 
+        Console.WriteLine("a level-up in an event's finish: its 0x01B before the release, the rest of its set after");
+        c.JobLevels[1] = 30; c.MLvl = 30; c.MeritMode = false;
+        Lua("local z = xi.zones.Port_Windurst.Zone roeSavedFinish = z.onEventFinish " +
+            "z.onEventFinish = function(player, csid, option) if csid == 990 then player:addExp(20000) end end");
+        Lua("player:startEvent(990)");
+        Clear();
+        Send(0x05B, 20, b => { BitConverter.GetBytes((ushort)990).CopyTo(b, 0x12); });
+        // retail (retailtap-20261129-132023 13:23:47): the exp lines, the 0x01B, the 0x052, then the status menus
+        var finish = new List<BasicPacket>(s.PacketList).FindAll(p => Opcode(p) is 0x02D or 0x01B or 0x052 or 0x061)
+            .ConvertAll(p => $"{Opcode(p):X3}");
+        Check("levelled, the exp line, the 0x01B (once) before the 0x052, the set's 0x061 after", "True 01B 052 061",
+              $"{c.MLvl > 30} {string.Join(" ", finish.FindAll(o => o != "02D"))}");
+        Check("the exp line came first", "02D", finish.Count > 0 ? finish[0] : "none");
+        var jobInfo = Of(0x01B);
+        Check("the 0x01B: the new level", $"{c.JobLevels[1]}",
+              jobInfo.Count == 1 ? $"{jobInfo[0].Buffer[72 + 1]}" : "none");
+        Lua("xi.zones.Port_Windurst.Zone.onEventFinish = roeSavedFinish");
+        c.JobLevels[1] = 75; c.MLvl = 75; c.MeritMode = true;
+
         Console.WriteLine("hourly cycles:");
         zone.Tick(); // the first tick only schedules the next JST hour
         Check("10:00 JST: no cycle yet", 4019, Active(c.EminenceLog, 30));

@@ -879,6 +879,17 @@ namespace XI.Zone
                  BoundValue.Of(c.JobExp[job]), BoundValue.Of(c.MeritPoints), BoundValue.Of(c.LimitPoints), BoundValue.Of(c.Id));
         }
 
+        // a kill's GainExperience completion's reward EXP, held while the kill's own went in (AddExperiencePoints):
+        // added now, its line already shown, a level it reaches silent as any record's
+        private void PayHeldRoeExp(CharData c)
+        {
+            if (c.HeldRoeExp == 0) return;
+            uint exp = c.HeldRoeExp;
+            c.HeldRoeExp = 0;
+            // as EXP, as its line said (no limit points if the kill reached the cap meanwhile)
+            AddExperiencePoints(true, c, c, exp, MobTooWeak, false, false, levelLine: false, noLine: true);
+        }
+
         // charutils::AddExperiencePoints as scripts call it (fromScripts: no rate, no region points, no infamy)
         // levelLine false (C# only): a level up says nothing (no MSGBASIC_LEVEL_UP), HP and MP restored all the same
         private void AddExperiencePoints(CharData c, uint exp, bool allowLimitPoints, bool levelLine = true) =>
@@ -889,7 +900,7 @@ namespace XI.Zone
         // ported: Abyssea's cruor (a TODO in the C++).
         private void AddExperiencePoints(bool fromScripts, CharData c, BattleEntity mob, uint exp, byte mobCheck, bool isExpChain,
                                          bool allowLimitPoints, bool expFromRaise = false, bool levelLine = true,
-                                         bool basicLine = false)
+                                         bool basicLine = false, bool noLine = false)
         {
             var stats = loader_.Stats;
             if (c.Hp <= 0 && !expFromRaise || stats == null) return;
@@ -898,8 +909,19 @@ namespace XI.Zone
             // its completions too: retailtap-20261115-073824 08:14:53, 08:18:04 ...; with limit points as well, 0x02D 371:
             // -20261125-124956 13:22:46 ...) and on every kill that levels up while it is held (15: 08:15:02 ...); the C++
             // fires ROE_EXPGAIN last, after the level up's return, so never on a level up. A completion's reward EXP is
-            // paid before this one's, which reads the char's EXP and level after it (as retail: 08:34:09).
-            if (mob != c) RoeEvent(RoeEventExpGain, c, new (string, object)[] { ("exp", exp) });
+            // shown there (its 0x02D 8) but added after this one, level check and all (HoldRoeExp, PayHeldRoeExp), so
+            // the kill's EXP crossing a level has its LEVEL_UP line though the reward came first, and the reward's
+            // level up is silent. Every captured kill where a record's EXP and a level up met fits this (the 18 whose
+            // 0x061 EXP adds up exactly, and 21:31:04 with its regime's EXP); the reward first would leave
+            // -20261116-204829 21:26:06 (38 with 5715 of 6600, the reward's 1500, the kill's chain 1053 and msg 9, 39
+            // with 1668) and 21:31:04 without their msg 9. A record shown first otherwise (a LootItem's:
+            // -20261125-082153 09:08:01, 09:23:57) and one after the exp line (a DefeatMob's) go in where shown.
+            if (mob != c)
+            {
+                c.HoldRoeExp = true;
+                try { RoeEvent(RoeEventExpGain, c, new (string, object)[] { ("exp", exp) }); }
+                finally { c.HoldRoeExp = false; }
+            }
             int job = c.MJob;
             uint ExpNext(int level) => stats.ExpNextLevelFor(c, level);
 
@@ -909,7 +931,7 @@ namespace XI.Zone
             // EXP scrolls and Monipulators cannot gain limit points
             if (!allowLimitPoints || c.Monstrosity != null) onLimitMode = false;
 
-            if (!expFromRaise && exp > 0 && allowLimitPoints)
+            if (!expFromRaise && exp > 0 && allowLimitPoints && !noLine)
             {
                 ushort gained = onLimitMode ? MsgBasicLimitPointsGained : MsgBasicExperiencePointsGained;
                 if (mobCheck >= MobEvenMatch && isExpChain)
@@ -924,6 +946,13 @@ namespace XI.Zone
                 // points as a 0x029 371: the campaign pays)
                 else if (basicLine) PushTo(c, SelfPackets.BattleMessage(c, (int)exp, 0, gained));
                 else PushTo(c, SelfPackets.BattleMessage2(c, c, (int)exp, 0, gained));
+            }
+
+            // a kill's GainExperience completion's reward (HoldRoeExp): its line shown now, its EXP after the kill's
+            if (fromScripts && c.HoldRoeExp && !onLimitMode && allowLimitPoints)
+            {
+                c.HeldRoeExp += exp;
+                return;
             }
 
             if (onLimitMode)
@@ -977,8 +1006,17 @@ namespace XI.Zone
                     c.JobLevels[job]++;
                     if (c.Monstrosity != null) MonstrosityHandleLevelUp(c);
                     LevelUp(c, stats, mob, expFromRaise, levelLine);
+                    PayHeldRoeExp(c);
                     return;
                 }
+            }
+
+            // a held reward goes in now, and its own saves and status (or level-up set) stand for this one's
+            // (retailtap-20261115-073824 08:21:36: no 0x061 between the kill's exp line and the reward's set)
+            if (c.HeldRoeExp > 0)
+            {
+                PayHeldRoeExp(c);
+                return;
             }
 
             SaveCharStats(c);

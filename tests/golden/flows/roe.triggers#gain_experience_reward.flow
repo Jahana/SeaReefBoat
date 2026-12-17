@@ -1,0 +1,17 @@
+# GAIN_EXPERIENCE completing on a kill whose reward EXP crosses a level: as #gain_experience_levelup, but 4013 set near
+# its goal (4900 of 5000), so the first rabbit's 160 completes it and its 1500 reward goes in. Retail shows the reward's
+# lines before the kill's exp line but adds its EXP after the kill's (retailtap-20261116-204829 21:26:06, 21:31:04): the
+# kill's 160 leaves the level 1 Warrior at 460 of 500, then the reward takes it to level 2 silently (no LEVEL_UP line).
+# The reward first (ours before roe-expgain-reward-after) went to level 2 at 1800 (749 kept), then the kill's 160 to
+# level 3 with the line.
+char zone=WestRonfaure pos=0,0,0 job=WAR lvl=1
+login
+record take 1
+record progress 1 1
+record claim 1
+logout
+wait sys=185400
+login
+tick 2000
+record progress 4013 4900
+kill #17186822                          # 4013 completes: its lines, the kill's exp line, the reward's level 2 silent

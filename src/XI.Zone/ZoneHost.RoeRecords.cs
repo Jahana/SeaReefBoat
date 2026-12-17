@@ -257,8 +257,9 @@ namespace XI.Zone
             {
                 RoeReached("reward:exp");
                 // retail: a level the record's exp reaches comes with no "attains level" line (MSGBASIC_LEVEL_UP), the HP
-                // and MP restored as ever (the captures: 20 of the 22 level ups a record's exp brought, against all 122 a
-                // kill's brought with the line; the two others had a kill's chain exp line (msg 253) after, then the line)
+                // and MP restored as ever (the captures: the 20 level ups a record's exp brought, against all 124 a
+                // kill's brought with the line; in a kill a GainExperience record's EXP goes in after the kill's, which
+                // then has the line: AddExperiencePoints)
                 AddExperiencePoints(c, (uint)Whole(exp * RoeSetting("ROE_EXP_RATE")), true, levelLine: false);
             }
 

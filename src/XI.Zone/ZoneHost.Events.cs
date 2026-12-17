@@ -678,14 +678,28 @@ namespace XI.Zone
             if (due != null) foreach (var (s, c) in due) SendUpdateMask(s, c);
         }
 
+        // tryStartNextEvent's animation at an event's end: Chocobo for a chocobo or noble chocobo mount, Mount for any
+        // other, Death for a dead char (no HP), else None. The C++'s isDead also holds for a char whose status is
+        // Disappear (battle_entity.cpp 130-133), which a finish's setPos to another zone sets, so it gives Death at
+        // every zoning finish (a 0x037 that clearPacketList most likely drops before the zone change); ours zones
+        // through zoneChanges_ and keeps None there: not followed
+        private static byte AnimationAfterEvent(CharData c)
+        {
+            if (c.StatusEffects.GetStatusEffect(EffectId.Mounted) is { } mounted)
+                return mounted.Power is MountUtils.MountChocobo or MountUtils.MountNobleChocobo
+                    ? Anim.Chocobo : Anim.Mount;
+            return StatusEffectContainer.IsDead(c) ? Anim.Death : AnimationNone;
+        }
+
         private void TryStartNextEvent(MapSession s, CharData c)
         {
             if (c.IsInEvent) return;
             if (c.EventQueue.Count == 0)
             {
-                // the next update flush's 0x037 (the C++ picks the death or a mount's animation here where it applies;
-                // ours none, as before)
-                SetEventAnimation(c, AnimationNone);
+                // the next update flush's 0x037, with the animation the char goes back to: a mount's (the rental
+                // chocobo NPCs add the Mounted effect at the finish, whose script leaves the animation to here
+                // while in an event), the death's, else none (char_entity.cpp 3098-3122)
+                SetEventAnimation(c, AnimationAfterEvent(c));
                 return;
             }
 

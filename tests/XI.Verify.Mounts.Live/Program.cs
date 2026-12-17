@@ -14,15 +14,18 @@ using XI.Zone;
 // modifiers on foot; a registered chocobo (registerChocobo, getFieldChocobo, the char_pet row read back, its minutes,
 // speed, silks and MOUNT_MOVE, ChocoboIndex 2 and its CustomProperties in 0x00D / 0x067); ChocoboDig spending a Gysahl
 // Green for xi.chocoboDig.start with GP_SERV_COMMAND_DIG; get / setChocoboUserData; the raised chocobo's row through
-// set / getChocoboRaisingInfo and deleteRaisedChocobo. A WAR 30 in East Ronfaure, with the real MariaDB (xidb).
+// set / getChocoboRaisingInfo and deleteRaisedChocobo. A WAR 30 in East Ronfaure, with the real MariaDB (xidb). Then a
+// second WAR 30 in La Theine Plateau rents a chocobo from Coumaine (cs 120 on 0): the event's end gives the chocobo's
+// animation back in the 0x037 after the 0x052 (tryStartNextEvent), a dead char's the death's, else none.
 //
 // Exit codes: 0 = all checks passed; 1 = a check failed; 3 = DB not reachable (prerequisite).
 internal static class Program
 {
     private static int _pass, _fail;
 
-    private const uint CharId = 993770;
-    private const ushort EastRonfaure = 101, SouthernSandoria = 230;
+    private const uint CharId = 993770, RenterId = 993771;
+    private const ushort EastRonfaure = 101, LaTheinePlateau = 102, SouthernSandoria = 230;
+    private const uint Coumaine = 17195643; // La Theine Plateau's chocobo renter (xi.rentalChocobo, cs 120 / 121)
     private const ushort GysahlGreens = 4545;
 
     private static void Check(string name, object expected, object actual)
@@ -56,10 +59,13 @@ internal static class Program
 
     private static void Cleanup(IDatabase db)
     {
-        foreach (var t in CharidTables(db))
-            Sql(db, $"DELETE FROM `{t}` WHERE charid = ?", BoundValue.Of(CharId));
-        Sql(db, "DELETE FROM chars WHERE charid = ?", BoundValue.Of(CharId));
-        Sql(db, "DELETE FROM accounts WHERE id = ?", BoundValue.Of(CharId));
+        foreach (var id in new[] { CharId, RenterId })
+        {
+            foreach (var t in CharidTables(db))
+                Sql(db, $"DELETE FROM `{t}` WHERE charid = ?", BoundValue.Of(id));
+            Sql(db, "DELETE FROM chars WHERE charid = ?", BoundValue.Of(id));
+            Sql(db, "DELETE FROM accounts WHERE id = ?", BoundValue.Of(id));
+        }
     }
 
     private static string FindDataDir()
@@ -313,5 +319,104 @@ internal static class Program
         Check("an update replaces the row", "3/0", Lua("local t = player:getChocoboRaisingInfo() report(t.stage .. '/' .. t.color)"));
         Check("deleteRaisedChocobo", "true/nil", Lua("report(tostring(player:deleteRaisedChocobo())) report(tostring(player:getChocoboRaisingInfo()))").Replace(",", "/"));
         Check("no script errors", "", string.Join(" | ", log.FindAll(l => l.StartsWith("lua") || l.Contains("Invalid entity"))));
+
+        Console.WriteLine("An event's end: the animation tryStartNextEvent gives back (a rented chocobo, death)");
+        log.Clear();
+        Sql(db, "INSERT INTO accounts(id,login,password,content_ids) VALUES (?,?,?,?)",
+            BoundValue.Of(RenterId), BoundValue.Of("mt" + RenterId), BoundValue.Of("x"), BoundValue.Of((byte)1));
+        Sql(db, "INSERT INTO chars(charid,accid,charname,pos_zone,pos_prevzone,pos_x,pos_y,pos_z,moghouse,nation,gmlevel,titles) " +
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+            BoundValue.Of(RenterId), BoundValue.Of(RenterId), BoundValue.Of("Renter"), BoundValue.Of(LaTheinePlateau),
+            BoundValue.Of((ushort)0), BoundValue.Of(452.0f), BoundValue.Of(24.231f), BoundValue.Of(20.254f),
+            BoundValue.Of(0u), BoundValue.Of((byte)0), BoundValue.Of((byte)0),
+            BoundValue.Of(titles));
+        Sql(db, "INSERT INTO accounts_sessions(accid,charid,server_addr,server_port) VALUES (?,?,?,?)",
+            BoundValue.Of(RenterId), BoundValue.Of(RenterId), BoundValue.Of(0u), BoundValue.Of((ushort)0));
+        Sql(db, "REPLACE INTO char_stats(charid, hp, mp, mjob, mlvl, sjob, slvl) VALUES (?, 500, 0, 1, 30, 0, 0)",
+            BoundValue.Of(RenterId));
+        Sql(db, "REPLACE INTO char_jobs SET charid = ?, unlocked = 2, war = 30", BoundValue.Of(RenterId));
+        Sql(db, "INSERT INTO char_storage(charid, inventory) VALUES (?, 30) ON DUPLICATE KEY UPDATE inventory = 30",
+            BoundValue.Of(RenterId));
+        Sql(db, "REPLACE INTO char_look(charid, race) VALUES (?, 1)", BoundValue.Of(RenterId));
+        Sql(db, "INSERT IGNORE INTO char_unlocks(charid) VALUES (?)", BoundValue.Of(RenterId));
+        var rs = new MapSession { CharId = RenterId, AccountId = RenterId };
+        zone.OnLogin(rs);
+        var r = (CharData)rs.Char;
+        void SendR(ushort opcode, int size, Action<byte[]> fill = null)
+        {
+            var buf = new byte[size];
+            buf[0] = (byte)opcode; buf[1] = (byte)(buf.Length / 4 << 1 | opcode >> 8);
+            fill?.Invoke(buf);
+            zone.Dispatch(rs, opcode, new BasicPacket(buf));
+            zone.AfterParse(rs);
+        }
+        SendR(0x00A, 92, buf => BitConverter.GetBytes(RenterId).CopyTo(buf, 12));
+        SendR(0x00C, 12);
+        string LuaR(string code)
+        {
+            got.Clear();
+            lua.DoString($"local player = GetPlayerByID({RenterId})\n" + code, "=verify_mounts_renter");
+            return string.Join(",", got);
+        }
+        // GP_CLI_COMMAND_EVENTEND mode 0 on the event, from its target
+        void EndR(int eventId, uint option)
+        {
+            var (id, targ) = r.CurrentEvent.TargetEntity is NpcEntity n ? (n.Id, n.TargId) : (r.Id, r.TargId);
+            rs.PacketList.Clear();
+            SendR(0x05B, 20, b =>
+            {
+                BitConverter.GetBytes(id).CopyTo(b, 4);
+                BitConverter.GetBytes(option).CopyTo(b, 0x08);
+                BitConverter.GetBytes(targ).CopyTo(b, 0x0C);
+                BitConverter.GetBytes((ushort)eventId).CopyTo(b, 0x12);
+            });
+        }
+        // the event packets and the 0x037s sent, with the 0x037's animation (byte 48); a 0x0DF the Mounted effect's own
+        // UPDATE_HP sends (its gain, its removal's script) is not the event's
+        string Sent() => string.Join(" ", rs.PacketList.Where(p => Opcode(p) is 0x034 or 0x052 or 0x037)
+            .Select(p => Opcode(p) == 0x037 ? $"037:{p.Buffer[48]}" : $"{Opcode(p):X3}"));
+        LuaR("player:addKeyItem(xi.keyItem.CHOCOBO_LICENSE) player:addGil(1000)");
+        var renter = zone.ZoneInfoOf(LaTheinePlateau).NpcById[Coumaine];
+        rs.PacketList.Clear();
+        SendR(0x01A, 28, b =>
+        {
+            BitConverter.GetBytes(renter.Id).CopyTo(b, 4);
+            BitConverter.GetBytes(renter.TargId).CopyTo(b, C2sAction.OffActIndex);
+            BitConverter.GetBytes((ushort)ActionId.Talk).CopyTo(b, C2sAction.OffActionID);
+        });
+        Check("Coumaine: the rental's cs 120, the event animation in its 0x037", $"120/034 037:{Anim.Event}",
+            $"{r.CurrentEvent.EventId}/{Sent()}");
+        EndR(120, 0);
+        var rented = r.StatusEffects.GetStatusEffect(EffectId.Mounted);
+        Check("finished on 0: the Mounted effect (a chocobo, 30 minutes)", "0/1800000",
+            rented == null ? "none" : $"{rented.Power}/{rented.DurationMs}");
+        Check("the event's end gives the chocobo's animation back (its script left it to the end): the 0x037 after " +
+              "the 0x052", $"{Anim.Chocobo}/052 037:{Anim.Chocobo}", $"{r.Animation}/{Sent()}");
+        // the 0x01A Dismount's "is mounted" check reads the animation: with None the rented char could not dismount
+        SendR(0x01A, 28, b =>
+        {
+            BitConverter.GetBytes(r.Id).CopyTo(b, 4);
+            BitConverter.GetBytes(r.TargId).CopyTo(b, C2sAction.OffActIndex);
+            BitConverter.GetBytes((ushort)ActionId.Dismount).CopyTo(b, C2sAction.OffActionID);
+        });
+        Check("the rented chocobo dismounts: on foot, no effect", $"{Anim.None}/False",
+            $"{r.Animation}/{r.StatusEffects.GetStatusEffect(EffectId.Mounted) != null}");
+        LuaR("player:addStatusEffect(xi.effect.MOUNTED, { power = xi.mount.RAPTOR, origin = player, silent = true })");
+        LuaR("player:startEvent(121)");
+        EndR(121, 0);
+        Check("another mount (a raptor): the mount animation", $"{Anim.Mount}/052 037:{Anim.Mount}",
+            $"{r.Animation}/{Sent()}");
+        r.StatusEffects.DelStatusEffectSilent(EffectId.Mounted);
+        r.Hp = 0;
+        LuaR("player:startEvent(121)");
+        EndR(121, 0);
+        Check("a dead char's event end: the death animation", $"{Anim.Death}/052 037:{Anim.Death}",
+            $"{r.Animation}/{Sent()}");
+        r.Hp = 500;
+        LuaR("player:startEvent(121)");
+        EndR(121, 0);
+        Check("else none", $"{Anim.None}/052 037:{Anim.None}", $"{r.Animation}/{Sent()}");
+        Check("no script errors", "",
+            string.Join(" | ", log.FindAll(l => l.StartsWith("lua") || l.Contains("Invalid entity"))));
     }
 }

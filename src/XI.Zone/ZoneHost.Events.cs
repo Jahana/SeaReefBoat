@@ -683,7 +683,9 @@ namespace XI.Zone
         {
             List<(MapSession S, CharData C)> due = null;
             foreach (var (c, s) in charSessions_)
-                if (c.SendServerStatus) (due ??= new List<(MapSession, CharData)>()).Add((s, c));
+                // a level up held in an event: FlushLevelUpSets, right after, sends the mark with its set
+                if (c.SendServerStatus && !(c.LevelUpSetPending && c.LevelUpMaskDeferred))
+                    (due ??= new List<(MapSession, CharData)>()).Add((s, c));
             if (due != null) foreach (var (s, c) in due) SendUpdateMask(s, c);
         }
 

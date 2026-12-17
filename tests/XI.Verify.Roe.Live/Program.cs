@@ -410,10 +410,31 @@ internal static class Program
         Check("levelled, the exp line, the 0x01B (once) before the 0x052, the set's 0x061 after", "True 01B 052 061",
               $"{c.MLvl > 30} {string.Join(" ", finish.FindAll(o => o != "02D"))}");
         Check("the exp line came first", "02D", finish.Count > 0 ? finish[0] : "none");
+        // 15:09:28: 0x052, 0x0DF, the 0x063 type 9 ... 0x0AC, one 0x037 (shown), nothing of it before the 0x052
+        var order = new List<BasicPacket>(s.PacketList).FindAll(p => Opcode(p) is 0x052 or 0x0DF or 0x037 or 0x0AC ||
+                                                                       Opcode(p) == 0x063 && p.Buffer[4] == 9)
+            .ConvertAll(p => Opcode(p) == 0x037 ? $"037:{p.Buffer[48]}" : $"{Opcode(p):X3}");
+        Check("the 0x0DF after the 0x052, before the set; the set's 0x037 the only one", "052 0DF 063 0AC 037:0",
+              string.Join(" ", order));
         var jobInfo = Of(0x01B);
         Check("the 0x01B: the new level", $"{c.JobLevels[1]}",
               jobInfo.Count == 1 ? $"{jobInfo[0].Buffer[72 + 1]}" : "none");
         Lua("xi.zones.Port_Windurst.Zone.onEventFinish = roeSavedFinish");
+        // an update's level-up (no capture): the same order, the 0x037 still in the event (4)
+        c.JobLevels[1] = 30; c.MLvl = 30;
+        Lua("local z = xi.zones.Port_Windurst.Zone roeSavedUpdate = z.onEventUpdate " +
+            "z.onEventUpdate = function(player, csid, option) if csid == 991 then player:addExp(20000) end end");
+        Lua("player:startEvent(991)");
+        Clear();
+        Send(0x05B, 20, b => { b[0x0E] = 1; BitConverter.GetBytes((ushort)991).CopyTo(b, 0x12); });
+        order = new List<BasicPacket>(s.PacketList).FindAll(p => Opcode(p) is 0x052 or 0x0DF or 0x037 or 0x0AC ||
+                                                                   Opcode(p) == 0x063 && p.Buffer[4] == 9)
+            .ConvertAll(p => Opcode(p) == 0x037 ? $"037:{p.Buffer[48]}" : $"{Opcode(p):X3}");
+        Check("an update's level-up: the 0x0DF before the set, one 0x037 (in the event)", "True 052 0DF 063 0AC 037:4",
+              $"{c.MLvl > 30} {string.Join(" ", order)}");
+        Send(0x05B, 20, b => { BitConverter.GetBytes((ushort)991).CopyTo(b, 0x12); });
+        Check("the event ended", -1, c.CurrentEvent.EventId);
+        Lua("xi.zones.Port_Windurst.Zone.onEventUpdate = roeSavedUpdate");
         c.JobLevels[1] = 75; c.MLvl = 75; c.MeritMode = true;
 
         Console.WriteLine("hourly cycles:");

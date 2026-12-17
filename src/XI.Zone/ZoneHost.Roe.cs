@@ -1055,7 +1055,10 @@ namespace XI.Zone
             CallPlayerGlobal("xi.player.onPlayerLevelUp", c);
             RoeEvent(RoeEventLevelUp, c, NoDatagrams);
             c.UpdateMask |= CharStats.UpdateHp;
-            if (SessionOf(c) is MapSession s) SendUpdateMask(s, c);
+            // ours flushes the mark at once (the C++ leaves it to the PostTick); in an event the set sends it first
+            // (FlushLevelUpSet: retail's 0x052, 0x0DF, then the set at a finish)
+            if (InActiveEvent(c)) c.LevelUpMaskDeferred = true;
+            else if (SessionOf(c) is MapSession s) SendUpdateMask(s, c);
         }
 
         // the level-up's packet set, as retail sends it: once for the action (two level-ups in one kill send one set),
@@ -1074,9 +1077,15 @@ namespace XI.Zone
         {
             if (!c.LevelUpSetPending) return;
             c.LevelUpSetPending = false;
-            bool jobInfoSent = c.LevelUpJobInfoSent;
+            bool jobInfoSent = c.LevelUpJobInfoSent, maskDeferred = c.LevelUpMaskDeferred;
             c.LevelUpJobInfoSent = false;
-            if (SessionOf(c) == null || loader_.Stats is not { } stats) { between?.Invoke(); return; }
+            c.LevelUpMaskDeferred = false;
+            if (SessionOf(c) is not MapSession ms || loader_.Stats is not { } stats) { between?.Invoke(); return; }
+            // a level up in an event: its held update flush (the 0x0DF, the others' 0x00D) first, its 0x037 left to the
+            // set's (retailtap-20261129-132023 15:09:28: the 0x052, the 0x0DF, the 0x063 type 9 ... the 0x0AC, the
+            // 0x037; 13:23:47 the 0x0DF after a conquest guard's maps, the 0x037 a datagram later, after a second
+            // 0x0DF and the unity pages). AfterParse and the tick's FlushServerStatus leave such a char's mark to it
+            if (maskDeferred && c.UpdateMask != 0) SendUpdateMask(ms, c, statusInSet: true);
             long now = UnixNow();
             if (!jobInfoSent) PushTo(c, GameOkPackets.JobInfo(c, now));
             PushTo(c, GameOkPackets.StatusIcons(c, NowMs(), now));

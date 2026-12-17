@@ -515,7 +515,8 @@ namespace XI.Zone
                 c.Latents.RetriggerLatents = false;
             }
             FlushEquipChanges(s, c);
-            SendUpdateMask(s, c);
+            // a level up held in an event: its set (FlushLevelUpSet, below) sends the mark first
+            if (!(c.LevelUpSetPending && c.LevelUpMaskDeferred)) SendUpdateMask(s, c);
             if (c.EquipDirty)
             {
                 SaveCharEquip(c);
@@ -568,7 +569,8 @@ namespace XI.Zone
         // UPDATE_HP (every member of the party or alliance on this process, or just the char), then 0x037 for anything
         // but a position change. The C++ sends it from PostTick on the 400 ms zone tick, so its 250 ms throttle never
         // holds one back; here each datagram's changes go at once, merged into any 0x00D still pending.
-        private void SendUpdateMask(MapSession s, CharData c)
+        // statusInSet: a level-up set follows, whose 0x037 stands for this one (a level up held in an event)
+        private void SendUpdateMask(MapSession s, CharData c, bool statusInSet = false)
         {
             // the C++'s `updatemask &&`: a sendServerStatus_ alone waits for a mask (an event's start or end sets both)
             if (c.UpdateMask == 0) return;
@@ -578,7 +580,7 @@ namespace XI.Zone
                     if (m == c) Push(s, LoginPackets.GroupAttr(c));
                     else PushTo(m, LoginPackets.GroupAttr(c));
             // only a position change sends none, unless sendServerStatus_ asks for one (an event's start or end)
-            if (c.UpdateMask != CharStats.UpdatePos || c.SendServerStatus) Push(s, CharStatus(c));
+            if (!statusInSet && (c.UpdateMask != CharStats.UpdatePos || c.SendServerStatus)) Push(s, CharStatus(c));
             c.UpdateMask = 0;
             c.SendServerStatus = false;
         }

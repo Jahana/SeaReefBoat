@@ -22,7 +22,7 @@ internal static partial class Program
         CO6Offerable();
         CO6Materiel();
         CO6Lifecycle();
-        CO6QmGrant();
+        CO6Qm();
     }
 
     static void CO6Decode()
@@ -146,11 +146,10 @@ internal static partial class Program
         Check("c5 co6: the completion flag stays set after a first clear", "True", host.OpCompleted(92).ToString());
     }
 
-    // ---- the Quartermaster order over a fake call (CO6 F3: a full bag must not lose the materiel) ------------------
+    // ---- the Quartermaster over a fake call: the order, the reminder and the materiel's trade -----------------------
     // The CO7 pattern: a QuestContextFake + a fake ILuaGlobalCall whose Facet hands the port its ICampaignOpsHost (a
-    // CO5Host carrying the char's current op). This pins qm:order:full, the arm no golden flow reaches -- the harness
-    // never fills a bag at the Quartermaster, so its golden waiver sits in campaignops.supply_sandoria#edges.flow -- and
-    // guards the fix: the grant must respect AddItem's return so a full bag holds the op instead of losing the reward.
+    // CO5Host carrying the char's current op). Retail's order gives nothing: the char brings the materiel and trades it,
+    // taken at the trade with the EXP paid there (retailtap-20261125-124956 12:56:51, 13:10:31; campaign-qm-trade).
 
     sealed class CO6Fake : QuestContextFake { }
 
@@ -168,11 +167,12 @@ internal static partial class Program
             host_ is T t ? t : throw new InvalidOperationException("CO6Call: no " + typeof(T).Name + " facet");
     }
 
-    // a San d'Oria char at the Quartermaster at the given step; bagHasRoom drives whether AddItem succeeds (GiveResult)
-    static CO6Fake CO6QmChar(int step, bool bagHasRoom)
+    // a San d'Oria char at the Quartermaster at the given step, offering the trade's items (item -> qty; none: no trade)
+    static CO6Fake CO6QmChar(int step, params (int Item, int Qty)[] traded)
     {
-        var f = new CO6Fake { Zone = (ushort)QC.Zone.SouthernSanDoriaS, Allegiance = (int)CampaignNation.SanDoria, GiveResult = bagHasRoom };
+        var f = new CO6Fake { Zone = (ushort)QC.Zone.SouthernSanDoriaS, Allegiance = (int)CampaignNation.SanDoria };
         f.CharVars[CampaignOpsPort.StepVar] = step;
+        foreach (var (item, qty) in traded) f.TradeItems[item] = qty;
         return f;
     }
 
@@ -200,30 +200,51 @@ internal static partial class Program
         }
     }
 
-    static void CO6QmGrant()
+    static void CO6Qm()
     {
-        int accepted = CampaignOpsPort.StepAccepted;   // 1
+        int accepted = CampaignOpsPort.StepAccepted, ordered = CampaignOpsPort.StepSupplied - 1;   // 1, 2
         var host = CO6QmHost(92);                       // Materiel Storm II (S), accepted; materiel baked_apple 4406 x6
 
-        // happy path: a bag with room -> the materiel is granted and kept, the step advances to ordered (2)
-        Check("c5 co6: QM order, bag has room -> grant baked_apple 4406 x6, advance to ordered (qm:ordered)",
-              "Player.AddItem(4406,6) Player.SetCharVar([campaign]opStep,2,0) | qm:ordered | step=2",
-              CO6QmRun(CampaignOpsPort.QmOnEventFinish, CO6QmChar(accepted, bagHasRoom: true), host, CampaignOpsPort.QmOrderEvent));
+        // the order (cs 202) names the materiel; its finish gives nothing (the char brings it) and advances to ordered
+        Check("c5 co6: QM talk at accepted -> the order event 202 (op 92, baked_apple 4406, 0, x6) (qm:order)",
+              "Player.StartEvent(202,92,4406,0,6,0,0,0,0) | qm:order | step=1",
+              CO6QmRun(CampaignOpsPort.QmOnTrigger, CO6QmChar(accepted), host, 0));
+        Check("c5 co6: QM order finish -> nothing given, advance to ordered (qm:ordered)",
+              "Player.SetCharVar([campaign]opStep,2,0) | qm:ordered | step=2",
+              CO6QmRun(CampaignOpsPort.QmOnEventFinish, CO6QmChar(accepted), host, CampaignOpsPort.QmOrderEvent));
+        // while ordered a talk plays the order again (what to bring), and its finish changes nothing
+        Check("c5 co6: QM talk at ordered -> the order event 202 again (qm:remind); its finish: nothing (qm:finish:none)",
+              "Player.StartEvent(202,92,4406,0,6,0,0,0,0) | qm:remind | step=2 /  | qm:finish:none | step=2",
+              CO6QmRun(CampaignOpsPort.QmOnTrigger, CO6QmChar(ordered), host, 0) + " / " +
+              CO6QmRun(CampaignOpsPort.QmOnEventFinish, CO6QmChar(ordered), host, CampaignOpsPort.QmOrderEvent));
 
-        // CO6 F3: a full bag -> AddItem refuses; the materiel is NOT lost and the op is NOT advanced. The char is told
-        // (ITEM_CANNOT_BE_OBTAINED, the item) and the op holds at accepted (1), so a re-order works once there is room.
-        Check("c5 co6: QM order, full bag -> hold at accepted, tell the char, qm:order:full (no silent loss) [waiver pin]",
-              "Player.AddItem(4406,6) Text.Special(80:ITEM_CANNOT_BE_OBTAINED,4406) | qm:order:full | step=1",
-              CO6QmRun(CampaignOpsPort.QmOnEventFinish, CO6QmChar(accepted, bagHasRoom: false), host, CampaignOpsPort.QmOrderEvent));
-
-        // the hand-in (cs 203) at ordered: the level-gated EXP through the host's PayExp (its line a 0x029, as retail's
-        // 371 at cs 203), not player:addExp (a 0x02D); the step advances to supplied (3)
+        // the hand-in: the materiel traded while ordered -> the level-gated EXP through the host's PayExp (its line a
+        // 0x029, as retail's 371 right after the trade, before the removal), taken (confirmTrade), supplied (3), cs 203
         var handHost = new CO5Host { Params = CampaignOpsParams.Defaults, Nation = CampaignNation.SanDoria };
         handHost.SetCurrentOp(92);
         int handExp = CampaignOpTable.ExpPaid(CampaignOpTable.ById(92), handHost.CharLevel, handHost.Params);
-        Check("c5 co6: QM hand-in at ordered -> EXP through PayExp (the 0x029 line), no Player.AddExp, step supplied (qm:supply)",
-              $"Player.SetCharVar([campaign]opStep,3,0) | qm:supply | step=3 / {handExp} / True",
-              CO6QmRun(CampaignOpsPort.QmOnEventFinish, CO6QmChar(CampaignOpsPort.StepSupplied - 1, bagHasRoom: true), handHost,
-                       CampaignOpsPort.QmHandInEvent) + $" / {string.Join(",", handHost.ExpPays)} / {handExp > 0}");
+        Check("c5 co6: QM trade of baked_apple x6 at ordered -> EXP through PayExp, taken, supplied, then cs 203 (qm:handin)",
+              $"Trade.Confirm() Player.SetCharVar([campaign]opStep,3,0) Player.StartEvent(203,92,0,0,0,0,0,0,0) | qm:handin | step=3 / {handExp} / True",
+              CO6QmRun(CampaignOpsPort.QmOnTrade, CO6QmChar(ordered, (Item.BakedApple, 6)), handHost, 0)
+              + $" / {string.Join(",", handHost.ExpPays)} / {handExp > 0}");
+        // cs 203's finish: nothing (the hand-in was the trade's)
+        Check("c5 co6: QM hand-in event 203 finish -> nothing (qm:finish:none)", " | qm:finish:none | step=3",
+              CO6QmRun(CampaignOpsPort.QmOnEventFinish, CO6QmChar(CampaignOpsPort.StepSupplied), handHost, CampaignOpsPort.QmHandInEvent));
+
+        // any other trade: nothing taken, nothing paid, the step kept (qm:trade:none)
+        string Other(int step, params (int, int)[] traded)
+        {
+            var h = new CO5Host { Params = CampaignOpsParams.Defaults, Nation = CampaignNation.SanDoria };
+            h.SetCurrentOp(92);
+            return CO6QmRun(CampaignOpsPort.QmOnTrade, CO6QmChar(step, traded), h, 0) + $" pays={h.ExpPays.Count}";
+        }
+        Check("c5 co6: QM trade of too few (x5), too many (x7), the materiel and more, another item, or at accepted -> nothing (qm:trade:none)",
+              string.Join(" / ", Enumerable.Repeat(" | qm:trade:none | step=2 pays=0", 4)) + " /  | qm:trade:none | step=1 pays=0",
+              string.Join(" / ", Other(ordered, (Item.BakedApple, 5)), Other(ordered, (Item.BakedApple, 7)),
+                          Other(ordered, (Item.BakedApple, 6), (Item.Sheepskin, 1)), Other(ordered, (Item.XPotionP3, 1)),
+                          Other(accepted, (Item.BakedApple, 6))));
+        // a trade with no current op: nothing
+        Check("c5 co6: QM trade with no current op -> nothing (qm:trade:none)", " | qm:trade:none | step=0",
+              CO6QmRun(CampaignOpsPort.QmOnTrade, CO6QmChar(0, (Item.BakedApple, 6)), CO6QmHost(0), 0));
     }
 }

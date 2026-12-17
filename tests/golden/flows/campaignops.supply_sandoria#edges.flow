@@ -2,20 +2,17 @@
 # all on the ungated Materiel Storm II (op 92), so no x16-clears prerequisite and no materiel draw is in play. A level 99
 # Warrior, medal rank 5, one credit. The char starts at Rasdinice.
 #   allegiance 3 (Windurst) at Rasdinice -> ops:trigger:wrong_nation, no event (a San d'Oria NPC serves only San d'Oria)
-#   allegiance 1, trigger the Quartermaster with no accepted op -> qm:none, no event (nothing to hand out)
+#   allegiance 1, trigger the Quartermaster with no accepted op -> qm:none, no event (nothing to order)
+#   trade it six baked apples with no accepted op -> qm:trade:none, no event, the apples kept
 #   trigger Rasdinice -> the offer event 307; accept Materiel Storm II (op 92) -> spends the credit, step accepted, current 92
 #   trigger the Quartermaster (step accepted) -> the order event 202 (qm:order); finish option=cancel (1<<30)
-#     -> qm:finish:none, the order is dropped, the step stays accepted and no materiel is drawn (the cancel is caught
-#     before the grant). The client's close option is not in the capture (num shape only) -- the cancel sentinel is [A].
+#     -> qm:finish:none, the order is dropped and the step stays accepted (the cancel is caught before the step
+#     moves). The client's close option is not in the capture (num shape only) -- the cancel sentinel is [A].
 #   re-trigger Rasdinice (in progress) -> the abandon event 308; finish option=2 (abandon)
 #     -> ops:abandon, current cleared, step none; the credit is NOT refunded (no-refund rule)
 #   trigger Rasdinice -> the offer event again (current 0); finish option=0, a non-accept, non-cancel menu choice
 #     -> ops:finish:other (the else of the accept parse at the offer event; the chosen option value is [A])
 #   trigger Rasdinice once more -> the offer event again; finish option=cancel (1<<30) -> ops:finish:none (a cancel does nothing)
-# CO6 F3: the Quartermaster order holds (qm:order:full) when the bag is too full to take the materiel -- the reward is
-# not lost and the op stays accepted. The harness never fills a bag at the Quartermaster, so no trace reaches it; pinned
-# by the VQ C5CO6 CO6QmGrant check (a fake call with a full bag).
-uncovered: qm:order:full -- the full-bag order hold; pinned by the VQ C5CO6 CO6QmGrant check (a fake call with a full bag)
 char zone=SouthernSanDoriaS pos=-8.029,1.2,-34.919 job=WAR lvl=99
 login
 keyitem BronzeRibbonOfService
@@ -31,6 +28,8 @@ allegiance 1
 walk -22.5,2.1,-3.2
 trigger Quartermaster
 finish-if-event
+item BakedApple x6
+trade Quartermaster BakedApple x6
 walk -8.029,1.2,-34.919
 trigger Rasdinice
 finish option=6029313

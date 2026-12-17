@@ -283,7 +283,7 @@ namespace XI.QuestContent.Campaign
         public static IEnumerable<CampaignOp> OfferableFieldFor(CampaignNation nation) =>
             _rows.Where(r => r.Nation == nation && OfferableField(r));
 
-        // the materiel one order hands out: a per-char seeded draw from the op's pool (kept by the player)
+        // the materiel one order asks for: a per-char seeded draw from the op's pool (the char brings it and trades it)
         public static CampaignMateriel MaterielFor(CampaignOp op, int seed) =>
             op == null ? default : CampaignOpMateriel.Draw(op.OpKey, seed);
     }

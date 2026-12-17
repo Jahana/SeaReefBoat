@@ -1,9 +1,10 @@
-// Quest rework C5 CO6 (campaign-ops-supply): the materiel a Quartermaster hands out for a supply op.
+// Quest rework C5 CO6 (campaign-ops-supply): the materiel a Quartermaster orders for a supply op.
 //
-// The materiel is a per-char random draw from the op's pool, and the item is KEPT by the player -- a reward, not a
-// turn-in. The retail capture (retailtap-20261125-124956, C5-capture-co6.md) shows the Quartermaster order (cs 202)
-// naming the item and quantity it gives; the LuaGlobalPort seam has no trade shape, so CO6 models the step as a
-// give-and-keep over GiveItem/AddItem (C5-capture-co6 ruling B).
+// The materiel is a per-char random draw from the op's pool: the Quartermaster's order (cs 202) names the item and its
+// quantity, the char brings them and trades them to the Quartermaster, who takes them (CampaignOpsPort.QmOnTrade). The
+// retail capture (retailtap-20261125-124956, C5-capture-co6.md): the char bought the sheepskin and cooked the baked
+// apples after each order, then traded them. (CO6 first modelled the order as a give-and-keep reward, C5-capture-co6
+// ruling B, the seam then having no trade shape; campaign-qm-trade, 2026-12-16, made it the trade.)
 //
 // Pools (confidence tags: [R] exact from the capture, [A] reconstructed from the campaign-ops wiki):
 //   Stock and Awe I   (s/b/w): a random log -- Arrowwood / Ash / Maple x1   [A] (wiki summary)
@@ -52,7 +53,8 @@ namespace XI.QuestContent.Campaign
         public static bool Has(string opKey) => Pool(opKey).Count > 0;
 
         // the materiel for one order: a deterministic draw from the op's pool, so a golden/replay is stable. `seed` is
-        // the per-char roll the host supplies (RandomInt); an empty pool yields item 0 / qty 0 (never reached live).
+        // the char's id, so one char is always asked for the same materiel of an op [A]; an empty pool yields item 0 /
+        // qty 0 (never reached live).
         public static CampaignMateriel Draw(string opKey, int seed)
         {
             var pool = Pool(opKey);

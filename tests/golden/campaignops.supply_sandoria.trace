@@ -1,6 +1,6 @@
 # golden trace: campaignops.supply_sandoria
 seed 7
-flow 07ccfa03b3201a1cffc0ccad7c4046e615b2be49551b865b5a51fd624965b00c
+flow 54e09e2599635b7b1f57dd924a7b02f91e06f0408568841ddcf5392795485d26
 recorder csharp-rerecord
 world server_variables b320b049abe126dd
 world conquest_system 835cfd2e101680ff
@@ -116,42 +116,56 @@ packets
 ret onTrigger=nil:nil
 step finish
 packets
-  020 @be878e7486fc3a63
-  01D @f8579df92de4b1ca
   0DF @fa8efe21d9e74d78
   037 @7b1b7bd2a760339c
   052 @3c1f8adddcc5ad8a
-char_inventory + location=0|slot=1|itemId=4406|quantity=6|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
 char_vars - varname=[campaign]opStep|value=1|expiry=0
 char_vars + varname=[campaign]opStep|value=2|expiry=0
 ret onEventFinish=nil:nil
 step trigger Quartermaster
 packets
-  034 @734d62df39e85cbc
+  034 @bf61114859f714d5
   0DF @fa8efe21d9e74d78
   037 @676c09eb86d9e153
 ret onTrigger=nil:nil
 step finish
 packets
-  029 @1c3dc894fed24035
   0DF @fa8efe21d9e74d78
   037 @7b1b7bd2a760339c
   052 @3c1f8adddcc5ad8a
-  0DF @fa8efe21d9e74d78
+ret onEventFinish=nil:nil
+step item BakedApple x6
+packets
+  020 @be878e7486fc3a63
+  01D @f8579df92de4b1ca
+char_inventory + location=0|slot=1|itemId=4406|quantity=6|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
+step trade Quartermaster BakedApple x5
+packets
+ret onTrade=boolean:false
+step trade Quartermaster BakedApple x6
+packets
+  029 @1c3dc894fed24035
   061 @7319c6827efebfe8
-  062 @7f5083e6f3860602
-  119 @c1073997837e6c39
-  063 @205023e84afe26ee
-  063 @70d0a3ebbdb42b84
-  063 @c873e5f2483af23e
+  020 @a6804f916f69b514
+  01D @f8579df92de4b1ca
+  034 @734d62df39e85cbc
+  0DF @fa8efe21d9e74d78
+  037 @676c09eb86d9e153
 char_exp - war=0
 char_exp + war=1010
+char_inventory - location=0|slot=1|itemId=4406|quantity=6|bazaar=0|signature=|extra=000000000000000000000000000000000000000000000000
 char_stats - hp=3000
 char_stats - mp=50
 char_stats + hp=1634
 char_stats + mp=0
 char_vars - varname=[campaign]opStep|value=2|expiry=0
 char_vars + varname=[campaign]opStep|value=3|expiry=0
+ret onTrade=nil:nil
+step finish
+packets
+  0DF @fa8efe21d9e74d78
+  037 @7b1b7bd2a760339c
+  052 @3c1f8adddcc5ad8a
 ret onEventFinish=nil:nil
 step walk -8.029,1.2,-34.919
 packets

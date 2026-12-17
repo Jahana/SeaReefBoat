@@ -18,6 +18,8 @@ namespace XI.Quests.Authoring
         PlayerNpc,
         // (player, csid, option, npc, ...): an onEventUpdate's or onEventFinish's
         PlayerCsidOptionNpc,
+        // (player, npc, trade, ...): an onTrade's (the context's Trade is the trade there)
+        PlayerNpcTrade,
     }
 
     // one call of a ported Lua global

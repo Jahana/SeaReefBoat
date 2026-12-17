@@ -166,7 +166,7 @@ internal static partial class Program
         // campaign-ops ops:/qm: arm prefixes (CO6), so the grammar that now accepts them in a port flow still gates
         // them to port flows only
         foreach (var portOnly in new[] { "onTrigger", "sigilOnTrigger", "finish:other", "update:canEquip:2",
-                                         "ops:trigger:offer", "qm:order:full" })
+                                         "ops:trigger:offer", "qm:trade:none" })
         {
             string got;
             try

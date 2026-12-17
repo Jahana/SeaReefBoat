@@ -5,9 +5,11 @@
 #   trigger Rasdinice (current 0) -> the offer event 307 (credit bank 7, 1, 0, 1, ...)
 #   finish option=6029313 ((92 << 16) | 1): accept Materiel Storm II -> spends the one credit, current := 92, step accepted
 #   walk to, trigger Quartermaster (accepted) -> the order event 202 (op 92, baked_apple 4406, 0, qty 6, ...)
-#   finish: grants and keeps baked_apple x6 (a reward), step ordered
-#   trigger Quartermaster (ordered) -> the hand-in event 203 (op 92, ...)
-#   finish: pays the level-gated EXP (1010), step supplied
+#   finish: nothing given (the char brings the materiel), step ordered
+#   trigger Quartermaster (ordered) -> the order event 202 again (what to bring); its finish: nothing
+#   the char gets six baked apples (retail: cooked them); trades five -> nothing (not the materiel), all kept
+#   trades six -> the level-gated EXP paid at the trade (its 0x029 line), then the six taken, step supplied, the hand-in event
+#   203 (op 92, ...) after it (retailtap-20261125-124956 13:10:31); its finish: nothing
 #   walk back, trigger Rasdinice (step supplied) -> the report event 310 (current 92, 0, 100, ...)
 #   finish option=1 (report confirm) -> pays 1550 Allied Notes, sets the first-clear completion bit for op 92, current := 0
 #   trigger Rasdinice (current 0 again) -> the offer event once more; a cancel (0x40000000) does nothing
@@ -26,6 +28,10 @@ walk -22.5,2.1,-3.2
 trigger Quartermaster
 finish
 trigger Quartermaster
+finish
+item BakedApple x6
+trade Quartermaster BakedApple x5
+trade Quartermaster BakedApple x6
 finish
 walk -8.029,1.2,-34.919
 trigger Rasdinice

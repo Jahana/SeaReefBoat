@@ -353,7 +353,7 @@ internal sealed class Flow
     // K1 review's N5): a function's (its Lua name's last part, camel case: sigilOnTrigger) and an update's or a
     // finish's arm (finish:item:too_few); a trigger's arm is the RoE form above (trigger:no_medal); the campaign-ops
     // port (quest rework C5 CO5-CO7, XI.QuestContent.Campaign.CampaignOpsPort) names its arms by the two NPC roles it
-    // merges, ops: (the offer NPC) and qm: (the Quartermaster), same one-or-two-segment shape (qm:order:full,
+    // merges, ops: (the offer NPC) and qm: (the Quartermaster), same one-or-two-segment shape (qm:trade:none,
     // ops:trigger:wrong_nation); and (quest rework C5 O1: XI.QuestContent.Assaults.AssaultLabels) an arm named by its
     // Lua function, fn:<function>:<arm>[:<arm> ...]
     private static readonly System.Text.RegularExpressions.Regex PortLabel =

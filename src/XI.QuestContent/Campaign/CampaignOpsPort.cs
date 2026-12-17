@@ -4,10 +4,15 @@
 // LiveCampaignOps). The four thin per-NPC stubs forward here; all logic is C# (ruling C: "no Lua logic").
 //
 // Flow (C5-capture-co6): the ops NPC offers (cs 307) -> accept spends 1 credit and sets the current op -> the
-// Quartermaster orders (cs 202) and grants the materiel (kept, a reward) -> the Quartermaster hand-in (cs 203) pays the
-// EXP -> the ops NPC report (cs 310) pays Allied Notes, sets the first-clear completion bit, and clears the current op.
-// An accepted op can be abandoned at the ops NPC (cs 308, no refund). The LuaGlobalPort seam has no trade shape, so the
-// "turn-in" is a give-and-keep reward (ruling B). (B) Bastok is a booked carry -- no ops NPC is placed on this server.
+// Quartermaster orders (cs 202: the materiel, an item and its quantity, which the char brings: nothing is given) -> the
+// char trades the materiel to the Quartermaster: taken at the trade, the EXP paid, then the hand-in event (cs 203) ->
+// the ops NPC report (cs 310) pays Allied Notes, sets the first-clear completion bit, and clears the current op. An
+// accepted op can be abandoned at the ops NPC (cs 308, no refund). Retail (retailtap-20261125-124956): the char bought
+// the sheepskin (op 82: a shop, 12:55:28) and cooked the six baked apples (op 92: 13:03-13:09) after each order, then
+// traded them (12:56:51, 13:10:31), each trade's EXP line (the 0x029 371: 723, 904) at once and cs 203 after it. (CO6
+// first modelled the order as a give-and-keep reward, the seam then having no trade shape: campaign-qm-trade
+// (2026-12-16) added LuaGlobalShape.PlayerNpcTrade and the trade.) (B) Bastok is a booked carry -- no ops NPC is
+// placed on this server.
 //
 // The ops NPC and Quartermaster carry NO DefaultActions entry (removed in the two zones' DefaultActions.lua): these
 // stubs are the sole handler, so the multi-event flow is deterministic. A DefaultActions event would alternate with the
@@ -28,8 +33,8 @@ namespace XI.QuestContent.Campaign
         // the port's sub-state across the four interactions (a quest char var), ordering the two NPCs across visits:
         //   0 none       no current op (the engine owns the current op; this orders the steps)
         //   1 accepted   accepted at the ops NPC, awaiting the Quartermaster order
-        //   2 ordered    the Quartermaster granted the materiel, awaiting the Quartermaster hand-in
-        //   3 supplied   handed in (EXP paid), awaiting the ops NPC report
+        //   2 ordered    the Quartermaster ordered the materiel, awaiting its trade
+        //   3 supplied   the materiel traded (taken, EXP paid), awaiting the ops NPC report
         public const string StepVar = "[campaign]opStep";
         private const int StepNone = 0, StepOrdered = 2;
         // public for CO7: the Allied Ensign (CampaignOpsInstancedPort) offers entry only while an instanced op is
@@ -40,7 +45,7 @@ namespace XI.QuestContent.Campaign
 
         // the retail events (C5-capture-co6), shared across nations (the supply framework is one, and the Windurst
         // events are [A] off the San d'Oria capture): the ops NPC offers at 307, prompts abandon at 308 and the report
-        // at 310; the Quartermaster orders at 202 and takes the hand-in at 203.
+        // at 310; the Quartermaster orders at 202 and answers the materiel's trade at 203.
         private const int OfferEvent = 307, AbandonEvent = 308, ReportEvent = 310;
         public const int QmOrderEvent = 202, QmHandInEvent = 203;
 
@@ -69,20 +74,22 @@ namespace XI.QuestContent.Campaign
             OpsFinishNone = "ops:finish:none",
             OpsFinishOther = "ops:finish:other",
             QmOrder = "qm:order",
-            QmHandIn = "qm:handin",
+            // a talk while ordered: the order event again, naming what to bring
+            QmRemind = "qm:remind",
             QmNone = "qm:none",
             QmOrdered = "qm:ordered",
-            QmSupply = "qm:supply",
-            QmFinishNone = "qm:finish:none",
-            // CO6 F3: the order could not grant the materiel because the bag was full -- the op is held at accepted
-            // (re-orderable once there is room) rather than advanced with the reward silently lost
-            QmOrderFull = "qm:order:full";
+            // the materiel traded while ordered: taken, the EXP paid, supplied, cs 203
+            QmHandIn = "qm:handin",
+            // any other trade: nothing
+            QmTradeNone = "qm:trade:none",
+            QmFinishNone = "qm:finish:none";
 
         public override IReadOnlyList<LuaGlobalFunction> Functions { get; } = new[]
         {
             new LuaGlobalFunction("xi.campaignops.opsOnTrigger", LuaGlobalShape.PlayerNpc, OpsOnTrigger),
             new LuaGlobalFunction("xi.campaignops.opsOnEventFinish", LuaGlobalShape.PlayerCsidOptionNpc, OpsOnEventFinish),
             new LuaGlobalFunction("xi.campaignops.qmOnTrigger", LuaGlobalShape.PlayerNpc, QmOnTrigger),
+            new LuaGlobalFunction("xi.campaignops.qmOnTrade", LuaGlobalShape.PlayerNpcTrade, QmOnTrade),
             new LuaGlobalFunction("xi.campaignops.qmOnEventFinish", LuaGlobalShape.PlayerCsidOptionNpc, QmOnEventFinish),
         };
 
@@ -91,7 +98,7 @@ namespace XI.QuestContent.Campaign
             OpsTriggerOffer, OpsTriggerReport, OpsTriggerInProgress, OpsTriggerWrongNation,
             OpsAccept, OpsAcceptRefused, OpsAcceptNoCredit, OpsAcceptOther, OpsReport, OpsAbandon,
             OpsFinishNone, OpsFinishOther,
-            QmOrder, QmHandIn, QmNone, QmOrdered, QmSupply, QmFinishNone, QmOrderFull,
+            QmOrder, QmRemind, QmNone, QmOrdered, QmHandIn, QmTradeNone, QmFinishNone,
         };
 
         // ---- helpers ----------------------------------------------------------------------------------------------
@@ -247,21 +254,50 @@ namespace XI.QuestContent.Campaign
             }
 
             int step = Step(q);
-            if (step == StepAccepted)
+            if (step == StepAccepted || step == StepOrdered)
             {
-                // the order (cs 202): the materiel is a per-char draw seeded by the char id, so the order and the
-                // hand-in name the same item. num shape is [op] [item] [0] [qty] (C5-capture-co6).
+                // the order (cs 202): the materiel is a per-char draw seeded by the char id, so the order and the trade
+                // name the same item. num shape is [op] [item] [0] [qty] (C5-capture-co6). While ordered a talk plays it
+                // again, naming what to bring ([A]: the capture has no talk while ordered); its finish changes nothing.
                 var mat = CampaignOpTable.MaterielFor(op, q.Player.Id);
-                c.Reached(QmOrder);
+                c.Reached(step == StepAccepted ? QmOrder : QmRemind);
                 q.Player.StartEventNumbers(QmOrderEvent, op.Id, mat.Item, 0, mat.Qty, 0, 0, 0, 0);
             }
-            else if (step == StepOrdered)
-            {
-                // the hand-in (cs 203): the reward values are [A] (separate packets in the capture); num0 is the op id
-                c.Reached(QmHandIn);
-                q.Player.StartEventNumbers(QmHandInEvent, op.Id, 0, 0, 0, 0, 0, 0, 0);
-            }
             else c.Reached(QmNone);
+            return null;
+        }
+
+        // the hand-in: a trade of the ordered materiel and nothing else, while ordered. Retail pays the EXP at the trade,
+        // its 0x029 371 line first, then the materiel's removal (0x01E), then cs 203 (retailtap-20261125-124956 12:56:51:
+        // sheepskin x1, 723; 13:10:31: baked apple x6, 904), the materiel taken at the trade as RD1 M2's trades; cs 203's
+        // finish then changes nothing. Any other trade does nothing [A]: retail answered an X-Potion +3 (12:56:40, not the materiel) with a
+        // cs 203 of other numbers (75, 18, 1, 0 against 386, 105, 1, 0), kept the item and paid nothing.
+        public static object QmOnTrade(ILuaGlobalCall c)
+        {
+            var q = c.Q;
+            if (!Zones.ContainsKey(q.Zone))
+            {
+                c.Reached(QmTradeNone);
+                return null;
+            }
+
+            var host = Host(c);
+            var op = host.CurrentOp != 0 ? CampaignOpTable.ById(host.CurrentOp) : null;
+            var mat = op != null && CampaignOpTable.Offerable(op) && Step(q) == StepOrdered
+                ? CampaignOpTable.MaterielFor(op, q.Player.Id) : default;
+            if (mat.Item <= 0 || mat.Qty <= 0 || !q.Trade.HasExactly((mat.Item, mat.Qty)))
+            {
+                c.Reached(QmTradeNone);
+                return null;
+            }
+
+            int exp = CampaignOpTable.ExpPaid(op, host.CharLevel, host.Params);
+            if (exp > 0) host.PayExp(exp);
+            q.Trade.Confirm();
+            SetStep(q, StepSupplied);
+            c.Reached(QmHandIn);
+            // the reward values are [A] (separate packets in the capture); num0 is the op id
+            q.Player.StartEventNumbers(QmHandInEvent, op.Id, 0, 0, 0, 0, 0, 0, 0);
             return null;
         }
 
@@ -285,32 +321,9 @@ namespace XI.QuestContent.Campaign
 
             if (q.Csid == QmOrderEvent && Step(q) == StepAccepted)
             {
-                // the order: grant the materiel (kept, a reward -- the seam has no trade), then await the hand-in. A
-                // full bag makes the grant fail (AddItem returns false); honour that (CO6 F3) rather than advancing with
-                // the reward silently lost -- tell the char (ITEM_CANNOT_BE_OBTAINED, as any NPC give does) and hold the
-                // op at accepted so a re-trigger re-orders once there is room. An op with no materiel grants nothing.
-                var mat = CampaignOpTable.MaterielFor(op, q.Player.Id);
-                bool granted = !(mat.Item > 0 && mat.Qty > 0) || q.Player.AddItem(mat.Item, mat.Qty);
-                if (granted)
-                {
-                    SetStep(q, StepOrdered);
-                    c.Reached(QmOrdered);
-                }
-                else
-                {
-                    // the handler zone's ITEM_CANNOT_BE_OBTAINED (the Lua idiom zones[player:getZoneID()].text); built
-                    // inline from q.Zone so any enlisted zone (incl. the booked Bastok carry) is covered with no table
-                    q.Text.Special(new ZoneText(q.Zone, "ITEM_CANNOT_BE_OBTAINED"), mat.Item);
-                    c.Reached(QmOrderFull);
-                }
-            }
-            else if (q.Csid == QmHandInEvent && Step(q) == StepOrdered)
-            {
-                // the hand-in: pay the level-gated EXP, then the char reports back to the ops NPC
-                int exp = CampaignOpTable.ExpPaid(op, host.CharLevel, host.Params);
-                if (exp > 0) host.PayExp(exp);
-                SetStep(q, StepSupplied);
-                c.Reached(QmSupply);
+                // the order: nothing is given (the char brings the materiel), then await its trade
+                SetStep(q, StepOrdered);
+                c.Reached(QmOrdered);
             }
             else c.Reached(QmFinishNone);
             return null;

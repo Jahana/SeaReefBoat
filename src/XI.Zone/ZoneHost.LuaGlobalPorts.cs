@@ -179,11 +179,15 @@ namespace XI.Zone
                 {
                     LuaGlobalShape.PlayerNpc => 2,
                     LuaGlobalShape.PlayerCsidOptionNpc => 4,
+                    LuaGlobalShape.PlayerNpcTrade => 2,
                     _ => 0,
                 };
                 bool evented = f.Shape == LuaGlobalShape.PlayerCsidOptionNpc;
+                // an onTrade's trade (the third argument); with none passed the context's Trade throws, as in any
+                // handler without one
+                bool traded = f.Shape == LuaGlobalShape.PlayerNpcTrade && args >= 3 && !l.IsNil(3);
                 Q = new LiveQuestContext(l, host.log_, null, f.Path, player: args >= 1 ? 1 : 0,
-                                         npc: npc != 0 && args >= npc ? npc : 0,
+                                         npc: npc != 0 && args >= npc ? npc : 0, trade: traded ? 3 : 0,
                                          csid: evented ? IntArg(l, 2) : 0, option: evented ? IntArg(l, 3) : 0);
             }
 

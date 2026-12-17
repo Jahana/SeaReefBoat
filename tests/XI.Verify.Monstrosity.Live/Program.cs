@@ -364,6 +364,7 @@ internal static class Program
             $"{Of(0x063).Count(p => BitConverter.ToUInt16(p.Buffer, 4) == 3)}/{Of(0x063).Count(p => BitConverter.ToUInt16(p.Buffer, 4) == 5)}");
         s.PacketList.Clear();
         Lua("player:addExp(100)");
+        zone.AfterParse(s); // the level up's packet set goes after the handling, as a packet's script ends (FlushLevelUpSet)
         Check("300 exp in all: level 2 for MON, the family, both jobs and the row", "2/2/2/2/2/0",
             $"{c.JobLevels[23]}/{c.Monstrosity.Levels[18]}/{c.MLvl}/{c.SLvl}/" +
             Scalar(db, "SELECT ORD(SUBSTRING(levels, 19, 1)) FROM char_monstrosity WHERE charid = ?", BoundValue.Of(CharId)) + $"/{c.JobExp[23]}");

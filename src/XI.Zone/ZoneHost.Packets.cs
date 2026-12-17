@@ -75,6 +75,8 @@ namespace XI.Zone
                     .MustEqual(U32(p, 8) & 1, 0, "DebugClientFlg not 0"),
                 (s, c, p) =>
                 {
+                    // a zone-in resends all of a pending level-up set (the 0x00C's packets, then the client's 0x061 asks)
+                    c.LevelUpSetPending = false;
                     c.MogLockerAccess = HasMogLockerAccess(c);
                     RefreshUnityPoints(c);
                     Push(s, GameOkPackets.OnGameOk(c, AreaOf(c), UnixNow(), LoadUnity(), merits_, enableRoe_,

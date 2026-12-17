@@ -522,6 +522,8 @@ namespace XI.Zone
                 SaveCharAppearance(c);
                 c.EquipDirty = false;
             }
+            // a level up in the packet's handling: its set after everything the handling sent (retail, not the C++'s)
+            FlushLevelUpSet(c);
         }
 
         // CCharEntity::flushEquipChanges: each change's EQUIP_LIST and look, then per touched container the items that

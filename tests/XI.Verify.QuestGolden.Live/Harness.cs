@@ -705,13 +705,17 @@ internal static partial class Program
                 RequireOnLog("record claim", st.Value);
                 SendRecord(0x10E, st.Value);
                 break;
+            // a GM's command comes in a chat packet, so the packet's handling ends after it (AfterParse: a level up's
+            // packet set, the update mask)
             case "progress":
                 if (Lua($"report(tostring(player:setEminenceProgress({st.Value}, {st.Amount})))") != "true")
                     throw new InvalidOperationException($"record progress {st.Value}: the record is not on the log");
+                zone.AfterParse(s);
                 break;
             case "event":
                 string table = string.Join(", ", st.Datagrams.Select(d => $"{d.Key} = {d.Value}"));
                 Lua($"player:triggerRoeEvent({st.Value}, {{ {table} }})");
+                zone.AfterParse(s);
                 break;
         }
     }

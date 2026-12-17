@@ -274,6 +274,15 @@ namespace XI.Zone
             // or unity points: 0x0DF, 0x061, 0x062, 0x119, then 0x063 merits / Monstrosity 1 / job points, before the
             // 0x055 and 0x056 (retailtap-20261205-094434 10:40:37 Riding on the Clouds cs 90; retailtap-20261122-113841
             // 13:29:58 Maat cs 84, RD1 P1-7); the C++ pushes the lone 0x061 where the title or exp changes
+            // a level up in the event: its set carries the status menus (sent once), and retail puts the 0x055 / 0x056
+            // after its 0x063 type 6 (retailtap-20261129-132023 15:09:28: 0x052, 0x0DF, 0x063 9 ... 6, 0x055, 0x056 x2,
+            // then 0x111 / 0x0AA ...)
+            if (c.LevelUpSetPending)
+            {
+                FlushLevelUpSet(c, () => PushProgressPages(c, d));
+                d.Clear();
+                return;
+            }
             if (d.Status && loader_.Stats is CharStats stats)
                 foreach (var p in LocalPlayerPackets(c, stats)) PushTo(c, p);
             PushProgressPages(c, d);

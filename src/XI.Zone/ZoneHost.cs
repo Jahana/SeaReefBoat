@@ -682,6 +682,9 @@ namespace XI.Zone
             ZoneLuaCheckTriggerAreas();
             TickInstances();
             TickTransports();
+            // a level up in the tick (a kill's, a timer's): its set after the tick's lines so far (retail, not the C++'s);
+            // one in the battlefields' pass below waits for the next tick or the char's next packet
+            FlushLevelUpSets();
             foreach (var (s, destination) in new List<KeyValuePair<MapSession, ushort>>(zoneChanges_))
             {
                 zoneChanges_.Remove(s);

@@ -321,6 +321,7 @@ namespace XI.Zone
         public List<Item> Items = new List<Item>();
         public List<EquipEntry> Equip = new List<EquipEntry>(); // in equipment slot order
         public bool EquipDirty; // char_equip / char_look need saving (SaveCharEquip, SaveCharLook)
+        public bool LevelUpSetPending; // a level up's packet set, sent after the action (ZoneHost.FlushLevelUpSet)
         // CCharEntity::persist(): what the next persist sweep writes (CharPersist; equip, look and char vars are
         // written as they change)
         public byte Persist;

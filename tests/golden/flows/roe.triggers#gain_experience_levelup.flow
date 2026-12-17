@@ -1,0 +1,15 @@
+# GAIN_EXPERIENCE on a kill that levels up: as #gain_experience, but a level 1 Warrior, so First Step Forward's 300 exp and
+# two rabbits' (160 each) cross level 2 (500) on the second kill. Retail moves the GainExperience record (4013) before the kill's exp line and on a kill
+# that levels up as well (15 such kills in the captures, retailtap-20261115-073824 08:15:02 ...); the C++ fires
+# ROE_EXPGAIN after the level up's return, so never on one (ours too, before roe-expgain-first).
+char zone=WestRonfaure pos=0,0,0 job=WAR lvl=1
+login
+record take 1
+record progress 1 1
+record claim 1
+logout
+wait sys=185400
+login
+tick 2000
+kill #17186822
+kill #17186823                          # the level up: 4013 moves first, then the exp and LEVEL_UP lines

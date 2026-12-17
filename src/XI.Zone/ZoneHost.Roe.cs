@@ -894,6 +894,12 @@ namespace XI.Zone
             var stats = loader_.Stats;
             if (c.Hp <= 0 && !expFromRaise || stats == null) return;
             if (!expFromRaise && !fromScripts) exp = (uint)(exp * (float)stats.Settings.ExpRate);
+            // retail: a kill's GainExperience records move before its exp line (record 4013, in every kill that moved it,
+            // its completions too: retailtap-20261115-073824 08:14:53, 08:18:04 ...; with limit points as well, 0x02D 371:
+            // -20261125-124956 13:22:46 ...) and on every kill that levels up while it is held (15: 08:15:02 ...); the C++
+            // fires ROE_EXPGAIN last, after the level up's return, so never on a level up. A completion's reward EXP is
+            // paid before this one's, which reads the char's EXP and level after it (as retail: 08:34:09).
+            if (mob != c) RoeEvent(RoeEventExpGain, c, new (string, object)[] { ("exp", exp) });
             int job = c.MJob;
             uint ExpNext(int level) => stats.ExpNextLevelFor(c, level);
 
@@ -1002,7 +1008,6 @@ namespace XI.Zone
                 }
                 PushTo(c, GameOkPackets.Monstrosity2(c));
             }
-            if (mob != c) RoeEvent(RoeEventExpGain, c, new (string, object)[] { ("exp", exp) });
         }
 
         // AddExperiencePoints' level up: the level, then (unless a level restriction holds it) the gift mods, skills,

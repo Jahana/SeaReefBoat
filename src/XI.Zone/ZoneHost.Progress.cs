@@ -263,6 +263,10 @@ namespace XI.Zone
             // a level up's set pending in the action: its 0x061, built at the flush, stands for this one (retail sends
             // none before it: a record's accolades, 741, after a kill's level up, retailtap-20261114-105645 11:17:08)
             if (c.LevelUpSetPending) return;
+            // an EXP gain's menus due at the action's end: their 0x061, built then, carries this change (a record's
+            // accolades, retailtap-20261113-192151 19:45:53: 690, 707, 8, 741, then the menus' one 0x061; a title an
+            // NM's onMobDeath gives after the kill's EXP the same way)
+            if (c.StatusMenusDue) return;
             if (InActiveEvent(c)) c.DeferredLog.Status = true;
             else PushTo(c, SelfPackets.CliStatus(c, stats, UnityStatus(c)));
         }

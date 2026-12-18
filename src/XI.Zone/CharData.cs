@@ -325,6 +325,8 @@ namespace XI.Zone
         public bool LevelUpJobInfoSent; // its 0x01B went ahead of it (an event finish's, before the release)
         public bool LevelUpMaskDeferred; // its UPDATE_HP mark held (a level up in an event), sent first by the set
         public bool ReleaseOwed; // a zoning finish's 0x052, held (ZoneHost.OnEventEnd): sent if its zone change fails
+        public bool StatusMenusDue; // an EXP gain's status menus, once at the action's end (ZoneHost.FlushActionEnd)
+        public bool RoeUnityDue, RoeActiveDue, RoeLogsDue; // the RoE packets the action changed, at its end too
         public bool HoldRoeExp; // a kill's GainExperience records run: a reward's EXP is shown, added after the kill's
         public uint HeldRoeExp; // that EXP (ZoneHost.PayHeldRoeExp)
         public bool SendServerStatus;  // CCharEntity::sendServerStatus_: the next update flush sends the 0x037 (an event start or end)

@@ -233,7 +233,9 @@ internal static class Program
         Roe(0x10C, 1200);
         Check("1200 taken into slot 1", 1200, Active(c.EminenceLog, 1));
         Check("ROE_START (704)", true, Msgs().Contains("704:1200:0"));
-        Check("ACTIVE_LOG and UNITY sent", "1/1", $"{Of(0x111).Count}/{Of(0x110).Count}");
+        // retail: a take sends the 0x111 alone (102 takes in the captures, retailtap-20261112-200752 20:09:55), the
+        // 0x110 only when a completion's sparks change (the C++ sends it at every take)
+        Check("ACTIVE_LOG sent, no UNITY", "1/0", $"{Of(0x111).Count}/{Of(0x110).Count}");
         Check("retro: the level check fails at 29, nothing completes", false, Complete(c.EminenceLog, 1200));
         Check("saved", Convert.ToHexString(c.EminenceLog), Q1(db, "SELECT HEX(eminence) FROM chars WHERE charid = ?"));
         Clear();
@@ -304,7 +306,8 @@ internal static class Program
         Clear();
         Roe(0x10D, 3);
         Check("3 removed, 4 moved up with its progress", before.Replace("3:0,", ""), Slots());
-        Check("ACTIVE_LOG and UNITY sent", "1/1", $"{Of(0x111).Count}/{Of(0x110).Count}");
+        // retail: the 0x111 alone (12 cancels in the captures, retailtap-20261114-105645 11:14:18)
+        Check("ACTIVE_LOG sent, no UNITY", "1/0", $"{Of(0x111).Count}/{Of(0x110).Count}");
         Check("the activemap", "false", Lua("report(tostring(player:hasEminenceRecord(3)))"));
 
         Console.WriteLine("triggerRoeEvent / onRecordTrigger:");
@@ -337,6 +340,9 @@ internal static class Program
         Check("clamped at 0", "0", Q1(db, "SELECT spark_of_eminence FROM char_points WHERE charid = ?"));
         Lua("player:addCurrency('spark_of_eminence', 500, 300)");
         Check("clamped at the max", "300", Q1(db, "SELECT spark_of_eminence FROM char_points WHERE charid = ?"));
+        // a GM's calls come in a chat packet, whose end sends the sparks' 0x110 (FlushActionEnd), once
+        zone.AfterParse(s);
+        Check("the sparks' UNITY at the chat packet's end, once", 1, Of(0x110).Count);
 
         Console.WriteLine("0x116 UNITY_MENU / 0x117 UNITY_QUEST:");
         void Unity(ushort opcode, uint kind) => Send(opcode, 8, buf => BitConverter.GetBytes(kind).CopyTo(buf, 4));

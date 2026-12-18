@@ -467,6 +467,9 @@ namespace XI.Zone
                     c.LevelUpSetPending = false;
                     c.LevelUpJobInfoSent = false;
                     c.LevelUpMaskDeferred = false;
+                    // the RoE packets as well: none of retail's 294 zoning finishes sends a 0x110 / 0x111 / 0x112
+                    // before the 0x00B (the zone-in's set carries them)
+                    c.StatusMenusDue = c.RoeUnityDue = c.RoeActiveDue = c.RoeLogsDue = false;
                 }
                 // retail: a level-up in the finish sends its 0x01B before the release, the rest of its set after
                 // (retailtap-20261129-132023 13:23:47: the record's exp lines, the 0x01B, the 0x052, then the status

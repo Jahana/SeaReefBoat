@@ -242,6 +242,8 @@ namespace XI.Zone
                 LoadPetZoningCharVars(c);
                 ZoneLuaOnCharLoad(c);
                 RoeOnCharLoad(c);
+                // the 0x00C's login set carries the whole RoE state, so a reset here sends no packets of its own
+                c.RoeUnityDue = c.RoeActiveDue = c.RoeLogsDue = false;
                 JoinEquippedLinkshells(c);
                 // the 0x00A handler puts the char in this zone, so it has to be loaded before it gets there
                 EnsureZoneLoaded(c.Destination);
@@ -692,8 +694,9 @@ namespace XI.Zone
             TickTransports();
             // an event started or ended in the tick: its 0x037, as the char's PostTick
             FlushServerStatus();
-            // a level up in the tick (a kill's, a timer's): its set after the tick's lines so far (retail, not the C++'s);
-            // one in the battlefields' pass below waits for the next tick or the char's next packet
+            // a level up in the tick (a kill's, a timer's): its set after the tick's lines so far (retail, not the
+            // C++'s), else an EXP gain's status menus, then the tick's RoE packets (FlushActionEnd); one in the
+            // battlefields' pass below waits for the next tick or the char's next packet
             FlushLevelUpSets();
             foreach (var (s, destination) in new List<KeyValuePair<MapSession, ushort>>(zoneChanges_))
             {

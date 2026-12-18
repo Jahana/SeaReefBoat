@@ -544,6 +544,14 @@ internal static partial class Program
             throw new InvalidOperationException($"missionstatus {log} {value}{(pos < 0 ? "" : $" pos={pos}")}: getMissionStatus reads {got} after it");
     }
 
+    // a GM's call that fires the game's events (a quest or mission's record, the sparks' 0x110) comes in a chat packet,
+    // so the packet's handling ends after it, as the record steps' (AfterParse: the action's status menus and RoE
+    // packets, a level up's set)
+    private static void EndGmCall()
+    {
+        if (actor_?.S is { } session) zone.AfterParse(session);
+    }
+
     // currency <name> <n>: a GM's addCurrency; getCurrency must rise by n (an unknown name stays 0, the cap holds it)
     private static void CurrencyStep(string name, int amount)
     {

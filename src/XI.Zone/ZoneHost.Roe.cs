@@ -251,7 +251,7 @@ namespace XI.Zone
         {
             if (id >= RoeRecordCount) return;
             SetRoeCompleteBit(c, id, status);
-            PushRoeLogs(c);
+            c.RoeLogsDue = true;
             SaveEminenceData(c);
         }
 
@@ -295,7 +295,7 @@ namespace XI.Zone
                 {
                     SetRoeActive(c, i, id);
                     c.EminenceActive[id] = true;
-                    PushTo(c, GameOkPackets.RoeActiveLog(c));
+                    c.RoeActiveDue = true;
                     PushTo(c, SelfPackets.BattleMessage(c, id, 0, MsgBasicRoeStart));
                     SaveEminenceData(c);
                     return true;
@@ -323,7 +323,7 @@ namespace XI.Zone
                     SetRoeActive(c, j + 1, a);
                     SetRoeProgress(c, j + 1, p);
                 }
-                PushTo(c, GameOkPackets.RoeActiveLog(c));
+                c.RoeActiveDue = true;
                 SaveEminenceData(c);
                 return true;
             }
@@ -346,7 +346,7 @@ namespace XI.Zone
                 if (RoeActive(c, i) != id) continue;
                 if (RoeProgress(c, i) == progress) return true;
                 SetRoeProgress(c, i, progress);
-                PushTo(c, GameOkPackets.RoeActiveLog(c));
+                c.RoeActiveDue = true;
                 SaveEminenceDataNice(c);
                 return true;
             }
@@ -591,7 +591,7 @@ namespace XI.Zone
             }
             Exec($"UPDATE char_points SET {type} = ? WHERE charid = ?", BoundValue.Of(amount), BoundValue.Of(c.Id));
             if (type == "alter_ego_points") c.AlterEgoPoints = amount;
-            if (type == "spark_of_eminence") PushTo(c, UnityPacket(c));
+            if (type == "spark_of_eminence") c.RoeUnityDue = true;
             // spending infamy can lower a Monipulator's rank
             if (type == "infamy" && c.Monstrosity != null) UpdateMonstrosityRank(c, amount);
         }
@@ -662,7 +662,9 @@ namespace XI.Zone
             ushort timed = GetActiveTimedRecord();
             SetRoeActive(c, 30, timed);
             c.EminenceActive[timed] = true;
-            PushTo(c, GameOkPackets.RoeActiveLog(c));
+            // the RoE packets at the tick's end, after the 705 (retailtap-20261116-204829 21:00:00: 705, then the
+            // 0x111; -20261115-073824 08:59:28 705, 0x111, 0x112 x4); the C++ sends the 0x111 first
+            c.RoeActiveDue = true;
             if (timed != 0)
             {
                 PushTo(c, SelfPackets.BattleMessage(c, timed, 0, MsgBasicRoeTimed));
@@ -678,7 +680,8 @@ namespace XI.Zone
                     RoeReached("flag:daily");
                     SetRoeProgress(c, i, 0);
                 }
-            PushTo(c, GameOkPackets.RoeActiveLog(c));
+            // the 0x111 and 0x112s at the tick's end, once with the tick's other RoE changes (FlushActionEnd)
+            c.RoeActiveDue = true;
             foreach (ushort id in roe_.DailyIds) SetRoeCompleteBit(c, id, false);
             // unity records lose their completion and keep the active progress
             foreach (ushort id in roe_.UnityIds)
@@ -687,7 +690,7 @@ namespace XI.Zone
                 SetRoeCompleteBit(c, id, false);
             }
             SaveEminenceData(c);
-            PushRoeLogs(c);
+            c.RoeLogsDue = true;
         }
 
         private void ClearWeeklyRecords(CharData c)
@@ -698,7 +701,7 @@ namespace XI.Zone
                     RoeReached("flag:weekly");
                     SetRoeProgress(c, i, 0);
                 }
-            PushTo(c, GameOkPackets.RoeActiveLog(c));
+            c.RoeActiveDue = true;
             foreach (ushort id in roe_.WeeklyIds)
             {
                 if (GetEminenceRecordCompletion(c, id)) RoeReached("flag:weekly");
@@ -713,7 +716,7 @@ namespace XI.Zone
             SetPoints(c, "prev_accolades", currentAccolades);
             SetPoints(c, "current_accolades", 0);
             UpdateUnityTrust(c);
-            PushRoeLogs(c);
+            c.RoeLogsDue = true;
         }
 
         // the monthly reset: the active monthly records' progress zeroed and their completion cleared, so each can be done
@@ -741,9 +744,9 @@ namespace XI.Zone
                 if (HasEminenceRecord(c, id) && !IsMonthlyRecordAvailable(id)) DelEminenceRecord(c, id);
             }
             if (!changed) return;
-            PushTo(c, GameOkPackets.RoeActiveLog(c));
             SaveEminenceData(c);
-            PushRoeLogs(c);
+            // one 0x111 with a dropped record's (DelEminenceRecord)
+            c.RoeActiveDue = c.RoeLogsDue = true;
         }
 
         // time_server's JST hourly tick: the weekly / daily / 4-hour cycles and the unity member counts
@@ -796,15 +799,13 @@ namespace XI.Zone
             }, (s, c, p) =>
             {
                 ushort id = U16(p, 4);
-                if (AddEminenceRecord(c, id))
-                {
-                    Push(s, UnityPacket(c));
-                    OnRecordTake(c, id);
-                }
-                else
-                {
-                    Push(s, SelfPackets.BattleMessage(c, id, 0, MsgBasicRoeUnable));
-                }
+                // retail: the take line, any completion's lines, then the 0x110 (a reward's sparks only), 0x111 and
+                // 0x112s at once, before the action's status menus (AfterParse): 102 takes '704, 0x111', 13 completing
+                // ones '704, 690, 707, 8, 0x110, 0x111, 0x112 x4, 0x061 ...' (retailtap-20261122-052431 05:34:21); the
+                // C++ sends its 0x110 at every take. A level up in it: its set carries them, once (FlushActionEnd)
+                if (AddEminenceRecord(c, id)) OnRecordTake(c, id);
+                else Push(s, SelfPackets.BattleMessage(c, id, 0, MsgBasicRoeUnable));
+                if (!c.LevelUpSetPending) FlushRoeDue(c);
             });
             // GP_CLI_COMMAND_ROE_REMOVE
             Register(0x10D, (s, c, p) => Pv(c)
@@ -813,8 +814,9 @@ namespace XI.Zone
                     .Range("ObjectiveId", U16(p, 4), 0, 4096),
                 (s, c, p) =>
                 {
+                    // retail: the 0x111 alone (12 cancels in the captures); the C++ adds the 0x110
                     DelEminenceRecord(c, U16(p, 4));
-                    Push(s, UnityPacket(c));
+                    FlushRoeDue(c);
                 });
             // GP_CLI_COMMAND_ROE_CLAIM
             Register(0x10E, (s, c, p) => Pv(c)
@@ -823,7 +825,10 @@ namespace XI.Zone
                     .Range("ObjectiveId", U16(p, 4), 0, 4096),
                 (s, c, p) =>
                 {
+                    // as a take's (no claim in the captures): the RoE packets, then the currencies, then the action's
+                    // status menus (AfterParse); a level up's set carries them
                     OnRecordClaim(c, U16(p, 4));
+                    if (!c.LevelUpSetPending) FlushRoeDue(c);
                     Push(s, Currencies1(c));
                 });
         }
@@ -1027,6 +1032,16 @@ namespace XI.Zone
             // msg 9, a DefeatMob record's 8:500, the set's 0x061 the only one; -20261116-204829 21:26:06 a held
             // GainExperience reward's)
             if (c.LevelUpSetPending) return;
+            // retail: an EXP gain's status menus (0x061, 0x062, 0x119, 0x063 types 2, 3 and 5) once, at the action's
+            // end, after all its lines (92 of 92 kills with EXP in the captures; retailtap-20261113-192151 19:45:53:
+            // 690, 707, 8, 741, then the menus, then the RoE packets): FlushActionEnd; the C++ pushes a 0x061 at
+            // every gain. Mid-event the release's menus (FlushDeferredState) carry it
+            if (c.Monstrosity == null && !onLimitMode)
+            {
+                if (InActiveEvent(c)) c.DeferredLog.Status = true;
+                else c.StatusMenusDue = true;
+                return;
+            }
             PushCliStatus(c);
             // mid-event the status menus after the release (FlushDeferredState) carry the 0x062, merits, Monstrosity 1
             // and job points, so only what that group lacks goes now
@@ -1123,7 +1138,12 @@ namespace XI.Zone
             bool jobInfoSent = c.LevelUpJobInfoSent, maskDeferred = c.LevelUpMaskDeferred;
             c.LevelUpJobInfoSent = false;
             c.LevelUpMaskDeferred = false;
-            if (SessionOf(c) is not MapSession ms || loader_.Stats is not { } stats) { between?.Invoke(); return; }
+            if (SessionOf(c) is not MapSession ms || loader_.Stats is not { } stats)
+            {
+                between?.Invoke();
+                c.StatusMenusDue = c.RoeUnityDue = c.RoeActiveDue = c.RoeLogsDue = false;
+                return;
+            }
             // a level up in an event: its held update flush (the 0x0DF, the others' 0x00D) first, its 0x037 left to the
             // set's (retailtap-20261129-132023 15:09:28: the 0x052, the 0x0DF, the 0x063 type 9 ... the 0x0AC, the
             // 0x037; 13:23:47 the 0x0DF after a conquest guard's maps, the 0x037 a datagram later, after a second
@@ -1141,7 +1161,14 @@ namespace XI.Zone
             PushTo(c, SelfPackets.JobPoints(c));
             PushTo(c, GameOkPackets.Homepoints(c));
             between?.Invoke();
+            // the action's RoE packets at the set's 0x111 (retailtap-20261112-200752 20:10:50: the 0x063 types 2-6, the
+            // 0x110, 0x111, 0x112 x4, then the 0x0AA; -20261129-132023 15:09:28 after the release's pages)
+            c.StatusMenusDue = false;
+            if (c.RoeUnityDue) PushTo(c, UnityPacket(c));
+            c.RoeUnityDue = c.RoeActiveDue = false;
             if (enableRoe_) PushTo(c, GameOkPackets.RoeActiveLog(c));
+            if (c.RoeLogsDue) PushRoeLogs(c);
+            c.RoeLogsDue = false;
             PushTo(c, LoginPackets.MagicData(c));
             PushTo(c, LoginPackets.CommandData(c));
             PushTo(c, CharStatus(c));
@@ -1152,13 +1179,55 @@ namespace XI.Zone
             foreach (var p in unity) PushTo(c, p);
         }
 
-        // the zone tick (before its zone changes): every char a level up of the tick marked
+        // the zone tick (before its zone changes): every char a level up, EXP gain or RoE change of the tick marked
         private void FlushLevelUpSets()
         {
             List<CharData> due = null;
             foreach (var c in charSessions_.Keys)
-                if (c.LevelUpSetPending) (due ??= new List<CharData>()).Add(c);
-            if (due != null) foreach (var c in due) FlushLevelUpSet(c);
+                if (ActionEndDue(c)) (due ??= new List<CharData>()).Add(c);
+            if (due != null) foreach (var c in due) FlushActionEnd(c);
+        }
+
+        private static bool ActionEndDue(CharData c) =>
+            c.LevelUpSetPending || c.StatusMenusDue || c.RoeUnityDue || c.RoeActiveDue || c.RoeLogsDue;
+
+        // the end of an action (a packet's handling, the zone tick): a level up's set, else an EXP gain's status menus,
+        // then the RoE packets it changed (one 0x110, 0x111 and four 0x112 for any number of completions). Of retail's
+        // 160 completions with status menus in the captures, 147 send the menus first, then the RoE packets
+        // (retailtap-20261113-192151 19:45:53; three completions one set, -20261125-124956 13:33:30); the other 13 are
+        // takes, whose handler sends its RoE packets itself, before the menus. The C++ pushes each as it changes
+        private void FlushActionEnd(CharData c)
+        {
+            if (c.LevelUpSetPending)
+            {
+                FlushLevelUpSet(c);
+                return;
+            }
+            if (c.StatusMenusDue)
+            {
+                c.StatusMenusDue = false;
+                // an event the action started after the gain (an NM's onMobDeath, a trade's onTrade): the release's
+                // menus (FlushDeferredState), as a gain in the event
+                if (InActiveEvent(c)) c.DeferredLog.Status = true;
+                else if (loader_.Stats is CharStats stats)
+                {
+                    PushTo(c, SelfPackets.CliStatus(c, stats, UnityStatus(c)));
+                    PushTo(c, SelfPackets.CliStatus2(c));
+                    PushTo(c, AbilRecast(c));
+                    PushTo(c, SelfPackets.Merits(c, stats));
+                    PushTo(c, MonPage1(c));
+                    PushTo(c, SelfPackets.JobPoints(c));
+                }
+            }
+            FlushRoeDue(c);
+        }
+
+        private void FlushRoeDue(CharData c)
+        {
+            if (c.RoeUnityDue) PushTo(c, UnityPacket(c));
+            if (c.RoeActiveDue) PushTo(c, GameOkPackets.RoeActiveLog(c));
+            if (c.RoeLogsDue) PushRoeLogs(c);
+            c.RoeUnityDue = c.RoeActiveDue = c.RoeLogsDue = false;
         }
 
         // charutils::AddCapacityPoints: EXP_RATE applies; a capacity chain (lv100+ mobs) names its number; only a mob

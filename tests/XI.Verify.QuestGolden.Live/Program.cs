@@ -1300,10 +1300,12 @@ internal static partial class Program
                 var wire = QuestRef(st.Name);
                 string call = st.Status switch { "completed" => "completeQuest", "accepted" => "addQuest", _ => "delQuest" };
                 Lua($"player:{call}({(int)wire.Area}, {wire.QuestId})");
+                EndGmCall();
                 break;
             }
             case "mission":
                 Lua($"player:{(st.Status == "completed" ? "completeMission" : "addMission")}({st.Value}, {st.Amount})");
+                EndGmCall();
                 break;
             case "assault":
                 Lua($"player:{(st.Status == "completed" ? "completeAssault" : "addAssault")}({AssaultId(st.Name)})");
@@ -1323,7 +1325,10 @@ internal static partial class Program
             case "effect": AddEffectStep(st.Value); break;
             case "npcstatus": NpcStatusStep(StatementNpc(st), st.Status); break;
             case "missionstatus": MissionStatusStep(st.Value, st.Amount, st.Pos); break;
-            case "currency": CurrencyStep(st.Name, st.Amount); break;
+            case "currency":
+                CurrencyStep(st.Name, st.Amount);
+                EndGmCall();
+                break;
             case "bfwin": BattlefieldWinStep(); break;
             // B3b Adoulin group 4: the client's /heal, on or off
             case "heal":

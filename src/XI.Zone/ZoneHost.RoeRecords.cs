@@ -248,9 +248,8 @@ namespace XI.Zone
                 RoeReached("reward:deeds");
                 AddPoints(c, "deeds", deeds, ushort.MaxValue);
                 RecordMessage(c, MsgRoeReceivedDeeds, (uint)deeds, (uint)GetPointsChecked(c, "deeds"));
-                // the sparks' 0x110 above went out with the old deeds; a trigger completion (3782's race) has no claim's
-                // currencies packet after it either
-                PushTo(c, UnityPacket(c));
+                // the action's 0x110 (FlushRoeDue) carries the deeds as well as the sparks
+                c.RoeUnityDue = true;
             }
 
             if (rewards.Exp is int exp)

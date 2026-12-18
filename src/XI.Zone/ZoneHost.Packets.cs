@@ -79,6 +79,7 @@ namespace XI.Zone
                     c.LevelUpSetPending = false;
                     c.LevelUpJobInfoSent = false;
                     c.LevelUpMaskDeferred = false;
+                    c.StatusMenusDue = c.RoeUnityDue = c.RoeActiveDue = c.RoeLogsDue = false;
                     c.MogLockerAccess = HasMogLockerAccess(c);
                     RefreshUnityPoints(c);
                     Push(s, GameOkPackets.OnGameOk(c, AreaOf(c), UnixNow(), LoadUnity(), merits_, enableRoe_,

@@ -130,12 +130,14 @@ internal static class Program
         // Wednesday 2026-10-14 10:00:30 JST: timed block 3 (08-12), record 4019
         long now = new DateTimeOffset(2026, 10, 14, 1, 0, 30, TimeSpan.Zero).ToUnixTimeSeconds();
 
-        // the log: 4082 (daily) active with progress, First Step Forward and 4082 complete; offline for twenty days
+        // the log: 4082 (daily) active with progress, First Step Forward, 4082 and the timed 4012 complete; offline
+        // for twenty days
         var blob = new byte[700];
         BitConverter.GetBytes((ushort)4082).CopyTo(blob, 0);
         BitConverter.GetBytes(7u).CopyTo(blob, 64);
         blob[188 + 1 / 8] |= 1 << 1;
         blob[188 + 4082 / 8] |= 1 << 4082 % 8;
+        blob[188 + 4012 / 8] |= 1 << 4012 % 8;
         Sql(db, "INSERT INTO accounts(id,login,password,content_ids) VALUES (?,?,?,?)",
             BoundValue.Of(CharId), BoundValue.Of("roe" + CharName), BoundValue.Of("x"), BoundValue.Of((byte)1));
         // a Hume past its first login (the NEW_ADVENTURER title: no charCreate) that has seen the RoV opening
@@ -180,6 +182,8 @@ internal static class Program
         Check("loaded, offline twenty days", now - 20 * 86400, c.LastOnline);
         Check("daily: progress cleared, the record kept", "4082/0", $"{Active(c.EminenceLog, 0)}/{Progress(c.EminenceLog, 0)}");
         Check("daily: 4082's completion cleared, 1 kept", "False/True", $"{Complete(c.EminenceLog, 4082)}/{Complete(c.EminenceLog, 1)}");
+        // retail: the daily reset clears the timed records' too (retailtap-20261113-192151 19:22:32)
+        Check("daily: the timed 4012's completion cleared", false, Complete(c.EminenceLog, 4012));
         Check("timed: Wednesday 08-12 is 4019", 4019, Active(c.EminenceLog, 30));
         Check("the log saved", Convert.ToHexString(c.EminenceLog), Q1(db, "SELECT HEX(eminence) FROM chars WHERE charid = ?"));
         Check("weekly: accolades rolled, then the stale previous week zeroed", "0/0",
@@ -220,10 +224,13 @@ internal static class Program
         Clear();
         Send(0x00C, 12);
         var ok = new List<BasicPacket>(s.PacketList);
-        int active = ok.FindIndex(p => Opcode(p) == 0x111), timed = ok.FindIndex(p => Opcode(p) == 0x029 && BitConverter.ToUInt16(p.Buffer, 24) == 705),
-            roeLog = ok.FindIndex(p => Opcode(p) == 0x112);
-        Check("game OK: ROE_TIMED (705) for 4019 between the active log and the log", "4019/True",
-              timed < 0 ? "none" : $"{BitConverter.ToUInt32(ok[timed].Buffer, 12)}/{active < timed && timed < roeLog}");
+        static bool IsTimedMsg(BasicPacket p) => Opcode(p) == 0x029 && BitConverter.ToUInt16(p.Buffer, 24) == 705;
+        int unityAt = ok.FindIndex(p => Opcode(p) == 0x110), timed = ok.FindIndex(IsTimedMsg),
+            active = ok.FindIndex(p => Opcode(p) == 0x111), logPages = ok.FindLastIndex(p => Opcode(p) == 0x056);
+        // retail: the log pages, the 705, the 0x110, the 0x111 (retailtap-20261113-045236 04:53:18)
+        bool inOrder = logPages >= 0 && logPages < timed && timed < unityAt && unityAt < active;
+        Check("game OK: ROE_TIMED (705) for 4019 after the log pages, before the UNITY and the active log", "4019/True",
+              timed < 0 ? "none" : $"{BitConverter.ToUInt32(ok[timed].Buffer, 12)}/{inOrder}");
         Clear();
         Send(0x00C, 12);
         Check("game OK again: no timed message", false, Msgs().Exists(m => m.StartsWith("705:")));
@@ -454,6 +461,28 @@ internal static class Program
         Check("12:00 JST: the timed record is 4008", 4008, Active(c.EminenceLog, 30));
         Check("  the last block's 4019 no longer active, 4008 active", "False/True", $"{c.EminenceActive[4019]}/{c.EminenceActive[4008]}");
         Check("ROE_TIMED (705) for it", true, Msgs().Contains("705:4008:0"));
+        // retail: the 705, then the 0x111, no 0x112 (4008 not complete; retailtap-20261116-204829 21:00:00)
+        var tickPackets = new List<BasicPacket>(s.PacketList);
+        int timedAt = tickPackets.FindIndex(IsTimedMsg), activeAt = tickPackets.FindIndex(p => Opcode(p) == 0x111);
+        Check("  then the ACTIVE_LOG, no LOG", "True/0", $"{timedAt >= 0 && timedAt < activeAt}/{Of(0x112).Count}");
+        Check("  saved", Convert.ToHexString(c.EminenceLog),
+              Q1(db, "SELECT HEX(eminence) FROM chars WHERE charid = ?"));
+        // a timed record complete at its change (not in retail, whose daily reset clears them): its bit cleared, the
+        // logs sent after the 0x111
+        c.EminenceLog[188 + 4021 / 8] |= 1 << 4021 % 8;
+        Clear();
+        now = new DateTimeOffset(2026, 10, 14, 7, 0, 5, TimeSpan.Zero).ToUnixTimeSeconds(); // 16:00 JST
+        zone.Tick();
+        tickPackets = new List<BasicPacket>(s.PacketList);
+        timedAt = tickPackets.FindIndex(IsTimedMsg);
+        activeAt = tickPackets.FindIndex(p => Opcode(p) == 0x111);
+        int logAt = tickPackets.FindIndex(p => Opcode(p) == 0x112);
+        Check("16:00 JST, 4021 complete: 4021, its bit cleared, 705, ACTIVE_LOG, then 4 LOGs", "4021/False/True/4",
+              $"{Active(c.EminenceLog, 30)}/{Complete(c.EminenceLog, 4021)}/" +
+              $"{timedAt >= 0 && timedAt < activeAt && activeAt < logAt}/{Of(0x112).Count}");
+        Check("  saved", Convert.ToHexString(c.EminenceLog),
+              Q1(db, "SELECT HEX(eminence) FROM chars WHERE charid = ?"));
+        c.EminenceLog[188 + 4013 / 8] |= 1 << 4013 % 8;
         Check("members counted", Q1(db, "SELECT COUNT(*) FROM char_profile WHERE unity_leader = 1 AND ? > 0"),
               Q1(db, "SELECT members_current FROM unity_system WHERE leader = 1 AND ? > 0"));
         string pointsBefore = Q1(db, "SELECT points_current FROM unity_system WHERE leader = 1 AND ? > 0");
@@ -464,6 +493,7 @@ internal static class Program
         Check("Monday: accolades rolled", "1500/0", Q1(db, "SELECT CONCAT(prev_accolades, '/', current_accolades) FROM char_points WHERE charid = ?"));
         Check("Monday: under 5000 both weeks, the trust removed", "-", Q1(db, "SELECT spellid FROM char_spells WHERE charid = ?"));
         Check("midnight: the daily progress cleared", 0u, Progress(c.EminenceLog, 0));
+        Check("midnight: the timed 4013's completion cleared (retail)", false, Complete(c.EminenceLog, 4013));
         Check("Monday 00-04: the timed record is 4015", 4015, Active(c.EminenceLog, 30));
 
         Console.WriteLine("accolades: the unity rank's bonus");

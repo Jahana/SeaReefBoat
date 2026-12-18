@@ -628,12 +628,14 @@ namespace XI.Zone
             list.Add(StatusIcons(c, nowMs, unixNow));
             for (int t = 0; t < 8; t++) list.Add(ScenarioItem(c, t));
             AddQuestMissionLog(list, c, unixNow);
+            // a char logging in to a new timed record hears of it once (roeTimedNotify is that record), before the
+            // 0x110 and the RoE logs: the log pages, 705, 0x110, 0x111, 0x112 x4, 0x0AA (retailtap-20261113-045236
+            // 04:53:18, the same at the 45 zone-ins of the captures with a 705); the C++ sends it after the 0x111
+            if (enableRoe && roeTimedNotify >= 0) list.Add(SelfPackets.BattleMessage(c, roeTimedNotify, 0, 705));
             list.Add(Unity(c, unixNow));
             if (enableRoe)
             {
                 list.Add(RoeActiveLog(c));
-                // a char logging in to a new timed record hears of it once (roeTimedNotify is that record)
-                if (roeTimedNotify >= 0) list.Add(SelfPackets.BattleMessage(c, roeTimedNotify, 0, 705));
                 for (int o = 0; o < 4; o++) list.Add(RoeLog(c, o));
             }
             list.Add(LoginPackets.MagicData(c));

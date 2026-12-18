@@ -663,12 +663,17 @@ namespace XI.Zone
             SetRoeActive(c, 30, timed);
             c.EminenceActive[timed] = true;
             // the RoE packets at the tick's end, after the 705 (retailtap-20261116-204829 21:00:00: 705, then the
-            // 0x111; -20261115-073824 08:59:28 705, 0x111, 0x112 x4); the C++ sends the 0x111 first
+            // 0x111); the C++ sends the 0x111 first
             c.RoeActiveDue = true;
             if (timed != 0)
             {
                 PushTo(c, SelfPackets.BattleMessage(c, timed, 0, MsgBasicRoeTimed));
-                SetEminenceRecordCompletion(c, timed, false);
+                // retail sends no 0x112 at a timed change: 11 of the 13 hour changes in the captures, the other two at
+                // JST midnight, the daily reset's (retailtap-20261115-073824 08:59:28: 705, 0x111, 0x112 x4); the C++
+                // sends the logs every time. The daily reset clears the timed records' bits (ClearDailyRecords) and
+                // none comes twice in a JST day, so the new one's is clear; were it set, it is cleared, the logs sent
+                if (GetEminenceRecordCompletion(c, timed)) SetEminenceRecordCompletion(c, timed, false);
+                else SaveEminenceData(c);
             }
         }
 
@@ -683,6 +688,11 @@ namespace XI.Zone
             // the 0x111 and 0x112s at the tick's end, once with the tick's other RoE changes (FlushActionEnd)
             c.RoeActiveDue = true;
             foreach (ushort id in roe_.DailyIds) SetRoeCompleteBit(c, id, false);
+            // and the timed records', retail's way (the C++ keeps them): 4012 and 4013 cleared at JST midnight in
+            // retailtap-20261115-073824 08:59:28, 4021 by the next day's login (-20261113-192151 19:22:32), none at
+            // a block change (-20261113-045236 04:59:44 kept 4021)
+            for (int id = 0; id < roe_.Timed.Length; id++)
+                if (roe_.Timed[id]) SetRoeCompleteBit(c, id, false);
             // unity records lose their completion and keep the active progress
             foreach (ushort id in roe_.UnityIds)
             {

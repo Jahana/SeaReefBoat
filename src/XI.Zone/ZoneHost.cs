@@ -634,6 +634,7 @@ namespace XI.Zone
             c.LastProposalCloseMs = null;
             c.WideScanTarget = null;
             s.ZoneIpp = 0;
+            c.ReleaseOwed = false;
             s.PacketList.AddLast(LogoutPacket.Create(LogoutState.Zonechange, ipp));
 
             s.Blowfish.Status = BlowfishStatus.PendingZone;
@@ -704,6 +705,7 @@ namespace XI.Zone
                 if (ZoneIpp(destination) == 0)
                 {
                     log_($"zone: {c.Name} requested zone ({destination}) returned IPP of 0");
+                    PayOwedRelease(s, c);
                     continue;
                 }
                 // under --lazy a destination this process manages loads first

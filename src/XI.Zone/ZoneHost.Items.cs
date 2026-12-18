@@ -579,8 +579,11 @@ namespace XI.Zone
                 foreach (var m in ForAlliance(c))
                     if (m == c) Push(s, LoginPackets.GroupAttr(c));
                     else PushTo(m, LoginPackets.GroupAttr(c));
-            // only a position change sends none, unless sendServerStatus_ asks for one (an event's start or end)
-            if (!statusInSet && (c.UpdateMask != CharStats.UpdatePos || c.SendServerStatus)) Push(s, CharStatus(c));
+            // only a position change sends none, unless sendServerStatus_ asks for one (an event's start or end); a
+            // char about to zone gets none (retail: a zoning finish's end, OnEventEnd; the C++'s clearPacketList drops
+            // the one its PostTick pushes)
+            if (!statusInSet && (c.UpdateMask != CharStats.UpdatePos || c.SendServerStatus) && !ZoneChangePending(s, c))
+                Push(s, CharStatus(c));
             c.UpdateMask = 0;
             c.SendServerStatus = false;
         }

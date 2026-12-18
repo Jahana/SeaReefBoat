@@ -63,6 +63,7 @@ namespace XI.Zone
         {
             if (IsZoneAtPlayerCap(c.HomeZone, c.AccountGmLevel > 0))
             {
+                PayOwedRelease(s, c);
                 s.PacketList.AddLast(SystemMessage(MsgCouldNotEnter));
                 c.RequestedWarp = WarpRequest.None;
                 return false;

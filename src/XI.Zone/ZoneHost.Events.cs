@@ -459,6 +459,15 @@ namespace XI.Zone
                 // a finish run as the event started (RD1 M3): only its messages are left (retail: before the 0x052)
                 if (c.CurrentEvent.FinishedEarly) EndEarlyFinishedEvent(c);
                 else OnEventFinish(c, eventId, result);
+                // a finish that zones the char (below): a level up in it sends nothing, the zone-in resends it all (as
+                // the 0x00C's reset)
+                bool zoning = ZoneChangePending(s, c);
+                if (zoning)
+                {
+                    c.LevelUpSetPending = false;
+                    c.LevelUpJobInfoSent = false;
+                    c.LevelUpMaskDeferred = false;
+                }
                 // retail: a level-up in the finish sends its 0x01B before the release, the rest of its set after
                 // (retailtap-20261129-132023 13:23:47: the record's exp lines, the 0x01B, the 0x052, then the status
                 // menus ...; 15:09:28: 690, 707, 8, the 0x01B, the 0x052). Before EndCurrentEvent: a next event it
@@ -470,6 +479,19 @@ namespace XI.Zone
                 }
                 // reset if this event did not start another one
                 if (c.CurrentEvent.EventId == eventId) EndCurrentEvent(s, c);
+                // retail: a finish that zones the char (a setPos to another zone, a home point or survival guide
+                // teleport, a mog house exit) ends with the zone change: no release, no deferred key item table, log
+                // page or status menus (the zone-in sends them all) and no 0x037 (SendUpdateMask); what the finish
+                // sent goes (a fee's 0x01E / 0x01D, a message). 293 of the 294 zoning finishes in the captures of
+                // 2026-11-13 to 2026-12-08 (retailtap-20261113-045236 05:15:10 cs 8704: 0x01E, 0x01D x2, 0x00B;
+                // -20261115-160607 16:35:16 cs 22, a zone-in cutscene's: 0x00B alone); the C++ sends the release
+                if (zoning)
+                {
+                    RestoreNpcTradePreview(c);
+                    c.DeferredLog.Clear();
+                    c.ReleaseOwed = true;
+                    return;
+                }
             }
             s.PacketList.AddLast(EventPackets.Eventucoff(c, EventucoffMode.EventRecvPending));
             if (mode == 0 && IsConquestGuardMenu(eventId) && endPara != MenuLeft)
@@ -479,6 +501,19 @@ namespace XI.Zone
                 SendConquestMap(s, c);
             }
             FlushDeferredState(c); // retail: 0x055/0x056/0x05E/status state packets follow the 0x052 release, folded
+        }
+
+        // a zone change the zone tick takes: a setPos's to another zone (or a mog house), a warp's
+        private bool ZoneChangePending(MapSession s, CharData c) =>
+            zoneChanges_.ContainsKey(s) || c.RequestedWarp != WarpRequest.None;
+
+        // a zoning finish's held release, when its zone change is given up (a warp refused at the player cap, the
+        // destination closed): the client still waits for it (the C++ sent it with the finish)
+        private void PayOwedRelease(MapSession s, CharData c)
+        {
+            if (!c.ReleaseOwed) return;
+            c.ReleaseOwed = false;
+            s.PacketList.AddLast(EventPackets.Eventucoff(c, EventucoffMode.EventRecvPending));
         }
 
         // Retail sends the conquest and campaign maps, as it answers a 0x05A (0x05E, CAMPAIGN half 0, COLONIZATION,
@@ -692,8 +727,8 @@ namespace XI.Zone
         // tryStartNextEvent's animation at an event's end: Chocobo for a chocobo or noble chocobo mount, Mount for any
         // other, Death for a dead char (no HP), else None. The C++'s isDead also holds for a char whose status is
         // Disappear (battle_entity.cpp 130-133), which a finish's setPos to another zone sets, so it gives Death at
-        // every zoning finish (a 0x037 that clearPacketList most likely drops before the zone change); ours zones
-        // through zoneChanges_ and keeps None there: not followed
+        // every zoning finish (a 0x037 that clearPacketList drops before the zone change); ours sends none there
+        // (SendUpdateMask: retail sends none), so the animation does not show
         private static byte AnimationAfterEvent(CharData c)
         {
             if (c.StatusEffects.GetStatusEffect(EffectId.Mounted) is { } mounted)

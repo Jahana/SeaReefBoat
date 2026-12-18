@@ -702,7 +702,10 @@ internal static class Program
         Check("  the Light of Dem, in chars.keyitems, CANT_REMEMBER", $"10/{Text(SpireOfDem, "CANT_REMEMBER")}:{lightDem}",
               $"{DbKeyItem(lightDem)}/{SpecialOf(winPackets)}");
         Check("  Below the Arks complete, The Mothercrystals current", $"{TheMothercrystals},0/{TheMothercrystals}/0", $"{Mission(LogCoP)}/{DbMission(LogCoP)}");
-        Check("  the MISSION page: CoP The Mothercrystals", $"{TheMothercrystals}/0/0", CopPage(winPackets));
+        // retail: a finish that zones the char sends no log page; the zone-in's log carries it
+        Check("  the MISSION page: none at the finish, the zone-in's: CoP The Mothercrystals",
+              $"none/{TheMothercrystals}/0/0",
+              $"{CopPage(winPackets)}/{CopPage(loginPackets)}");
         Check("  xi.teleport.to(EXITPROMDEM): Konschtat Highlands by the telepoint", $"{Konschtat}/136/220", $"{c.Zone}/{c.X}/{c.Z}");
         Check("no script errors", "", string.Join(" | ", ScriptErrors()));
 

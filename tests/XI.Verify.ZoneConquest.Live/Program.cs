@@ -702,6 +702,38 @@ internal static class Program
               "05E,CAMPAIGN0,COLONIZATION/4990", $"{AfterRelease(s)}/{(cpMap == null ? -1 : BitConverter.ToInt32(cpMap.Buffer, 4 + 0x8C))}");
         Check("  no status menus (no Signet given)", false, Menus(s).Contains("061"));
 
+        // Allied Tags (effect 267): their gain and loss each send the char's job set after the action, the level-up's
+        // with no 0x01B or 0x111; a loss's 0x0AC at once, before the wear-off 206, and none in the set (retail: all 8
+        // in the captures; the C++ sends neither). Its kinds in order, a run of unity pages (0x063 type 7) as one
+        string TagsSet() => string.Join(",", s.PacketList
+            .Where(p => Opcode(p) is 0x01B or 0x029 or 0x061 or 0x0AA or 0x0AC or 0x111 ||
+                        Opcode(p) == 0x063 && p.Buffer[4] == 7)
+            .Select(p => Opcode(p) == 0x063 ? "063:7"
+                       : Opcode(p) == 0x029 ? $"029:{BitConverter.ToUInt16(p.Buffer, 0x18)}" : $"{Opcode(p):X3}")
+            .Aggregate(new List<string>(), (l, k) => { if (l.Count == 0 || l[^1] != k) l.Add(k); return l; }));
+        Tick(1000);
+        s.PacketList.Clear();
+        Lua($"{Me} p:addStatusEffect(xi.effect.ALLIED_TAGS, {{ origin = p }})");
+        Check("Allied Tags gained: nothing of the set before the action's end", "", TagsSet());
+        Tick(1000);
+        Check("  then the set: 0x061, 0x0AA, its 0x0AC, the unity pages; no 0x01B or 0x111", "061,0AA,0AC,063:7",
+              TagsSet());
+        Check("  the 64 unity pages", 64, s.PacketList.Count(p => Opcode(p) == 0x063 && p.Buffer[4] == 7));
+        s.PacketList.Clear();
+        Lua($"{Me} p:delStatusEffect(xi.effect.ALLIED_TAGS)");
+        Check("Allied Tags lost: the 0x0AC at once, then the wear-off 206", "0AC,029:206", TagsSet());
+        Tick(1000);
+        Check("  then the set with no 0x0AC of its own", "0AC,029:206,061,0AA,063:7", TagsSet());
+        // the tags, then a level up in the same action: the level up's whole set, its 0x01B, 0x111 and 0x0AC (the
+        // char back to level 30 after)
+        s.PacketList.Clear();
+        Lua($"{Me} p:addStatusEffect(xi.effect.ALLIED_TAGS, {{ origin = p }}) p:addExp(10000)");
+        Tick(1000);
+        Check("Allied Tags, then a level up in the action: the level up's whole set", "01B,061,111,0AA,0AC,063:7",
+              TagsSet());
+        Lua($"{Me} p:setLevel(30) p:delStatusEffect(xi.effect.ALLIED_TAGS)");
+        Tick(1000);
+
         // a supply run to Zulkheim (option 65541 + region): the supplies key item and the run's vars
         Talk(s, achantere);
         Event(s, 32762, 65541 + 1, 0);

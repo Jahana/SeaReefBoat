@@ -86,9 +86,36 @@ namespace XI.Zone
             // or limit points (retailtap-20261113-045236 05:08:14), none of the 22 other guard finishes. The C++
             // sends none, as ours does outside an event (a Signet staff's, a GM's: in no capture) and at a load
             if (c is CharData pc && e.Id == EffectSignet && InActiveEvent(pc)) PushCliStatus(pc);
+            if (c is CharData tc && e.Id == EffectId.AlliedTags) MarkAlliedTagsSet(tc, gain: true);
         }
         void IStatusEffectHost.OnEffectTick(BattleEntity c, StatusEffect e) => CallEffectScript("onEffectTick", c, e);
-        void IStatusEffectHost.OnEffectLose(BattleEntity c, StatusEffect e) => CallEffectScript("onEffectLose", c, e);
+        void IStatusEffectHost.OnEffectLose(BattleEntity c, StatusEffect e)
+        {
+            CallEffectScript("onEffectLose", c, e);
+            if (c is CharData tc && e.Id == EffectId.AlliedTags) MarkAlliedTagsSet(tc, gain: false);
+        }
+
+        // retail: Allied Tags' gain and loss each send the char's job set after the action: the level-up's set with no
+        // 0x01B or 0x111 (0x063 type 9, 0x061, 0x062, 0x119, 0x063 types 2-6, 0x0AA, 0x0AC, the unity pages, 0x044s,
+        // 0x067, 0x037), all 8 in the captures. The 4 gains, at the Campaign Arbiter's option 3 (event 457; 454 in
+        // Batallia Downs [S]): the set after the release with no 0x037 between (in an event the set sends the held
+        // mask, as a level up's), its 0x0AC after the 0x0AA (retailtap-20261125-124956 13:18:19; two send it before
+        // the release instead, -20261123-103119 10:42:41). The 4 losses, at a battle's end: the 0x0AC at once, before
+        // the wear-off 206, and none in the set, after the 206, the 371 and the award's lines (-20261125-124956
+        // 13:21:53). The C++ sends neither. Not at a zone change (the zone-in sends it all) or a char's load; a level
+        // up's set already due carries it. A re-grant (option 3 while tagged: the overwrite's silent loss first) goes
+        // as a loss, its 0x0AC before the release: in no capture
+        private void MarkAlliedTagsSet(CharData c, bool gain)
+        {
+            if (c.ZonedOut || SessionOf(c) is not { InZone: true } || c.LevelUpSetPending) return;
+            c.LevelUpSetPending = true;
+            c.LevelUpJobInfoSent = true; // no 0x01B: as if sent ahead (OnEventEnd sends none before the release)
+            c.LevelUpSetForTags = true; // no 0x111 of its own
+            c.LevelUpCommandSent = !gain;
+            if (InActiveEvent(c)) c.LevelUpMaskDeferred = true;
+            if (!gain) PushTo(c, LoginPackets.CommandData(c));
+        }
+
         void IStatusEffectHost.ManeuverChange(BattleEntity c, ushort effectId, bool gain) => OnManeuverChange(c, effectId, gain);
         void IStatusEffectHost.CharmedDespawnPet(CharData c) => DespawnPet(c);
 

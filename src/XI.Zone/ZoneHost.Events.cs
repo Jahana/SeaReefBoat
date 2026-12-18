@@ -467,6 +467,7 @@ namespace XI.Zone
                     c.LevelUpSetPending = false;
                     c.LevelUpJobInfoSent = false;
                     c.LevelUpMaskDeferred = false;
+                    c.LevelUpSetForTags = c.LevelUpCommandSent = false;
                     // the RoE packets as well: none of retail's 294 zoning finishes sends a 0x110 / 0x111 / 0x112
                     // before the 0x00B (the zone-in's set carries them)
                     c.StatusMenusDue = c.RoeUnityDue = c.RoeActiveDue = c.RoeLogsDue = false;

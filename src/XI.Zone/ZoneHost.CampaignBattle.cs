@@ -249,7 +249,8 @@ namespace XI.Zone
         // below; the medal-rank cap, Festa multiplier and CAMPAIGN_BONUS mod are already read live. The notes line (zone
         // text: 7159 in zones 97 / 98, 7240 in 83, 7260 in 84) and the music are logged-only (as CO3 logs its messages);
         // the 206 wear-off goes out with DelStatusEffect and the 371 "gains limit points" is AddExperiencePoints' own
-        // line, both a 0x029 as retail's.
+        // line, both a 0x029 as retail's. The tags' loss also sends the 0x0AC at once, before the 206, and the job
+        // set after the action (ZoneHost.StatusEffects' MarkAlliedTagsSet).
         private void CampaignAwardTaggedChars(CampaignBattleData.Row row, bool alliedWin, CampaignBattleKind kind)
         {
             bool defensiveBattle = kind == CampaignBattleKind.Defensive;

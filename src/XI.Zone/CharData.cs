@@ -324,6 +324,8 @@ namespace XI.Zone
         public bool LevelUpSetPending; // a level up's packet set, sent after the action (ZoneHost.FlushLevelUpSet)
         public bool LevelUpJobInfoSent; // its 0x01B went ahead of it (an event finish's, before the release)
         public bool LevelUpMaskDeferred; // its UPDATE_HP mark held (a level up in an event), sent first by the set
+        public bool LevelUpSetForTags; // Allied Tags' set: no 0x111 of its own (no 0x01B: LevelUpJobInfoSent)
+        public bool LevelUpCommandSent; // its 0x0AC went ahead of it (Allied Tags' loss, before the wear-off line)
         public bool ReleaseOwed; // a zoning finish's 0x052, held (ZoneHost.OnEventEnd): sent if its zone change fails
         public bool StatusMenusDue; // an EXP gain's status menus, once at the action's end (ZoneHost.FlushActionEnd)
         public bool RoeUnityDue, RoeActiveDue, RoeLogsDue; // the RoE packets the action changed, at its end too

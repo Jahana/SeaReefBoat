@@ -1133,6 +1133,7 @@ namespace XI.Zone
 
             c.LevelUpSetPending = true;
             c.LevelUpJobInfoSent = false; // a 0x01B sent ahead is stale now: the set sends its own
+            c.LevelUpSetForTags = c.LevelUpCommandSent = false; // an Allied Tags set due: the level up's whole set
 
             CallPlayerGlobal("xi.player.onPlayerLevelUp", c);
             RoeEvent(RoeEventLevelUp, c, NoDatagrams);
@@ -1159,9 +1160,11 @@ namespace XI.Zone
         {
             if (!c.LevelUpSetPending) return;
             c.LevelUpSetPending = false;
-            bool jobInfoSent = c.LevelUpJobInfoSent, maskDeferred = c.LevelUpMaskDeferred;
+            bool jobInfoSent = c.LevelUpJobInfoSent, maskDeferred = c.LevelUpMaskDeferred, tags = c.LevelUpSetForTags;
+            bool commandSent = c.LevelUpCommandSent;
             c.LevelUpJobInfoSent = false;
             c.LevelUpMaskDeferred = false;
+            c.LevelUpSetForTags = c.LevelUpCommandSent = false;
             if (SessionOf(c) is not MapSession ms || loader_.Stats is not { } stats)
             {
                 between?.Invoke();
@@ -1189,12 +1192,14 @@ namespace XI.Zone
             // 0x110, 0x111, 0x112 x4, then the 0x0AA; -20261129-132023 15:09:28 after the release's pages)
             c.StatusMenusDue = false;
             if (c.RoeUnityDue) PushTo(c, UnityPacket(c));
+            // Allied Tags' set: no 0x111 of its own (none of the 8 in the captures), only an RoE change's
+            bool activeDue = c.RoeActiveDue;
             c.RoeUnityDue = c.RoeActiveDue = false;
-            if (enableRoe_) PushTo(c, GameOkPackets.RoeActiveLog(c));
+            if (enableRoe_ && (!tags || activeDue)) PushTo(c, GameOkPackets.RoeActiveLog(c));
             if (c.RoeLogsDue) PushRoeLogs(c);
             c.RoeLogsDue = false;
             PushTo(c, LoginPackets.MagicData(c));
-            PushTo(c, LoginPackets.CommandData(c));
+            if (!commandSent) PushTo(c, LoginPackets.CommandData(c));
             PushTo(c, CharStatus(c));
             foreach (var p in ExtendedJobPackets(c)) PushTo(c, p);
             PushTo(c, CharSyncOf(c));

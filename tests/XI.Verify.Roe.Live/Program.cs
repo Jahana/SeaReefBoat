@@ -396,6 +396,40 @@ internal static class Program
         Check("LIMIT_POINTS_GAINED (371) and MERIT_POINT_GAINED (50)", true, Msgs2().Contains("371:200") && Msgs2().Contains("50:1"));
         Check("char_exp merits / limits", "1/100", Q1(db, "SELECT CONCAT(merits, '/', limits) FROM char_exp WHERE charid = ?"));
         Check("MERITS sent", true, Of(0x063).Count > 0);
+        // retail: a gain that earns no merit point sends no status menus, at the action's end nor at an event's
+        // release (retailtap-20261123-103119 10:46:45; -20261117-145152 14:55:40)
+        Clear();
+        Lua("player:addExp(200)");
+        zone.AfterParse(s);
+        Check("no merit point: LIMIT_POINTS_GAINED, saved, no status menus nor 0x063 at the action's end",
+              "True/1/300/False/0",
+              $"{Msgs2().Contains("371:200")}/" +
+              $"{Q1(db, "SELECT CONCAT(merits, '/', limits) FROM char_exp WHERE charid = ?")}/{c.StatusMenusDue}/" +
+              $"{Of(0x061).Count + Of(0x062).Count + Of(0x119).Count + Of(0x063).Count}");
+        Lua("player:startEvent(992)");
+        Clear();
+        Lua("player:addExp(200)");
+        Check("  mid-event: the line, nothing of the menus", "True/0",
+              $"{Msgs2().Contains("371:200")}/{Of(0x061).Count + Of(0x063).Count}");
+        Clear();
+        Send(0x05B, 20, b => { BitConverter.GetBytes((ushort)992).CopyTo(b, 0x12); });
+        Check("  then the release, no status menus", "052",
+              string.Join(" ", new List<BasicPacket>(s.PacketList).FindAll(p => Opcode(p) is 0x052 or 0x061)
+                  .ConvertAll(p => $"{Opcode(p):X3}")));
+        Check("  the event ended", -1, c.CurrentEvent.EventId);
+        // a record's EXP as limit points and its accolades: no 0x061 (retail: none of the 17 limit-mode completions
+        // with a 741, retailtap-20261125-124956 13:33:30 three)
+        zone.AddRoeRecordForTest(new XI.Quests.RoeRecord(3996)
+        {
+            Reward = new XI.Quests.RoeReward { Exp = 100, Accolades = 50 },
+        });
+        Roe(0x10C, 3996);
+        Lua("player:setEminenceProgress(3996, 1)");
+        Clear();
+        Roe(0x10E, 3996);
+        Check("  a record's limit points and accolades: both lines, no 0x061", "True/True/0",
+              $"{Msgs2().Exists(m => m.StartsWith("371:"))}/{Msgs2().Exists(m => m.StartsWith("741:"))}/" +
+              $"{Of(0x061).Count}");
         Clear();
         // no capacity points below 99 (user ruling 2026-11-30): at 75 nothing, then the job at 99
         Lua("player:addCapacityPoints(100)");
@@ -490,7 +524,9 @@ internal static class Program
         now = new DateTimeOffset(2026, 10, 18, 15, 0, 5, TimeSpan.Zero).ToUnixTimeSeconds(); // Monday 00:00 JST
         zone.Tick();
         Check("Monday: the week rolled", $"{pointsBefore}/0", Q1(db, "SELECT CONCAT(points_prev, '/', points_current) FROM unity_system WHERE leader = 1 AND ? > 0"));
-        Check("Monday: accolades rolled", "1500/0", Q1(db, "SELECT CONCAT(prev_accolades, '/', current_accolades) FROM char_points WHERE charid = ?"));
+        // the week's: the 1500 added, the 50 of the limit-mode record (3996)
+        Check("Monday: accolades rolled", "1550/0",
+              Q1(db, "SELECT CONCAT(prev_accolades, '/', current_accolades) FROM char_points WHERE charid = ?"));
         Check("Monday: under 5000 both weeks, the trust removed", "-", Q1(db, "SELECT spellid FROM char_spells WHERE charid = ?"));
         Check("midnight: the daily progress cleared", 0u, Progress(c.EminenceLog, 0));
         Check("midnight: the timed 4013's completion cleared (retail)", false, Complete(c.EminenceLog, 4013));

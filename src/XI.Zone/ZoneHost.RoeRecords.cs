@@ -273,7 +273,12 @@ namespace XI.Zone
                 if (record != RoeAllForOne) bonusAccoladeRate += (UnityLeaderRank(c.UnityLeader) - 1) * 0.05;
                 RoeReached("reward:accolades");
                 int accoladePayout = (int)Math.Floor(accolades * bonusAccoladeRate);
-                AddPoints(c, "unity_accolades", accoladePayout, Whole(RoeSetting("CAP_CURRENCY_ACCOLADES")));
+                // with the record's EXP no 0x061 of their own: the EXP's menus at the action's end carry the change,
+                // and as limit points there are none (retail: none of the 17 limit-mode completions with a 741 sends
+                // a 0x061, retailtap-20261125-124956 13:33:30 three; nor a held GainExperience reward's before the
+                // kill's menus, -20261115-073824 08:18:04)
+                AddPoints(c, "unity_accolades", accoladePayout, Whole(RoeSetting("CAP_CURRENCY_ACCOLADES")),
+                          status: rewards.Exp is not int);
                 RecordMessage(c, MsgRoeReceivedAccolades, (uint)accoladePayout,
                              (uint)GetPointsChecked(c, "unity_accolades"));
             }

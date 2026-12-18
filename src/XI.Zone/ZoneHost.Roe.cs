@@ -597,8 +597,9 @@ namespace XI.Zone
         }
 
         // charutils::AddPoints: the sum clamped to [0, max(max, 0)]; unity accolades also count for the week, the
-        // unity's standing and the trust
-        private void AddPoints(CharData c, string type, int amount, int max = int.MaxValue)
+        // unity's standing and the trust, and send the 0x061 (status false, C# only: a record's accolades with its
+        // EXP, whose menus carry it)
+        private void AddPoints(CharData c, string type, int amount, int max = int.MaxValue, bool status = true)
         {
             int current = GetPointsChecked(c, type);
             SetPoints(c, type, (int)Math.Clamp((long)current + amount, 0, Math.Max(max, 0)));
@@ -608,7 +609,7 @@ namespace XI.Zone
                 Exec("UPDATE unity_system SET points_current = points_current + ? WHERE leader = ?",
                      BoundValue.Of(amount / 1000f), BoundValue.Of(c.UnityLeader));
                 UpdateUnityTrust(c, true);
-                PushCliStatus(c);
+                if (status) PushCliStatus(c);
             }
         }
 
@@ -970,9 +971,13 @@ namespace XI.Zone
                 return;
             }
 
+            bool meritGained = false;
             if (onLimitMode)
             {
-                if (AddLimitPoints(c, (ushort)exp)) PushCharInRange(c, SelfPackets.BattleMessage2(c, mob, c.MeritPoints, 0, MsgBasicMeritPointGained), true);
+                meritGained = AddLimitPoints(c, (ushort)exp);
+                if (meritGained)
+                    PushCharInRange(c, SelfPackets.BattleMessage2(c, mob, c.MeritPoints, 0, MsgBasicMeritPointGained),
+                                    true);
             }
             else
             {
@@ -1052,6 +1057,15 @@ namespace XI.Zone
                 else c.StatusMenusDue = true;
                 return;
             }
+            // retail sends no status menus at a limit-point gain (msg 371): the 44 0x02D and 3 0x029 ones outside
+            // events (kills, their records' rewards, a Quartermaster's trade: retailtap-20261123-103119 10:46:45,
+            // -20261123-164506 17:34:22) end with none of 0x061 / 0x062 / 0x119 / 0x063 nor a 0x063 type 4, and
+            // three in events (an update's, -20261117-145152 14:55:40; two finishes', -20261123-164506 17:41:27)
+            // have none at their releases either; the fourth, a Signet finish (-20261128-200634 20:59:48), has the
+            // menus every Signet finish has, and four Allied Tags wearing off come with their own job set. The C++
+            // pushes a 0x061, the merits and Monstrosity 1 pages and the Monstrosity 2 at each gain. No capture
+            // earns a merit point (msg 50), so one keeps the C++'s
+            if (onLimitMode && !meritGained) return;
             PushCliStatus(c);
             // mid-event the status menus after the release (FlushDeferredState) carry the 0x062, merits, Monstrosity 1
             // and job points, so only what that group lacks goes now

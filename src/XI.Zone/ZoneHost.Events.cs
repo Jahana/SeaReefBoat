@@ -525,7 +525,8 @@ namespace XI.Zone
         // eight supply-run starts 0x10005-0x10013 and a CP purchase 0x8027), all but the one the client left with
         // 0x40000000 (retailtap-20261121-184455 19:12:24).
         // The C++ sends them only on 0x05A. Events 32758-32763 are xi.conquest's overseer menus (every guardEvent in
-        // scripts/zones/*/npcs); 32760-32762 are not in a capture and are taken to behave as the other three [A].
+        // scripts/zones/*/npcs); 32760 and 32761 are not in a capture and are taken to behave as the others [A];
+        // 32762, in a later one, does (retailtap-20261208-062318 06:46:16, a Signet).
         private static bool IsConquestGuardMenu(ushort eventId) => eventId >= 32758 && eventId <= 32763;
 
         // the option a menu returns when the client leaves it any other way than by a choice (event_storage.lua)

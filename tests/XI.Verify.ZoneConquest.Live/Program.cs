@@ -660,6 +660,22 @@ internal static class Program
         }
         Check("the signet's release: then 0x05E, CAMPAIGN half 0 and COLONIZATION, as a 0x05A is answered (retail)",
               "05E,CAMPAIGN0,COLONIZATION", AfterRelease(s));
+        // retail: the Signet's status menus after the maps (22 of 22 Signet finishes; retailtap-20261113-045236
+        // 05:08:14), none at the other guard finishes
+        string Menus(MapSession ss)
+        {
+            var list = ss.PacketList.ToList();
+            int i = list.FindLastIndex(p => Opcode(p) == 0x052);
+            return i < 0 ? "no release" : string.Join(",", list.Skip(i + 1)
+                .Where(p => Opcode(p) is 0x05E or 0x071 or 0x0DF or 0x061 or 0x062 or 0x119 ||
+                            Opcode(p) == 0x063 && p.Buffer[4] is 2 or 3 or 5)
+                .Select(p => Opcode(p) == 0x063 ? $"063:{p.Buffer[4]}" : $"{Opcode(p):X3}"));
+        }
+        // (a 0x0DF may follow, as in retail's 19:26:40 in -20261113-192151)
+        string signetMenus = Menus(s), signetWant = "05E,071,071,0DF,061,062,119,063:2,063:3,063:5";
+        Check("  the Signet's status menus after the maps", signetWant,
+              signetMenus.Length > signetWant.Length ? signetMenus.Substring(0, signetWant.Length) : signetMenus);
+        Check("  sent once (one 0x061)", 1, signetMenus.Split(',').Count(k => k == "061"));
         Tick(1000);
         // each release queues its own half 13: the two option-0 closes of the detour above (option 0 sends the map too,
         // retail) and the signet's, all due at this tick
@@ -684,6 +700,7 @@ internal static class Program
         var cpMap = s.PacketList.LastOrDefault(p => Opcode(p) == 0x05E);
         Check("  the release: one 0x05E (the deferred one folded into the map's), with the 4990 CP, then the campaign map",
               "05E,CAMPAIGN0,COLONIZATION/4990", $"{AfterRelease(s)}/{(cpMap == null ? -1 : BitConverter.ToInt32(cpMap.Buffer, 4 + 0x8C))}");
+        Check("  no status menus (no Signet given)", false, Menus(s).Contains("061"));
 
         // a supply run to Zulkheim (option 65541 + region): the supplies key item and the run's vars
         Talk(s, achantere);

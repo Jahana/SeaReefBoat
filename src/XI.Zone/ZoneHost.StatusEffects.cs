@@ -77,7 +77,16 @@ namespace XI.Zone
             return e.SubId > 0 && e.SubId <= ushort.MaxValue && LookupItem((ushort)e.SubId) is { } item ? "items/" + item.Name : "";
         }
 
-        void IStatusEffectHost.OnEffectGain(BattleEntity c, StatusEffect e) => CallEffectScript("onEffectGain", c, e);
+        void IStatusEffectHost.OnEffectGain(BattleEntity c, StatusEffect e)
+        {
+            CallEffectScript("onEffectGain", c, e);
+            // retail sends the status menus at a Signet's grant in a conquest guard's event, after the release and
+            // its maps (0x05E, 0x071 x2, then 0x0DF, 0x061, 0x062, 0x119, 0x063 types 2, 3 and 5): all 22 Signet
+            // finishes in the captures (events 32758, 32759, 32762 and 32763; 20 of them renewals), 17 with no EXP
+            // or limit points (retailtap-20261113-045236 05:08:14), none of the 22 other guard finishes. The C++
+            // sends none, as ours does outside an event (a Signet staff's, a GM's: in no capture) and at a load
+            if (c is CharData pc && e.Id == EffectSignet && InActiveEvent(pc)) PushCliStatus(pc);
+        }
         void IStatusEffectHost.OnEffectTick(BattleEntity c, StatusEffect e) => CallEffectScript("onEffectTick", c, e);
         void IStatusEffectHost.OnEffectLose(BattleEntity c, StatusEffect e) => CallEffectScript("onEffectLose", c, e);
         void IStatusEffectHost.ManeuverChange(BattleEntity c, ushort effectId, bool gain) => OnManeuverChange(c, effectId, gain);

@@ -240,7 +240,10 @@ namespace XI.Zone
 
         // CAIContainer::Internal_Engage: an engaged char just changes target (false when it is the same one); otherwise
         // the attack state starts, its first swing 3 s off, and CCharEntity::OnEngage draws the weapon and rechecks the
-        // target's latents
+        // target's latents. It starts only if the char may change state, its current state is done, or a prevent-action
+        // effect holds it (then the inactive state goes on again over it); else (dead, or mid-cast, weapon skill, shot,
+        // ability or item) nothing starts, though the call still counts: the controller draws the latents and sends the
+        // assist packet
         private bool InternalEngage(CharData c, BattleEntity target, long now)
         {
             if (c.AttackTarget != null)
@@ -249,6 +252,15 @@ namespace XI.Zone
                 c.BattleTarget = target;
                 return true;
             }
+            // a prevent-action inactive state whose effect is gone (a sleep a mob's hit broke in TickMobs, or one
+            // that wore off in TickStatusEffects, both after TickCharInactive) is one C++'s char tick, after the mobs
+            // and the effects' expiry, has popped before the next packet: popped here, the top one only as
+            // TickInactive does (and one gone at packet time or in a zone step after C++'s char tick too, which C++
+            // would still refuse; TODO 'Zone tick order', (8))
+            if (c.InactiveState is { DurationMs: 0, CanChangeState: false } stale && InactiveDone(c, stale, now))
+                TickInactive(c, now);
+            bool held = c.StatusEffects.HasPreventActionEffect(true);
+            if (!CanChangeState(c) && !CurrentStateDone(c) && !held) return true;
             c.BattleTarget = target;
             c.AttackTarget = target;
             c.BattleStartMs = now;
@@ -258,8 +270,30 @@ namespace XI.Zone
             c.UpdateMask |= CharStats.UpdateHp;
             c.Latents.CheckLatentsTargetChange();
             c.History[HistoryBattlesFought]++;
+            // held: Inactive(0ms, false) over the new attack state, which keeps its first swing's countdown for after.
+            // An inactive state already on holds it (each in the stack: the last to end hands it back). With none,
+            // EnterInactive's interrupts end a cast C++ would keep beneath the attack state (a state under another
+            // has no C# form), and the cast's end sets the swing from its own count, so the countdown is taken first.
+            // Reached from Lua only (player:engage): the 0x01A validator refuses a held char's Attack
+            if (held)
+            {
+                long firstSwing = c.SwingAtMs - now;
+                if (c.InactiveState == null) EnterInactive(c, 0, false, false, now);
+                c.SwingAtMs = now + firstSwing;
+                for (var st = c.InactiveState; st != null; st = st.Below) st.SwingRemainingMs = firstSwing;
+            }
             return true;
         }
+
+        // GetCurrentState()->IsCompleted(), for a char: alive, nothing holding it inactive, and every action state it
+        // is in finished (a finished one stays until its animation or return window ends; C++'s engage ends it at
+        // once, TODO.md)
+        private static bool CurrentStateDone(CharData c) =>
+            c.Hp > 0 && (c.InactiveState is null or { CanChangeState: true }) &&
+            (c.WsState is null or { Completed: true }) &&
+            (c.SkillState is null or { Completed: true }) && (c.RangedState is null or { Completed: true }) &&
+            (c.AbilityState is null or { Completed: true }) && (c.MagicState is null or { Completed: true }) &&
+            (c.ItemUse is null or { Completed: true });
 
         // CPlayerController::Disengage: the attack state sees no battle target on its next tick and ends
         private static void Disengage(CharData c) => c.BattleTarget = null;

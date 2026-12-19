@@ -436,8 +436,8 @@ internal static class Program
                 });
                 for (int i = 0; m.OwnerId != c.Id && i < 30; i++)
                 {
-                    // a dead char claims nothing (and its Attack would engage it: the server lacks Internal_Engage's
-                    // CanChangeState, TODO.md); the miss line below gives the death's time
+                    // a dead char claims nothing (its Attack starts no attack state); the miss line below gives the
+                    // death's time
                     if (!c.IsAlive) break;
                     // the Attack again while the char is not engaged on the mob, as a client's retry: refused
                     // within the engage lockout after the last kill (msg 94), or on another target

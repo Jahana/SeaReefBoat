@@ -1,9 +1,10 @@
 # Enter the Talekeeper (Bastok 8-2, mission.bastok.enter_the_talekeeper), the arms the play-through skips: Drake Fang
 # 203 at status 3, his own 108 at 5; qm5 12 declined (option 1); one ghost (a GM spawn) dead with the others never
-# spawned: status 3; at status 3 a death sets nothing; two ghosts up: the first death nothing, the second status 3. No
-# GM effects (with them the ghosts' claim fails), so the ghosts' hits kill the char in the last kill's step (hp 0,
-# level 74, expLost 2400); the zone-in arms below read only the status. The Bastok Mines zone-in plays nothing at
-# status 4 from Zeruhn Mines, nor at status 5 from the Metalworks.
+# spawned: status 3; at status 3 a death sets nothing; two ghosts up: the first death nothing, the second status 3. For
+# the two ghosts a GM's Perfect Dodge and Invincible: unguarded, the two at once beat the char to 0 before its swing
+# claimed the second, and a dead char claims nothing. No Elemental Sforzo: with it the char, put to sleep, is still
+# asleep when the first's claim runs out its 30 s (only magic damage wakes it). The zone-in arms below read only the
+# status. The Bastok Mines zone-in plays nothing at status 4 from Zeruhn Mines, nor at status 5 from the Metalworks.
 char zone=ZeruhnMines pos=-74,0.1,60 job=WAR lvl=75 nation=1
 mission Asa BurgeoningDread current
 mission Acp ACrystallineProphecyFin current
@@ -53,11 +54,14 @@ kill TALEKEEPER_OFFSET+2                # status 3: nothing
 tick 30000
 tick 30000
 missionstatus Bastok 2
+# the two ghosts at once: a GM's melee guard, no Elemental Sforzo (the header says why)
+effect 49                               # a GM: Perfect Dodge (melee hits evaded)
+effect 50                               # a GM: Invincible
 spawn TALEKEEPER_OFFSET                 # a GM
 spawn TALEKEEPER_OFFSET+2               # a GM
 tick 2000
 kill TALEKEEPER_OFFSET                  # a ghost up: nothing
-kill TALEKEEPER_OFFSET+2                # none up: status 3; the char dies (level 74, expLost 2400)
+kill TALEKEEPER_OFFSET+2                # none up: status 3
 missionstatus Bastok 4
 warp -74,0.1,60 ZeruhnMines
 warp -8,-2,-121 BastokMines             # from Zeruhn Mines at status 4: no zone-in event

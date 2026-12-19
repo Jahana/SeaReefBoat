@@ -316,6 +316,25 @@ internal static class Program
         Check("disengaged", true, c.AttackTarget == null && c.BattleTarget == null);
         if (now < c.EngageLockedUntilMs) Tick(c.EngageLockedUntilMs - now);
 
+        Console.WriteLine("a sleep worn off in a tick: the engage pops its inactive state");
+        // the C#'s inactive pass runs before the effects' expiry and the mobs' tick, C++'s char tick after them: a
+        // sleep that wears off (or a mob's hit breaks) in a tick has its inactive state popped by C++ before the
+        // next packet. A sleep 10 ms short of its end goes inactive and wears off in one tick (the suite's clock as
+        // it was; the table's minimum duration takes no shorter one)
+        var sleep = new StatusEffect(2, 2, 1, 0, 60_000);
+        c.StatusEffects.AddStatusEffect(sleep);
+        sleep.SetStartTime(now - 60_000 + 10);
+        Tick(10);
+        Check("inactive at the tick, the sleep worn off after it: the state still on (TODO 'Zone tick order', (8))",
+              "False/True", $"{c.StatusEffects.HasStatusEffect(2)}/{c.InactiveState != null}");
+        Action(ActionId.Attack, RabbitTargId);
+        Check("the Attack right after the wake: engaged, no inactive state, the first swing 3 s off",
+              $"True/True/{now + 3000}", $"{c.AttackTarget == rabbit}/{c.InactiveState == null}/{c.SwingAtMs}");
+        Action(ActionId.AttackOff, 0);
+        Tick(10);
+        // the lockout cut short, so the clock (and the raise's weakness below) stays where it was
+        c.EngageLockedUntilMs = now;
+
         Console.WriteLine("the kill");
         rabbit.MaxHp = 33;
         rabbit.Hp = 33;
@@ -477,6 +496,13 @@ internal static class Program
         Check("rabbit disengages", "False/0/0/0", $"{rabbit.Engaged}/{rabbit.Animation}/{rabbit.Enmity.Count}/{rabbit.OwnerId}");
         Tick(400);
         Check("no more swings", 0, Of(0x028).Count);
+        // CAIContainer::Internal_Engage: CDeathState may not change state, so the Attack starts nothing; the call
+        // still counts (CPlayerController::Engage draws the latents and sends the assist packet)
+        Check("past the engage lockout", true, now >= c.EngageLockedUntilMs);
+        Action(ActionId.Attack, RabbitTargId);
+        Check("a dead char's Attack: not engaged, still lying down, no message, the assist packet",
+              $"False/{Anim.Death}//1",
+              $"{c.AttackTarget != null}/{c.Animation}/{LastMsg()}/{Of(0x058).Count}");
 
         Console.WriteLine("raise");
         string Res() => Of(0x0F9).Count == 0 ? "" : $"{BitConverter.ToUInt32(Of(0x0F9)[0].Buffer, 4)}/{BitConverter.ToUInt16(Of(0x0F9)[0].Buffer, 10)}";

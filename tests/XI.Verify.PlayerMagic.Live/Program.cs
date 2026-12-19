@@ -328,6 +328,17 @@ internal static class Program
         var stoneStart = Actions(8).Count > 0 ? Actions(8)[0] : null;
         Check("stone starts on the rabbit: black magic", $"{CharId}/8/{(uint)FourCC.BlackMagicCast:X}/1/{Rabbit}",
               stoneStart == null ? "none" : Head(stoneStart));
+        // CAIContainer::Internal_Engage: CMagicState may not change state, so an Attack mid-cast starts nothing; the
+        // call still counts (CPlayerController::Engage draws the latents and sends the assist packet)
+        s.PacketList.Clear();
+        Send(0x01A, 28, b =>
+        {
+            BitConverter.GetBytes(CharId).CopyTo(b, 4);
+            BitConverter.GetBytes(rabbit.TargId).CopyTo(b, C2sAction.OffActIndex);
+            BitConverter.GetBytes((ushort)ActionId.Attack).CopyTo(b, C2sAction.OffActionID);
+        });
+        Check("an Attack mid-cast: not engaged, still casting, the assist packet", $"False/{Anim.None}/True/1",
+              $"{c.AttackTarget != null}/{c.Animation}/{c.MagicState != null}/{Of(0x058).Count}");
         var stoneDone = TickUntil(4);
         Check("lands: damage (msg 2) equal to the HP lost", $"2/{rabbitHp - rabbit.Hp}",
               stoneDone == null ? "none" : $"{First(stoneDone).Msg}/{First(stoneDone).Param}");
@@ -467,6 +478,32 @@ internal static class Program
         rabbit.Hp = rabbit.MaxHp;
         rabbit.PathFind?.Clear();
         (rabbit.X, rabbit.Y, rabbit.Z) = (rabbitX, rabbitY, rabbitZ); // back by the char
+
+        Console.WriteLine("player:engage mid-cast under a fresh sleep: engaged and held, the first swing kept");
+        // Internal_Engage's held branch, reached from Lua only (the 0x01A validator refuses the client's Attack under a
+        // prevent-action effect): the attack state starts under Inactive(0ms, false). The C#'s EnterInactive ends the
+        // cast (TODO 'a held engage ends the cast C++ keeps beneath'), and the cast's end must not set the swing from
+        // its own count: the attack state's 3 s are handed back at the wake
+        Cast(Cure, c.TargId);
+        c.StatusEffects.AddStatusEffect(new StatusEffect(2, 2, 1, 0, 60_000));
+        Check("casting, asleep, not inactive yet", "True/True/False",
+              $"{c.MagicState != null}/{c.StatusEffects.HasStatusEffect(2)}/{c.InactiveState != null}");
+        Lua($"pc:engage({rabbit.TargId})");
+        Check("engaged, held, the cast ended, the first swing 3 s off on the char and its inactive state",
+              "True/True/True/3000/3000",
+              $"{c.AttackTarget == rabbit}/{c.InactiveState != null}/{c.MagicState == null}/{c.SwingAtMs - now}/" +
+              $"{c.InactiveState?.SwingRemainingMs}");
+        c.StatusEffects.DelStatusEffect(2);
+        Tick(10);
+        Check("woken at the next tick: the first swing 3 s from the wake", "True/3000",
+              $"{c.InactiveState == null}/{c.SwingAtMs - now}");
+        Send(0x01A, 28, b =>
+        {
+            BitConverter.GetBytes(CharId).CopyTo(b, 4);
+            BitConverter.GetBytes((ushort)ActionId.AttackOff).CopyTo(b, C2sAction.OffActionID);
+        });
+        Tick(10);
+        Check("disengaged", null, c.AttackTarget);
 
         Tick(3000);
         Cast(Dia, rabbit.TargId);

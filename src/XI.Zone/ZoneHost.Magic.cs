@@ -394,7 +394,9 @@ namespace XI.Zone
             }
             else if (caster is MobEntity m)
             {
-                if ((m.NameVis & MobEntity.NameVisHideName) != 0 || m.Untargetable) return false;
+                // the caster's own GetUntargetable (a passive trust's too: spell.cpp's TYPE_TRUST case)
+                bool untargetable = m.Untargetable || m is TrustEntity { Passive: true };
+                if ((m.NameVis & MobEntity.NameVisHideName) != 0 || untargetable) return false;
             }
             return !RecastsOf(caster).Has(RecastType.Magic, spell.Id);
         }

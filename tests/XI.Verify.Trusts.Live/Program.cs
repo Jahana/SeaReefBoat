@@ -33,7 +33,7 @@ internal static class Program
 
     private const uint CharId = 993730;
     private const ushort WestRonfaure = 100;
-    private const uint Kupipi = 898, Naji = 897;
+    private const uint Kupipi = 898, Naji = 897, Moogle = 931;
     private const uint Rabbit = 17186822;
 
     private static void Check(string name, object expected, object actual)
@@ -504,6 +504,35 @@ internal static class Program
         Lua($"player:spawnTrust({Kupipi})");
         again = c.PTrusts.FirstOrDefault();
         Tick(5);
+
+        Console.WriteLine("A passive trust (Moogle): never a target (CTrustEntity::GetUntargetable)");
+        Lua($"player:spawnTrust({Moogle})");
+        Lua($"player:spawnTrust({Naji})");
+        var moogle = c.PTrusts.FirstOrDefault(t => t.Passive);
+        var naji2 = c.PTrusts.FirstOrDefault(t => t != again && !t.Passive);
+        Tick(8);
+        Check("Moogle out, passive, beside Kupipi and Naji", "True/True/True",
+              $"{moogle != null && info.Trusts.Contains(moogle)}/{c.PTrusts.Contains(again)}/{naji2 != null}");
+        // a char cannot target its trust yet (TODO 'Combat: a char cannot target its trust'): Kupipi's own cast, Lua
+        // castSpell's queued PAI->Cast, on a trust from getPartyWithTrusts
+        void KupipiCures(TrustEntity t)
+        {
+            Lua("local k, tg " +
+                $"for _, m in ipairs(player:getPartyWithTrusts()) do if m:getID() == {again.Id} then k = m end " +
+                $"if m:getID() == {t.Id} then tg = m end end k:castSpell(1, tg)");
+            Tick();
+        }
+        if (moogle != null) KupipiCures(moogle);
+        Check("Kupipi's Cure on Moogle: nothing (PAI->IsUntargetable)", false, again.MagicState != null);
+        if (naji2 != null) KupipiCures(naji2);
+        Check("Kupipi's Cure on Naji casts", true, again.MagicState != null);
+        // nor may it cast (CanUseSpell: the caster's own GetUntargetable)
+        Lua("local mo, k " +
+            $"for _, m in ipairs(player:getPartyWithTrusts()) do if m:getID() == {moogle?.Id ?? 0} then mo = m end " +
+            $"if m:getID() == {again.Id} then k = m end end mo:castSpell(1, k)");
+        Tick();
+        Check("Moogle's own Cure on Kupipi: nothing (spell CanUseSpell)", false, moogle?.MagicState != null);
+        Tick(10);
 
         Console.WriteLine("The master's death sends them away");
         Lua("player:setHP(0)");

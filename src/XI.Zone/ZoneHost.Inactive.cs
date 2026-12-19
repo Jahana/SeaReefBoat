@@ -27,9 +27,11 @@ namespace XI.Zone
     {
         private const byte ActionInactive = 27;
 
-        // PAI->IsUntargetable: the untargetable inactive state, or the entity's own flag
+        // PAI->IsUntargetable: the untargetable inactive state, or the entity's own GetUntargetable (a passive trust's,
+        // CTrustEntity::GetUntargetable: Sakura and the other walking GEO bubbles never a target; else the mob's flag)
         private static bool IsUntargetable(BattleEntity e) =>
-            e.InactiveState is { Untargetable: true } || e is MobEntity { Untargetable: true };
+            e.InactiveState is { Untargetable: true } || e is TrustEntity { Passive: true } ||
+            e is MobEntity { Untargetable: true };
 
         // ForceChangeState<CInactiveState>, init's InterruptStates included
         private void EnterInactive(BattleEntity e, long durationMs, bool canChangeState, bool untargetable, long now)

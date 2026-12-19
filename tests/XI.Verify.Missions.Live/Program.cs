@@ -398,9 +398,9 @@ internal static class Program
         }
         uint NpcId(string name) => zone.ZoneInfoOf(c.Zone).Npcs.First(n => n.Name == name).Id;
         // a mob the scripts spawned killed by the char: claimed first if it is not (the char's swing:
-        // CBattleEntity::OnAttack's ClaimMob, the char kept facing it as the client does; onMobDeath gets a player
-        // only through the claim), then the damage, the death on the next tick, the defeat (DistributeRewards:
-        // onMobDeath) a second on
+        // CBattleEntity::OnAttack's ClaimMob, the char kept beside and facing it and its Attack sent again while it
+        // is not engaged on it, as a client does; onMobDeath gets a player only through the claim), then the damage,
+        // the death on the next tick, the defeat (DistributeRewards: onMobDeath) a second on
         void KillByChar(uint mobId)
         {
             ClaimBySwing(mobId);
@@ -434,21 +434,28 @@ internal static class Program
                     BitConverter.GetBytes(m.Z).CopyTo(b, C2sPos.OffY);
                     b[C2sPos.OffDir] = 0;
                 });
-                Send(0x01A, 28, b =>
-                {
-                    BitConverter.GetBytes(m.Id).CopyTo(b, 4);
-                    BitConverter.GetBytes(m.TargId).CopyTo(b, C2sAction.OffActIndex);
-                    BitConverter.GetBytes((ushort)ActionId.Attack).CopyTo(b, C2sAction.OffActionID);
-                });
                 for (int i = 0; m.OwnerId != c.Id && i < 30; i++)
                 {
-                    float dx = m.X - c.X, dz = m.Z - c.Z;
-                    byte dir = (byte)(short)(MathF.Atan2(dz, dx) * -(128.0f / MathF.PI));
+                    // a dead char claims nothing (and its Attack would engage it: the server lacks Internal_Engage's
+                    // CanChangeState, TODO.md); the miss line below gives the death's time
+                    if (!c.IsAlive) break;
+                    // the Attack again while the char is not engaged on the mob, as a client's retry: refused
+                    // within the engage lockout after the last kill (msg 94), or on another target
+                    if (c.Animation != Anim.Attack || c.BattleTarget != m)
+                        Send(0x01A, 28, b =>
+                        {
+                            BitConverter.GetBytes(m.Id).CopyTo(b, 4);
+                            BitConverter.GetBytes(m.TargId).CopyTo(b, C2sAction.OffActIndex);
+                            BitConverter.GetBytes((ushort)ActionId.Attack).CopyTo(b, C2sAction.OffActionID);
+                        });
+                    // kept beside it (a roaming mob walks out of the swing's reach, msg 4), facing it
+                    float px = m.X - 2.0f, pz = m.Z;
+                    byte dir = (byte)(short)(MathF.Atan2(m.Z - pz, m.X - px) * -(128.0f / MathF.PI));
                     Send(0x015, 32, b =>
                     {
-                        BitConverter.GetBytes(c.X).CopyTo(b, C2sPos.OffX);
-                        BitConverter.GetBytes(c.Y).CopyTo(b, C2sPos.OffZ);
-                        BitConverter.GetBytes(c.Z).CopyTo(b, C2sPos.OffY);
+                        BitConverter.GetBytes(px).CopyTo(b, C2sPos.OffX);
+                        BitConverter.GetBytes(m.Y).CopyTo(b, C2sPos.OffZ);
+                        BitConverter.GetBytes(pz).CopyTo(b, C2sPos.OffY);
                         b[C2sPos.OffDir] = dir;
                     });
                     Tick(1000);
@@ -457,10 +464,11 @@ internal static class Program
             if (m.OwnerId == c.Id) return true;
             // no claim after the 30 ticks (a kill then goes uncredited, a fight's onMobFight may not run): what the
             // mob and the char were then, for the Caturae title and Razfahd flakes (TODO.md; Calm Before the Storm's
-            // GM claim follows a miss there). Seen in a passing run: the one Attack refused within the engage lockout
-            // after the last kill (msg 94) and never sent again, the char left disengaged; the mob's top enmity on an
-            // entity outside the char's alliance (ClaimMob). Suspects besides: a position report dropped while a
-            // 0x05B is pending (this helper keeps the packets), the mob out of reach. Times are from the swings' start
+            // GM claim follows a miss there). Seen before the swings retried and followed (claim-miss-log's runs):
+            // the one Attack refused within the engage lockout after the last kill (msg 94) and never sent again, a
+            // roaming mob out of reach (msg 4); the mob's top enmity on an entity outside the char's alliance
+            // (ClaimMob). Suspects besides: a position report dropped while a 0x05B is pending (this helper keeps
+            // the packets). Times are from the swings' start
             float dist = MathF.Sqrt((c.X - m.X) * (c.X - m.X) + (c.Z - m.Z) * (c.Z - m.Z));
             bool posPending = s.PacketList.Any(p =>
                 Opcode(p) == 0x05B && BitConverter.ToUInt32(p.Buffer, 4 + S2cWpos.OffUniqueNo) == c.Id);

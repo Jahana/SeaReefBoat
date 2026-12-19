@@ -418,7 +418,8 @@ internal static class Program
             Tick(1000);
             Tick(1000);
         }
-        void ClaimBySwing(uint mobId)
+        // whether the claim is the char's once the swings are done
+        bool ClaimBySwing(uint mobId)
         {
             var m = (c.Instance?.Info ?? zone.ZoneInfoOf(c.Zone)).MobById[mobId];
             if (m.OwnerId != c.Id)
@@ -450,6 +451,7 @@ internal static class Program
                     Tick(1000);
                 }
             }
+            return m.OwnerId == c.Id;
         }
 
         // the event packet the server sent: 0x032 / 0x034 as op:entity:event[:params]; from the given list (the login's)
@@ -2471,19 +2473,43 @@ internal static class Program
         // Executor last (a pet left roaming once its owner is dead is killed by callPets' ROAM_TICK listener), its
         // claim gone stale meanwhile (CMobController: the owner's PClaimedMob another mob for 3 s), taken back by a
         // swing (the GM's accuracy kept to the end)
+        // a death the mission does not credit (onMobDeath gets the player only through the claim: the sweep with
+        // seed 663773593, bit 2, not yet seen again) logs what the swing, the GM's claim and the next tick left (the
+        // owner, gone at the defeat: MobDefeated; a defeat still pending, DefeatMsgAtMs set)
+        uint CarpentersNm() =>
+            c.LocalVars.GetValueOrDefault($"Mission[{LogCoP}][{CalmBeforeTheStorm}]carpentersNm");
         foreach (int i in new[] { 1, 2, 3, 0 })
         {
-            if (!berries[i].IsAlive) continue;
-            ClaimBySwing(executor + (uint)i);
+            var berry = berries[i];
+            if (!berry.IsAlive)
+            {
+                if ((CarpentersNm() >> i & 1) == 0)
+                    Console.WriteLine($"    (berry {i} dead before its kill, not yet credited: owner " +
+                                      $"{berry.OwnerId}, last attacker {berry.LastAttackerId}, defeat at " +
+                                      $"{berry.DefeatMsgAtMs}, at {zone.NowMs()})");
+                continue;
+            }
+            bool swingClaim = ClaimBySwing(executor + (uint)i);
             // an Assassin's Perfect Dodge (its 2hr) can keep every swing from landing: a GM's claim besides
-            Lua($"local mob = GetMobByID({executor + (uint)i}) mob:updateClaim(player) " +
+            Lua($"local mob = GetMobByID({executor + (uint)i}) mob:updateClaim(player)");
+            uint gmClaim = berry.OwnerId;
+            Lua($"local mob = GetMobByID({executor + (uint)i}) " +
                 "mob:takeDamage(mob:getHP(), player, xi.attackType.PHYSICAL, xi.damageType.SLASHING)");
             Tick(1000);
+            (uint owner, bool dead, int hp, long defeatAt) tick1 =
+                (berry.OwnerId, berry.IsDead, berry.Hp, berry.DefeatMsgAtMs);
             Tick(1000);
+            if ((CarpentersNm() >> i & 1) == 0)
+                Console.WriteLine($"    (berry {i} uncredited: the claim the char's after the swings {swingClaim}, " +
+                                  $"owner after the GM claim {gmClaim} (char {c.Id}), a tick on owner {tick1.owner} " +
+                                  $"dead {tick1.dead} hp {tick1.hp} defeat at {tick1.defeatAt}, now owner " +
+                                  $"{berry.OwnerId} dead {berry.IsDead} spawned {berry.IsSpawned} defeat at " +
+                                  $"{berry.DefeatMsgAtMs}; char hp {c.Hp} target {c.BattleTarget?.Id} claimed mob " +
+                                  $"{c.ClaimedMob?.Id} at {zone.NowMs()})");
         }
         Lua("player:delMod(xi.mod.ACC, 1000)");
         Check("the four killed by the char: carpentersNm 15", "True/15",
-              $"{berries.All(b => b.IsDead)}/{c.LocalVars.GetValueOrDefault($"Mission[{LogCoP}][{CalmBeforeTheStorm}]carpentersNm")}");
+              $"{berries.All(b => b.IsDead)}/{CarpentersNm()}");
         Near(qmCrypt);
         Talk(qmCrypt);
         Check("the ??? again: cutscene 37", $"{qmCrypt}:37/37", $"{EvId()}/{Cur()}");

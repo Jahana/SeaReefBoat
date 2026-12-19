@@ -422,6 +422,9 @@ internal static class Program
         bool ClaimBySwing(uint mobId)
         {
             var m = (c.Instance?.Info ?? zone.ZoneInfoOf(c.Zone)).MobById[mobId];
+            // where the swings start, for the miss log below: its times, and the packets the swings drew
+            long t0 = zone.NowMs();
+            var mark = s.PacketList.Last;
             if (m.OwnerId != c.Id)
             {
                 Send(0x015, 32, b =>
@@ -451,7 +454,31 @@ internal static class Program
                     Tick(1000);
                 }
             }
-            return m.OwnerId == c.Id;
+            if (m.OwnerId == c.Id) return true;
+            // no claim after the 30 ticks (a kill then goes uncredited, a fight's onMobFight may not run): what the
+            // mob and the char were then, for the Caturae title and Razfahd flakes (TODO.md; Calm Before the Storm's
+            // GM claim follows a miss there). Seen in a passing run: the one Attack refused within the engage lockout
+            // after the last kill (msg 94) and never sent again, the char left disengaged; the mob's top enmity on an
+            // entity outside the char's alliance (ClaimMob). Suspects besides: a position report dropped while a
+            // 0x05B is pending (this helper keeps the packets), the mob out of reach. Times are from the swings' start
+            float dist = MathF.Sqrt((c.X - m.X) * (c.X - m.X) + (c.Z - m.Z) * (c.Z - m.Z));
+            bool posPending = s.PacketList.Any(p =>
+                Opcode(p) == 0x05B && BitConverter.ToUInt32(p.Buffer, 4 + S2cWpos.OffUniqueNo) == c.Id);
+            // the last 0x029 the swings drew (the list since the start; all of it if the start's packet went)
+            int lastMsg = -1;
+            for (var n = mark?.List != null ? mark.Next : s.PacketList.First; n != null; n = n.Next)
+                if (Opcode(n.Value) == 0x029)
+                    lastMsg = BitConverter.ToUInt16(n.Value.Buffer, 4 + S2cBattleMessage.OffMessageNum);
+            string Since(long at) => at == 0 ? "never" : $"{at - t0}";
+            string where = c.Instance != null ? " (instance)" : "";
+            Console.WriteLine($"  (no claim after 30 ticks: zone {c.Zone}{where}, mob {m.Id} owner {m.OwnerId} " +
+                              $"hp {m.Hp} engaged {m.Engaged} target {m.BattleTarget?.Id ?? 0} " +
+                              $"at {m.X:F1},{m.Y:F1},{m.Z:F1}; char hp {c.Hp}/{c.MaxHp} anim {c.Animation} " +
+                              $"target {c.BattleTarget?.Id ?? 0} attacking {c.AttackTarget?.Id ?? 0} " +
+                              $"claimed mob {c.ClaimedMob?.Id ?? 0} lockout until {Since(c.EngageLockedUntilMs)} " +
+                              $"dead at {Since(c.DeathAtMs)} at {c.X:F1},{c.Y:F1},{c.Z:F1}, {dist:F1} away; " +
+                              $"0x05B pending {posPending}, the swings' last 0x029 msg {lastMsg})");
+            return false;
         }
 
         // the event packet the server sent: 0x032 / 0x034 as op:entity:event[:params]; from the given list (the login's)

@@ -400,9 +400,10 @@ internal static class Program
             // refused (the last 0x029 names why), the claim's enmity guard, the char left dead)
             long t = zone.NowMs();
             float dist = MathF.Sqrt((c.X - m.X) * (c.X - m.X) + (c.Z - m.Z) * (c.Z - m.Z));
-            bool posPending = s.PacketList.Any(p => Opcode(p) == 0x05B && BitConverter.ToUInt32(p.Buffer, 4) == c.Id);
+            bool posPending = s.PacketList.Any(p =>
+                Opcode(p) == 0x05B && BitConverter.ToUInt32(p.Buffer, 4 + S2cWpos.OffUniqueNo) == c.Id);
             int lastMsg = s.PacketList.LastOrDefault(p => Opcode(p) == 0x029) is { } bm
-                ? BitConverter.ToUInt16(bm.Buffer, 0x18) : -1;
+                ? BitConverter.ToUInt16(bm.Buffer, 4 + S2cBattleMessage.OffMessageNum) : -1;
             Console.WriteLine($"  (no claim after 30 ticks: mob {m.Id} owner {m.OwnerId} hp {m.Hp} engaged " +
                               $"{m.Engaged} target {m.BattleTarget?.Id ?? 0} at {m.X:F1},{m.Y:F1},{m.Z:F1}; char hp " +
                               $"{c.Hp}/{c.MaxHp} anim {c.Animation} target {c.BattleTarget?.Id ?? 0} attacking " +

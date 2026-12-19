@@ -242,8 +242,8 @@ namespace XI.Zone
         // the attack state starts, its first swing 3 s off, and CCharEntity::OnEngage draws the weapon and rechecks the
         // target's latents. It starts only if the char may change state, its current state is done, or a prevent-action
         // effect holds it (then the inactive state goes on again over it); else (dead, or mid-cast, weapon skill, shot,
-        // ability or item) nothing starts, though the call still counts: the controller draws the latents and sends the
-        // assist packet
+        // ability, item or synthesis) nothing starts, though the call still counts: the controller draws the latents
+        // and sends the assist packet
         private bool InternalEngage(CharData c, BattleEntity target, long now)
         {
             if (c.AttackTarget != null)
@@ -285,15 +285,15 @@ namespace XI.Zone
             return true;
         }
 
-        // GetCurrentState()->IsCompleted(), for a char: alive, nothing holding it inactive, and every action state it
-        // is in finished (a finished one stays until its animation or return window ends; C++'s engage ends it at
-        // once, TODO.md)
+        // GetCurrentState()->IsCompleted(), for a char: alive, nothing holding it inactive, every action state it is in
+        // finished (a finished one stays until its animation or return window ends; C++'s engage ends it at once,
+        // TODO.md), and no synthesis (CSynthState completes only as its update ends it)
         private static bool CurrentStateDone(CharData c) =>
             c.Hp > 0 && (c.InactiveState is null or { CanChangeState: true }) &&
             (c.WsState is null or { Completed: true }) &&
             (c.SkillState is null or { Completed: true }) && (c.RangedState is null or { Completed: true }) &&
             (c.AbilityState is null or { Completed: true }) && (c.MagicState is null or { Completed: true }) &&
-            (c.ItemUse is null or { Completed: true });
+            (c.ItemUse is null or { Completed: true }) && c.Synth == null;
 
         // CPlayerController::Disengage: the attack state sees no battle target on its next tick and ends
         private static void Disengage(CharData c) => c.BattleTarget = null;

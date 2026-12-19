@@ -160,14 +160,15 @@ namespace XI.Zone
         }
 
         // CAIContainer::CanChangeState: not while dying (a mob's death, a char's death state), nor under a state that
-        // holds it (a mob skill, a cast, a WS / ranged / ability / item state, inactive)
+        // holds it (a mob skill, a cast, a WS / ranged / ability / item state, inactive, a char's synthesis)
         private static bool CanChangeState(object entity) => entity switch
         {
             MobEntity m => (!m.IsSpawned || !m.IsDead) && m.SkillState == null && m.MagicState == null && m.RangedState == null &&
                            m.InactiveState is null or { CanChangeState: true } && m is not TrustEntity { WsState: not null } &&
                            m.AbilityState is null or { Completed: true },
             CharData c => c.Hp > 0 && c.WsState == null && c.SkillState == null && c.RangedState == null && c.AbilityState is null or { Completed: true } &&
-                          c.MagicState == null && c.ItemUse == null && c.InactiveState is null or { CanChangeState: true },
+                          c.MagicState == null && c.ItemUse == null &&
+                          c.InactiveState is null or { CanChangeState: true } && c.Synth == null,
             _ => true,
         };
 

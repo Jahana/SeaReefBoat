@@ -525,6 +525,8 @@ internal static class Program
         s.PacketList.Clear();
         Tick(15000);
         Check("15 s on: still synthesising, no result yet", "44/0", $"{c.Animation}/{Count(new List<BasicPacket>(s.PacketList), 0x06F)}");
+        Check("  CSynthState may not change state: player:canChangeState false", "false",
+              Lua("report(tostring(player:canChangeState()))"));
         SynthWait(1000);
         Check("16 s: COMBINE_ANS Success: 1 Arrowwood Lumber (UpKind Woodworking, the crystal and the log)",
               $"0:1:{ArrowwoodLumber}::49:{WindCrystal}:{ArrowwoodLog}", Ans(donePackets));
@@ -538,6 +540,8 @@ internal static class Program
               $"{DbQty(WindCrystal)}/{DbQty(ArrowwoodLog)}/{DbQty(ArrowwoodLumber)}/{DbSkill(Woodworking)}");
         Check("  the rolls: the break, the skill-up and its amount", "0 left/0 extra", RollsLeft());
         Check("  the free slots back (the lumber took one)", $"{int.Parse(free0) - 1}", FreeSlots());
+        Check("  the synthesis over: player:canChangeState true", "true",
+              Lua("report(tostring(player:canChangeState()))"));
 
         Console.WriteLine("Synthesis: a skill-up across a whole level (0.9 + 0.2), CLISTATUS2 and SKILL_LEVEL_UP");
         Lua($"player:setSkillLevel({Woodworking}, 9)");

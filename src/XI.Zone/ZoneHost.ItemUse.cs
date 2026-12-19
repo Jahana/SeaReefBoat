@@ -221,9 +221,8 @@ namespace XI.Zone
         private void StartItemUse(MapSession s, CharData c, object target, Container loc, byte slot)
         {
             // CPlayerController::UseItem: canAct and CanChangeState, which an inactive state that may not change state
-            // refuses (asleep, stunned, Super Jump's untargetableAndUnactionable); a synthesis too, which the C#'s
-            // CanChangeState leaves out (TODO 'Combat: CanChangeState ignores a char's synthesis')
-            if (!CanAct(c) || !CanChangeState(c) || c.Synth != null) return;
+            // refuses (asleep, stunned, Super Jump's untargetableAndUnactionable), and a synthesis
+            if (!CanAct(c) || !CanChangeState(c)) return;
             // then an untargetable battle entity for the target: nothing
             if (target is BattleEntity bt && IsUntargetable(bt)) return;
 

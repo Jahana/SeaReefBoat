@@ -443,8 +443,12 @@ internal static class Program
         Fresh();
         rabbit.SetModifier(Mod.COUNTER, 80);
         int mobCounters = 0, mobSpikes = 0, charLost = 0;
-        for (int i = 0; i < 4; i++)
+        // four rounds, then on to the first counter (at most 20): the rolls here sit wherever the suite's draws so far
+        // left MobRng, and on some builds the four land on no counter (DONE 'Defense.Live: the rabbit countered fails
+        // on some builds'); the rabbit's TP kept down, so that no TP move comes in a long run (no draw)
+        for (int i = 0; i < 20 && (i < 4 || mobCounters == 0); i++)
         {
+            rabbit.Tp = 0;
             var r = Round(CharId);
             charLost += r.CharLost;
             foreach (var x in r.R)

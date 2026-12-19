@@ -327,6 +327,13 @@ internal static class Program
         Clear();
         Use(1, b.TargId);
         Check("a potion on another char (self only): CannotAttackTarget", $"{me}/0/0/446", Messages(0));
+        // CPlayerController::UseItem: an untargetable battle entity for the target refuses it first, silently
+        lua.DoString($"GetPlayerByID({b.Id}):untargetableAndUnactionable(100)", "=verify_itemuse");
+        Clear();
+        Use(1, b.TargId);
+        Check("on an untargetable char: nothing", "0/0/False",
+            $"{Of(0, 0x029).Count}/{Of(0, 0x028).Count}/{c.UsingItem}");
+        Advance(101);
         b.X = 40;
         Clear();
         Use(1, b.TargId);
@@ -353,6 +360,24 @@ internal static class Program
         Clear();
         Use(9);
         Check("an empty slot: nothing", "0/False", $"{Of(0, 0x029).Count}/{c.UsingItem}");
+        // CPlayerController::UseItem asks CanChangeState: an inactive state that may not change state refuses the
+        // item, silently (asleep; one with no prevent-action effect behind it, as Super Jump's
+        // untargetableAndUnactionable)
+        c.StatusEffects.AddStatusEffect(new StatusEffect(2, 2, 1, 0, 60_000));
+        Advance(10);
+        Clear();
+        Use(1);
+        Check("asleep (inactive): the potion refused, silently", "True/False/0/0/1",
+            $"{c.InactiveState != null}/{c.UsingItem}/{Of(0, 0x029).Count}/{Of(0, 0x028).Count}/{Qty(1)}");
+        c.StatusEffects.DelStatusEffect(2);
+        Advance(10);
+        lua.DoString($"GetPlayerByID({me}):untargetableAndUnactionable(100)", "=verify_itemuse");
+        Clear();
+        Use(1);
+        Check("untargetableAndUnactionable: the potion refused, silently", "True/False/0/0/1",
+            $"{c.InactiveState != null}/{c.UsingItem}/{Of(0, 0x029).Count}/{Of(0, 0x028).Count}/{Qty(1)}");
+        Advance(101);
+        Check("both over: not inactive", false, c.InactiveState != null);
 
         // ---- charged equipment: the use delay after equipping, a charge, the reuse delay ----
         var ring = c.FindItem(Container.Inventory, 5);

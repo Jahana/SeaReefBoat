@@ -220,9 +220,12 @@ namespace XI.Zone
         // CAIContainer::UseItem -> CItemState::init
         private void StartItemUse(MapSession s, CharData c, object target, Container loc, byte slot)
         {
-            // CPlayerController::UseItem: canAct and CanChangeState
-            if (!CanAct(c) || c.Hp <= 0 || c.Synth != null || c.ItemUse != null || c.WsState != null || c.SkillState != null || c.RangedState != null ||
-                c.AbilityState is { Completed: false } || c.MagicState != null) return;
+            // CPlayerController::UseItem: canAct and CanChangeState, which an inactive state that may not change state
+            // refuses (asleep, stunned, Super Jump's untargetableAndUnactionable); a synthesis too, which the C#'s
+            // CanChangeState leaves out (TODO 'Combat: CanChangeState ignores a char's synthesis')
+            if (!CanAct(c) || !CanChangeState(c) || c.Synth != null) return;
+            // then an untargetable battle entity for the target: nothing
+            if (target is BattleEntity bt && IsUntargetable(bt)) return;
 
             var item = StorageItem(c, loc, slot);
             var info = item == null ? null : Usable(item.ItemId);

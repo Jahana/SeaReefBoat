@@ -1253,8 +1253,9 @@ namespace XI.Zone
                 if (t == null && e is MobEntity owner) t = owner.BattleTarget;
                 if (t == null) return;
                 if (e is MobEntity mob) MobAbility(mob, t, id, NowMs());
-                // a char: CPlayerController::Ability on the target's act index
-                else if (e is CharData c && SessionOf(c) is { } s) AbilityUse(s, c, t.TargId, id);
+                // a char: CPlayerController::Ability on the target's act index (CAIContainer::Ability: nothing
+                // without the player controller, jailed)
+                else if (e is CharData c && !c.NoController && SessionOf(c) is { } s) AbilityUse(s, c, t.TargId, id);
             });
             return 0;
         }

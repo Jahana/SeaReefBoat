@@ -311,7 +311,8 @@ namespace XI.Zone
                 switch (Entity(l))
                 {
                     case CharData c:
-                        Engage(c, (ushort)targid);
+                        // CAIContainer::Engage: nothing without the player controller (jailed)
+                        if (!c.NoController) Engage(c, (ushort)targid);
                         break;
                     case MobEntity mob:
                         // CZone::GetEntity(targid): any battle entity of the mob's area (an NPC is not one, so no engage)

@@ -318,6 +318,11 @@ internal static class Program
         Tick(6000);
 
         Console.WriteLine("castSpell on a char, then stone on the rabbit: the damage, the claim, the enmity");
+        // CAIContainer::Cast: a jailed char's queued cast goes nowhere
+        Lua($"pc:jail() pc:castSpell({Cure}, pc)");
+        Tick(1);
+        Check("jailed: castSpell casts nothing", false, c.MagicState != null);
+        c.NoController = false;
         Lua($"pc:castSpell({Cure}, pc)");
         Tick(1);
         Check("castSpell queues a char's cast", true, c.MagicState != null);

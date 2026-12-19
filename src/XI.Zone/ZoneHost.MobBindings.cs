@@ -594,7 +594,8 @@ namespace XI.Zone
                 {
                     case MobEntity mob when mob.Engaged: MobDisengage(mob, NowMs()); break;
                     case MobEntity mob: MobControllerDisengage(mob, NowMs()); break;
-                    case CharData c: Disengage(c); break;
+                    // a char: nothing without the player controller (jailed)
+                    case CharData c: if (!c.NoController) Disengage(c); break;
                     default: log_($"Invalid entity type calling function ({NameOf(Entity(l))})."); break;
                 }
                 return 0;

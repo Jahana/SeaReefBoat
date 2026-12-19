@@ -1511,7 +1511,8 @@ namespace XI.Zone
                 {
                     if (caster is CharData c)
                     {
-                        if (target != null) PlayerCast(c, target, id);
+                        // CAIContainer::Cast: nothing without the player controller (jailed)
+                        if (target != null && !c.NoController) PlayerCast(c, target, id);
                         return;
                     }
                     if (caster is not MobEntity mob) return;

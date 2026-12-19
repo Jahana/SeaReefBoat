@@ -984,7 +984,22 @@ internal static class Program
         Action(ActionId.AttackOff, rabbit.TargId);
         Check("jailed: AttackOff does nothing (CAIContainer::Disengage without a controller)", "True/True/True",
               $"{c.NoController}/{engagedBeforeJail}/{c.AttackTarget != null}");
+        // the Lua calls go through the same CAIContainer wrappers (Disengage, Engage): nothing without one (Lua
+        // useJobAbility's in Ability.Live, castSpell's in PlayerMagic.Live)
+        Lua("player:disengage()");
+        Tick(10);
+        Check("jailed: Lua disengage does nothing either", true, c.AttackTarget == rabbit);
         c.NoController = false;
+        Lua("player:disengage()");
+        Tick(10);
+        Check("free: Lua disengage ends the fight", true, c.AttackTarget == null);
+        c.EngageLockedUntilMs = now; // the lockout cut short, the clock kept
+        Lua("player:jail()");
+        Lua($"player:engage({RabbitTargId})");
+        Check("jailed: Lua engage does nothing", true, c.AttackTarget == null);
+        c.NoController = false;
+        Lua($"player:engage({RabbitTargId})");
+        Check("free: Lua engage", true, c.AttackTarget == rabbit);
 
         Equip(5, CharStats.SlotMain);
         Check("Chaosbringer in the main hand", Chaosbringer, c.Equipped[CharStats.SlotMain]?.ItemId ?? 0);

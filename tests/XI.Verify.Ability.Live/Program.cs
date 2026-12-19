@@ -363,6 +363,21 @@ internal static class Program
         Check("addRecast saved", 60, RecastRow(RecastProvoke));
         Check("resetRecasts", "false,false", Lua("player:resetRecasts() report(tostring(player:hasRecast(xi.recast.ABILITY, 5))) report(tostring(player:hasRecast(xi.recast.ABILITY, 1)))"));
         Check("resetRecasts: the rows gone", "-1/-1", $"{RecastRow(RecastProvoke)}/{RecastRow(RecastBerserk)}");
+        // CAIContainer::Ability: a jailed char's queued job ability goes nowhere
+        Lua("player:delStatusEffect(xi.effect.BERSERK) player:jail() player:useJobAbility(xi.ja.BERSERK, player)");
+        int jaRounds = 0;
+        for (int i = 0; i < 2; i++)
+        {
+            Tick(1);
+            jaRounds += Ours().Count;
+        }
+        Check("jailed: Lua useJobAbility (Berserk) does nothing", "False/0",
+              $"{c.StatusEffects.HasStatusEffect(56)}/{jaRounds}");
+        c.NoController = false;
+        Lua("player:useJobAbility(xi.ja.BERSERK, player)");
+        Tick(1);
+        Tick(1);
+        Check("free: Lua useJobAbility (Berserk) on", true, c.StatusEffects.HasStatusEffect(56));
         Check("GetAbility(provoke): the CAbility", "provoke,35,30,5,0,1800",
             Lua("local a = GetAbility(35) report(a:getName()) report(a:getID()) report(a:getRecast()) report(a:getRecastID()) report(a:getAOE()) report(a:getVE())"));
         Check("GetAbility(no such ability): nil", "nil", Lua("report(tostring(GetAbility(1000)))"));
